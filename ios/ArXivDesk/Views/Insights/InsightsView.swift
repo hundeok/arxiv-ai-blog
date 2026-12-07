@@ -1,0 +1,424 @@
+import Charts
+import SwiftUI
+
+struct InsightsView: View {
+    @EnvironmentObject private var store: DeskStore
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var selectedWeekIndex = 0
+
+    private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                palette.paper.ignoresSafeArea()
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        weeklyBriefingSection
+
+                        if let insights = store.insights {
+                            if let perf = insights.performance {
+                                performanceCard(perf)
+                            }
+                            monthlyVelocityCard(insights.monthlyVelocity)
+                            topicMomentumCard(insights.topicDistribution)
+                            hotKeywordsCard(insights.hotKeywords)
+                            editorialPicksCard(insights.editorialPicks)
+                        } else {
+                            ProgressView("인사이트 불러오는 중…")
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 48)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+                .refreshable {
+                    await store.refreshAll()
+                }
+            }
+            .navigationTitle("인사이트 & 브리핑")
+            .navigationDestination(for: PaperMetadata.self) { paper in
+                PaperDetailView(paper: paper)
+            }
+        }
+    }
+
+    // MARK: - Weekly AI Briefing
+
+    private var weeklyBriefingSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("WEEKLY BRIEFING", systemImage: "sparkles")
+                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(palette.yellow)
+                    .foregroundStyle(palette.onAccent)
+                    .clipShape(Capsule())
+                Spacer()
+                if store.briefings.count > 1 {
+                    Menu {
+                        ForEach(Array(store.briefings.enumerated()), id: \.offset) { idx, b in
+                            Button(b.weekId) { selectedWeekIndex = idx }
+                        }
+                    } label: {
+                        Label(store.briefings[safe: selectedWeekIndex]?.weekId ?? "", systemImage: "chevron.down")
+                            .font(.system(.caption, design: .monospaced).weight(.bold))
+                    }
+                }
+            }
+
+            if let briefing = store.briefings[safe: selectedWeekIndex] {
+                Text("\(briefing.weekId) · \(briefing.periodStart) ~ \(briefing.periodEnd) · 대표 \(briefing.paperCount)편")
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(palette.muted)
+
+                Text(briefing.headline)
+                    .font(.title3.weight(.heavy))
+                    .foregroundStyle(palette.ink)
+
+                Text(briefing.deck)
+                    .font(.subheadline)
+                    .foregroundStyle(palette.muted)
+                    .lineSpacing(4)
+
+                ForEach(Array(briefing.themes.enumerated()), id: \.offset) { idx, theme in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("TREND 0\(idx + 1)")
+                            .font(.system(.caption2, design: .monospaced).weight(.bold))
+                            .foregroundStyle(palette.scheme == .dark ? palette.yellow : Color(hex: 0x5949B4))
+                        Text(theme.title)
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(palette.ink)
+                        Text(theme.summary)
+                            .font(.subheadline)
+                            .foregroundStyle(palette.ink.opacity(0.88))
+                            .lineSpacing(3)
+
+                        ForEach(theme.paperIds, id: \.self) { pid in
+                            if let target = store.paper(by: pid) {
+                                NavigationLink(value: target) {
+                                    HStack {
+                                        Text(target.koreanTitle)
+                                            .font(.caption.weight(.bold))
+                                            .lineLimit(2)
+                                            .multilineTextAlignment(.leading)
+                                        Spacer()
+                                        Image(systemName: "arrow.up.right")
+                                            .font(.caption2)
+                                    }
+                                    .padding(9)
+                                    .background(palette.card)
+                                    .foregroundStyle(palette.ink)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .stroke(palette.subtleBorder, lineWidth: 1)
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .padding(13)
+                    .background(palette.elevated)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+
+                if !briefing.mustReads.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("EDITOR'S MUST-READS")
+                            .font(.system(.caption2, design: .monospaced).weight(.bold))
+                            .foregroundStyle(palette.muted)
+                        ForEach(Array(briefing.mustReads.enumerated()), id: \.offset) { idx, pick in
+                            if let target = store.paper(by: pick.paperId) {
+                                NavigationLink(value: target) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("0\(idx + 1) · \(target.topic)")
+                                            .font(.system(.caption2, design: .monospaced).weight(.bold))
+                                            .foregroundStyle(palette.onAccent.opacity(0.75))
+                                        Text(target.koreanTitle)
+                                            .font(.subheadline.weight(.heavy))
+                                            .foregroundStyle(palette.onAccent)
+                                        Text(pick.why)
+                                            .font(.caption)
+                                            .foregroundStyle(palette.onAccent.opacity(0.9))
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(12)
+                                    .background(palette.mint)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+
+                if !briefing.outlook.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("실무 시사점")
+                            .font(.caption.weight(.heavy))
+                            .foregroundStyle(palette.coral)
+                        Text(briefing.outlook)
+                            .font(.subheadline)
+                            .foregroundStyle(palette.ink)
+                            .lineSpacing(3)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(palette.elevated)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+            } else {
+                Text("주간 브리핑을 불러오는 중입니다.")
+                    .font(.subheadline)
+                    .foregroundStyle(palette.muted)
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    // MARK: - GA4 & Search Console Performance Card
+
+    private func performanceCard(_ perf: PerformanceInsights) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("READER & SEARCH SIGNALS (\(perf.windowDays)D)")
+                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                    .foregroundStyle(palette.muted)
+                Spacer()
+                Text("GA4 · GSC")
+                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                    .foregroundStyle(palette.healthy)
+            }
+
+            HStack(spacing: 10) {
+                kpiBox("\(perf.site28d.pageViews)", "페이지뷰")
+                kpiBox(String(format: "%.0f%%", perf.site28d.engagementRatePct), "참여율")
+                kpiBox("\(perf.site28d.searchClicks)", "검색 클릭")
+                kpiBox("\(perf.site28d.searchImpressions)", "검색 노출")
+            }
+
+            if !perf.popularPapers.isEmpty {
+                Text("최근 28일 독자 관심 Top 5")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(palette.muted)
+                    .padding(.top, 2)
+
+                ForEach(perf.popularPapers) { pop in
+                    if let target = store.paper(by: pop.id) {
+                        NavigationLink(value: target) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("\(pop.topic) · 조회 \(pop.views) · 클릭 \(pop.clicks) · 노출 \(pop.impressions)")
+                                        .font(.system(.caption2, design: .monospaced))
+                                        .foregroundStyle(palette.muted)
+                                    Text(pop.title)
+                                        .font(.subheadline.weight(.bold))
+                                        .foregroundStyle(palette.ink)
+                                        .lineLimit(2)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(palette.muted)
+                            }
+                            .padding(10)
+                            .background(palette.elevated)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    private func kpiBox(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.system(.headline, design: .monospaced).weight(.bold))
+                .foregroundStyle(palette.ink)
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(palette.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(palette.elevated)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    // MARK: - Swift Charts Monthly Velocity
+
+    private func monthlyVelocityCard(_ data: [MonthlyVelocity]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("MONTHLY VELOCITY")
+                .font(.system(.caption2, design: .monospaced).weight(.bold))
+                .foregroundStyle(palette.muted)
+            Text("월별 논문 발행 추이")
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(palette.ink)
+
+            Chart(data) { item in
+                BarMark(
+                    x: .value("월", String(item.month.dropFirst(2))),
+                    y: .value("편수", item.count)
+                )
+                .foregroundStyle(palette.blue)
+                .cornerRadius(6)
+                .annotation(position: .top) {
+                    Text("\(item.count)")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(palette.muted)
+                }
+            }
+            .frame(height: 170)
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    // MARK: - Topic Momentum
+
+    private func topicMomentumCard(_ topics: [TopicMomentum]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("TOPIC MOMENTUM")
+                .font(.system(.caption2, design: .monospaced).weight(.bold))
+                .foregroundStyle(palette.muted)
+            Text("주제 비중 & 최근 흐름")
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(palette.ink)
+
+            ForEach(topics.prefix(8)) { item in
+                Button {
+                    store.jumpToTopic(item.topic)
+                } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text(item.topic)
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(palette.ink)
+                            Spacer()
+                            Text("\(item.count)편 (\(String(format: "%.1f", item.sharePct))%)")
+                                .font(.system(.caption2, design: .monospaced))
+                                .foregroundStyle(palette.muted)
+                            if item.trendDeltaPct != 0 {
+                                Text(item.trendDeltaPct > 0 ? "+\(String(format: "%.1f", item.trendDeltaPct))%p" : "\(String(format: "%.1f", item.trendDeltaPct))%p")
+                                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                                    .foregroundStyle(item.trendDeltaPct > 0 ? palette.healthy : palette.coral)
+                            }
+                        }
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(palette.elevated)
+                                Capsule()
+                                    .fill(palette.yellow)
+                                    .frame(width: max(8, geo.size.width * min(1, item.sharePct / 100.0)))
+                            }
+                        }
+                        .frame(height: 8)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    // MARK: - Hot Keywords
+
+    private func hotKeywordsCard(_ keywords: [HotKeyword]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("EMERGING KEYWORDS")
+                .font(.system(.caption2, design: .monospaced).weight(.bold))
+                .foregroundStyle(palette.muted)
+            Text("최근 급상승 키워드")
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(palette.ink)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(keywords) { kw in
+                        Button {
+                            store.jumpToKeyword(kw.keyword)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("#\(kw.keyword)")
+                                    .font(.system(.caption, design: .monospaced).weight(.bold))
+                                Text("\(kw.count)")
+                                    .font(.system(.caption2, design: .monospaced))
+                                    .opacity(0.65)
+                            }
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .background(palette.elevated)
+                            .foregroundStyle(palette.ink)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(palette.subtleBorder, lineWidth: 1))
+                        }
+                    }
+                }
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    // MARK: - Editorial Picks
+
+    private func editorialPicksCard(_ picks: [EditorialPick]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("CURATED CANDIDATES")
+                .font(.system(.caption2, design: .monospaced).weight(.bold))
+                .foregroundStyle(palette.muted)
+            Text("주제별 핵심 후보")
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(palette.ink)
+
+            ForEach(picks.prefix(6)) { pick in
+                if let target = store.paper(by: pick.id) {
+                    NavigationLink(value: target) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(pick.reasons.prefix(3).joined(separator: " · "))
+                                    .font(.system(.caption2, design: .monospaced))
+                                    .foregroundStyle(palette.muted)
+                                Text(pick.title)
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(palette.ink)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.caption)
+                                .foregroundStyle(palette.muted)
+                        }
+                        .padding(11)
+                        .background(palette.elevated)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
+    }
+}

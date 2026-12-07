@@ -1,0 +1,422 @@
+import Foundation
+
+// MARK: - Paper Metadata (metadata.json)
+
+struct PaperQuality: Codable, Hashable {
+    let score: Int
+    let status: String
+}
+
+struct PaperMetadata: Codable, Identifiable, Hashable {
+    let id: String
+    let filename: String
+    let originalTitle: String
+    let koreanTitle: String
+    let koreanSubtitle: String
+    let published: String
+    let authors: [String]
+    let tags: [String]
+    let topic: String
+    let readingMinutes: Int
+    let quality: PaperQuality?
+
+    enum CodingKeys: String, CodingKey {
+        case id, filename, published, authors, tags, topic, quality
+        case originalTitle = "original_title"
+        case koreanTitle = "korean_title"
+        case koreanSubtitle = "korean_subtitle"
+        case readingMinutes = "reading_minutes"
+    }
+
+    var webURL: URL {
+        URL(string: "https://arxiv-ai-blog.vercel.app/papers/\(id)")!
+    }
+
+    var arxivPDFURL: URL? {
+        let cleaned = id.replacingOccurrences(of: "_", with: ".")
+        guard cleaned.range(of: #"^\d{4}\.\d+(?:v\d+)?$"#, options: .regularExpression) != nil else {
+            return nil
+        }
+        return URL(string: "https://arxiv.org/pdf/\(cleaned).pdf")
+    }
+
+    var shortCode: String {
+        let digits = id.filter(\.isNumber)
+        return digits.isEmpty ? id.prefix(4).uppercased() : String(digits.suffix(4))
+    }
+}
+
+// MARK: - Parsed Markdown Article
+
+struct PaperSection: Identifiable, Hashable {
+    let id = UUID()
+    let heading: String
+    let blocks: [String]
+}
+
+struct RelatedExternalLink: Identifiable, Hashable {
+    let id = UUID()
+    let title: String
+    let url: URL
+}
+
+struct AIComment: Codable, Identifiable, Hashable {
+    var id: String { "\(author)-\(role)-\(content.prefix(20))" }
+    let author: String
+    let avatar: String
+    let role: String
+    let content: String
+}
+
+struct PaperArticle: Hashable {
+    let title: String
+    let originalTitle: String?
+    let authorsText: String?
+    let publishedDate: String?
+    let pdfURL: URL?
+    let sections: [PaperSection]
+    let relatedLinks: [RelatedExternalLink]
+    let aiComments: [AIComment]
+    let rawMarkdown: String
+}
+
+// MARK: - Pipeline Status (pipeline-status.json)
+
+struct UsageSummary: Codable, Hashable {
+    let model: String?
+    let requests: Int
+    let promptTokens: Int
+    let outputTokens: Int
+    let thoughtTokens: Int?
+    let totalTokens: Int
+    let estimatedUsd: Double
+
+    enum CodingKeys: String, CodingKey {
+        case model, requests
+        case promptTokens = "prompt_tokens"
+        case outputTokens = "output_tokens"
+        case thoughtTokens = "thought_tokens"
+        case totalTokens = "total_tokens"
+        case estimatedUsd = "estimated_usd"
+    }
+}
+
+struct PipelineFailure: Codable, Identifiable, Hashable {
+    let id: String
+    let error: String
+}
+
+struct PipelineRunReport: Codable, Hashable {
+    let startedAt: String?
+    let finishedAt: String?
+    let discovered: Int?
+    let selected: Int?
+    let generated: Int
+    let failed: Int
+    let skipped: Int?
+    let health: String
+    let failures: [PipelineFailure]?
+    let fatalError: String?
+    let alertReason: String?
+    let usage: UsageSummary?
+
+    enum CodingKeys: String, CodingKey {
+        case discovered, selected, generated, failed, skipped, health, failures, usage
+        case startedAt = "started_at"
+        case finishedAt = "finished_at"
+        case fatalError = "fatal_error"
+        case alertReason = "alert_reason"
+    }
+}
+
+struct PipelineStatus: Codable, Hashable {
+    let lastRun: PipelineRunReport?
+    let lastPublicationRun: PipelineRunReport?
+    let publishedCount: Int
+    let retryCount: Int
+    let reviewCount: Int
+    let nextRetryAt: String?
+    let nextScheduledAt: String?
+    let scheduleHours: Int
+    let usageTotal: UsageSummary?
+
+    enum CodingKeys: String, CodingKey {
+        case lastRun = "last_run"
+        case lastPublicationRun = "last_publication_run"
+        case publishedCount = "published_count"
+        case retryCount = "retry_count"
+        case reviewCount = "review_count"
+        case nextRetryAt = "next_retry_at"
+        case nextScheduledAt = "next_scheduled_at"
+        case scheduleHours = "schedule_hours"
+        case usageTotal = "usage_total"
+    }
+
+    var effectiveRun: PipelineRunReport? {
+        lastPublicationRun ?? lastRun
+    }
+}
+
+// MARK: - Insights (insights.json)
+
+struct InsightsOverview: Codable, Hashable {
+    let totalPapers: Int
+    let totalTopics: Int
+    let recent7dCount: Int
+    let recent30dCount: Int
+    let momentumSampleSize: Int?
+    let averageQuality: Double
+    let readyCount: Int
+    let readyRatio: Double
+    let scheduleHours: Int
+    let estimatedTotalUsd: Double
+
+    enum CodingKeys: String, CodingKey {
+        case totalPapers = "total_papers"
+        case totalTopics = "total_topics"
+        case recent7dCount = "recent_7d_count"
+        case recent30dCount = "recent_30d_count"
+        case momentumSampleSize = "momentum_sample_size"
+        case averageQuality = "average_quality"
+        case readyCount = "ready_count"
+        case readyRatio = "ready_ratio"
+        case scheduleHours = "schedule_hours"
+        case estimatedTotalUsd = "estimated_total_usd"
+    }
+}
+
+struct TopicMomentum: Codable, Identifiable, Hashable {
+    var id: String { topic }
+    let topic: String
+    let count: Int
+    let sharePct: Double
+    let recentCount: Int
+    let recentSharePct: Double
+    let trendDeltaPct: Double
+
+    enum CodingKeys: String, CodingKey {
+        case topic, count
+        case sharePct = "share_pct"
+        case recentCount = "recent_count"
+        case recentSharePct = "recent_share_pct"
+        case trendDeltaPct = "trend_delta_pct"
+    }
+}
+
+struct MonthlyVelocity: Codable, Identifiable, Hashable {
+    var id: String { month }
+    let month: String
+    let count: Int
+}
+
+struct HotKeyword: Codable, Identifiable, Hashable {
+    var id: String { keyword }
+    let keyword: String
+    let count: Int
+}
+
+struct EditorialPick: Codable, Identifiable, Hashable {
+    let id: String
+    let topic: String
+    let title: String
+    let subtitle: String?
+    let published: String
+    let readingMinutes: Int?
+    let qualityScore: Int
+    let priorityScore: Int
+    let reasons: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case id, topic, title, subtitle, published, reasons
+        case readingMinutes = "reading_minutes"
+        case qualityScore = "quality_score"
+        case priorityScore = "priority_score"
+    }
+}
+
+struct SitePerformance28d: Codable, Hashable {
+    let pageViews: Int
+    let engagementRatePct: Double
+    let searchClicks: Int
+    let searchImpressions: Int
+    let avgCtrPct: Double
+    let avgPosition: Double
+
+    enum CodingKeys: String, CodingKey {
+        case pageViews = "page_views"
+        case engagementRatePct = "engagement_rate_pct"
+        case searchClicks = "search_clicks"
+        case searchImpressions = "search_impressions"
+        case avgCtrPct = "avg_ctr_pct"
+        case avgPosition = "avg_position"
+    }
+}
+
+struct PopularPaperStat: Codable, Identifiable, Hashable {
+    let id: String
+    let title: String
+    let topic: String
+    let views: Int
+    let clicks: Int
+    let impressions: Int
+}
+
+struct PerformanceInsights: Codable, Hashable {
+    let windowDays: Int
+    let collectedAt: String?
+    let ga4Status: String
+    let gscStatus: String
+    let site28d: SitePerformance28d
+    let popularPapers: [PopularPaperStat]
+
+    enum CodingKeys: String, CodingKey {
+        case windowDays = "window_days"
+        case collectedAt = "collected_at"
+        case ga4Status = "ga4_status"
+        case gscStatus = "gsc_status"
+        case site28d = "site_28d"
+        case popularPapers = "popular_papers"
+    }
+}
+
+struct QueueHealth: Codable, Hashable {
+    let published: Int
+    let pending: Int
+    let retry: Int
+    let review: Int
+    let health: String
+}
+
+struct InsightsData: Codable, Hashable {
+    let algorithmVersion: String
+    let generatedAt: String
+    let overview: InsightsOverview
+    let topicDistribution: [TopicMomentum]
+    let monthlyVelocity: [MonthlyVelocity]
+    let hotKeywords: [HotKeyword]
+    let editorialPicks: [EditorialPick]
+    let performance: PerformanceInsights?
+    let queueHealth: QueueHealth
+
+    enum CodingKeys: String, CodingKey {
+        case overview, performance
+        case algorithmVersion = "algorithm_version"
+        case generatedAt = "generated_at"
+        case topicDistribution = "topic_distribution"
+        case monthlyVelocity = "monthly_velocity"
+        case hotKeywords = "hot_keywords"
+        case editorialPicks = "editorial_picks"
+        case queueHealth = "queue_health"
+    }
+}
+
+// MARK: - Weekly Editorial Briefings (weekly-briefings.json)
+
+struct BriefingTheme: Codable, Identifiable, Hashable {
+    var id: String { title }
+    let title: String
+    let summary: String
+    let paperIds: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case title, summary
+        case paperIds = "paper_ids"
+    }
+}
+
+struct BriefingMustRead: Codable, Identifiable, Hashable {
+    var id: String { paperId }
+    let paperId: String
+    let why: String
+
+    enum CodingKeys: String, CodingKey {
+        case paperId = "paper_id"
+        case why
+    }
+}
+
+struct WeeklyBriefing: Codable, Identifiable, Hashable {
+    var id: String { weekId }
+    let weekId: String
+    let generatedAt: String
+    let periodStart: String
+    let periodEnd: String
+    let paperCount: Int
+    let headline: String
+    let deck: String
+    let themes: [BriefingTheme]
+    let mustReads: [BriefingMustRead]
+    let outlook: String
+
+    enum CodingKeys: String, CodingKey {
+        case headline, deck, themes, outlook
+        case weekId = "week_id"
+        case generatedAt = "generated_at"
+        case periodStart = "period_start"
+        case periodEnd = "period_end"
+        case paperCount = "paper_count"
+        case mustReads = "must_reads"
+    }
+}
+
+struct WeeklyBriefingsResponse: Codable, Hashable {
+    let algorithmVersion: String
+    let updatedAt: String
+    let briefings: [WeeklyBriefing]
+
+    enum CodingKeys: String, CodingKey {
+        case briefings
+        case algorithmVersion = "algorithm_version"
+        case updatedAt = "updated_at"
+    }
+}
+
+// MARK: - Hugging Face Daily Papers Ticker
+
+struct HFTrendingEntry: Codable, Identifiable, Hashable {
+    let id: String
+    let title: String
+
+    var url: URL {
+        URL(string: "https://huggingface.co/papers/\(id)")!
+    }
+}
+
+// MARK: - Date Formatting Helpers
+
+enum DeskDateFormat {
+    private static let isoFormatterWithFractional: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+
+    private static let isoFormatterBasic: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    static func parseISO(_ iso: String?) -> Date? {
+        guard let iso, !iso.isEmpty else { return nil }
+        return isoFormatterWithFractional.date(from: iso) ?? isoFormatterBasic.date(from: iso)
+    }
+
+    static func relativeAgo(_ iso: String?) -> String {
+        guard let date = parseISO(iso) else { return "확인 중" }
+        let minutes = max(0, Int(Date().timeIntervalSince(date) / 60))
+        if minutes < 1 { return "방금 전" }
+        if minutes < 60 { return "\(minutes)분 전" }
+        if minutes < 1440 { return "\(minutes / 60)시간 전" }
+        return "\(minutes / 1440)일 전"
+    }
+
+    static func kstShort(_ iso: String?) -> String {
+        guard let date = parseISO(iso) else { return "미정" }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ko_KR")
+        f.timeZone = TimeZone(identifier: "Asia/Seoul")
+        f.dateFormat = "M/d HH:mm"
+        return "\(f.string(from: date)) KST"
+    }
+}
