@@ -101,7 +101,7 @@ function App() {
               </div>
             </aside>
             <div className="hero-content">
-              <p className="eyebrow">KOREAN AI RESEARCH ARCHIVE · UPDATED EVERY 3 HOURS</p>
+              <p className="eyebrow">KOREAN AI RESEARCH ARCHIVE · UPDATED EVERY {pipelineStatus?.schedule_hours || 6} HOURS</p>
               <h1 id="hero-title">오늘의 AI 연구를<br /><em>맥락까지</em><span className="h1-tail"> 읽습니다.</span></h1>
               <p className="hero-copy">쏟아지는 arXiv 논문에서 실제로 흐름을 만드는 연구를 찾아, 핵심·한계·실무적 의미까지 한국어로 정리합니다.</p>
               <div className="hero-actions">
@@ -111,7 +111,7 @@ function App() {
               <div className="hero-stats">
                 <div><strong>{papers.length}</strong><span>누적 해설</span></div>
                 <div><strong>{topicCounts.length}</strong><span>연구 축</span></div>
-                <div><strong>3h</strong><span>갱신 주기</span></div>
+                <div><strong>{pipelineStatus?.schedule_hours || 6}h</strong><span>갱신 주기</span></div>
               </div>
             </div>
           </section>

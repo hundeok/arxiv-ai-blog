@@ -18,7 +18,7 @@
 | 항목 | 현재 상태 | 의미 |
 | --- | --- | --- |
 | 공개 아카이브 | 약 654개 글 | 유지·누적 대상 |
-| 발행 주기 | 3시간 | GitHub Actions가 생성·커밋, Vercel이 배포 |
+| 발행 주기 | 6시간 (2026-12-07 조정) | GitHub Actions가 생성·커밋, Vercel이 배포 |
 | 생성 비용 | 응답 토큰 기준 추정치 | 실제 청구서는 Google AI Studio가 기준 |
 | 측정 | GA4 `G-V4G2FBSDMG`, Search Console, Vercel Analytics | GA4 이벤트는 연결 확인 완료 |
 | 검색 | sitemap-index.xml 제출, 일부 색인 진행 | 색인·클릭은 시간이 필요한 운영 지표 |

@@ -2,8 +2,8 @@ name: Daily ArXiv Paper Update
 
 on:
   schedule:
-    # Three sequential papers every four hours: up to 18/day without burst traffic.
-    - cron: '0 */3 * * *'
+    # Four sequential papers every six hours: up to 16/day (halved cadence for sustainable budget).
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       operation:
@@ -64,6 +64,7 @@ jobs:
         TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         BATCH_SIZE: ${{ inputs.batch_size || '4' }}
+        SCHEDULE_HOURS: '6'
         DISCOVERY_LIMIT: '30'
         GEMINI_MODEL: gemini-3.1-flash-lite
         GEMINI_INPUT_USD_PER_MILLION: '0.25'

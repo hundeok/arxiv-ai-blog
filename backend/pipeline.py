@@ -39,6 +39,7 @@ GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "G-V4G2FBSDMG").strip()
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
 DISCOVERY_LIMIT = int(os.environ.get("DISCOVERY_LIMIT", "30"))
 BATCH_SIZE = max(1, min(int(os.environ.get("BATCH_SIZE", "3")), 20))
+SCHEDULE_HOURS = max(1, int(os.environ.get("SCHEDULE_HOURS", "6")))
 DAILY_BUDGET_USD = float(os.environ.get("DAILY_BUDGET_USD", "0.50"))
 REQUEST_TIMEOUT_SECONDS = 90
 PRIMARY_INPUT_CHARS = 12_000
@@ -672,9 +673,9 @@ def retry_at(attempts: int) -> str:
 
 
 def next_scheduled_at() -> str:
-    """GitHub cron schedule: every three hours on the hour, expressed in UTC."""
+    """GitHub cron schedule: every SCHEDULE_HOURS hours on the hour, expressed in UTC."""
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-    return (now + timedelta(hours=3 - (now.hour % 3))).isoformat()
+    return (now + timedelta(hours=SCHEDULE_HOURS - (now.hour % SCHEDULE_HOURS))).isoformat()
 
 
 def status_payload(state: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
@@ -690,7 +691,7 @@ def status_payload(state: dict[str, Any], report: dict[str, Any]) -> dict[str, A
         "review_count": sum(record.get("status") == "review" for record in state["papers"].values()),
         "next_retry_at": min(retry_times) if retry_times else None,
         "next_scheduled_at": next_scheduled_at(),
-        "schedule_hours": 3,
+        "schedule_hours": SCHEDULE_HOURS,
         "usage_total": state.get("usage_total", empty_usage()),
         "pricing": {
             "input_usd_per_million": INPUT_USD_PER_MILLION,
