@@ -59,6 +59,7 @@ struct PaperDetailView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 16)
+                    .readableContainer()
                 }
             }
         }
@@ -367,11 +368,32 @@ struct PaperDetailView: View {
 
     @ViewBuilder
     private func markdownBlockView(_ block: String) -> some View {
-        let isBullet = block.hasPrefix("* ") || block.hasPrefix("- ") || block.hasPrefix("• ")
-        let cleanText: String = isBullet ? String(block.dropFirst(2)).trimmingCharacters(in: .whitespaces) : block
-        let attributed = (try? AttributedString(markdown: cleanText, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleanText)
-
-        if isBullet {
+        if block.hasPrefix("### ") || block.hasPrefix("#### ") {
+            let cleanHeading = cleanInlineMath(
+                block.replacingOccurrences(of: #"^#{3,4}\s+"#, with: "", options: .regularExpression)
+            )
+            Text(cleanHeading)
+                .font(.system(size: store.readerFontSize + 1, weight: .bold))
+                .foregroundStyle(palette.ink)
+                .padding(.top, 4)
+        } else if let numMatch = block.range(of: #"^\d+\.\s+"#, options: .regularExpression) {
+            let prefix = String(block[numMatch]).trimmingCharacters(in: .whitespaces)
+            let bodyText = cleanInlineMath(String(block[numMatch.upperBound...]).trimmingCharacters(in: .whitespaces))
+            let attributed = (try? AttributedString(markdown: bodyText, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(bodyText)
+            HStack(alignment: .top, spacing: 8) {
+                Text(prefix)
+                    .font(.system(size: max(12, store.readerFontSize - 1), weight: .bold, design: .monospaced))
+                    .foregroundStyle(palette.indigo)
+                    .frame(minWidth: 22, alignment: .leading)
+                Text(attributed)
+                    .font(.system(size: store.readerFontSize))
+                    .foregroundStyle(palette.ink.opacity(0.92))
+                    .lineSpacing(5.5)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if block.hasPrefix("* ") || block.hasPrefix("- ") || block.hasPrefix("• ") {
+            let cleanText = cleanInlineMath(String(block.dropFirst(2)).trimmingCharacters(in: .whitespaces))
+            let attributed = (try? AttributedString(markdown: cleanText, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleanText)
             HStack(alignment: .top, spacing: 8) {
                 Text("•")
                     .font(.system(size: store.readerFontSize, weight: .bold))
@@ -383,11 +405,36 @@ struct PaperDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
+            let cleanText = cleanInlineMath(block)
+            let attributed = (try? AttributedString(markdown: cleanText, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleanText)
             Text(attributed)
                 .font(.system(size: store.readerFontSize))
                 .foregroundStyle(palette.ink.opacity(0.92))
                 .lineSpacing(6)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func cleanInlineMath(_ input: String) -> String {
+        guard input.contains("$") || input.contains("\\") else { return input }
+        var s = input
+        // Unwrap common LaTeX wrappers like \text{...}, \mathbf{...}, \mathrm{...}
+        s = s.replacingOccurrences(of: #"\\(?:text|mathbf|mathrm|mathcal|mathbb|operatorname)\{([^}]*)\}"#, with: "$1", options: .regularExpression)
+        let replacements: [(String, String)] = [
+            ("\\times", "×"), ("\\cdot", "·"), ("\\approx", "≈"), ("\\leq", "≤"), ("\\le", "≤"),
+            ("\\geq", "≥"), ("\\ge", "≥"), ("\\neq", "≠"), ("\\pm", "±"), ("\\infty", "∞"),
+            ("\\rightarrow", "→"), ("\\to", "→"), ("\\leftarrow", "←"), ("\\Rightarrow", "⇒"),
+            ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\delta", "δ"),
+            ("\\epsilon", "ε"), ("\\theta", "θ"), ("\\lambda", "λ"), ("\\mu", "μ"),
+            ("\\pi", "π"), ("\\sigma", "σ"), ("\\tau", "τ"), ("\\phi", "φ"), ("\\omega", "ω"),
+            ("\\Delta", "Δ"), ("\\Sigma", "Σ"), ("\\Omega", "Ω"), ("\\%", "%"),
+        ]
+        for (latex, sym) in replacements {
+            s = s.replacingOccurrences(of: latex, with: sym)
+        }
+        s = s.replacingOccurrences(of: "$$", with: "")
+        // Strip inline $...$ delimiters while keeping literal currency amounts ($0.50) intact
+        s = s.replacingOccurrences(of: #"\$([^$\n]+?)\$"#, with: "$1", options: .regularExpression)
+        return s
     }
 }

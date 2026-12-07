@@ -28,9 +28,11 @@ struct DeskHomeView: View {
                             ))
                     }
 
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 14) {
-                            editorialHeroCard
+                    ScrollViewReader { scrollProxy in
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 14) {
+                                Color.clear.frame(height: 0).id("DESK_TOP")
+                                editorialHeroCard
                             if !store.trending.isEmpty {
                                 trendingStrip
                             }
@@ -84,16 +86,28 @@ struct DeskHomeView: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 10)
+                        .readableContainer()
                     }
                     .scrollDismissesKeyboard(.interactively)
                     .refreshable {
                         DeskHaptics.light()
                         await store.refreshAll()
                     }
+                    .onChange(of: store.deskScrollTopTick) { _, _ in
+                        withAnimation(.easeOut(duration: 0.28)) {
+                            scrollProxy.scrollTo("DESK_TOP", anchor: .top)
+                        }
+                    }
+                    .onChange(of: store.activeTopic) { _, _ in
+                        visibleLimit = 30
+                        withAnimation(.easeOut(duration: 0.24)) {
+                            scrollProxy.scrollTo("DESK_TOP", anchor: .top)
+                        }
+                    }
+                    }
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .onChange(of: store.activeTopic) { _, _ in visibleLimit = 30 }
             .onChange(of: store.searchQuery) { _, newValue in
                 visibleLimit = 30
                 if !newValue.isEmpty && !showSearch {

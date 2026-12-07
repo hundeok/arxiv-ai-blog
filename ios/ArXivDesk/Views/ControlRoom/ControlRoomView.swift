@@ -4,7 +4,10 @@ import SwiftUI
 struct ControlRoomView: View {
     @EnvironmentObject private var store: DeskStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
+    @AppStorage("arxivdesk.ownerModeEnabled") private var ownerModeEnabled = false
+    @State private var versionTapCount = 0
     @State private var patInput = ""
     @State private var showPatSheet = false
     @State private var actionBanner: String?
@@ -22,10 +25,10 @@ struct ControlRoomView: View {
                 VStack(spacing: 0) {
                     HStack {
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("OWNER CONTROL ROOM")
+                            Text(ownerModeEnabled ? "OWNER CONTROL ROOM" : "ARCHIVE STATUS & INFO")
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
                                 .foregroundStyle(palette.indigo)
-                            Text("파이프라인 컨트롤룸")
+                            Text(ownerModeEnabled ? "파이프라인 컨트롤룸" : "아카이브 현황")
                                 .font(.system(size: 20, weight: .heavy))
                                 .tracking(-0.5)
                                 .foregroundStyle(palette.ink)
@@ -45,7 +48,7 @@ struct ControlRoomView: View {
                         Rectangle().fill(palette.subtleBorder).frame(height: 0.8)
                     }
 
-                    if store.requireBiometricsForControlRoom && !store.controlRoomUnlocked {
+                    if ownerModeEnabled && store.requireBiometricsForControlRoom && !store.controlRoomUnlocked {
                         Spacer()
                         lockedView
                         Spacer()
@@ -61,6 +64,11 @@ struct ControlRoomView: View {
             .sheet(item: $safariItem) { item in
                 SafariSheet(url: item.url).ignoresSafeArea()
             }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background && store.requireBiometricsForControlRoom {
+                    store.controlRoomUnlocked = false
+                }
+            }
         }
     }
 
@@ -72,7 +80,7 @@ struct ControlRoomView: View {
             Text("오너 컨트롤룸 잠금")
                 .font(.title3.weight(.bold))
                 .foregroundStyle(palette.ink)
-            Text("Face ID 또는 기기 암호로 인증하여 파이프라인 상태와 원격 제어에 접근하세요.")
+            Text("Face ID 또는 기기 암호로 인증하여 원격 제어에 접근하세요.")
                 .font(.subheadline)
                 .foregroundStyle(palette.muted)
                 .multilineTextAlignment(.center)
@@ -88,43 +96,61 @@ struct ControlRoomView: View {
                     .foregroundStyle(palette.onAccent)
                     .clipShape(Capsule())
             }
+            .buttonStyle(BouncyPressStyle(scale: 0.95))
         }
     }
 
     private var contentScroll: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let banner = actionBanner {
-                    HStack(spacing: 8) {
-                        Image(systemName: actionIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                        Text(banner)
-                            .font(.caption.weight(.semibold))
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(actionIsError ? palette.coral.opacity(0.2) : palette.healthy.opacity(0.2))
-                    .foregroundStyle(palette.ink)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
+        ScrollViewReader { scrollProxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Color.clear.frame(height: 0).id("CONTROL_TOP")
 
-                pipelineHealthCard
-                usageAndCostCard
-                queueHealthCard
-                analyticsStatusCard
-                remoteDispatchCard
-                securityAndLinksCard
-                Color.clear.frame(height: 86)
+                    if let banner = actionBanner {
+                        HStack(spacing: 8) {
+                            Image(systemName: actionIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                            Text(banner)
+                                .font(.caption.weight(.semibold))
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(actionIsError ? palette.coral.opacity(0.2) : palette.healthy.opacity(0.2))
+                        .foregroundStyle(palette.ink)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+
+                    pipelineHealthCard
+                    usageAndCostCard
+                    queueHealthCard
+                    analyticsStatusCard
+
+                    if ownerModeEnabled {
+                        remoteDispatchCard
+                        ownerSecurityCard
+                    }
+
+                    policyAndTrustCard
+                    versionFooter
+
+                    Color.clear.frame(height: 86)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .readableContainer()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-        }
-        .refreshable {
-            DeskHaptics.light()
-            await store.refreshAll()
+            .refreshable {
+                DeskHaptics.light()
+                await store.refreshAll()
+            }
+            .onChange(of: store.controlScrollTopTick) { _, _ in
+                withAnimation(.easeOut(duration: 0.28)) {
+                    scrollProxy.scrollTo("CONTROL_TOP", anchor: .top)
+                }
+            }
         }
     }
 
-    // MARK: - Cards
+    // MARK: - Public Archive Transparency Cards
 
     private var pipelineHealthCard: some View {
         let run = store.status?.effectiveRun
@@ -167,7 +193,7 @@ struct ControlRoomView: View {
                     .foregroundStyle(palette.ink)
             }
 
-            if let fatal = run?.fatalError ?? run?.failures?.first?.error {
+            if ownerModeEnabled, let fatal = run?.fatalError ?? run?.failures?.first?.error {
                 Text(fatal)
                     .font(.system(.caption2, design: .monospaced))
                     .foregroundStyle(palette.coral)
@@ -193,7 +219,7 @@ struct ControlRoomView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("GEMINI API USAGE")
+                Text("AI TRANSPARENCY · USAGE")
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
                     .foregroundStyle(palette.muted)
                 Spacer()
@@ -225,15 +251,15 @@ struct ControlRoomView: View {
     private var queueHealthCard: some View {
         let q = store.insights?.queueHealth
         return VStack(alignment: .leading, spacing: 10) {
-            Text("QUEUE & ARCHIVE LEDGER")
+            Text("ARCHIVE LEDGER")
                 .font(.system(.caption2, design: .monospaced).weight(.bold))
                 .foregroundStyle(palette.muted)
 
             HStack(spacing: 10) {
-                miniStat("Published", "\(q?.published ?? store.status?.publishedCount ?? store.papers.count)")
-                miniStat("Pending", "\(q?.pending ?? 0)")
-                miniStat("Retry", "\(q?.retry ?? store.status?.retryCount ?? 0)")
-                miniStat("Review", "\(q?.review ?? store.status?.reviewCount ?? 0)")
+                miniStat("공개 해설", "\(q?.published ?? store.status?.publishedCount ?? store.papers.count)")
+                miniStat("대기 큐", "\(q?.pending ?? 0)")
+                miniStat("재시도", "\(q?.retry ?? store.status?.retryCount ?? 0)")
+                miniStat("검토", "\(q?.review ?? store.status?.reviewCount ?? 0)")
             }
         }
         .padding(16)
@@ -245,11 +271,11 @@ struct ControlRoomView: View {
         if let perf = store.insights?.performance {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("GA4 & SEARCH CONSOLE (28D)")
+                    Text("READER & SEARCH PULSE (28D)")
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
                         .foregroundStyle(palette.muted)
                     Spacer()
-                    Text("GA4: \(perf.ga4Status.uppercased()) · GSC: \(perf.gscStatus.uppercased())")
+                    Text("GA4 · GSC")
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
                         .foregroundStyle(palette.healthy)
                 }
@@ -266,12 +292,38 @@ struct ControlRoomView: View {
         }
     }
 
+    // MARK: - App Store Trust & Policy Links (Required for AI Content Apps)
+
+    private var policyAndTrustCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("ABOUT & POLICIES")
+                .font(.system(.caption2, design: .monospaced).weight(.bold))
+                .foregroundStyle(palette.muted)
+
+            Text("ArXiv Research Desk의 해설은 공개 arXiv 논문을 바탕으로 AI가 구조화한 한국어 요약입니다. 원 논문을 대체하지 않으며 모든 글에 원문 PDF 출처를 명시합니다.")
+                .font(.caption)
+                .foregroundStyle(palette.muted)
+                .lineSpacing(3)
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                quickLink("운영 원칙", "https://arxiv-ai-blog.vercel.app/about/")
+                quickLink("AI·저작권 고지", "https://arxiv-ai-blog.vercel.app/ai-policy/")
+                quickLink("개인정보처리방침", "https://arxiv-ai-blog.vercel.app/privacy/")
+                quickLink("문의·정정 요청", "https://arxiv-ai-blog.vercel.app/contact/")
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    // MARK: - Hidden Owner Mode Cards (Unlocked by 5 taps on Version Footer)
+
     private var remoteDispatchCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("REMOTE PIPELINE CONTROL")
+                Text("OWNER REMOTE CONTROL")
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(palette.muted)
+                    .foregroundStyle(palette.coral)
                 Spacer()
                 Button(store.hasGitHubToken ? "PAT 변경" : "GitHub PAT 연동") {
                     patInput = ""
@@ -293,7 +345,7 @@ struct ControlRoomView: View {
                     }
                 }
             } else {
-                Text("GitHub Personal Access Token(Actions write 권한)을 Keychain에 한 번 등록하면, 아이폰에서 원탭으로 논문 발행·주간 브리핑·통계 수집을 실행할 수 있습니다.")
+                Text("GitHub Personal Access Token(Actions write 권한)을 Keychain에 등록하면 아이폰에서 원탭으로 파이프라인을 원격 실행할 수 있습니다.")
                     .font(.caption)
                     .foregroundStyle(palette.muted)
                     .lineSpacing(3)
@@ -303,10 +355,10 @@ struct ControlRoomView: View {
         .editorialCard(palette)
     }
 
-    private var securityAndLinksCard: some View {
+    private var ownerSecurityCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Toggle(isOn: $store.requireBiometricsForControlRoom) {
-                Label("컨트롤룸 Face ID 잠금", systemImage: "faceid")
+                Label("오너 모드 Face ID 잠금", systemImage: "faceid")
                     .font(.subheadline.weight(.semibold))
             }
             .onChange(of: store.requireBiometricsForControlRoom) { _, enabled in
@@ -320,10 +372,53 @@ struct ControlRoomView: View {
                 quickLink("AI Studio", "https://ai.studio/projects")
                 quickLink("Actions", "https://github.com/hundeok/arxiv-ai-blog/actions")
             }
+
+            Button {
+                DeskHaptics.light()
+                withAnimation(DeskMotion.snappy) {
+                    ownerModeEnabled = false
+                }
+            } label: {
+                Text("오너 모드 숨기기")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(palette.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
         }
         .padding(16)
         .editorialCard(palette)
     }
+
+    private var versionFooter: some View {
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "4"
+
+        return Button {
+            versionTapCount += 1
+            if versionTapCount >= 5 {
+                versionTapCount = 0
+                DeskHaptics.success()
+                withAnimation(DeskMotion.snappy) {
+                    ownerModeEnabled.toggle()
+                    if ownerModeEnabled {
+                        store.controlRoomUnlocked = true
+                    }
+                }
+            } else {
+                DeskHaptics.soft()
+            }
+        } label: {
+            Text("ArXiv Research Desk · v\(ver) (\(build))")
+                .font(.system(.caption2, design: .monospaced))
+                .foregroundStyle(palette.muted.opacity(0.75))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Helpers
 
     private func quickLink(_ title: String, _ urlString: String) -> some View {
         Button {
@@ -334,15 +429,18 @@ struct ControlRoomView: View {
             HStack(spacing: 4) {
                 Text(title)
                     .font(.caption.weight(.bold))
+                    .lineLimit(1)
                 Image(systemName: "arrow.up.right")
-                    .font(.caption2)
+                    .font(.system(size: 10, weight: .bold))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 8)
             .background(palette.elevated)
             .foregroundStyle(palette.ink)
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
+        .buttonStyle(BouncyPressStyle(scale: 0.96))
     }
 
     private func miniStat(_ label: String, _ value: String) -> some View {
@@ -359,7 +457,7 @@ struct ControlRoomView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
         .background(palette.elevated)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func dispatchButton(_ title: String, icon: String, action: @escaping () async -> Void) -> some View {
@@ -384,6 +482,7 @@ struct ControlRoomView: View {
             .foregroundStyle(palette.onAccent)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
+        .buttonStyle(BouncyPressStyle(scale: 0.97))
         .disabled(isDispatching)
     }
 
@@ -392,7 +491,7 @@ struct ControlRoomView: View {
         defer { isDispatching = false }
         do {
             try await store.triggerRemoteWorkflow(file: file, inputs: inputs)
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            DeskHaptics.success()
             actionIsError = false
             actionBanner = "\(label) 워크플로우 실행 요청 완료! (약 1분 후 반영)"
         } catch {

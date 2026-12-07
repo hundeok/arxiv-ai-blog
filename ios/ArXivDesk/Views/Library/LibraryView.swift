@@ -41,9 +41,11 @@ struct LibraryView: View {
                         Rectangle().fill(palette.subtleBorder).frame(height: 0.8)
                     }
 
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
-                            // Bouncy sliding segmented control
+                    ScrollViewReader { scrollProxy in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 16) {
+                                Color.clear.frame(height: 0).id("LIBRARY_TOP")
+                                // Bouncy sliding segmented control
                             HStack(spacing: 4) {
                                 segmentPill("북마크 \(store.bookmarkedPapers.count)", tag: 0)
                                 segmentPill("최근 읽음 \(store.recentReadPapers.count)", tag: 1)
@@ -145,6 +147,13 @@ struct LibraryView: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 12)
+                        .readableContainer()
+                    }
+                    .onChange(of: store.libraryScrollTopTick) { _, _ in
+                        withAnimation(.easeOut(duration: 0.28)) {
+                            scrollProxy.scrollTo("LIBRARY_TOP", anchor: .top)
+                        }
+                    }
                     }
                 }
             }

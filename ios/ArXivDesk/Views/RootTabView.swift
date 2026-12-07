@@ -34,7 +34,10 @@ struct RootTabView: View {
             FloatingDockBar(
                 selectedTab: $store.selectedTab,
                 palette: palette,
-                bookmarkCount: store.bookmarkedIds.count
+                bookmarkCount: store.bookmarkedIds.count,
+                onReselect: { tab in
+                    store.triggerScrollToTop(for: tab)
+                }
             )
             .padding(.bottom, 8)
             .offset(y: store.isDockHidden ? 120 : 0)

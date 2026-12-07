@@ -112,6 +112,7 @@ struct FloatingDockBar: View {
     @Binding var selectedTab: MainTab
     let palette: DeskPalette
     var bookmarkCount: Int
+    var onReselect: ((MainTab) -> Void)? = nil
     @Namespace private var dockNamespace
     @State private var bounceTab: MainTab?
     @State private var bounceTick = 0
@@ -128,7 +129,7 @@ struct FloatingDockBar: View {
         DockItem(tab: .desk, title: "데스크", icon: "doc.text.magnifyingglass", activeIcon: "doc.text.magnifyingglass"),
         DockItem(tab: .insights, title: "인사이트", icon: "sparkles", activeIcon: "sparkles"),
         DockItem(tab: .library, title: "보관함", icon: "bookmark", activeIcon: "bookmark.fill"),
-        DockItem(tab: .controlRoom, title: "컨트롤", icon: "slider.horizontal.3", activeIcon: "slider.horizontal.3"),
+        DockItem(tab: .controlRoom, title: "아카이브", icon: "gauge.with.dots.needle.33percent", activeIcon: "gauge.with.dots.needle.33percent"),
     ]
 
     var body: some View {
@@ -141,6 +142,7 @@ struct FloatingDockBar: View {
                         selectedTab = item.tab
                     } else {
                         DeskHaptics.light()
+                        onReselect?(item.tab)
                     }
                     bounceTab = item.tab
                     bounceTick += 1
@@ -235,5 +237,28 @@ struct HeaderIconButton: View {
                 .shadow(color: palette.shadow, radius: 6, y: 2)
         }
         .buttonStyle(BouncyPressStyle(scale: 0.90, haptic: false))
+    }
+}
+
+// MARK: - Restore Native iOS Swipe-Back Gesture When Custom Top Bar Hides NavigationBar
+
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
+    }
+}
+
+// MARK: - Centered Readable Column for iPad & Wide Screens
+
+extension View {
+    func readableContainer() -> some View {
+        self
+            .frame(maxWidth: 740)
+            .frame(maxWidth: .infinity)
     }
 }

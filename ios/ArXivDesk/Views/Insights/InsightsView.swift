@@ -40,32 +40,41 @@ struct InsightsView: View {
                         Rectangle().fill(palette.subtleBorder).frame(height: 0.8)
                     }
 
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
-                            weeklyBriefingSection
+                    ScrollViewReader { scrollProxy in
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 16) {
+                                Color.clear.frame(height: 0).id("INSIGHTS_TOP")
+                                weeklyBriefingSection
 
-                            if let insights = store.insights {
-                                if let perf = insights.performance {
-                                    performanceCard(perf)
+                                if let insights = store.insights {
+                                    if let perf = insights.performance {
+                                        performanceCard(perf)
+                                    }
+                                    monthlyVelocityCard(insights.monthlyVelocity)
+                                    topicMomentumCard(insights.topicDistribution)
+                                    hotKeywordsCard(insights.hotKeywords)
+                                    editorialPicksCard(insights.editorialPicks)
+                                } else {
+                                    ProgressView("인사이트 불러오는 중…")
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 48)
                                 }
-                                monthlyVelocityCard(insights.monthlyVelocity)
-                                topicMomentumCard(insights.topicDistribution)
-                                hotKeywordsCard(insights.hotKeywords)
-                                editorialPicksCard(insights.editorialPicks)
-                            } else {
-                                ProgressView("인사이트 불러오는 중…")
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 48)
-                            }
 
-                            Color.clear.frame(height: 86)
+                                Color.clear.frame(height: 86)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.top, 12)
+                            .readableContainer()
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 12)
-                    }
-                    .refreshable {
-                        DeskHaptics.light()
-                        await store.refreshAll()
+                        .refreshable {
+                            DeskHaptics.light()
+                            await store.refreshAll()
+                        }
+                        .onChange(of: store.insightsScrollTopTick) { _, _ in
+                            withAnimation(.easeOut(duration: 0.28)) {
+                                scrollProxy.scrollTo("INSIGHTS_TOP", anchor: .top)
+                            }
+                        }
                     }
                 }
             }
@@ -347,13 +356,11 @@ struct InsightsView: View {
                                     .foregroundStyle(item.trendDeltaPct > 0 ? palette.healthy : palette.coral)
                             }
                         }
-                        GeometryReader { geo in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(palette.elevated)
-                                Capsule()
-                                    .fill(palette.yellow)
-                                    .frame(width: max(8, geo.size.width * min(1, item.sharePct / 100.0)))
-                            }
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(palette.elevated)
+                            Capsule()
+                                .fill(palette.yellow)
+                                .scaleEffect(x: max(0.04, min(1.0, item.sharePct / 100.0)), y: 1.0, anchor: .leading)
                         }
                         .frame(height: 8)
                     }

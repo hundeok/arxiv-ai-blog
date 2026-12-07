@@ -36,6 +36,10 @@ final class DeskStore: ObservableObject {
         didSet { recomputeFiltered() }
     }
     @Published var readerDepth: Int = 0
+    @Published var deskScrollTopTick: Int = 0
+    @Published var insightsScrollTopTick: Int = 0
+    @Published var libraryScrollTopTick: Int = 0
+    @Published var controlScrollTopTick: Int = 0
     var isDockHidden: Bool { readerDepth > 0 }
 
     // User preferences & offline state
@@ -239,6 +243,15 @@ final class DeskStore: ObservableObject {
 
     func toggleTheme(currentScheme: ColorScheme) {
         themePreference = (currentScheme == .dark) ? .light : .dark
+    }
+
+    func triggerScrollToTop(for tab: MainTab) {
+        switch tab {
+        case .desk: deskScrollTopTick += 1
+        case .insights: insightsScrollTopTick += 1
+        case .library: libraryScrollTopTick += 1
+        case .controlRoom: controlScrollTopTick += 1
+        }
     }
 
     func offlineCacheSizeText() -> String {
