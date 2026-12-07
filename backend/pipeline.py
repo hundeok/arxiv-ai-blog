@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import html
+import math
 import os
 import re
 import signal
@@ -34,6 +35,7 @@ STATE_PATH = STATE_DIR / "pipeline-state.json"
 STATUS_PATH = CONTENT_DIR / "pipeline-status.json"
 METADATA_PATH = CONTENT_DIR / "metadata.json"
 QUALITY_REPORT_PATH = STATE_DIR / "quality-report.json"
+REPORTING_METRICS_PATH = STATE_DIR / "reporting-metrics.json"
 EDITORIAL_CANDIDATES_PATH = CONTENT_DIR / "editorial-candidates.json"
 INSIGHTS_PATH = CONTENT_DIR / "insights.json"
 WEEKLY_BRIEFINGS_PATH = CONTENT_DIR / "weekly-briefings.json"
@@ -812,28 +814,57 @@ def assess_content_quality(record: dict[str, Any], source: str) -> dict[str, Any
     }
 
 
-def select_editorial_candidates(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _bounded_performance_bonus(paper_id: str, reporting: dict[str, Any] | None) -> tuple[int, dict[str, int]]:
+    """Return a bounded (0..12) engagement/search boost so viral hits never crowd out new topics."""
+    if not reporting:
+        return 0, {"views": 0, "clicks": 0, "impressions": 0}
+    ga4_p = (reporting.get("ga4") or {}).get("papers", {}).get(paper_id, {})
+    gsc_p = (reporting.get("gsc") or {}).get("papers", {}).get(paper_id, {})
+    views = int(ga4_p.get("views", 0) or 0)
+    clicks = int(gsc_p.get("clicks", 0) or 0)
+    impressions = int(gsc_p.get("impressions", 0) or 0)
+    raw = views + clicks * 3 + impressions * 0.05
+    bonus = min(12, round(math.log1p(max(0.0, raw)) * 2.5)) if raw > 0 else 0
+    return bonus, {"views": views, "clicks": clicks, "impressions": impressions}
+
+
+def select_editorial_candidates(
+    items: list[dict[str, Any]],
+    reporting: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
     """Return a diverse, deterministic manual-review shortlist.
 
     The shortlist never controls publication. It gives an editor a compact set
     of strong and recent papers to turn into genuinely original deep dives.
     """
-    selected: list[dict[str, Any]] = []
-    per_topic: dict[str, int] = {}
+    scored: list[tuple[int, int, dict[str, Any], int, dict[str, int]]] = []
     for rank, item in enumerate(items):
         quality = item.get("quality", {})
-        topic = str(item.get("topic", "AI 연구"))
-        if quality.get("status") != "ready" or per_topic.get(topic, 0) >= 3:
+        if quality.get("status") != "ready":
             continue
-        # Metadata is newest-first. A bounded rank bonus makes freshness useful
-        # without letting it completely erase long-form quality.
-        priority = min(100, int(quality.get("score", 0)) + max(0, 18 - rank // 12))
+        perf_bonus, perf_stats = _bounded_performance_bonus(item["id"], reporting)
+        base_priority = int(quality.get("score", 0)) + max(0, 18 - rank // 12)
+        priority = min(100, base_priority + perf_bonus)
+        scored.append((priority, -rank, item, perf_bonus, perf_stats))
+
+    scored.sort(key=lambda row: (row[0], row[1]), reverse=True)
+
+    selected: list[dict[str, Any]] = []
+    per_topic: dict[str, int] = {}
+    for priority, neg_rank, item, perf_bonus, perf_stats in scored:
+        rank = -neg_rank
+        quality = item.get("quality", {})
+        topic = str(item.get("topic", "AI 연구"))
+        if per_topic.get(topic, 0) >= 3:
+            continue
         reasons = [
             f"{topic} 대표",
             f"품질 {quality['score']}점",
             f"읽기 약 {item.get('reading_minutes', 3)}분",
         ]
-        if rank < 30:
+        if perf_bonus >= 3:
+            reasons.append("독자 관심")
+        elif rank < 30:
             reasons.append("최신 발행")
         selected.append({
             "id": item["id"],
@@ -843,6 +874,7 @@ def select_editorial_candidates(items: list[dict[str, Any]]) -> list[dict[str, A
             "published": item["published"],
             "reading_minutes": item.get("reading_minutes", 3),
             "quality_score": quality["score"],
+            "performance_bonus": perf_bonus,
             "priority_score": priority,
             "reasons": reasons,
         })
@@ -871,6 +903,7 @@ def build_insights(
     state: dict[str, Any],
     quality_summary: dict[str, Any],
     editorial_candidates: list[dict[str, Any]],
+    reporting: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compute deterministic archive insights with zero API calls."""
     now = datetime.now(timezone.utc)
@@ -937,6 +970,48 @@ def build_insights(
 
     papers_map = state.get("papers", {})
     last_run = state.get("last_publication_run") or state.get("last_run") or {}
+
+    performance = None
+    if reporting and (reporting.get("ga4", {}).get("status") == "ok" or reporting.get("gsc", {}).get("status") == "ok"):
+        ga4 = reporting.get("ga4", {})
+        gsc = reporting.get("gsc", {})
+        by_id = {item["id"]: item for item in items}
+        popular = []
+        seen_ids = set(ga4.get("papers", {}).keys()) | set(gsc.get("papers", {}).keys())
+        for pid in seen_ids:
+            item = by_id.get(pid)
+            if not item:
+                continue
+            views = int(ga4.get("papers", {}).get(pid, {}).get("views", 0) or 0)
+            clicks = int(gsc.get("papers", {}).get(pid, {}).get("clicks", 0) or 0)
+            impressions = int(gsc.get("papers", {}).get(pid, {}).get("impressions", 0) or 0)
+            if views + clicks + impressions <= 0:
+                continue
+            popular.append({
+                "id": pid,
+                "title": item["korean_title"],
+                "topic": item["topic"],
+                "views": views,
+                "clicks": clicks,
+                "impressions": impressions,
+            })
+        popular.sort(key=lambda row: (row["views"] + row["clicks"] * 3, row["impressions"]), reverse=True)
+        performance = {
+            "window_days": int(reporting.get("window_days", 28)),
+            "collected_at": reporting.get("updated_at"),
+            "ga4_status": ga4.get("status", "unconfigured"),
+            "gsc_status": gsc.get("status", "unconfigured"),
+            "site_28d": {
+                "page_views": int(ga4.get("total_page_views", 0) or 0),
+                "engagement_rate_pct": float(ga4.get("engagement_rate_pct", 0.0) or 0.0),
+                "search_clicks": int(gsc.get("site_clicks", 0) or 0),
+                "search_impressions": int(gsc.get("site_impressions", 0) or 0),
+                "avg_ctr_pct": float(gsc.get("avg_ctr_pct", 0.0) or 0.0),
+                "avg_position": float(gsc.get("avg_position", 0.0) or 0.0),
+            },
+            "popular_papers": popular[:5],
+        }
+
     return {
         "algorithm_version": "insights-v1",
         "generated_at": now_iso(),
@@ -956,6 +1031,7 @@ def build_insights(
         "monthly_velocity": monthly_velocity,
         "hot_keywords": hot_keywords,
         "editorial_picks": editorial_candidates[:8],
+        "performance": performance,
         "queue_health": {
             "published": sum(r.get("status") == "published" for r in papers_map.values()),
             "pending": sum(r.get("status") == "pending" for r in papers_map.values()),
@@ -1025,14 +1101,15 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         "summary": quality_summary,
         "items": quality_items,
     })
-    editorial_candidates = select_editorial_candidates(items)
+    reporting = load_json(REPORTING_METRICS_PATH, None)
+    editorial_candidates = select_editorial_candidates(items, reporting)
     atomic_json_write(EDITORIAL_CANDIDATES_PATH, {
         "algorithm_version": "editorial-candidates-v1",
         "generated_at": now_iso(),
-        "method": "No model calls. Quality, recency, and topic-balance shortlist for manual deep dives.",
+        "method": "No model calls. Quality, recency, topic-balance, and bounded GA4/GSC engagement shortlist.",
         "candidates": editorial_candidates,
     })
-    atomic_json_write(INSIGHTS_PATH, build_insights(items, state, quality_summary, editorial_candidates))
+    atomic_json_write(INSIGHTS_PATH, build_insights(items, state, quality_summary, editorial_candidates, reporting))
     if not WEEKLY_BRIEFINGS_PATH.exists():
         atomic_json_write(WEEKLY_BRIEFINGS_PATH, {
             "algorithm_version": "weekly-briefing-v1",

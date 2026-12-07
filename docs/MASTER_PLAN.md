@@ -81,15 +81,15 @@ GA4 · Search Console · Vercel Analytics (향후 성과 입력)
 
 **완료 조건:** 반복 템플릿이 아닌 편집된 핵심 글과 주제별 진입점이 있고, 성과 변화가 기록된다.
 
-### Step 4 — 성과 피드백 자동화 (Google API 권한 필요)
+### Step 4 — 성과 피드백 자동화 (완료 · 2026-12-07)
 
 목표: 인기·검색·체류 신호를 다음 선정 우선순위에 안전하게 반영한다.
 
-- GA4 Data API와 Search Console Search Analytics API를 GitHub Actions에서 일 1회 읽기
-- 원천 응답은 비공개 운영 산출물로 최소 보관, 공개 JSON에는 집계값만 노출
-- 성과 점수는 발행 차단이 아닌 후보 우선순위 가중치로만 사용
+- `backend/fetch_reporting.py` 및 `.github/workflows/reporting-metrics.yml`이 매일 01:00 UTC(10:00 KST)에 GA4 Data API(`GA4_PROPERTY_ID`)와 Search Console API를 읽기 전용 조회
+- 원천 집계는 비공개 `backend/state/reporting-metrics.json`에만 보관하고, 공개 `insights.json`에는 개인정보·검색 원문 없는 문서/사이트 집계값만 노출
+- 성과 점수는 상한(`+12점`)을 두어 후보 우선순위 가중치로만 사용하며, API 실패 시에도 발행을 막지 않음
 
-**완료 조건:** 자격 증명은 GitHub Secret에만 존재하고, 데이터 결측 시 내부 점수만으로 정상 동작하며, 알고리즘 버전·수집 시각이 남는다.
+**완료 조건:** 자격 증명은 GitHub Secret(`GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON`, `GA4_PROPERTY_ID`)에만 존재하고, 데이터 결측 시 내부 점수만으로 정상 동작하며, 알고리즘 버전·수집 시각이 남는다.
 
 ### Step 5 — 수익화·운영 안전망
 

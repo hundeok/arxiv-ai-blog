@@ -9,6 +9,8 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
   const topics = (insights?.topic_distribution || []).slice(0, 8);
   const keywords = insights?.hot_keywords || [];
   const picks = (insights?.editorial_picks || []).slice(0, 6);
+  const performance = insights?.performance;
+  const popularPapers = performance?.popular_papers || [];
   const monthly = insights?.monthly_velocity || [];
   const maxMonthCount = Math.max(1, ...monthly.map((m) => m.count));
 
@@ -195,6 +197,35 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
                     );
                   })}
                 </div>
+              </div>
+            )}
+
+            {performance && (popularPapers.length > 0 || performance.site_28d?.page_views > 0 || performance.site_28d?.search_impressions > 0) && (
+              <div className="editorial-picks" style={{ marginTop: '18px' }}>
+                <p className="eyebrow">READER &amp; SEARCH SIGNALS ({performance.window_days}D)</p>
+                <div className="insight-kpis" style={{ marginTop: '10px', marginBottom: '12px' }}>
+                  <div><strong>{(performance.site_28d?.page_views || 0).toLocaleString()}</strong><span>28일 페이지뷰</span></div>
+                  <div><strong>{performance.site_28d?.engagement_rate_pct || 0}%</strong><span>참여율</span></div>
+                  <div><strong>{(performance.site_28d?.search_clicks || 0).toLocaleString()}</strong><span>검색 클릭</span></div>
+                  <div><strong>{(performance.site_28d?.search_impressions || 0).toLocaleString()}</strong><span>검색 노출</span></div>
+                </div>
+                {popularPapers.length > 0 && (
+                  <div className="editorial-pick-list">
+                    {popularPapers.map((pop) => {
+                      const target = paperById.get(pop.id);
+                      if (!target) return null;
+                      return (
+                        <button key={pop.id} onClick={() => onSelectPaper?.(target)}>
+                          <div>
+                            <span>{pop.topic} · 조회 {pop.views.toLocaleString()} · 검색 클릭 {pop.clicks.toLocaleString()}</span>
+                            <strong>{pop.title}</strong>
+                          </div>
+                          <ArrowUpRight size={16} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>

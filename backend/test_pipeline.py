@@ -131,6 +131,60 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(len(insights["topic_distribution"]), 2)
         self.assertTrue(any(k["keyword"] == "agentic" for k in insights["hot_keywords"]))
 
+    def test_reporting_performance_signal_is_bounded_and_safe(self):
+        import fetch_reporting
+
+        self.assertEqual(fetch_reporting.extract_paper_id_from_path("/papers/2611_41659v1"), "2611_41659v1")
+        self.assertEqual(
+            fetch_reporting.extract_paper_id_from_path("https://arxiv-ai-blog.vercel.app/papers/2611_01934v1/"),
+            "2611_01934v1",
+        )
+        self.assertIsNone(fetch_reporting.extract_paper_id_from_path("/about/"))
+
+        reporting = {
+            "window_days": 28,
+            "updated_at": "2026-12-07T08:30:00+00:00",
+            "ga4": {
+                "status": "ok",
+                "total_page_views": 5000,
+                "engagement_rate_pct": 62.5,
+                "papers": {"2612_00001v1": {"views": 100000, "engagement_rate": 0.7}},
+            },
+            "gsc": {
+                "status": "ok",
+                "site_clicks": 420,
+                "site_impressions": 12000,
+                "avg_ctr_pct": 3.5,
+                "avg_position": 14.2,
+                "papers": {"2612_00001v1": {"clicks": 200, "impressions": 3000, "avg_position": 8.4}},
+            },
+        }
+        bonus, _ = pipeline._bounded_performance_bonus("2612_00001v1", reporting)
+        self.assertLessEqual(bonus, 12)
+        self.assertGreater(bonus, 0)
+
+        items = [
+            {
+                "id": "2612_00001v1",
+                "topic": "AI 에이전트",
+                "korean_title": "인기 에이전트 연구",
+                "korean_subtitle": "독자 관심이 높은 연구입니다.",
+                "original_title": "Popular Agent Study",
+                "published": "2026-12-06",
+                "reading_minutes": 4,
+                "quality": {"status": "ready", "score": 85},
+            }
+        ]
+        insights = pipeline.build_insights(
+            items,
+            {"papers": {"2612_00001v1": {"status": "published"}}, "usage_total": {"estimated_usd": 6.0}},
+            {"ready": 1, "average_score": 85.0},
+            pipeline.select_editorial_candidates(items, reporting),
+            reporting,
+        )
+        self.assertEqual(insights["performance"]["site_28d"]["page_views"], 5000)
+        self.assertEqual(insights["performance"]["popular_papers"][0]["id"], "2612_00001v1")
+
 
 if __name__ == "__main__":
     unittest.main()

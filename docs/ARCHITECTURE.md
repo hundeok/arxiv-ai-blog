@@ -71,8 +71,9 @@ future score   = internal score + bounded search/engagement signal
 
 | Secret | 위치 | 용도 |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | GitHub Actions Secret | 발행 생성 전용 |
-| `GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON` | GitHub Actions Secret | GA4/GSC 읽기 전용 (Step 4) |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | GitHub Actions Secret | 장애/발행 알림 |
+| `GEMINI_API_KEY` | GitHub Actions Secret | 발행 생성·주간 브리핑 전용 |
+| `GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON` | GitHub Actions Secret | GA4/GSC 읽기 전용 (`.github/workflows/reporting-metrics.yml`) |
+| `GA4_PROPERTY_ID` | GitHub Actions Secret | GA4 Data API 대상 숫자 속성 ID |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | GitHub Actions Secret | 발행·장애 알림 |
 
 서비스 계정 키, GA4 API secret, OAuth refresh token은 어떤 경우에도 Git에 커밋하지 않는다.

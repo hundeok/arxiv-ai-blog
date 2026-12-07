@@ -1,0 +1,47 @@
+name: Daily Analytics & Search Reporting
+
+on:
+  schedule:
+    # Once daily at 01:00 UTC (10:00 KST): read-only GA4 + Search Console aggregates.
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: arxiv-paper-update
+  cancel-in-progress: false
+
+jobs:
+  collect-reporting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Collect GA4 & Search Console metrics and rebuild insights
+        env:
+          GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GSC_SITE_URL: 'https://arxiv-ai-blog.vercel.app/'
+        run: |
+          cd backend
+          python fetch_reporting.py
+
+      - name: Commit and Push updated reporting and insights
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto-update: Daily GA4 & Search Console insights"
+          file_pattern: "backend/state/reporting-metrics.json frontend/public/content/insights.json frontend/public/content/editorial-candidates.json"
