@@ -24,6 +24,7 @@ final class DeskStore: ObservableObject {
     @Published var selectedTab: MainTab = .desk
     @Published var activeTopic: String = "전체"
     @Published var searchQuery: String = ""
+    @Published var isDockHidden: Bool = false
 
     // User preferences & offline state
     @Published var themePreference: AppThemePreference {
@@ -63,8 +64,8 @@ final class DeskStore: ObservableObject {
         self.articlesDir = cacheDir.appendingPathComponent("articles", isDirectory: true)
         try? FileManager.default.createDirectory(at: articlesDir, withIntermediateDirectories: true)
 
-        let savedTheme = UserDefaults.standard.string(forKey: Keys.theme) ?? AppThemePreference.system.rawValue
-        self.themePreference = AppThemePreference(rawValue: savedTheme) ?? .system
+        let savedTheme = UserDefaults.standard.string(forKey: Keys.theme) ?? AppThemePreference.light.rawValue
+        self.themePreference = AppThemePreference(rawValue: savedTheme) ?? .light
 
         let savedSize = UserDefaults.standard.double(forKey: Keys.fontSize)
         self.readerFontSize = savedSize > 0 ? savedSize : 16.0
@@ -214,13 +215,23 @@ final class DeskStore: ObservableObject {
     func jumpToTopic(_ topic: String) {
         activeTopic = topic
         searchQuery = ""
-        selectedTab = .desk
+        withAnimation(DeskMotion.bouncy) {
+            selectedTab = .desk
+        }
     }
 
     func jumpToKeyword(_ keyword: String) {
         activeTopic = "전체"
         searchQuery = keyword
-        selectedTab = .desk
+        withAnimation(DeskMotion.bouncy) {
+            selectedTab = .desk
+        }
+    }
+
+    func toggleTheme(currentScheme: ColorScheme) {
+        withAnimation(DeskMotion.snappy) {
+            themePreference = (currentScheme == .dark) ? .light : .dark
+        }
     }
 
     func offlineCacheSizeText() -> String {

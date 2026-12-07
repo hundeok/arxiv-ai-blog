@@ -14,32 +14,62 @@ struct InsightsView: View {
             ZStack {
                 palette.paper.ignoresSafeArea()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        weeklyBriefingSection
-
-                        if let insights = store.insights {
-                            if let perf = insights.performance {
-                                performanceCard(perf)
-                            }
-                            monthlyVelocityCard(insights.monthlyVelocity)
-                            topicMomentumCard(insights.topicDistribution)
-                            hotKeywordsCard(insights.hotKeywords)
-                            editorialPicksCard(insights.editorialPicks)
-                        } else {
-                            ProgressView("인사이트 불러오는 중…")
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 48)
+                VStack(spacing: 0) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("RESEARCH RADAR")
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .foregroundStyle(palette.indigo)
+                            Text("인사이트 & 주간 브리핑")
+                                .font(.system(size: 20, weight: .heavy))
+                                .tracking(-0.5)
+                                .foregroundStyle(palette.ink)
+                        }
+                        Spacer()
+                        HeaderIconButton(
+                            icon: colorScheme == .dark ? "sun.max.fill" : "moon.stars.fill",
+                            palette: palette
+                        ) {
+                            store.toggleTheme(currentScheme: colorScheme)
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                }
-                .refreshable {
-                    await store.refreshAll()
+                    .padding(.vertical, 10)
+                    .background(palette.paper.opacity(0.96))
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(palette.subtleBorder).frame(height: 0.8)
+                    }
+
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            weeklyBriefingSection
+
+                            if let insights = store.insights {
+                                if let perf = insights.performance {
+                                    performanceCard(perf)
+                                }
+                                monthlyVelocityCard(insights.monthlyVelocity)
+                                topicMomentumCard(insights.topicDistribution)
+                                hotKeywordsCard(insights.hotKeywords)
+                                editorialPicksCard(insights.editorialPicks)
+                            } else {
+                                ProgressView("인사이트 불러오는 중…")
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 48)
+                            }
+
+                            Color.clear.frame(height: 86)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 12)
+                    }
+                    .refreshable {
+                        DeskHaptics.light()
+                        await store.refreshAll()
+                    }
                 }
             }
-            .navigationTitle("인사이트 & 브리핑")
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: PaperMetadata.self) { paper in
                 PaperDetailView(paper: paper)
             }

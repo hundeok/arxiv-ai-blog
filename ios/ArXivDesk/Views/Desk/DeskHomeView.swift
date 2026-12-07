@@ -5,7 +5,10 @@ struct DeskHomeView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var visibleLimit = 30
+    @State private var showSearch = false
     @State private var safariItem: IdentifiableURL?
+    @FocusState private var searchFocused: Bool
+    @Namespace private var topicNamespace
 
     private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
 
@@ -14,84 +17,111 @@ struct DeskHomeView: View {
             ZStack {
                 palette.paper.ignoresSafeArea()
 
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 14) {
-                        headerBanner
-                        if !store.trending.isEmpty {
-                            trendingStrip
-                        }
-                        topicFilterBar
+                VStack(spacing: 0) {
+                    brandTopBar
 
-                        if let err = store.errorMessage, store.papers.isEmpty {
-                            errorBanner(err)
-                        } else if store.filteredPapers.isEmpty {
-                            emptyState
-                        } else {
-                            resultsHeader
-                            let slice = Array(store.filteredPapers.prefix(visibleLimit))
-                            ForEach(slice) { paper in
-                                NavigationLink(value: paper) {
-                                    PaperRowCard(paper: paper, palette: palette)
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button {
-                                        store.toggleBookmark(paper)
-                                    } label: {
-                                        Label(
-                                            store.bookmarkedIds.contains(paper.id) ? "북마크 해제" : "북마크 & 오프라인 저장",
-                                            systemImage: store.bookmarkedIds.contains(paper.id) ? "bookmark.slash" : "bookmark"
-                                        )
+                    if showSearch {
+                        inlineSearchBar
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .top).combined(with: .opacity),
+                                removal: .move(edge: .top).combined(with: .opacity)
+                            ))
+                    }
+
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 14) {
+                            editorialHeroCard
+                            if !store.trending.isEmpty {
+                                trendingStrip
+                            }
+                            topicFilterBar
+
+                            if let err = store.errorMessage, store.papers.isEmpty {
+                                errorBanner(err)
+                            } else if store.filteredPapers.isEmpty {
+                                emptyState
+                            } else {
+                                resultsHeader
+                                let slice = Array(store.filteredPapers.prefix(visibleLimit))
+                                ForEach(slice) { paper in
+                                    NavigationLink(value: paper) {
+                                        PaperRowCard(paper: paper, palette: palette)
                                     }
-                                    if let pdf = paper.arxivPDFURL {
+                                    .buttonStyle(BouncyPressStyle(scale: 0.975))
+                                    .contextMenu {
                                         Button {
-                                            safariItem = IdentifiableURL(url: pdf)
+                                            store.toggleBookmark(paper)
                                         } label: {
-                                            Label("원문 PDF 보기", systemImage: "doc.richtext")
+                                            Label(
+                                                store.bookmarkedIds.contains(paper.id) ? "북마크 해제" : "북마크 & 오프라인 저장",
+                                                systemImage: store.bookmarkedIds.contains(paper.id) ? "bookmark.slash" : "bookmark"
+                                            )
+                                        }
+                                        if let pdf = paper.arxivPDFURL {
+                                            Button {
+                                                safariItem = IdentifiableURL(url: pdf)
+                                            } label: {
+                                                Label("원문 PDF 보기", systemImage: "doc.richtext")
+                                            }
+                                        }
+                                        ShareLink(item: paper.webURL) {
+                                            Label("링크 공유", systemImage: "square.and.arrow.up")
                                         }
                                     }
-                                    ShareLink(item: paper.webURL) {
-                                        Label("링크 공유", systemImage: "square.and.arrow.up")
+                                }
+
+                                let remaining = max(0, store.filteredPapers.count - slice.count)
+                                if remaining > 0 {
+                                    Button {
+                                        DeskHaptics.light()
+                                        withAnimation(DeskMotion.snappy) {
+                                            visibleLimit += 30
+                                        }
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Spacer()
+                                            Text("해설 더 보기")
+                                                .font(.subheadline.weight(.heavy))
+                                            Text("+\(min(30, remaining)) · 남은 \(remaining)편")
+                                                .font(.system(.caption, design: .monospaced).weight(.semibold))
+                                                .opacity(0.75)
+                                            Spacer()
+                                        }
+                                        .padding(.vertical, 14)
+                                        .background(palette.yellow)
+                                        .foregroundStyle(palette.onAccent)
+                                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                                .stroke(palette.strongBorder, lineWidth: 1.4)
+                                        )
                                     }
+                                    .buttonStyle(BouncyPressStyle(scale: 0.96, haptic: false))
+                                    .padding(.top, 4)
                                 }
                             }
 
-                            let remaining = max(0, store.filteredPapers.count - slice.count)
-                            if remaining > 0 {
-                                Button {
-                                    visibleLimit += 30
-                                } label: {
-                                    HStack {
-                                        Spacer()
-                                        Text("해설 더 보기 (+\(min(30, remaining))편 · 남은 \(remaining)편)")
-                                            .font(.subheadline.weight(.bold))
-                                        Spacer()
-                                    }
-                                    .padding(.vertical, 14)
-                                    .background(palette.yellow)
-                                    .foregroundStyle(palette.onAccent)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .stroke(palette.border, lineWidth: 1.5)
-                                    )
-                                }
-                                .padding(.top, 4)
-                            }
+                            // Bottom clearance so cards glide behind the floating glass dock
+                            Color.clear.frame(height: 86)
                         }
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                }
-                .refreshable {
-                    await store.refreshAll()
+                    .scrollDismissesKeyboard(.interactively)
+                    .refreshable {
+                        DeskHaptics.light()
+                        await store.refreshAll()
+                    }
                 }
             }
-            .navigationTitle("ArXiv Desk")
-            .navigationBarTitleDisplayMode(.large)
-            .searchable(text: $store.searchQuery, prompt: "제목, 저자, 주제, 영문 키워드 검색")
+            .toolbar(.hidden, for: .navigationBar)
             .onChange(of: store.activeTopic) { _, _ in visibleLimit = 30 }
-            .onChange(of: store.searchQuery) { _, _ in visibleLimit = 30 }
+            .onChange(of: store.searchQuery) { _, newValue in
+                visibleLimit = 30
+                if !newValue.isEmpty && !showSearch {
+                    withAnimation(DeskMotion.snappy) { showSearch = true }
+                }
+            }
             .navigationDestination(for: PaperMetadata.self) { paper in
                 PaperDetailView(paper: paper)
             }
@@ -101,133 +131,270 @@ struct DeskHomeView: View {
         }
     }
 
-    // MARK: - Subviews
+    // MARK: - Brand Header
 
-    private var headerBanner: some View {
+    private var brandTopBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                DeskHaptics.soft()
+                withAnimation(DeskMotion.bouncy) {
+                    store.activeTopic = "전체"
+                    store.searchQuery = ""
+                    showSearch = false
+                }
+            } label: {
+                BrandWordmark(palette: palette)
+            }
+            .buttonStyle(BouncyPressStyle(scale: 0.95, haptic: false))
+
+            Spacer()
+
+            HeaderIconButton(
+                icon: showSearch ? "xmark" : "magnifyingglass",
+                palette: palette,
+                active: showSearch || !store.searchQuery.isEmpty
+            ) {
+                withAnimation(DeskMotion.snappy) {
+                    showSearch.toggle()
+                    if showSearch {
+                        searchFocused = true
+                    } else {
+                        searchFocused = false
+                        store.searchQuery = ""
+                    }
+                }
+            }
+
+            HeaderIconButton(
+                icon: colorScheme == .dark ? "sun.max.fill" : "moon.stars.fill",
+                palette: palette
+            ) {
+                store.toggleTheme(currentScheme: colorScheme)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(palette.paper.opacity(0.96))
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(palette.subtleBorder)
+                .frame(height: 0.8)
+        }
+    }
+
+    private var inlineSearchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(palette.muted)
+            TextField("제목, 저자, 주제, 영문 키워드 검색", text: $store.searchQuery)
+                .font(.subheadline)
+                .foregroundStyle(palette.ink)
+                .focused($searchFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+            if !store.searchQuery.isEmpty {
+                Button {
+                    DeskHaptics.soft()
+                    store.searchQuery = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(palette.muted)
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
+        .background(palette.card)
+        .clipShape(Capsule(style: .continuous))
+        .overlay(Capsule().stroke(palette.strongBorder.opacity(0.35), lineWidth: 1.2))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    // MARK: - Editorial Hero Card
+
+    private var editorialHeroCard: some View {
         let run = store.status?.effectiveRun
         let healthy = (run?.health ?? "healthy") != "degraded"
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(healthy ? palette.healthy : palette.coral)
-                    .frame(width: 9, height: 9)
-                Text(healthy ? "LIVE ARCHIVE · \(store.status?.scheduleHours ?? 6)H AUTO" : "발행 점검 필요")
+
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 7) {
+                LivePulseDot(color: healthy ? palette.healthy : palette.coral)
+                Text(healthy ? "LIVE · \(store.status?.scheduleHours ?? 6)H AUTO" : "발행 점검 필요")
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
                     .foregroundStyle(palette.ink)
                 Spacer()
                 if let finished = run?.finishedAt {
-                    Text(DeskDateFormat.relativeAgo(finished))
+                    Text("최근 \(DeskDateFormat.relativeAgo(finished))")
                         .font(.system(.caption2, design: .monospaced))
                         .foregroundStyle(palette.muted)
                 }
             }
 
-            HStack(spacing: 12) {
-                statPill(value: "\(store.papers.count)", label: "누적 해설")
-                statPill(value: "\(store.topicCounts.count)", label: "연구 축")
-                statPill(value: "\(store.bookmarkedIds.count)", label: "북마크")
-                if let avg = store.insights?.overview.averageQuality {
-                    statPill(value: String(format: "%.0f점", avg), label: "평균 품질")
+            VStack(alignment: .leading, spacing: 2) {
+                Text("오늘의 AI 연구를")
+                    .font(.system(size: 24, weight: .heavy))
+                    .tracking(-0.8)
+                    .foregroundStyle(palette.ink)
+                HStack(spacing: 5) {
+                    Text("맥락까지")
+                        .font(.custom("Georgia-Bold", size: 25))
+                        .foregroundStyle(palette.indigo)
+                    Text("읽습니다.")
+                        .font(.system(size: 24, weight: .heavy))
+                        .tracking(-0.8)
+                        .foregroundStyle(palette.ink)
                 }
             }
+
+            HStack(spacing: 0) {
+                rollingStat(value: store.papers.count, suffix: "", label: "누적 해설")
+                Divider().frame(height: 24).opacity(0.4)
+                rollingStat(value: store.topicCounts.count, suffix: "", label: "연구 축")
+                Divider().frame(height: 24).opacity(0.4)
+                rollingStat(value: store.bookmarkedIds.count, suffix: "", label: "북마크")
+                if let avg = store.insights?.overview.averageQuality {
+                    Divider().frame(height: 24).opacity(0.4)
+                    rollingStat(value: Int(avg.rounded()), suffix: "점", label: "평균 품질")
+                }
+            }
+            .padding(.vertical, 10)
+            .background(palette.elevated)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .padding(14)
+        .padding(16)
         .editorialCard(palette)
     }
 
-    private func statPill(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
+    private func rollingStat(value: Int, suffix: String, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text("\(value)\(suffix)")
                 .font(.system(.headline, design: .monospaced).weight(.bold))
                 .foregroundStyle(palette.ink)
+                .contentTransition(.numericText(value: Double(value)))
+                .animation(DeskMotion.snappy, value: value)
             Text(label)
-                .font(.caption2)
+                .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(palette.muted)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
     }
 
+    // MARK: - HF Daily Papers Strip
+
     private var trendingStrip: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 5) {
                 Image(systemName: "flame.fill")
                     .foregroundStyle(.orange)
                     .font(.caption)
-                Text("HUGGING FACE DAILY PAPERS")
-                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                Text("GLOBAL TRENDING · HF DAILY PAPERS")
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
                     .foregroundStyle(palette.muted)
             }
+            .padding(.horizontal, 2)
+
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(store.trending.prefix(10)) { item in
                         Button {
                             safariItem = IdentifiableURL(url: item.url)
                         } label: {
-                            HStack(spacing: 5) {
+                            HStack(spacing: 6) {
                                 Text(item.title)
                                     .lineLimit(1)
                                     .font(.caption.weight(.semibold))
                                 Image(systemName: "arrow.up.right")
-                                    .font(.caption2)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundStyle(palette.muted)
                             }
-                            .frame(maxWidth: 230)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(palette.elevated)
+                            .frame(maxWidth: 235)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(palette.card)
                             .foregroundStyle(palette.ink)
                             .clipShape(Capsule())
-                            .overlay(Capsule().stroke(palette.subtleBorder, lineWidth: 1))
+                            .overlay(Capsule().stroke(palette.border, lineWidth: 1))
                         }
+                        .buttonStyle(BouncyPressStyle(scale: 0.95))
                     }
                 }
+                .padding(.vertical, 2)
             }
         }
     }
+
+    // MARK: - Sliding Spring Topic Filter Chips
 
     private var topicFilterBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                topicChip(title: "전체", count: store.papers.count)
-                ForEach(store.topicCounts.prefix(10), id: \.topic) { item in
-                    topicChip(title: item.topic, count: item.count)
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    topicChip(title: "전체", count: store.papers.count, proxy: proxy)
+                    ForEach(store.topicCounts.prefix(10), id: \.topic) { item in
+                        topicChip(title: item.topic, count: item.count, proxy: proxy)
+                    }
                 }
+                .padding(.vertical, 3)
             }
-            .padding(.vertical, 2)
         }
     }
 
-    private func topicChip(title: String, count: Int) -> some View {
+    private func topicChip(title: String, count: Int, proxy: ScrollViewProxy) -> some View {
         let active = store.activeTopic == title
         return Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            store.activeTopic = title
-        } label: {
-            HStack(spacing: 4) {
-                Text(title)
-                    .font(.caption.weight(.bold))
-                Text("\(count)")
-                    .font(.system(.caption2, design: .monospaced))
-                    .opacity(0.75)
+            DeskHaptics.soft()
+            withAnimation(DeskMotion.bouncy) {
+                store.activeTopic = title
+                proxy.scrollTo(title, anchor: .center)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(active ? palette.ink : palette.card)
+        } label: {
+            HStack(spacing: 5) {
+                Text(title)
+                    .font(.system(size: 12.5, weight: .bold))
+                Text("\(count)")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .opacity(active ? 0.8 : 0.6)
+            }
+            .padding(.horizontal, 13)
+            .padding(.vertical, 8)
             .foregroundStyle(active ? palette.paper : palette.ink)
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(palette.border, lineWidth: 1.2))
+            .background {
+                if active {
+                    Capsule(style: .continuous)
+                        .fill(palette.ink)
+                        .matchedGeometryEffect(id: "ACTIVE_TOPIC_CHIP", in: topicNamespace)
+                } else {
+                    Capsule(style: .continuous)
+                        .fill(palette.card)
+                        .overlay(Capsule().stroke(palette.border, lineWidth: 1))
+                }
+            }
         }
+        .id(title)
+        .buttonStyle(BouncyPressStyle(scale: 0.94, haptic: false))
     }
 
     private var resultsHeader: some View {
         HStack {
             Text(store.activeTopic == "전체" ? "최신 연구 해설" : "\(store.activeTopic) 연구")
-                .font(.caption.weight(.bold))
+                .font(.caption.weight(.heavy))
                 .foregroundStyle(palette.muted)
+            if !store.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
+                Text("· \"\(store.searchQuery)\"")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(palette.indigo)
+                    .lineLimit(1)
+            }
             Spacer()
             Text("\(store.filteredPapers.count)편")
                 .font(.system(.caption, design: .monospaced).weight(.bold))
                 .foregroundStyle(palette.muted)
+                .contentTransition(.numericText(value: Double(store.filteredPapers.count)))
+                .animation(DeskMotion.snappy, value: store.filteredPapers.count)
         }
+        .padding(.horizontal, 2)
         .padding(.top, 2)
     }
 
@@ -246,7 +413,7 @@ struct DeskHomeView: View {
     }
 
     private func errorBanner(_ message: String) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             Text(message)
                 .font(.subheadline)
                 .foregroundStyle(palette.coral)
@@ -262,63 +429,78 @@ struct DeskHomeView: View {
     }
 }
 
+// MARK: - Refined Paper Card with Inline Bouncy Bookmark
+
 struct PaperRowCard: View {
     @EnvironmentObject private var store: DeskStore
     let paper: PaperMetadata
     let palette: DeskPalette
+    @State private var bookmarkTick = 0
 
     var body: some View {
         let isBookmarked = store.bookmarkedIds.contains(paper.id)
         let isRead = store.readIds.contains(paper.id)
 
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            HStack(spacing: 6) {
                 Text("#\(paper.shortCode)")
-                    .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(palette.scheme == .dark ? palette.yellow : Color(hex: 0x5949B4))
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(palette.indigo)
                 Text("·")
                     .foregroundStyle(palette.muted)
                 Text(paper.published)
-                    .font(.system(.caption2, design: .monospaced))
+                    .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(palette.muted)
-                Spacer()
                 if isRead {
                     Text("읽음")
                         .font(.system(size: 10, weight: .bold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(palette.subtleBorder)
+                        .background(palette.elevated)
                         .clipShape(Capsule())
                         .foregroundStyle(palette.muted)
                 }
-                if isBookmarked {
-                    Image(systemName: "bookmark.fill")
-                        .font(.caption)
-                        .foregroundStyle(palette.coral)
+                Spacer()
+                Button {
+                    bookmarkTick += 1
+                    DeskHaptics.medium()
+                    withAnimation(DeskMotion.bouncy) {
+                        store.toggleBookmark(paper)
+                    }
+                } label: {
+                    Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .symbolEffect(.bounce, value: bookmarkTick)
+                        .foregroundStyle(isBookmarked ? palette.coral : palette.muted)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
 
             HStack(spacing: 6) {
                 ForEach(paper.tags.prefix(3), id: \.self) { tag in
                     Text(tag)
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
+                        .font(.system(size: 11, weight: .bold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3.5)
                         .background(palette.yellow)
                         .foregroundStyle(palette.onAccent)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(Capsule(style: .continuous))
                 }
             }
 
             Text(paper.koreanTitle)
-                .font(.headline.weight(.bold))
+                .font(.system(size: 17, weight: .heavy))
+                .tracking(-0.3)
                 .foregroundStyle(palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !paper.koreanSubtitle.isEmpty && paper.koreanSubtitle != paper.koreanTitle {
                 Text(paper.koreanSubtitle)
-                    .font(.subheadline)
+                    .font(.system(size: 13.5))
                     .foregroundStyle(palette.muted)
+                    .lineSpacing(3)
                     .lineLimit(2)
             }
 
@@ -331,14 +513,14 @@ struct PaperRowCard: View {
                 HStack(spacing: 4) {
                     Text("약 \(paper.readingMinutes)분")
                     Image(systemName: "arrow.up.right")
-                        .font(.caption2)
+                        .font(.system(size: 10, weight: .bold))
                 }
                 .font(.caption.weight(.bold))
                 .foregroundStyle(palette.ink)
             }
-            .padding(.top, 4)
+            .padding(.top, 3)
         }
-        .padding(15)
+        .padding(16)
         .editorialCard(palette)
     }
 }

@@ -19,13 +19,42 @@ struct ControlRoomView: View {
             ZStack {
                 palette.paper.ignoresSafeArea()
 
-                if store.requireBiometricsForControlRoom && !store.controlRoomUnlocked {
-                    lockedView
-                } else {
-                    contentScroll
+                VStack(spacing: 0) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("OWNER CONTROL ROOM")
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                .foregroundStyle(palette.indigo)
+                            Text("파이프라인 컨트롤룸")
+                                .font(.system(size: 20, weight: .heavy))
+                                .tracking(-0.5)
+                                .foregroundStyle(palette.ink)
+                        }
+                        Spacer()
+                        HeaderIconButton(
+                            icon: colorScheme == .dark ? "sun.max.fill" : "moon.stars.fill",
+                            palette: palette
+                        ) {
+                            store.toggleTheme(currentScheme: colorScheme)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(palette.paper.opacity(0.96))
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(palette.subtleBorder).frame(height: 0.8)
+                    }
+
+                    if store.requireBiometricsForControlRoom && !store.controlRoomUnlocked {
+                        Spacer()
+                        lockedView
+                        Spacer()
+                    } else {
+                        contentScroll
+                    }
                 }
             }
-            .navigationTitle("컨트롤룸")
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showPatSheet) {
                 patSheet
             }
@@ -84,11 +113,13 @@ struct ControlRoomView: View {
                 analyticsStatusCard
                 remoteDispatchCard
                 securityAndLinksCard
+                Color.clear.frame(height: 86)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.top, 12)
         }
         .refreshable {
+            DeskHaptics.light()
             await store.refreshAll()
         }
     }

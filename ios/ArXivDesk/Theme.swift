@@ -28,51 +28,63 @@ struct DeskPalette {
     let scheme: ColorScheme
 
     var paper: Color {
-        scheme == .dark ? Color(hex: 0x0A0C12) : Color(hex: 0xF4F0E7)
+        scheme == .dark ? Color(hex: 0x07090E) : Color(hex: 0xF5F1E8)
     }
 
     var card: Color {
-        scheme == .dark ? Color(hex: 0x141722) : Color(hex: 0xFFFDF7)
+        scheme == .dark ? Color(hex: 0x121520) : Color(hex: 0xFFFDF8)
     }
 
     var elevated: Color {
-        scheme == .dark ? Color(hex: 0x1C2030) : Color(hex: 0xFBF7EC)
+        scheme == .dark ? Color(hex: 0x1A1E2D) : Color(hex: 0xF1ECE0)
     }
 
     var ink: Color {
-        scheme == .dark ? Color(hex: 0xF7F2E8) : Color(hex: 0x151827)
+        scheme == .dark ? Color(hex: 0xF7F3EA) : Color(hex: 0x141726)
     }
 
     var muted: Color {
-        scheme == .dark ? Color(hex: 0x9CA3B5) : Color(hex: 0x5E6273)
+        scheme == .dark ? Color(hex: 0x8F97AC) : Color(hex: 0x626678)
     }
 
     var border: Color {
-        scheme == .dark ? Color.white.opacity(0.14) : Color(hex: 0x151827)
+        scheme == .dark ? Color.white.opacity(0.11) : Color(hex: 0x141726).opacity(0.13)
+    }
+
+    var strongBorder: Color {
+        scheme == .dark ? Color.white.opacity(0.18) : Color(hex: 0x141726)
     }
 
     var subtleBorder: Color {
-        scheme == .dark ? Color.white.opacity(0.09) : Color(hex: 0x151827).opacity(0.16)
+        scheme == .dark ? Color.white.opacity(0.08) : Color(hex: 0x141726).opacity(0.09)
+    }
+
+    var shadow: Color {
+        scheme == .dark ? Color.black.opacity(0.45) : Color(hex: 0x141726).opacity(0.06)
     }
 
     var yellow: Color {
-        scheme == .dark ? Color(hex: 0xF5D94F) : Color(hex: 0xFFE949)
+        scheme == .dark ? Color(hex: 0xF6DA52) : Color(hex: 0xFFE949)
     }
 
     var coral: Color {
-        Color(hex: 0xFF7771)
+        Color(hex: 0xFF7069)
+    }
+
+    var indigo: Color {
+        scheme == .dark ? Color(hex: 0xA89BFF) : Color(hex: 0x5646B3)
     }
 
     var mint: Color {
-        scheme == .dark ? Color(hex: 0x5FB896) : Color(hex: 0xBDE8D4)
+        scheme == .dark ? Color(hex: 0x68C3A0) : Color(hex: 0xC6EEDB)
     }
 
     var blue: Color {
-        scheme == .dark ? Color(hex: 0x7388D6) : Color(hex: 0xB9C8FF)
+        scheme == .dark ? Color(hex: 0x7E94E6) : Color(hex: 0xB9C8FF)
     }
 
     var onAccent: Color {
-        Color(hex: 0x151827)
+        Color(hex: 0x141726)
     }
 
     var healthy: Color {
@@ -92,20 +104,22 @@ extension Color {
 struct EditorialCardModifier: ViewModifier {
     let palette: DeskPalette
     var background: Color? = nil
+    var cornerRadius: CGFloat = 18
 
     func body(content: Content) -> some View {
         content
             .background(background ?? palette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(palette.border, lineWidth: palette.scheme == .dark ? 1 : 1.5)
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(palette.border, lineWidth: 1)
             )
+            .shadow(color: palette.shadow, radius: 12, x: 0, y: 4)
     }
 }
 
 extension View {
-    func editorialCard(_ palette: DeskPalette, background: Color? = nil) -> some View {
-        modifier(EditorialCardModifier(palette: palette, background: background))
+    func editorialCard(_ palette: DeskPalette, background: Color? = nil, cornerRadius: CGFloat = 18) -> some View {
+        modifier(EditorialCardModifier(palette: palette, background: background, cornerRadius: cornerRadius))
     }
 }

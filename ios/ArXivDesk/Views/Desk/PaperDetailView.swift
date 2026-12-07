@@ -1,8 +1,16 @@
 import SwiftUI
 
+private struct ScrollProgressKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = nextValue()
+    }
+}
+
 struct PaperDetailView: View {
     @EnvironmentObject private var store: DeskStore
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
 
     let paper: PaperMetadata
 
@@ -10,95 +18,180 @@ struct PaperDetailView: View {
     @State private var isLoading = true
     @State private var loadError: String?
     @State private var safariItem: IdentifiableURL?
+    @State private var readingProgress: CGFloat = 0
+    @State private var bookmarkTick = 0
 
     private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             palette.paper.ignoresSafeArea()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    metaHeader
+            VStack(spacing: 0) {
+                readerTopBar
 
-                    if isLoading {
-                        VStack(spacing: 12) {
-                            ProgressView()
-                            Text("논문 해설을 펼치는 중입니다…")
-                                .font(.subheadline)
-                                .foregroundStyle(palette.muted)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 56)
-                        .editorialCard(palette)
-                    } else if let loadError {
-                        VStack(spacing: 12) {
-                            Text(loadError)
-                                .font(.subheadline)
-                                .foregroundStyle(palette.coral)
-                            Button("다시 불러오기") {
-                                Task { await load() }
+                // Live editorial reading progress hairline
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(palette.subtleBorder)
+                        Rectangle()
+                            .fill(palette.yellow)
+                            .frame(width: max(0, geo.size.width * readingProgress))
+                            .animation(.linear(duration: 0.08), value: readingProgress)
+                    }
+                }
+                .frame(height: 3)
+
+                GeometryReader { outer in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            metaHeader
+
+                            if isLoading {
+                                VStack(spacing: 12) {
+                                    ProgressView()
+                                    Text("논문 해설을 펼치는 중입니다…")
+                                        .font(.subheadline)
+                                        .foregroundStyle(palette.muted)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 56)
+                                .editorialCard(palette)
+                            } else if let loadError {
+                                VStack(spacing: 12) {
+                                    Text(loadError)
+                                        .font(.subheadline)
+                                        .foregroundStyle(palette.coral)
+                                    Button("다시 불러오기") {
+                                        Task { await load() }
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(24)
+                                .editorialCard(palette)
+                            } else if let article {
+                                articleContent(article)
                             }
-                            .buttonStyle(.borderedProminent)
                         }
-                        .frame(maxWidth: .infinity)
-                        .padding(24)
-                        .editorialCard(palette)
-                    } else if let article {
-                        articleContent(article)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 16)
+                        .background(
+                            GeometryReader { contentGeo in
+                                let maxOffset = max(1, contentGeo.size.height - outer.size.height)
+                                let currentOffset = max(0, -contentGeo.frame(in: .named("READER_SCROLL")).minY)
+                                let progress = min(1, max(0, currentOffset / maxOffset))
+                                Color.clear.preference(key: ScrollProgressKey.self, value: progress)
+                            }
+                        )
                     }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-            }
-        }
-        .navigationTitle("논문 해설")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Menu {
-                    Button("글자 작게 (A-)") {
-                        store.readerFontSize = max(13, store.readerFontSize - 1)
+                    .coordinateSpace(name: "READER_SCROLL")
+                    .onPreferenceChange(ScrollProgressKey.self) { val in
+                        readingProgress = val
                     }
-                    Button("글자 크게 (A+)") {
-                        store.readerFontSize = min(22, store.readerFontSize + 1)
-                    }
-                    Divider()
-                    if let pdf = article?.pdfURL ?? paper.arxivPDFURL {
-                        Button {
-                            safariItem = IdentifiableURL(url: pdf)
-                        } label: {
-                            Label("원문 PDF 보기", systemImage: "doc.richtext")
-                        }
-                    }
-                    Button {
-                        safariItem = IdentifiableURL(url: paper.webURL)
-                    } label: {
-                        Label("웹에서 열기", systemImage: "safari")
-                    }
-                } label: {
-                    Image(systemName: "textformat.size")
-                }
-
-                Button {
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    store.toggleBookmark(paper)
-                } label: {
-                    Image(systemName: store.bookmarkedIds.contains(paper.id) ? "bookmark.fill" : "bookmark")
-                        .foregroundStyle(store.bookmarkedIds.contains(paper.id) ? palette.coral : palette.ink)
-                }
-
-                ShareLink(item: paper.webURL) {
-                    Image(systemName: "square.and.arrow.up")
                 }
             }
         }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $safariItem) { item in
             SafariSheet(url: item.url).ignoresSafeArea()
+        }
+        .onAppear {
+            store.isDockHidden = true
+        }
+        .onDisappear {
+            store.isDockHidden = false
         }
         .task(id: paper.id) {
             await load()
         }
+    }
+
+    private var readerTopBar: some View {
+        let isBookmarked = store.bookmarkedIds.contains(paper.id)
+        return HStack(spacing: 10) {
+            Button {
+                DeskHaptics.soft()
+                dismiss()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 14, weight: .bold))
+                    Text("목록")
+                        .font(.subheadline.weight(.bold))
+                }
+                .foregroundStyle(palette.ink)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(palette.card)
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(palette.border, lineWidth: 1))
+            }
+            .buttonStyle(BouncyPressStyle(scale: 0.94, haptic: false))
+
+            Spacer()
+
+            Menu {
+                Button("글자 작게 (A-)") {
+                    store.readerFontSize = max(13, store.readerFontSize - 1)
+                }
+                Button("글자 크게 (A+)") {
+                    store.readerFontSize = min(22, store.readerFontSize + 1)
+                }
+                Divider()
+                if let pdf = article?.pdfURL ?? paper.arxivPDFURL {
+                    Button {
+                        safariItem = IdentifiableURL(url: pdf)
+                    } label: {
+                        Label("원문 PDF 보기", systemImage: "doc.richtext")
+                    }
+                }
+                Button {
+                    safariItem = IdentifiableURL(url: paper.webURL)
+                } label: {
+                    Label("웹에서 열기", systemImage: "safari")
+                }
+            } label: {
+                Image(systemName: "textformat.size")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(palette.ink)
+                    .frame(width: 36, height: 36)
+                    .background(palette.card)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(palette.border, lineWidth: 1))
+            }
+
+            Button {
+                bookmarkTick += 1
+                DeskHaptics.medium()
+                withAnimation(DeskMotion.bouncy) {
+                    store.toggleBookmark(paper)
+                }
+            } label: {
+                Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .symbolEffect(.bounce, value: bookmarkTick)
+                    .foregroundStyle(isBookmarked ? palette.coral : palette.ink)
+                    .frame(width: 36, height: 36)
+                    .background(palette.card)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(palette.border, lineWidth: 1))
+            }
+            .buttonStyle(BouncyPressStyle(scale: 0.90, haptic: false))
+
+            ShareLink(item: paper.webURL) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(palette.ink)
+                    .frame(width: 36, height: 36)
+                    .background(palette.card)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(palette.border, lineWidth: 1))
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(palette.paper.opacity(0.96))
     }
 
     private func load() async {
@@ -113,27 +206,28 @@ struct PaperDetailView: View {
     }
 
     private var metaHeader: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 11) {
             HStack(spacing: 6) {
                 ForEach(paper.tags, id: \.self) { tag in
                     Text(tag)
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 8)
+                        .font(.system(size: 11, weight: .bold))
+                        .padding(.horizontal, 9)
                         .padding(.vertical, 4)
                         .background(palette.yellow)
                         .foregroundStyle(palette.onAccent)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .clipShape(Capsule())
                 }
                 Spacer()
                 if store.isCachedOffline(paper) {
                     Label("오프라인", systemImage: "arrow.down.circle.fill")
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(palette.healthy)
                 }
             }
 
             Text(article?.title ?? paper.koreanTitle)
-                .font(.title2.weight(.heavy))
+                .font(.system(size: 22, weight: .heavy))
+                .tracking(-0.5)
                 .foregroundStyle(palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -158,33 +252,33 @@ struct PaperDetailView: View {
                     HStack {
                         Image(systemName: "doc.richtext.fill")
                         Text("arXiv 원문 PDF 바로 보기")
-                            .font(.subheadline.weight(.bold))
+                            .font(.subheadline.weight(.heavy))
                         Spacer()
                         Image(systemName: "arrow.up.right")
-                            .font(.caption)
+                            .font(.caption.weight(.bold))
                     }
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 11)
+                    .padding(.vertical, 12)
                     .background(palette.yellow)
                     .foregroundStyle(palette.onAccent)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(palette.border, lineWidth: 1.2)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(palette.strongBorder, lineWidth: 1.3)
                     )
                 }
-                .padding(.top, 4)
+                .buttonStyle(BouncyPressStyle(scale: 0.97))
+                .padding(.top, 2)
             }
         }
-        .padding(16)
+        .padding(18)
         .editorialCard(palette)
     }
 
     @ViewBuilder
     private func articleContent(_ article: PaperArticle) -> some View {
-        // Structured H2 sections
         ForEach(article.sections) { section in
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 11) {
                 Text(section.heading)
                     .font(.headline.weight(.heavy))
                     .foregroundStyle(palette.ink)
@@ -194,11 +288,10 @@ struct PaperDetailView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
+            .padding(18)
             .editorialCard(palette)
         }
 
-        // External related links
         if !article.relatedLinks.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text("🔗 함께 읽어볼 만한 관련 문서")
@@ -220,15 +313,15 @@ struct PaperDetailView: View {
                         }
                         .padding(12)
                         .background(palette.elevated)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
+                    .buttonStyle(BouncyPressStyle(scale: 0.97))
                 }
             }
-            .padding(16)
+            .padding(18)
             .editorialCard(palette)
         }
 
-        // Related archive papers
         let related = store.relatedPapers(for: paper)
         if !related.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
@@ -257,16 +350,15 @@ struct PaperDetailView: View {
                         }
                         .padding(12)
                         .background(palette.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BouncyPressStyle(scale: 0.97))
                 }
             }
-            .padding(16)
+            .padding(18)
             .editorialCard(palette, background: palette.mint)
         }
 
-        // AI Expert Panel Discussion
         if !article.aiComments.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 Text("AI 전문가 패널 토론")
@@ -289,16 +381,16 @@ struct PaperDetailView: View {
                             Text(comment.content)
                                 .font(.system(size: max(13, store.readerFontSize - 1)))
                                 .foregroundStyle(palette.ink.opacity(0.9))
-                                .lineSpacing(4)
+                                .lineSpacing(4.5)
                         }
                     }
-                    .padding(12)
+                    .padding(13)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(palette.elevated)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }
-            .padding(16)
+            .padding(18)
             .editorialCard(palette)
         }
     }
@@ -306,12 +398,7 @@ struct PaperDetailView: View {
     @ViewBuilder
     private func markdownBlockView(_ block: String) -> some View {
         let isBullet = block.hasPrefix("* ") || block.hasPrefix("- ") || block.hasPrefix("• ")
-        let cleanText: String = {
-            if isBullet {
-                return String(block.dropFirst(2)).trimmingCharacters(in: .whitespaces)
-            }
-            return block
-        }()
+        let cleanText: String = isBullet ? String(block.dropFirst(2)).trimmingCharacters(in: .whitespaces) : block
         let attributed = (try? AttributedString(markdown: cleanText, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(cleanText)
 
         if isBullet {
@@ -322,7 +409,7 @@ struct PaperDetailView: View {
                 Text(attributed)
                     .font(.system(size: store.readerFontSize))
                     .foregroundStyle(palette.ink.opacity(0.92))
-                    .lineSpacing(5)
+                    .lineSpacing(5.5)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
