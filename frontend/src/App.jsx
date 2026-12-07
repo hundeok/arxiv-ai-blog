@@ -5,9 +5,11 @@ import PaperCard from './components/PaperCard';
 import SystemStatus from './components/SystemStatus';
 import ArchiveMode from './components/ArchiveMode';
 import TrendingTicker from './components/TrendingTicker';
+import InsightsSection from './components/InsightsSection';
 import Analytics, { track } from './components/Analytics';
 
 const MarkdownViewer = lazy(() => import('./components/MarkdownViewer'));
+const PAGE_SIZE = 24;
 
 function scrollTo(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -16,8 +18,11 @@ function scrollTo(id) {
 function App() {
   const [papers, setPapers] = useState([]);
   const [pipelineStatus, setPipelineStatus] = useState(null);
+  const [insights, setInsights] = useState(null);
+  const [briefings, setBriefings] = useState([]);
   const [activeTopic, setActiveTopic] = useState('전체');
   const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [theme, setTheme] = useState(() => window.localStorage.getItem('arxiv-research-theme') || 'light');
   const [viewMode, setViewMode] = useState(() => window.localStorage.getItem('arxiv-view-mode') || 'desk');
   const params = new URLSearchParams(window.location.search);
@@ -29,6 +34,8 @@ function App() {
     if (legacyPaper) window.history.replaceState({}, '', `/papers/${legacyPaper}`);
     fetch('/content/metadata.json').then((res) => res.json()).then(setPapers).catch(() => setPapers([]));
     fetch('/content/pipeline-status.json').then((res) => res.ok ? res.json() : null).then(setPipelineStatus).catch(() => setPipelineStatus(null));
+    fetch('/content/insights.json').then((res) => res.ok ? res.json() : null).then(setInsights).catch(() => setInsights(null));
+    fetch('/content/weekly-briefings.json').then((res) => res.ok ? res.json() : null).then((data) => setBriefings(data?.briefings || [])).catch(() => setBriefings([]));
   }, []);
 
   useEffect(() => {
@@ -50,14 +57,18 @@ function App() {
   }, [papers]);
   const topTopics = topicCounts.slice(0, 8);
   const selectedPaper = papers.find((paper) => paper.id === selectedId);
-  const visiblePapers = papers.filter((paper) => {
+  const visiblePapers = useMemo(() => papers.filter((paper) => {
     const text = `${paper.korean_title} ${paper.korean_subtitle} ${paper.original_title} ${(paper.authors || []).join(' ')} ${(paper.tags || []).join(' ')}`.toLowerCase();
     return (activeTopic === '전체' || paper.tags?.includes(activeTopic)) && (!query.trim() || text.includes(query.trim().toLowerCase()));
-  });
+  }), [papers, activeTopic, query]);
+  const pagedPapers = visiblePapers.slice(0, visibleCount);
+  const remainingPapers = Math.max(0, visiblePapers.length - pagedPapers.length);
   const featured = papers.slice(0, 3);
+  const effectiveTheme = viewMode === 'archive' ? 'dark' : theme;
   const selectPaper = (paper) => { track('paper_open', { paper_id: paper.id, topic: paper.topic || 'unknown' }); window.history.pushState({}, '', `/papers/${paper.id}`); setSelectedId(paper.id); window.scrollTo({ top: 0, behavior: 'instant' }); };
   const goHome = () => { window.history.pushState({}, '', '/'); setSelectedId(null); window.scrollTo({ top: 0, behavior: 'instant' }); };
-  const chooseTopic = (topic) => { setActiveTopic(topic); setQuery(''); scrollTo('archive'); };
+  const chooseTopic = (topic) => { setActiveTopic(topic); setQuery(''); setVisibleCount(PAGE_SIZE); scrollTo('archive'); };
+  const chooseKeyword = (kw) => { setActiveTopic('전체'); setQuery(kw); setVisibleCount(PAGE_SIZE); scrollTo('archive'); };
 
   return (
     <div className={`site-shell ${viewMode === 'archive' ? 'archive-shell' : ''}`}>
@@ -69,8 +80,9 @@ function App() {
         </button>
         <nav className="desktop-nav" aria-label="주요 메뉴">
           <button onClick={goHome}>최신 해설</button>
-          <button onClick={() => { goHome(); scrollTo('topics'); }}>주제 지도</button>
-          <button onClick={() => { goHome(); scrollTo('archive'); }}>논문 아카이브</button>
+          <button onClick={() => { goHome(); setTimeout(() => scrollTo('insights'), 30); }}>인사이트</button>
+          <button onClick={() => { goHome(); setTimeout(() => scrollTo('topics'), 30); }}>주제 지도</button>
+          <button onClick={() => { goHome(); setTimeout(() => scrollTo('archive'), 30); }}>논문 아카이브</button>
           <a href="/about/">운영 원칙</a>
         </nav>
         <div className="header-actions">
@@ -80,13 +92,13 @@ function App() {
           <button className="mode-toggle" onClick={() => setViewMode(viewMode === 'desk' ? 'archive' : 'desk')}>
             {viewMode === 'desk' ? 'Archive Mode' : 'Desk Mode'}
           </button>
-          <button className="menu-button" onClick={() => scrollTo('topics')} aria-label="연구 주제 탐색"><Menu size={20} /></button>
+          <button className="menu-button" onClick={() => scrollTo('insights')} aria-label="인사이트 및 연구 주제 탐색"><Menu size={20} /></button>
         </div>
       </header>
 
       {selectedId ? (
         <Suspense fallback={<div className="loading-state">논문 해설을 펼치는 중입니다…</div>}>
-          <MarkdownViewer filename={selectedPaper?.filename} paper={selectedPaper} papers={papers} onSelect={selectPaper} onBack={goHome} />
+          <MarkdownViewer filename={selectedPaper?.filename} paper={selectedPaper} papers={papers} theme={effectiveTheme} onSelect={selectPaper} onBack={goHome} />
         </Suspense>
       ) : viewMode === 'archive' ? (
         <ArchiveMode papers={papers} status={pipelineStatus} onSelect={selectPaper} onExit={() => setViewMode('desk')} />
@@ -106,7 +118,7 @@ function App() {
               <p className="hero-copy">쏟아지는 arXiv 논문에서 실제로 흐름을 만드는 연구를 찾아, 핵심·한계·실무적 의미까지 한국어로 정리합니다.</p>
               <div className="hero-actions">
                 <button className="primary-button" onClick={() => scrollTo('archive')}>최신 해설 읽기 <ArrowDown size={18} /></button>
-                <button className="text-button" onClick={() => scrollTo('topics')}>연구 주제부터 보기</button>
+                <button className="text-button" onClick={() => scrollTo('insights')}>인사이트 · 주간 브리핑 보기</button>
               </div>
               <div className="hero-stats">
                 <div><strong>{papers.length}</strong><span>누적 해설</span></div>
@@ -118,6 +130,15 @@ function App() {
 
           <SystemStatus totalPapers={papers.length} status={pipelineStatus} />
           <TrendingTicker />
+
+          <InsightsSection
+            insights={insights}
+            briefings={briefings}
+            papers={papers}
+            onSelectPaper={selectPaper}
+            onSelectTopic={chooseTopic}
+            onSelectKeyword={chooseKeyword}
+          />
 
           <section id="topics" className="topic-section section-block" aria-labelledby="topic-heading">
             <div className="section-heading"><div><p className="eyebrow">EXPLORE THE MAP</p><h2 id="topic-heading">연구 주제 지도</h2></div><p>언어·국가 정보가 아닌, 논문이 실제로 푸는 문제와 사용한 접근법을 기준으로 분류합니다.</p></div>
@@ -137,11 +158,22 @@ function App() {
           <section id="archive" className="archive-section section-block" aria-labelledby="archive-heading">
             <div className="section-heading archive-title"><div><p className="eyebrow">THE ARCHIVE</p><h2 id="archive-heading">모든 연구 해설</h2></div><p>발행한 글은 유지하고, 새 글이 위로 쌓이는 살아 있는 연구 데이터베이스입니다.</p></div>
             <div className="archive-controls">
-              <label className="search-box"><Search size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="제목, 저자, 주제로 검색" aria-label="논문 검색" /></label>
+              <label className="search-box"><Search size={19} /><input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }} placeholder="제목, 저자, 주제로 검색" aria-label="논문 검색" /></label>
               <div className="filter-list" aria-label="주제 필터"><button className={activeTopic === '전체' ? 'active' : ''} onClick={() => chooseTopic('전체')}>전체 <span>{papers.length}</span></button>{topTopics.map(([topic, count]) => <button key={topic} className={activeTopic === topic ? 'active' : ''} onClick={() => chooseTopic(topic)}>{topic} <span>{count}</span></button>)}</div>
             </div>
-            <div className="archive-meta"><span>{activeTopic === '전체' ? '전체 아카이브' : activeTopic}</span><strong>{visiblePapers.length}편</strong></div>
-            {visiblePapers.length ? <div className="paper-grid">{visiblePapers.map((paper) => <PaperCard key={paper.id} paper={paper} onClick={() => selectPaper(paper)} />)}</div> : <div className="empty-state">검색 조건에 맞는 논문이 없습니다. 다른 주제나 검색어를 시도해 보세요.</div>}
+            <div className="archive-meta"><span>{activeTopic === '전체' ? '전체 아카이브' : activeTopic}{query.trim() ? ` · "${query.trim()}"` : ''}</span><strong>{pagedPapers.length} / {visiblePapers.length}편</strong></div>
+            {pagedPapers.length ? (
+              <>
+                <div className="paper-grid">{pagedPapers.map((paper) => <PaperCard key={paper.id} paper={paper} onClick={() => selectPaper(paper)} />)}</div>
+                {remainingPapers > 0 && (
+                  <div className="load-more-wrap">
+                    <button className="primary-button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
+                      해설 더 보기 (+{Math.min(PAGE_SIZE, remainingPapers)}편 · 남은 {remainingPapers.toLocaleString()}편)
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : <div className="empty-state">검색 조건에 맞는 논문이 없습니다. 다른 주제나 검색어를 시도해 보세요.</div>}
           </section>
         </main>
       )}

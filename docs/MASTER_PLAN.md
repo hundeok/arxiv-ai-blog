@@ -1,6 +1,6 @@
 # ArXiv Research Desk 운영 마스터플랜
 
-> 마지막 갱신: 2026-08-16 · 운영 주소: https://arxiv-ai-blog.vercel.app
+> 마지막 갱신: 2026-12-07 · 운영 주소: https://arxiv-ai-blog.vercel.app
 > 이 문서는 제품의 의사결정 기준과 인수인계 기준점이다. 새 작업은 이 문서의 단계, 데이터 계약, 완료 조건을 먼저 확인한다.
 
 ## 1. 제품 목표와 고정 원칙
@@ -13,33 +13,36 @@
 - 비용·품질·성과 중 하나를 위해 나머지 둘을 무너뜨리지 않는다. 자동화에는 예산 상한과 검증 기준이 있어야 한다.
 - 외부 API 비밀값과 개인 식별 정보는 저장소, Markdown, 정적 JSON에 절대 넣지 않는다.
 
-## 2. 2026-08-16 기준선
+## 2. 2026-12-07 기준선
 
 | 항목 | 현재 상태 | 의미 |
 | --- | --- | --- |
-| 공개 아카이브 | 약 654개 글 | 유지·누적 대상 |
-| 발행 주기 | 6시간 (2026-12-07 조정) | GitHub Actions가 생성·커밋, Vercel이 배포 |
-| 생성 비용 | 응답 토큰 기준 추정치 | 실제 청구서는 Google AI Studio가 기준 |
+| 공개 아카이브 | 1,763개 글 (평균 품질 89.8점) | 유지·누적 대상, 24편 단위 페이지네이션 적용 |
+| 발행 주기 | 6시간 (2026-12-07 조정) | GitHub Actions가 생성·커밋, Vercel이 배포 (주 1회 주간 브리핑 병행) |
+| 생성 비용 | 누적 추정 \$6.01 (실제 ₩16,000 ≈ 3개월) | 6시간 주기 기준 ₩16,000 ≈ 약 6개월 운용 예상 |
+| 장애 알림 | `402` 조기 중단 + GitHub Issue 자동 개설/종료 | 별도 외부 시크릿 없이 이메일 알림, Telegram 선택 연동 |
 | 측정 | GA4 `G-V4G2FBSDMG`, Search Console, Vercel Analytics | GA4 이벤트는 연결 확인 완료 |
-| 검색 | sitemap-index.xml 제출, 일부 색인 진행 | 색인·클릭은 시간이 필요한 운영 지표 |
-| 광고 | AdSense “가치가 별로 없는 콘텐츠” 반려 | 신뢰·독창성·탐색성을 먼저 보강 |
+| 검색 | sitemap-index.xml 제출, 정적 SEO 페이지 자동 갱신 | 색인·클릭은 시간이 필요한 운영 지표 |
+| 광고 | AdSense 재신청 준비 중 | 주간 에디토리얼 브리핑·신뢰 페이지·모바일 UX 정비 완료 |
 
 ## 3. 현재 아키텍처와 진실의 원천
 
 ```text
-arXiv 발견 → pipeline-state.json 큐 → PDF 발췌 → Gemini 발행 → Markdown
-                                  ↓                         ↓
-                         retry / review 상태          metadata.json + 정적 SEO 페이지
-                                                            ↓
-React Research Desk / Archive Mode ← pipeline-status.json · 품질/인사이트 JSON
-                                                            ↓
+arXiv 발견 → backend/state/pipeline-state.json 큐 → PDF 발췌 → Gemini 발행 → Markdown
+                                   ↓                                         ↓
+                          retry / review 상태                     metadata.json + 정적 SEO 페이지
+                                                                             ↓
+React Research Desk / Archive Mode ← pipeline-status.json · insights.json · weekly-briefings.json
+                                                                             ↓
 GA4 · Search Console · Vercel Analytics (향후 성과 입력)
 ```
 
 - **콘텐츠 원본:** `frontend/public/content/post_*.md`
-- **발행 큐와 비용 원장:** `frontend/public/content/pipeline-state.json`
+- **발행 큐와 비용 원장:** `backend/state/pipeline-state.json` *(Vercel 정적 배포에서 분리)*
+- **품질 감사 상세:** `backend/state/quality-report.json` *(Vercel 정적 배포에서 분리)*
 - **화면용 목록:** `frontend/public/content/metadata.json`
 - **상태 카드:** `frontend/public/content/pipeline-status.json`
+- **인사이트 & 주간 브리핑:** `frontend/public/content/insights.json`, `frontend/public/content/weekly-briefings.json`
 - **생성 코드:** `backend/pipeline.py`
 - **프런트엔드:** `frontend/src/`
 
@@ -47,7 +50,7 @@ GA4 · Search Console · Vercel Analytics (향후 성과 입력)
 
 ## 4. 단계별 로드맵
 
-### Step 1 — 신뢰·품질 기반 (현재)
+### Step 1 — 신뢰·품질 기반 (완료)
 
 목표: 자동 생성량과 별개로 사이트가 편집 기준을 갖고 있음을 증명한다.
 
@@ -58,18 +61,17 @@ GA4 · Search Console · Vercel Analytics (향후 성과 입력)
 
 **완료 조건:** 품질 JSON이 재생성 가능하고, 공개 신뢰 페이지에 운영 목적·AI 역할·원문 출처·정정 경로가 있으며, 공개 이메일만 남으면 재신청 준비가 되는 상태.
 
-### Step 2 — 내부 인사이트·선정 엔진
+### Step 2 — 하이브리드 인사이트·주간 에디토리얼 엔진 (완료 · 2026-12-07)
 
-목표: 토큰 없이 ‘무엇을 먼저 보여줄지’를 설명 가능한 점수로 결정한다.
+목표: 결정론적 통계와 초소량 주간 AI 브리핑을 결합해 독자가 재방문할 이유를 만든다.
 
-- `insights.json`: 주제 분포, 최근 흐름, 아카이브 건강도, 큐 위험 신호
-- `editorial-candidates.json`: 수동 심화 해설 후보. 버리는 목록이 아니라 우선순위 목록
-- 점수: 최신성·주제 다양성·실무성 키워드·본문 충실도·최근 과대표집 패널티
-- 프런트 메뉴 “인사이트”와 “핵심 해설”을 추가하되 아카이브 모드는 보존
+- `insights.json` (API 호출 0회): 주제 분포, 최근 모멘텀, 월별 추이, 급상승 키워드, 에디토리얼 후보, 큐 건강도
+- `weekly-briefings.json` (주 1회 AI 호출 · 월 ~\$0.02): 매주 월요일 대표 논문 12편을 종합한 주간 AI 연구 브리핑 자동 발행
+- 프런트 메뉴 “인사이트”와 주간 브리핑 섹션 추가, 아카이브 모드 보존 및 24편 단위 페이지네이션 적용
 
-**완료 조건:** 같은 입력에는 같은 결과, 각 점수 사유를 JSON으로 확인 가능, 모델/API 호출 0회.
+**완료 조건:** 같은 입력에는 같은 통계 결과, 주간 브리핑의 모든 논문 링크가 실제 아카이브 ID와 검증됨.
 
-### Step 3 — 독창성·SEO 운영 루프
+### Step 3 — 독창성·SEO 운영 루프 (다음 단계)
 
 목표: 자동 해설을 출발점으로 삼고 사람이 선택한 깊은 콘텐츠를 만든다.
 

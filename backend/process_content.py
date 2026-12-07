@@ -3,7 +3,14 @@
 import sys
 import traceback
 
-from pipeline import audit_existing_cards, run, translate_existing_titles, notify_telegram_error
+from pipeline import (
+    audit_existing_cards,
+    generate_weekly_briefing,
+    notify_telegram_error,
+    rebuild_only,
+    run,
+    translate_existing_titles,
+)
 
 
 def generate_blog_posts():
@@ -16,6 +23,10 @@ if __name__ == "__main__":
             translate_existing_titles()
         elif "--audit-cards" in sys.argv:
             audit_existing_cards()
+        elif "--weekly-briefing" in sys.argv:
+            generate_weekly_briefing(force="--force" in sys.argv)
+        elif "--rebuild-only" in sys.argv:
+            rebuild_only()
         else:
             generate_blog_posts()
     except Exception as e:

@@ -14,6 +14,8 @@ on:
           - publish
           - translate_titles
           - audit_cards
+          - weekly_briefing
+          - rebuild_only
         default: publish
       batch_size:
         description: 'Papers to publish in this run (1-20)'
@@ -32,6 +34,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: write
+      issues: write
     
     steps:
     - name: Checkout repository
@@ -76,6 +79,10 @@ jobs:
           python process_content.py --translate-titles
         elif [ "${{ inputs.operation || 'publish' }}" = "audit_cards" ]; then
           python process_content.py --audit-cards
+        elif [ "${{ inputs.operation || 'publish' }}" = "weekly_briefing" ]; then
+          python process_content.py --weekly-briefing --force
+        elif [ "${{ inputs.operation || 'publish' }}" = "rebuild_only" ]; then
+          python process_content.py --rebuild-only
         else
           python process_content.py
         fi
@@ -84,7 +91,48 @@ jobs:
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
         commit_message: "Auto-update: New ArXiv papers decoded by AI"
-        file_pattern: "frontend/public/content/* frontend/public/papers/* frontend/public/sitemap.xml frontend/public/sitemap-index.xml frontend/public/robots.txt"
+        file_pattern: "backend/state/* frontend/public/content/* frontend/public/papers/* frontend/public/sitemap.xml frontend/public/sitemap-index.xml frontend/public/robots.txt"
+
+    - name: Sync GitHub Issue alert on degraded or recovered health
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        python - <<'PY'
+        import json, os, subprocess
+
+        status = json.load(open('frontend/public/content/pipeline-status.json', encoding='utf-8'))
+        report = status.get('last_run', {})
+        health = report.get('health', 'healthy')
+        alert_title = '[Pipeline Alert] 자동 발행 장애 확인 필요'
+
+        existing_raw = subprocess.check_output(
+            ['gh', 'issue', 'list', '--state', 'open', '--search', f'"{alert_title}" in:title', '--json', 'number,title'],
+            text=True,
+        )
+        existing = [i for i in json.loads(existing_raw) if i.get('title') == alert_title]
+
+        if health == 'degraded':
+            reason = report.get('alert_reason') or 'all_selected_failed'
+            err = report.get('fatal_error') or (report.get('failures') or [{}])[0].get('error', 'Unknown error')
+            body = (
+                f"### 🚨 파이프라인 자동 발행 장애 감지\n\n"
+                f"- **시각 (UTC):** `{report.get('finished_at', '')}`\n"
+                f"- **원인 코드:** `{reason}`\n"
+                f"- **발행 / 실패:** {report.get('generated', 0)}편 성공 / {report.get('failed', 0)}편 실패\n"
+                f"- **오류 요약:**\n```\n{str(err)[:1000]}\n```\n\n"
+                f"크레딧 소진(`402`)인 경우 [Google AI Studio](https://ai.studio/projects)에서 선불 크레딧을 충전하면 다음 주기에 자동 복구되며 이 이슈는 자동으로 닫힙니다."
+            )
+            if not existing:
+                subprocess.run(['gh', 'issue', 'create', '--title', alert_title, '--body', body], check=True)
+            else:
+                print(f"Open alert issue #{existing[0]['number']} already exists; skipping duplicate notification.")
+        elif health == 'healthy' and existing:
+            for issue in existing:
+                subprocess.run(
+                    ['gh', 'issue', 'close', str(issue['number']), '--comment', f"✅ 파이프라인 정상 복구 확인 (`{report.get('finished_at', '')}`, {report.get('generated', 0)}편 발행). 이슈를 자동 종료합니다."],
+                    check=True,
+                )
+        PY
 
     - name: Verify pipeline health
       run: |

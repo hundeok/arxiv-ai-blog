@@ -1,0 +1,60 @@
+name: Weekly AI Research Briefing
+
+on:
+  schedule:
+    # Every Monday 00:00 UTC (09:00 KST): 1 editorial synthesis call/week (~$0.005).
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Regenerate even if this ISO week already has a briefing'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: arxiv-paper-update
+  cancel-in-progress: false
+
+jobs:
+  weekly-briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Generate weekly editorial briefing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_MODEL: gemini-3.1-flash-lite
+          GEMINI_INPUT_USD_PER_MILLION: '0.25'
+          GEMINI_OUTPUT_USD_PER_MILLION: '1.50'
+        run: |
+          cd backend
+          if [ "${{ inputs.force }}" = "true" ]; then
+            python process_content.py --weekly-briefing --force
+          else
+            python process_content.py --weekly-briefing
+          fi
+
+      - name: Commit and Push weekly briefing
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto-update: Weekly AI research briefing"
+          file_pattern: "backend/state/* frontend/public/content/weekly-briefings.json"

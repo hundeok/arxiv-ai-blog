@@ -6,7 +6,7 @@ import 'katex/dist/katex.min.css';
 import { ArrowLeft } from 'lucide-react';
 import Giscus from '@giscus/react';
 
-export default function MarkdownViewer({ filename, paper, papers = [], onSelect, onBack }) {
+export default function MarkdownViewer({ filename, paper, papers = [], theme = 'light', onSelect, onBack }) {
   const [content, setContent] = useState('');
   const [aiComments, setAiComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,7 +40,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], onSelect,
   }, [filename]);
   useEffect(() => {
     if (!paper) return;
-    document.title = `${paper.korean_title} | ArXiv Translator AI`;
+    document.title = `${paper.korean_title} | ArXiv Research Desk`;
     const description = paper.korean_subtitle || paper.korean_title;
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
@@ -118,22 +118,18 @@ export default function MarkdownViewer({ filename, paper, papers = [], onSelect,
 
       {/* AI Comments Section */}
       {aiComments.length > 0 && (
-        <div style={{ marginTop: '4rem', padding: '2rem', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
-          <h3 style={{ fontSize: '1.25rem', marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span>AI 전문가 패널 토론</span>
-          </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div className="ai-comments-panel">
+          <h3>AI 전문가 패널 토론</h3>
+          <div className="ai-comments-list">
             {aiComments.map((comment, i) => (
-              <div key={i} style={{ display: 'flex', gap: '1rem' }}>
-                <div style={{ fontSize: '2rem' }}>{comment.avatar}</div>
+              <div key={i} className="ai-comment-item">
+                <div className="ai-comment-avatar">{comment.avatar}</div>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                    <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{comment.author}</span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{comment.role}</span>
+                  <div className="ai-comment-meta">
+                    <strong>{comment.author}</strong>
+                    <span>{comment.role}</span>
                   </div>
-                  <div style={{ color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.95rem' }}>
-                    {comment.content}
-                  </div>
+                  <p className="ai-comment-body">{comment.content}</p>
                 </div>
               </div>
             ))}
@@ -153,12 +149,12 @@ export default function MarkdownViewer({ filename, paper, papers = [], onSelect,
           category="General"
           categoryId="DIC_kwDOTdtoLc4DBzAq"
           mapping="specific"
-          term={paper ? paper.korean_title : "ArXiv Translator"}
+          term={paper ? paper.korean_title : "ArXiv Research Desk"}
           strict="0"
           reactionsEnabled="1"
           emitMetadata="0"
           inputPosition="bottom"
-          theme="dark"
+          theme={theme === 'dark' ? 'dark' : 'light'}
           lang="ko"
         />
       </div>

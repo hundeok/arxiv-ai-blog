@@ -28,11 +28,15 @@ from fetch_papers import fetch_trending_papers
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "frontend" / "public" / "content"
-STATE_PATH = CONTENT_DIR / "pipeline-state.json"
+STATE_DIR = ROOT / "backend" / "state"
+LEGACY_STATE_PATH = CONTENT_DIR / "pipeline-state.json"
+STATE_PATH = STATE_DIR / "pipeline-state.json"
 STATUS_PATH = CONTENT_DIR / "pipeline-status.json"
 METADATA_PATH = CONTENT_DIR / "metadata.json"
-QUALITY_REPORT_PATH = CONTENT_DIR / "quality-report.json"
+QUALITY_REPORT_PATH = STATE_DIR / "quality-report.json"
 EDITORIAL_CANDIDATES_PATH = CONTENT_DIR / "editorial-candidates.json"
+INSIGHTS_PATH = CONTENT_DIR / "insights.json"
+WEEKLY_BRIEFINGS_PATH = CONTENT_DIR / "weekly-briefings.json"
 SITE_URL = "https://arxiv-ai-blog.vercel.app"
 GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "G-V4G2FBSDMG").strip()
 
@@ -230,7 +234,8 @@ def migrate_existing_posts(state: dict[str, Any]) -> None:
 
 
 def load_state() -> dict[str, Any]:
-    state = load_json(STATE_PATH, {"version": 1, "papers": {}})
+    path = STATE_PATH if STATE_PATH.exists() else LEGACY_STATE_PATH
+    state = load_json(path, {"version": 1, "papers": {}})
     state.setdefault("version", 1)
     state.setdefault("papers", {})
     migrate_existing_posts(state)
@@ -354,7 +359,9 @@ def download_pdf_text(paper: dict[str, Any]) -> str:
 def prompt_for(paper: dict[str, Any], paper_text: str) -> str:
     return f"""너는 신뢰할 수 있는 AI 연구 해설자다. 아래 arXiv 논문 발췌만을 근거로 한국어 Markdown 해설을 작성해라. 원문에 없는 실험 수치나 주장을 만들지 마라.
 
-출력의 첫 줄은 반드시 논문의 영어 제목을 자연스러운 한국어로 완벽하게 번역하여 `# 한국어 제목` 형식으로 작성해야 한다. (영어 그대로 출력 금지). 인사말, 역할 소개, 요청을 받았다는 말은 절대 쓰지 마라.
+출력의 첫 줄은 반드시 논문의 영어 제목을 자연스러운 한국어로 완벽하게 번역하여 `# 한국어 제목` 형식으로 작성해야 한다. (영어 그대로 출력 금지).
+둘째 줄에는 카드 부제목으로 쓸 수 있도록, 제목을 반복하지 않고 핵심 기여를 요약한 25~70자 한국어 한 문장을 `> 한줄요약: ...` 형식으로 작성해라.
+인사말, 역할 소개, 요청을 받았다는 말은 절대 쓰지 마라.
 
 반드시 다음 H2 섹션을 포함해라:
 ## ✨ 3줄 핵심 요약
@@ -398,6 +405,72 @@ def is_korean_title(title: str) -> bool:
 
 def is_korean_card_subtitle(text: str) -> bool:
     return 12 <= len(text) <= 90 and is_korean_title(text)
+
+
+def _clean_markdown_inline(text: str) -> str:
+    cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    cleaned = re.sub(r"[*_`~]+", "", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+def _truncate_subtitle(text: str, max_len: int = 86) -> str:
+    text = _clean_markdown_inline(text)
+    if len(text) <= max_len:
+        return text
+    cut = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(",.;:·- ")
+    if len(cut) < 20:
+        cut = text[: max_len - 1].rstrip(",.;:·- ")
+    return f"{cut}…"
+
+
+def extract_korean_subtitle(markdown: str, fallback_title: str = "") -> str:
+    """Deterministically extract a concise Korean subtitle from Markdown without API calls."""
+    # 1. Explicit `> 한줄요약:` line produced by newer prompts.
+    explicit = re.search(r"^\s*>?\s*(?:한줄요약|부제목)\s*[:：]\s*(.+)$", markdown, flags=re.MULTILINE)
+    if explicit:
+        candidate = _truncate_subtitle(explicit.group(1))
+        if is_korean_card_subtitle(candidate) and candidate != fallback_title:
+            return candidate
+
+    # 2. First bullet in `## ✨ 3줄 핵심 요약` section.
+    summary_match = re.search(r"##[^\n]*3줄 핵심 요약[^\n]*\n(.*?)(?=\n##\s|\Z)", markdown, flags=re.DOTALL)
+    if summary_match:
+        for line in summary_match.group(1).splitlines():
+            stripped = line.strip()
+            if not stripped:
+                continue
+            bullet = re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", stripped)
+            candidate = _truncate_subtitle(bullet)
+            if is_korean_card_subtitle(candidate) and candidate != fallback_title:
+                return candidate
+
+    # 3. First sentence of `## 📖 쉽게 풀어쓴 1분 핵심`.
+    easy_match = re.search(r"##[^\n]*쉽게 풀어쓴 1분 핵심[^\n]*\n(.*?)(?=\n##\s|\Z)", markdown, flags=re.DOTALL)
+    if easy_match:
+        para = _clean_markdown_inline(easy_match.group(1))
+        first_sentence = re.split(r"(?<=[.!?다요])\s+", para)[0] if para else ""
+        candidate = _truncate_subtitle(first_sentence or para)
+        if is_korean_card_subtitle(candidate) and candidate != fallback_title:
+            return candidate
+
+    return fallback_title
+
+
+def is_fatal_billing_error(error: Any) -> bool:
+    """Detect non-transient billing/quota/auth errors that should stop the batch immediately."""
+    msg = str(error).lower()
+    patterns = (
+        "402",
+        "resource_exhausted",
+        "prepayment",
+        "credits are depleted",
+        "paymentrequired",
+        "api_key_invalid",
+        "invalid api key",
+        "permission_denied",
+    )
+    return any(pattern in msg for pattern in patterns)
 
 
 def fetch_related_links(paper: dict[str, Any]) -> str:
@@ -526,6 +599,8 @@ def generate_markdown(paper: dict[str, Any], full_text: str) -> tuple[str, dict[
             return markdown, usage
         except Exception as error:  # preserve both attempts in the persistent queue
             errors.append(str(error))
+            if is_fatal_billing_error(error):
+                break
         finally:
             signal.alarm(0)
     raise RuntimeError(" | ".join(errors))
@@ -753,19 +828,142 @@ def select_editorial_candidates(items: list[dict[str, Any]]) -> list[dict[str, A
         # Metadata is newest-first. A bounded rank bonus makes freshness useful
         # without letting it completely erase long-form quality.
         priority = min(100, int(quality.get("score", 0)) + max(0, 18 - rank // 12))
+        reasons = [
+            f"{topic} 대표",
+            f"품질 {quality['score']}점",
+            f"읽기 약 {item.get('reading_minutes', 3)}분",
+        ]
+        if rank < 30:
+            reasons.append("최신 발행")
         selected.append({
             "id": item["id"],
             "topic": topic,
             "title": item["korean_title"],
+            "subtitle": item.get("korean_subtitle", ""),
             "published": item["published"],
+            "reading_minutes": item.get("reading_minutes", 3),
             "quality_score": quality["score"],
             "priority_score": priority,
-            "reasons": ["필수 구조 통과", "본문 충실도", "주제 균형", "최근성"],
+            "reasons": reasons,
         })
         per_topic[topic] = per_topic.get(topic, 0) + 1
         if len(selected) == 24:
             break
     return selected
+
+
+KEYWORD_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "beyond", "by", "can", "data",
+    "deep", "for", "from", "how", "in", "into", "is", "it", "its", "large",
+    "learning", "model", "models", "neural", "new", "not", "of", "on", "or",
+    "our", "paper", "study", "system", "systems", "task", "tasks", "that",
+    "the", "their", "this", "through", "to", "toward", "towards", "using",
+    "via", "what", "when", "with", "without", "your", "ai", "llm", "llms",
+    "based", "driven", "aware", "free", "open", "unified", "general", "end",
+    "efficient", "scalable", "robust", "adaptive", "dynamic", "framework",
+    "method", "approach", "analysis", "survey", "towards", "understanding",
+    "improving", "enhancing", "learning", "training", "language", "models",
+}
+
+
+def build_insights(
+    items: list[dict[str, Any]],
+    state: dict[str, Any],
+    quality_summary: dict[str, Any],
+    editorial_candidates: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Compute deterministic archive insights with zero API calls."""
+    now = datetime.now(timezone.utc)
+    cutoff_7d = (now - timedelta(days=7)).date().isoformat()
+    cutoff_30d = (now - timedelta(days=30)).date().isoformat()
+
+    total = len(items)
+    recent_7d = [item for item in items if item.get("published", "") >= cutoff_7d]
+    recent_30d = [item for item in items if item.get("published", "") >= cutoff_30d]
+    # If the archive had a quiet 30d window (e.g. billing pause), fall back to
+    # the latest 60 papers for keyword/topic momentum so the dashboard stays informative.
+    momentum_window = recent_30d if len(recent_30d) >= 12 else items[:60]
+
+    topic_total: dict[str, int] = {}
+    topic_recent: dict[str, int] = {}
+    monthly_counts: dict[str, int] = {}
+
+    for item in items:
+        topic = str(item.get("topic", "AI 연구"))
+        topic_total[topic] = topic_total.get(topic, 0) + 1
+        month = str(item.get("published", ""))[:7]
+        if len(month) == 7:
+            monthly_counts[month] = monthly_counts.get(month, 0) + 1
+
+    for item in momentum_window:
+        topic = str(item.get("topic", "AI 연구"))
+        topic_recent[topic] = topic_recent.get(topic, 0) + 1
+
+    momentum_total = max(1, len(momentum_window))
+    topic_distribution = []
+    for topic, count in sorted(topic_total.items(), key=lambda pair: (-pair[1], pair[0])):
+        share = round(count / total * 100, 1) if total else 0.0
+        rec_count = topic_recent.get(topic, 0)
+        rec_share = round(rec_count / momentum_total * 100, 1)
+        topic_distribution.append({
+            "topic": topic,
+            "count": count,
+            "share_pct": share,
+            "recent_count": rec_count,
+            "recent_share_pct": rec_share,
+            "trend_delta_pct": round(rec_share - share, 1),
+        })
+
+    keyword_counts: dict[str, int] = {}
+    for item in momentum_window:
+        title = str(item.get("original_title", ""))
+        tokens = set(re.findall(r"[A-Za-z][A-Za-z0-9-]{2,}", title))
+        for tok in tokens:
+            norm = tok.lower().strip("-")
+            if len(norm) < 3 or norm in KEYWORD_STOPWORDS or norm.isdigit():
+                continue
+            label = tok if tok.isupper() and len(tok) <= 6 else norm
+            keyword_counts[label] = keyword_counts.get(label, 0) + 1
+
+    hot_keywords = [
+        {"keyword": kw, "count": cnt}
+        for kw, cnt in sorted(keyword_counts.items(), key=lambda pair: (-pair[1], pair[0]))[:12]
+    ]
+
+    monthly_velocity = [
+        {"month": month, "count": monthly_counts[month]}
+        for month in sorted(monthly_counts.keys())[-6:]
+    ]
+
+    papers_map = state.get("papers", {})
+    last_run = state.get("last_publication_run") or state.get("last_run") or {}
+    return {
+        "algorithm_version": "insights-v1",
+        "generated_at": now_iso(),
+        "overview": {
+            "total_papers": total,
+            "total_topics": len(topic_total),
+            "recent_7d_count": len(recent_7d),
+            "recent_30d_count": len(recent_30d),
+            "momentum_sample_size": len(momentum_window),
+            "average_quality": quality_summary.get("average_score", 0),
+            "ready_count": quality_summary.get("ready", 0),
+            "ready_ratio": round(quality_summary.get("ready", 0) / total * 100, 1) if total else 0.0,
+            "schedule_hours": SCHEDULE_HOURS,
+            "estimated_total_usd": round(float(state.get("usage_total", {}).get("estimated_usd", 0.0)), 4),
+        },
+        "topic_distribution": topic_distribution,
+        "monthly_velocity": monthly_velocity,
+        "hot_keywords": hot_keywords,
+        "editorial_picks": editorial_candidates[:8],
+        "queue_health": {
+            "published": sum(r.get("status") == "published" for r in papers_map.values()),
+            "pending": sum(r.get("status") == "pending" for r in papers_map.values()),
+            "retry": sum(r.get("status") == "retry" for r in papers_map.values()),
+            "review": sum(r.get("status") == "review" for r in papers_map.values()),
+            "health": last_run.get("health", "healthy"),
+        },
+    }
 
 
 def rebuild_metadata(state: dict[str, Any]) -> None:
@@ -783,13 +981,20 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         paper = record["paper"]
         source = (CONTENT_DIR / record["filename"]).read_text(encoding="utf-8")
         tags = classify_paper(paper, record, source)
-        quality = assess_content_quality(record, source)
+        korean_title = record.get("korean_title", paper["title"])
+        stored_subtitle = str(record.get("korean_subtitle", "")).strip()
+        if not stored_subtitle or stored_subtitle == korean_title or not is_korean_card_subtitle(stored_subtitle):
+            effective_subtitle = extract_korean_subtitle(source, korean_title)
+        else:
+            effective_subtitle = stored_subtitle
+        effective_record = {**record, "korean_title": korean_title, "korean_subtitle": effective_subtitle}
+        quality = assess_content_quality(effective_record, source)
         item = {
             "id": record["id"],
             "filename": record["filename"],
             "original_title": paper["title"],
-            "korean_title": record.get("korean_title", paper["title"]),
-            "korean_subtitle": record.get("korean_subtitle", record.get("korean_title", paper["title"])),
+            "korean_title": korean_title,
+            "korean_subtitle": effective_subtitle,
             "published": paper.get("published", "")[:10],
             "authors": paper.get("authors", [])[:2],
             "tags": tags,
@@ -820,12 +1025,20 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         "summary": quality_summary,
         "items": quality_items,
     })
+    editorial_candidates = select_editorial_candidates(items)
     atomic_json_write(EDITORIAL_CANDIDATES_PATH, {
         "algorithm_version": "editorial-candidates-v1",
         "generated_at": now_iso(),
         "method": "No model calls. Quality, recency, and topic-balance shortlist for manual deep dives.",
-        "candidates": select_editorial_candidates(items),
+        "candidates": editorial_candidates,
     })
+    atomic_json_write(INSIGHTS_PATH, build_insights(items, state, quality_summary, editorial_candidates))
+    if not WEEKLY_BRIEFINGS_PATH.exists():
+        atomic_json_write(WEEKLY_BRIEFINGS_PATH, {
+            "algorithm_version": "weekly-briefing-v1",
+            "updated_at": now_iso(),
+            "briefings": [],
+        })
     urls = []
     for item in items:
         slug = item["id"]
@@ -835,7 +1048,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         description = html.escape(item.get('korean_subtitle', item['korean_title']))
         title = html.escape(item['korean_title'])
         analytics = static_analytics_tag(f"/papers/{slug}", slug)
-        page = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | ArXiv Translator AI</title><meta name="description" content="{description}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:url" content="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{description}"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "{slug}");</script><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Article","headline":item['korean_title'],"description":item.get('korean_subtitle', ''),"datePublished":item['published'],"url":canonical,"author":[{"@type":"Person","name":name} for name in item['authors']]}, ensure_ascii=False)}</script>{analytics}</head><body><main><a href="/">← 전체 논문</a><article><h1>{title}</h1><p>{description}</p><pre>{body}</pre></article></main></body></html>'''
+        page = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} | ArXiv Research Desk</title><meta name="description" content="{description}"><link rel="canonical" href="{canonical}"><meta property="og:type" content="article"><meta property="og:title" content="{title}"><meta property="og:description" content="{description}"><meta property="og:url" content="{canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="{title}"><meta name="twitter:description" content="{description}"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "{slug}");</script><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@type":"Article","headline":item['korean_title'],"description":item.get('korean_subtitle', ''),"datePublished":item['published'],"url":canonical,"author":[{"@type":"Person","name":name} for name in item['authors']]}, ensure_ascii=False)}</script>{analytics}</head><body><main><a href="/">← 전체 논문</a><article><h1>{title}</h1><p>{description}</p><pre>{body}</pre></article></main></body></html>'''
         atomic_text_write(CONTENT_DIR.parent / "papers" / slug / "index.html", page)
         urls.append(f"  <url><loc>{canonical}</loc><lastmod>{item['published']}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>")
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE_URL + '/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n' + "\n".join(urls) + "\n</urlset>\n"
@@ -910,14 +1123,18 @@ def run() -> dict[str, Any]:
             state["daily_usage"]["estimated_usd"] = round(state["daily_usage"]["estimated_usd"] + usage["estimated_usd"], 8)
             state["daily_usage"]["publications"] += 1
             filename = record["filename"]
-            atomic_text_write(CONTENT_DIR / filename, markdown)
+            korean_title = markdown.lstrip().splitlines()[0].removeprefix("# ").strip()
+            korean_subtitle = extract_korean_subtitle(markdown, korean_title)
+            clean_markdown = re.sub(r"^\s*>?\s*(?:한줄요약|부제목)\s*[:：]\s*.+\n?", "", markdown, count=1, flags=re.MULTILINE)
+            atomic_text_write(CONTENT_DIR / filename, clean_markdown)
             record.update({
                 "status": "published",
                 "attempts": 0,
                 "next_retry_at": None,
                 "last_error": None,
                 "updated_at": now_iso(),
-                "korean_title": markdown.lstrip().splitlines()[0].removeprefix("# ").strip(),
+                "korean_title": korean_title,
+                "korean_subtitle": korean_subtitle,
             })
             notify_telegram(record["korean_title"], f"{SITE_URL}/papers/{record['id']}")
             report["generated"] += 1
@@ -931,12 +1148,21 @@ def run() -> dict[str, Any]:
             })
             report["failed"] += 1
             report["failures"].append({"id": record["id"], "error": record["last_error"]})
+            if is_fatal_billing_error(error):
+                report["fatal_error"] = record["last_error"][:500]
+                report["alert_reason"] = "billing_or_quota_exhausted"
+                notify_telegram_error(f"결제/크레딧 오류로 배치를 즉시 중단합니다:\n{record['last_error'][:800]}")
+                break
 
     rebuild_metadata(state)
     report["finished_at"] = now_iso()
-    if report["selected"]:
+    if report.get("fatal_error"):
+        report["health"] = "degraded"
+    elif report["selected"]:
         if report["failed"] == report["selected"]:
             report["health"] = "degraded"
+            report.setdefault("alert_reason", "all_selected_failed")
+            notify_telegram_error(f"선택된 {report['selected']}편이 모두 실패했습니다:\n{report['failures'][0]['error'][:800]}")
         elif report["failed"] >= report["selected"] / 2:
             report["health"] = "warning"
             
@@ -946,6 +1172,168 @@ def run() -> dict[str, Any]:
     atomic_json_write(STATUS_PATH, status_payload(state, report))
     print("Pipeline summary:", json.dumps(report, ensure_ascii=False))
     return report
+
+
+def _extract_three_line_summary(markdown: str) -> str:
+    match = re.search(r"##[^\n]*3줄 핵심 요약[^\n]*\n(.*?)(?=\n##\s|\Z)", markdown, flags=re.DOTALL)
+    if not match:
+        return ""
+    lines = [_clean_markdown_inline(re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", ln.strip())) for ln in match.group(1).splitlines() if ln.strip()]
+    return " / ".join(lines[:3])[:360]
+
+
+def generate_weekly_briefing(force: bool = False) -> dict[str, Any]:
+    """Generate one high-signal Korean editorial weekly briefing via a single Gemini call."""
+    state = load_state()
+    state.setdefault("usage_total", empty_usage())
+    state.setdefault("last_publication_run", state.get("last_run"))
+
+    now = datetime.now(timezone.utc)
+    iso = now.isocalendar()
+    week_id = f"{iso.year}-W{iso.week:02d}"
+
+    existing_doc = load_json(WEEKLY_BRIEFINGS_PATH, {
+        "algorithm_version": "weekly-briefing-v1",
+        "updated_at": now_iso(),
+        "briefings": [],
+    })
+    briefings: list[dict[str, Any]] = existing_doc.get("briefings", [])
+    if not force and any(b.get("week_id") == week_id for b in briefings):
+        print(f"Weekly briefing {week_id} already exists; skipping.")
+        return {"skipped": True, "week_id": week_id}
+
+    items = load_json(METADATA_PATH, [])
+    if not items:
+        rebuild_metadata(state)
+        items = load_json(METADATA_PATH, [])
+
+    cutoff_7d = (now - timedelta(days=7)).date().isoformat()
+    recent = [item for item in items if item.get("published", "") >= cutoff_7d]
+    pool = recent if len(recent) >= 6 else items[:18]
+
+    # Pick up to 12 diverse papers across topics (max 3 per topic).
+    selected: list[dict[str, Any]] = []
+    per_topic: dict[str, int] = {}
+    for item in pool:
+        topic = str(item.get("topic", "AI 연구"))
+        if per_topic.get(topic, 0) >= 3:
+            continue
+        selected.append(item)
+        per_topic[topic] = per_topic.get(topic, 0) + 1
+        if len(selected) == 12:
+            break
+    if not selected:
+        return {"skipped": True, "reason": "no_papers"}
+
+    digest_entries = []
+    valid_ids = set()
+    for item in selected:
+        valid_ids.add(item["id"])
+        source = (CONTENT_DIR / item["filename"]).read_text(encoding="utf-8")
+        digest_entries.append({
+            "id": item["id"],
+            "published": item["published"],
+            "topic": item["topic"],
+            "title": item["korean_title"],
+            "summary": _extract_three_line_summary(source) or item.get("korean_subtitle", ""),
+        })
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured")
+
+    prompt = f"""너는 한국어 AI 연구 매거진 'ArXiv Research Desk'의 수석 에디터다.
+아래 최근 공개된 대표 논문 {len(digest_entries)}편의 요약을 바탕으로, 독자가 2분 만에 이번 주 AI 연구의 큰 흐름과 논문 간 연결고리를 파악할 수 있는 **주간 AI 연구 브리핑**을 작성해라.
+반드시 제공된 논문 목록과 id만 근거로 작성하고, 없는 수치나 논문을 지어내지 마라.
+
+순수 JSON 객체만 출력해라:
+{{
+  "headline": "이번 주 AI 연구 흐름을 꿰뚫는 간결한 한국어 헤드라인 (35자 이내)",
+  "deck": "이번 주 연구 동향의 핵심 의미를 짚는 2문장 리드 요약",
+  "themes": [
+    {{
+      "title": "핵심 트렌드 제목 (20자 이내)",
+      "summary": "여러 논문을 묶어 공통 문제의식과 실무적 의미를 설명하는 2~3문장",
+      "paper_ids": ["입력 목록에 있는 실제 id 1~3개"]
+    }}
+  ],
+  "must_reads": [
+    {{
+      "paper_id": "입력 목록에 있는 실제 id",
+      "why": "이 논문을 꼭 읽어야 하는 구체적 이유 1~2문장"
+    }}
+  ],
+  "outlook": "엔지니어·연구자가 다음 주 주목해야 할 실무 시사점 2문장"
+}}
+themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
+
+최근 논문 목록:
+{json.dumps(digest_entries, ensure_ascii=False)}
+"""
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            max_output_tokens=2048,
+            temperature=0.4,
+            response_mime_type="application/json",
+        ),
+    )
+    usage = read_usage(response)
+    add_usage(state["usage_total"], usage)
+
+    raw = json.loads(response.text or "{}")
+    themes = []
+    for theme in raw.get("themes", [])[:3]:
+        pids = [pid for pid in theme.get("paper_ids", []) if pid in valid_ids][:3]
+        if theme.get("title") and theme.get("summary"):
+            themes.append({"title": str(theme["title"]).strip(), "summary": str(theme["summary"]).strip(), "paper_ids": pids})
+    must_reads = []
+    for pick in raw.get("must_reads", [])[:3]:
+        pid = pick.get("paper_id")
+        if pid in valid_ids and pick.get("why"):
+            must_reads.append({"paper_id": pid, "why": str(pick["why"]).strip()})
+
+    if not raw.get("headline") or not themes:
+        raise RuntimeError("weekly briefing response missing required editorial fields")
+
+    dates = sorted(item["published"] for item in selected if item.get("published"))
+    entry = {
+        "week_id": week_id,
+        "generated_at": now_iso(),
+        "period_start": dates[0] if dates else cutoff_7d,
+        "period_end": dates[-1] if dates else now.date().isoformat(),
+        "paper_count": len(selected),
+        "headline": str(raw["headline"]).strip(),
+        "deck": str(raw.get("deck", "")).strip(),
+        "themes": themes,
+        "must_reads": must_reads,
+        "outlook": str(raw.get("outlook", "")).strip(),
+        "usage": usage,
+    }
+
+    briefings = [entry] + [b for b in briefings if b.get("week_id") != week_id]
+    atomic_json_write(WEEKLY_BRIEFINGS_PATH, {
+        "algorithm_version": "weekly-briefing-v1",
+        "updated_at": now_iso(),
+        "briefings": briefings,
+    })
+    atomic_json_write(STATE_PATH, state)
+    print("Weekly briefing generated:", week_id, json.dumps(usage, ensure_ascii=False))
+    return entry
+
+
+def rebuild_only() -> None:
+    """Regenerate metadata, insights, quality report, and SEO artifacts with zero API calls."""
+    state = load_state()
+    state.setdefault("usage_total", empty_usage())
+    rebuild_metadata(state)
+    atomic_json_write(STATE_PATH, state)
+    last_run = state.get("last_run") or {"health": "healthy", "generated": 0, "failed": 0}
+    atomic_json_write(STATUS_PATH, status_payload(state, last_run))
+    print("Rebuilt metadata, insights, quality report, and SEO artifacts with 0 API calls.")
 
 
 def bootstrap_existing_content() -> None:
@@ -1011,5 +1399,9 @@ if __name__ == "__main__":
         translate_existing_titles()
     elif "--audit-cards" in sys.argv:
         audit_existing_cards()
+    elif "--weekly-briefing" in sys.argv:
+        generate_weekly_briefing(force="--force" in sys.argv)
+    elif "--rebuild-only" in sys.argv:
+        rebuild_only()
     else:
         run()

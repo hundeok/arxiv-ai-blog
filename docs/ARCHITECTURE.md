@@ -12,15 +12,15 @@
 
 ## 핵심 JSON
 
-### `pipeline-state.json` (운영 원장)
+### `backend/state/pipeline-state.json` (운영 원장 · 비공개 배포)
 
-`papers.{id}`는 `pending | retry | review | published` 상태, 시도 횟수, 다음 재시도 시각, 원 논문 정보, 카드 문구를 가진다. 이 파일을 직접 삭제/초기화하지 않는다. published 레코드는 발견 목록에서 사라져도 보존한다.
+`papers.{id}`는 `pending | retry | review | published` 상태, 시도 횟수, 다음 재시도 시각, 원 논문 정보, 카드 문구를 가진다. 이 파일을 직접 삭제/초기화하지 않는다. published 레코드는 발견 목록에서 사라져도 보존한다. Vercel 정적 번들 용량을 줄이기 위해 `frontend/public/` 밖(`backend/state/`)에 보관한다.
 
-### `metadata.json` (프런트 목록)
+### `frontend/public/content/metadata.json` (프런트 목록)
 
-각 항목에는 `id`, `filename`, `original_title`, `korean_title`, `korean_subtitle`, `published`, `authors`, `tags`, `topic`, `reading_minutes`가 있다. Step 1부터 UI용으로 작은 `quality.score`, `quality.status`를 추가한다. 상세 검사는 별도 보고서에만 둔다. 이것은 재생성 산출물이며 원본은 Markdown과 state다.
+각 항목에는 `id`, `filename`, `original_title`, `korean_title`, `korean_subtitle`, `published`, `authors`, `tags`, `topic`, `reading_minutes`가 있다. `korean_subtitle`은 신규 발행 시 자동 추출되며, 기존 글은 `3줄 핵심 요약` 첫 문장에서 결정론적으로 채워진다. UI용으로 작은 `quality.score`, `quality.status`만 포함하며 상세 검사는 `backend/state/quality-report.json`에 둔다.
 
-### `quality-report.json` (Step 1)
+### `backend/state/quality-report.json` (Step 1 · 비공개 배포)
 
 ```json
 {
@@ -33,7 +33,15 @@
 
 `ready`는 독자용 게시물의 최소 구조가 충족됐다는 뜻이지, 학술적으로 참이라는 보증이 아니다. `needs_review`는 삭제·비공개가 아닌 편집 후보 상태다.
 
-### `editorial-candidates.json` (Step 1)
+### `frontend/public/content/insights.json` (Step 2 · API 호출 0회)
+
+주제 분포·최근 모멘텀(`trend_delta_pct`), 월별 발행 추이, 최근 급상승 키워드, 에디토리얼 후보, 큐 건강도를 매 빌드마다 결정론적으로 재생성한다.
+
+### `frontend/public/content/weekly-briefings.json` (Step 2 · 주 1회 AI 호출)
+
+`.github/workflows/weekly-briefing.yml`이 매주 월요일 00:00 UTC에 대표 논문 최대 12편을 종합해 3대 트렌드·필독 논문 3선·실무 시사점을 1회 호출로 생성·누적한다. 모든 `paper_id`는 실제 아카이브 ID 존재 여부를 검증한다.
+
+### `frontend/public/content/editorial-candidates.json` (Step 1)
 
 최대 24개. 본문 충실도, 필수 구조, 최신성, 주제 균형을 기반으로 정렬한 **수동 심화 해설 후보**다. 성과 데이터가 생기면 Step 4에서 가중치를 더하지만, 낮은 점수의 글을 지우지는 않는다.
 

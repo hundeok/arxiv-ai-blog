@@ -84,6 +84,53 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(len([item for item in candidates if item["topic"] == "AI 에이전트"]), 3)
         self.assertEqual(len([item for item in candidates if item["topic"] == "추론"]), 3)
 
+    def test_extract_korean_subtitle_prefers_explicit_then_summary_bullet(self):
+        explicit_md = "# 제목\n> 한줄요약: GUI 에이전트의 정확도와 반응 속도를 인간 기준으로 통합 평가합니다.\n\n## ✨ 3줄 핵심 요약\n* 다른 요약입니다."
+        self.assertEqual(
+            pipeline.extract_korean_subtitle(explicit_md, "제목"),
+            "GUI 에이전트의 정확도와 반응 속도를 인간 기준으로 통합 평가합니다.",
+        )
+        legacy_md = "# 제목\n\n## ✨ 3줄 핵심 요약\n* **TriPhysBench** 벤치마크로 체화형 에이전트의 물리 지능을 평가합니다.\n* 두 번째 줄"
+        self.assertEqual(
+            pipeline.extract_korean_subtitle(legacy_md, "제목"),
+            "TriPhysBench 벤치마크로 체화형 에이전트의 물리 지능을 평가합니다.",
+        )
+
+    def test_fatal_billing_error_detection(self):
+        self.assertTrue(pipeline.is_fatal_billing_error("402 RESOURCE_EXHAUSTED. Your prepayment credits are depleted."))
+        self.assertTrue(pipeline.is_fatal_billing_error("API_KEY_INVALID"))
+        self.assertFalse(pipeline.is_fatal_billing_error("503 ServiceUnavailable: try again later"))
+
+    def test_build_insights_is_deterministic_without_api(self):
+        items = [
+            {
+                "id": "2612_00001v1",
+                "topic": "AI 에이전트",
+                "korean_title": "에이전트 벤치마크 연구",
+                "korean_subtitle": "에이전트 성능을 평가하는 새 기준입니다.",
+                "original_title": "Agentic Benchmark for Embodied Planning",
+                "published": "2026-12-06",
+                "reading_minutes": 4,
+                "quality": {"status": "ready", "score": 90},
+            },
+            {
+                "id": "2612_00002v1",
+                "topic": "추론",
+                "korean_title": "장문 추론 개선 연구",
+                "korean_subtitle": "추론 모델의 일관성을 높이는 기법입니다.",
+                "original_title": "Verifiable Reasoning with Agentic Search",
+                "published": "2026-12-05",
+                "reading_minutes": 5,
+                "quality": {"status": "ready", "score": 88},
+            },
+        ]
+        state = {"papers": {"2612_00001v1": {"status": "published"}, "2612_00002v1": {"status": "published"}}, "usage_total": {"estimated_usd": 6.0}}
+        insights = pipeline.build_insights(items, state, {"ready": 2, "average_score": 89.0}, pipeline.select_editorial_candidates(items))
+        self.assertEqual(insights["algorithm_version"], "insights-v1")
+        self.assertEqual(insights["overview"]["total_papers"], 2)
+        self.assertEqual(len(insights["topic_distribution"]), 2)
+        self.assertTrue(any(k["keyword"] == "agentic" for k in insights["hot_keywords"]))
+
 
 if __name__ == "__main__":
     unittest.main()
