@@ -10,41 +10,38 @@ struct RootTabView: View {
         ZStack(alignment: .bottom) {
             palette.paper.ignoresSafeArea()
 
-            // Keep each tab's NavigationStack & scroll position alive for instant 0ms switching
-            Group {
-                DeskHomeView()
-                    .opacity(store.selectedTab == .desk ? 1 : 0)
-                    .allowsHitTesting(store.selectedTab == .desk)
-                    .zIndex(store.selectedTab == .desk ? 1 : 0)
+            // Keep each tab's NavigationStack & scroll position alive with zero implicit layout animation
+            DeskHomeView()
+                .opacity(store.selectedTab == .desk ? 1 : 0)
+                .allowsHitTesting(store.selectedTab == .desk)
+                .zIndex(store.selectedTab == .desk ? 1 : 0)
 
-                InsightsView()
-                    .opacity(store.selectedTab == .insights ? 1 : 0)
-                    .allowsHitTesting(store.selectedTab == .insights)
-                    .zIndex(store.selectedTab == .insights ? 1 : 0)
+            InsightsView()
+                .opacity(store.selectedTab == .insights ? 1 : 0)
+                .allowsHitTesting(store.selectedTab == .insights)
+                .zIndex(store.selectedTab == .insights ? 1 : 0)
 
-                LibraryView()
-                    .opacity(store.selectedTab == .library ? 1 : 0)
-                    .allowsHitTesting(store.selectedTab == .library)
-                    .zIndex(store.selectedTab == .library ? 1 : 0)
+            LibraryView()
+                .opacity(store.selectedTab == .library ? 1 : 0)
+                .allowsHitTesting(store.selectedTab == .library)
+                .zIndex(store.selectedTab == .library ? 1 : 0)
 
-                ControlRoomView()
-                    .opacity(store.selectedTab == .controlRoom ? 1 : 0)
-                    .allowsHitTesting(store.selectedTab == .controlRoom)
-                    .zIndex(store.selectedTab == .controlRoom ? 1 : 0)
-            }
-            .animation(.easeOut(duration: 0.16), value: store.selectedTab)
+            ControlRoomView()
+                .opacity(store.selectedTab == .controlRoom ? 1 : 0)
+                .allowsHitTesting(store.selectedTab == .controlRoom)
+                .zIndex(store.selectedTab == .controlRoom ? 1 : 0)
 
-            if !store.isDockHidden {
-                FloatingDockBar(
-                    selectedTab: $store.selectedTab,
-                    palette: palette,
-                    bookmarkCount: store.bookmarkedIds.count
-                )
-                .padding(.bottom, 8)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .zIndex(10)
-            }
+            FloatingDockBar(
+                selectedTab: $store.selectedTab,
+                palette: palette,
+                bookmarkCount: store.bookmarkedIds.count
+            )
+            .padding(.bottom, 8)
+            .offset(y: store.isDockHidden ? 120 : 0)
+            .opacity(store.isDockHidden ? 0 : 1)
+            .allowsHitTesting(!store.isDockHidden)
+            .animation(DeskMotion.snappy, value: store.isDockHidden)
+            .zIndex(10)
         }
-        .animation(DeskMotion.snappy, value: store.isDockHidden)
     }
 }

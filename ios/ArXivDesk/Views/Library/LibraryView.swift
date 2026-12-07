@@ -52,6 +52,7 @@ struct LibraryView: View {
                             .background(palette.elevated)
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(palette.border, lineWidth: 1))
+                            .animation(DeskMotion.bouncy, value: segment)
 
                             let items = segment == 0 ? store.bookmarkedPapers : store.recentReadPapers
                             if items.isEmpty {
@@ -72,10 +73,7 @@ struct LibraryView: View {
                             } else {
                                 LazyVStack(spacing: 12) {
                                     ForEach(items) { paper in
-                                        NavigationLink(value: paper) {
-                                            PaperRowCard(paper: paper, palette: palette)
-                                        }
-                                        .buttonStyle(BouncyPressStyle(scale: 0.975))
+                                        PaperRowLinkCard(paper: paper, palette: palette)
                                     }
                                 }
                             }
@@ -164,9 +162,7 @@ struct LibraryView: View {
         let active = segment == tag
         return Button {
             DeskHaptics.soft()
-            withAnimation(DeskMotion.bouncy) {
-                segment = tag
-            }
+            segment = tag
         } label: {
             Text(title)
                 .font(.subheadline.weight(.bold))

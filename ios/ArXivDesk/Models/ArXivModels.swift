@@ -49,13 +49,13 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
 // MARK: - Parsed Markdown Article
 
 struct PaperSection: Identifiable, Hashable {
-    let id = UUID()
+    let id: String
     let heading: String
     let blocks: [String]
 }
 
 struct RelatedExternalLink: Identifiable, Hashable {
-    let id = UUID()
+    var id: String { url.absoluteString }
     let title: String
     let url: URL
 }

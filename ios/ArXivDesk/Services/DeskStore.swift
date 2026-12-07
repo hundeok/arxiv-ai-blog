@@ -11,7 +11,9 @@ enum MainTab: Int, Hashable {
 
 @MainActor
 final class DeskStore: ObservableObject {
-    @Published var papers: [PaperMetadata] = []
+    @Published var papers: [PaperMetadata] = [] {
+        didSet { recomputeIndexes() }
+    }
     @Published var status: PipelineStatus?
     @Published var insights: InsightsData?
     @Published var briefings: [WeeklyBriefing] = []
@@ -20,11 +22,21 @@ final class DeskStore: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
+    // Cached derived lists so scrolling / taps never re-scan 1,763 papers on main thread
+    @Published private(set) var topicCounts: [(topic: String, count: Int)] = []
+    @Published private(set) var filteredPapers: [PaperMetadata] = []
+    private var papersById: [String: PaperMetadata] = [:]
+
     // Cross-tab navigation & filtering
     @Published var selectedTab: MainTab = .desk
-    @Published var activeTopic: String = "전체"
-    @Published var searchQuery: String = ""
-    @Published var isDockHidden: Bool = false
+    @Published var activeTopic: String = "전체" {
+        didSet { recomputeFiltered() }
+    }
+    @Published var searchQuery: String = "" {
+        didSet { recomputeFiltered() }
+    }
+    @Published var readerDepth: Int = 0
+    var isDockHidden: Bool { readerDepth > 0 }
 
     // User preferences & offline state
     @Published var themePreference: AppThemePreference {
@@ -78,22 +90,24 @@ final class DeskStore: ObservableObject {
         loadDiskCache()
     }
 
-    // MARK: - Derived Data
+    // MARK: - Derived Data (Pre-indexed & Cached)
 
-    var topicCounts: [(topic: String, count: Int)] {
+    private func recomputeIndexes() {
+        papersById = Dictionary(uniqueKeysWithValues: papers.map { ($0.id, $0) })
         var counts: [String: Int] = [:]
         for paper in papers {
             for tag in paper.tags {
                 counts[tag, default: 0] += 1
             }
         }
-        return counts.map { ($0.key, $0.value) }
+        topicCounts = counts.map { ($0.key, $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.topic < $1.topic }
+        recomputeFiltered()
     }
 
-    var filteredPapers: [PaperMetadata] {
+    private func recomputeFiltered() {
         let q = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return papers.filter { paper in
+        filteredPapers = papers.filter { paper in
             let topicOK = activeTopic == "전체" || paper.tags.contains(activeTopic) || paper.topic == activeTopic
             if !topicOK { return false }
             if q.isEmpty { return true }
@@ -110,12 +124,11 @@ final class DeskStore: ObservableObject {
     }
 
     var recentReadPapers: [PaperMetadata] {
-        let byId = Dictionary(uniqueKeysWithValues: papers.map { ($0.id, $0) })
-        return readIds.compactMap { byId[$0] }
+        readIds.compactMap { papersById[$0] }
     }
 
     func paper(by id: String) -> PaperMetadata? {
-        papers.first { $0.id == id }
+        papersById[id]
     }
 
     func relatedPapers(for paper: PaperMetadata, limit: Int = 3) -> [PaperMetadata] {
@@ -215,23 +228,17 @@ final class DeskStore: ObservableObject {
     func jumpToTopic(_ topic: String) {
         activeTopic = topic
         searchQuery = ""
-        withAnimation(DeskMotion.bouncy) {
-            selectedTab = .desk
-        }
+        selectedTab = .desk
     }
 
     func jumpToKeyword(_ keyword: String) {
         activeTopic = "전체"
         searchQuery = keyword
-        withAnimation(DeskMotion.bouncy) {
-            selectedTab = .desk
-        }
+        selectedTab = .desk
     }
 
     func toggleTheme(currentScheme: ColorScheme) {
-        withAnimation(DeskMotion.snappy) {
-            themePreference = (currentScheme == .dark) ? .light : .dark
-        }
+        themePreference = (currentScheme == .dark) ? .light : .dark
     }
 
     func offlineCacheSizeText() -> String {
@@ -293,7 +300,10 @@ final class DeskStore: ObservableObject {
     // MARK: - Disk Cache Helpers
 
     private func loadDiskCache() {
-        if let cached: [PaperMetadata] = loadCache("metadata.json") { self.papers = cached }
+        if let cached: [PaperMetadata] = loadCache("metadata.json") {
+            self.papers = cached
+            recomputeIndexes()
+        }
         if let cached: PipelineStatus = loadCache("pipeline-status.json") { self.status = cached }
         if let cached: InsightsData = loadCache("insights.json") { self.insights = cached }
         if let cached: WeeklyBriefingsResponse = loadCache("weekly-briefings.json") { self.briefings = cached.briefings }

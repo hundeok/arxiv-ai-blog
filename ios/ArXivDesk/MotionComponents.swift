@@ -94,15 +94,14 @@ struct LivePulseDot: View {
                 .fill(color.opacity(0.35))
                 .frame(width: 16, height: 16)
                 .scaleEffect(pulse ? 1.35 : 0.65)
-                .opacity(pulse ? 0.0 : 0.9)
+                .opacity(pulse ? 0.0 : 0.85)
+                .animation(.easeOut(duration: 1.6).repeatForever(autoreverses: false), value: pulse)
             Circle()
                 .fill(color)
                 .frame(width: 8, height: 8)
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) {
-                pulse = true
-            }
+            pulse = true
         }
     }
 }
@@ -139,9 +138,7 @@ struct FloatingDockBar: View {
                 Button {
                     if selectedTab != item.tab {
                         DeskHaptics.soft()
-                        withAnimation(DeskMotion.bouncy) {
-                            selectedTab = item.tab
-                        }
+                        selectedTab = item.tab
                     } else {
                         DeskHaptics.light()
                     }
@@ -194,6 +191,7 @@ struct FloatingDockBar: View {
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 6)
+        .animation(DeskMotion.bouncy, value: selectedTab)
         .background(.ultraThinMaterial, in: Capsule(style: .continuous))
         .overlay(
             Capsule(style: .continuous)

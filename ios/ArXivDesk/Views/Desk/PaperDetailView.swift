@@ -1,12 +1,5 @@
 import SwiftUI
 
-private struct ScrollProgressKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
-    }
-}
-
 struct PaperDetailView: View {
     @EnvironmentObject private var store: DeskStore
     @Environment(\.colorScheme) private var colorScheme
@@ -18,7 +11,6 @@ struct PaperDetailView: View {
     @State private var isLoading = true
     @State private var loadError: String?
     @State private var safariItem: IdentifiableURL?
-    @State private var readingProgress: CGFloat = 0
     @State private var bookmarkTick = 0
 
     private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
@@ -30,65 +22,43 @@ struct PaperDetailView: View {
             VStack(spacing: 0) {
                 readerTopBar
 
-                // Live editorial reading progress hairline
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(palette.subtleBorder)
-                        Rectangle()
-                            .fill(palette.yellow)
-                            .frame(width: max(0, geo.size.width * readingProgress))
-                            .animation(.linear(duration: 0.08), value: readingProgress)
-                    }
-                }
-                .frame(height: 3)
+                Rectangle()
+                    .fill(palette.subtleBorder)
+                    .frame(height: 0.8)
 
-                GeometryReader { outer in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 16) {
-                            metaHeader
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        metaHeader
 
-                            if isLoading {
-                                VStack(spacing: 12) {
-                                    ProgressView()
-                                    Text("논문 해설을 펼치는 중입니다…")
-                                        .font(.subheadline)
-                                        .foregroundStyle(palette.muted)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 56)
-                                .editorialCard(palette)
-                            } else if let loadError {
-                                VStack(spacing: 12) {
-                                    Text(loadError)
-                                        .font(.subheadline)
-                                        .foregroundStyle(palette.coral)
-                                    Button("다시 불러오기") {
-                                        Task { await load() }
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .padding(24)
-                                .editorialCard(palette)
-                            } else if let article {
-                                articleContent(article)
+                        if isLoading {
+                            VStack(spacing: 12) {
+                                ProgressView()
+                                Text("논문 해설을 펼치는 중입니다…")
+                                    .font(.subheadline)
+                                    .foregroundStyle(palette.muted)
                             }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 56)
+                            .editorialCard(palette)
+                        } else if let loadError {
+                            VStack(spacing: 12) {
+                                Text(loadError)
+                                    .font(.subheadline)
+                                    .foregroundStyle(palette.coral)
+                                Button("다시 불러오기") {
+                                    Task { await load() }
+                                }
+                                .buttonStyle(.borderedProminent)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(24)
+                            .editorialCard(palette)
+                        } else if let article {
+                            articleContent(article)
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 16)
-                        .background(
-                            GeometryReader { contentGeo in
-                                let maxOffset = max(1, contentGeo.size.height - outer.size.height)
-                                let currentOffset = max(0, -contentGeo.frame(in: .named("READER_SCROLL")).minY)
-                                let progress = min(1, max(0, currentOffset / maxOffset))
-                                Color.clear.preference(key: ScrollProgressKey.self, value: progress)
-                            }
-                        )
                     }
-                    .coordinateSpace(name: "READER_SCROLL")
-                    .onPreferenceChange(ScrollProgressKey.self) { val in
-                        readingProgress = val
-                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 16)
                 }
             }
         }
@@ -97,10 +67,10 @@ struct PaperDetailView: View {
             SafariSheet(url: item.url).ignoresSafeArea()
         }
         .onAppear {
-            store.isDockHidden = true
+            store.readerDepth += 1
         }
         .onDisappear {
-            store.isDockHidden = false
+            store.readerDepth = max(0, store.readerDepth - 1)
         }
         .task(id: paper.id) {
             await load()
@@ -315,7 +285,7 @@ struct PaperDetailView: View {
                         .background(palette.elevated)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(BouncyPressStyle(scale: 0.97))
+                    .buttonStyle(.plain)
                 }
             }
             .padding(18)
@@ -352,7 +322,7 @@ struct PaperDetailView: View {
                         .background(palette.card)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .buttonStyle(BouncyPressStyle(scale: 0.97))
+                    .buttonStyle(.plain)
                 }
             }
             .padding(18)

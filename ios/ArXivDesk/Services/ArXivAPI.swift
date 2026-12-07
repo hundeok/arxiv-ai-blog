@@ -144,7 +144,7 @@ enum MarkdownArticleParser {
 
         func flushSection() {
             if let heading = currentHeading, !currentBlocks.isEmpty {
-                sections.append(PaperSection(heading: heading, blocks: currentBlocks))
+                sections.append(PaperSection(id: "\(sections.count)-\(heading)", heading: heading, blocks: currentBlocks))
             }
             currentBlocks = []
         }

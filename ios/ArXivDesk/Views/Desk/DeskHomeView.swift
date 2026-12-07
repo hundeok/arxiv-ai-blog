@@ -44,39 +44,17 @@ struct DeskHomeView: View {
                                 resultsHeader
                                 let slice = Array(store.filteredPapers.prefix(visibleLimit))
                                 ForEach(slice) { paper in
-                                    NavigationLink(value: paper) {
-                                        PaperRowCard(paper: paper, palette: palette)
-                                    }
-                                    .buttonStyle(BouncyPressStyle(scale: 0.975))
-                                    .contextMenu {
-                                        Button {
-                                            store.toggleBookmark(paper)
-                                        } label: {
-                                            Label(
-                                                store.bookmarkedIds.contains(paper.id) ? "북마크 해제" : "북마크 & 오프라인 저장",
-                                                systemImage: store.bookmarkedIds.contains(paper.id) ? "bookmark.slash" : "bookmark"
-                                            )
-                                        }
-                                        if let pdf = paper.arxivPDFURL {
-                                            Button {
-                                                safariItem = IdentifiableURL(url: pdf)
-                                            } label: {
-                                                Label("원문 PDF 보기", systemImage: "doc.richtext")
-                                            }
-                                        }
-                                        ShareLink(item: paper.webURL) {
-                                            Label("링크 공유", systemImage: "square.and.arrow.up")
-                                        }
-                                    }
+                                    PaperRowLinkCard(paper: paper, palette: palette, onOpenPDF: { url in
+                                        safariItem = IdentifiableURL(url: url)
+                                    })
                                 }
+                                .transaction { $0.animation = nil }
 
                                 let remaining = max(0, store.filteredPapers.count - slice.count)
                                 if remaining > 0 {
                                     Button {
                                         DeskHaptics.light()
-                                        withAnimation(DeskMotion.snappy) {
-                                            visibleLimit += 30
-                                        }
+                                        visibleLimit += 30
                                     } label: {
                                         HStack(spacing: 6) {
                                             Spacer()
@@ -137,9 +115,9 @@ struct DeskHomeView: View {
         HStack(spacing: 10) {
             Button {
                 DeskHaptics.soft()
-                withAnimation(DeskMotion.bouncy) {
-                    store.activeTopic = "전체"
-                    store.searchQuery = ""
+                store.activeTopic = "전체"
+                store.searchQuery = ""
+                withAnimation(DeskMotion.snappy) {
                     showSearch = false
                 }
             } label: {
@@ -317,7 +295,7 @@ struct DeskHomeView: View {
                             .clipShape(Capsule())
                             .overlay(Capsule().stroke(palette.border, lineWidth: 1))
                         }
-                        .buttonStyle(BouncyPressStyle(scale: 0.95))
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.vertical, 2)
@@ -337,6 +315,7 @@ struct DeskHomeView: View {
                     }
                 }
                 .padding(.vertical, 3)
+                .animation(.spring(response: 0.28, dampingFraction: 0.78), value: store.activeTopic)
             }
         }
     }
@@ -345,8 +324,8 @@ struct DeskHomeView: View {
         let active = store.activeTopic == title
         return Button {
             DeskHaptics.soft()
-            withAnimation(DeskMotion.bouncy) {
-                store.activeTopic = title
+            store.activeTopic = title
+            withAnimation(.easeOut(duration: 0.22)) {
                 proxy.scrollTo(title, anchor: .center)
             }
         } label: {
@@ -373,7 +352,7 @@ struct DeskHomeView: View {
             }
         }
         .id(title)
-        .buttonStyle(BouncyPressStyle(scale: 0.94, haptic: false))
+        .buttonStyle(.plain)
     }
 
     private var resultsHeader: some View {
@@ -429,16 +408,71 @@ struct DeskHomeView: View {
     }
 }
 
-// MARK: - Refined Paper Card with Inline Bouncy Bookmark
+// MARK: - Refined Paper Card (Zero gesture conflict between card tap & bookmark tap)
+
+struct PaperRowLinkCard: View {
+    @EnvironmentObject private var store: DeskStore
+    let paper: PaperMetadata
+    let palette: DeskPalette
+    var onOpenPDF: ((URL) -> Void)? = nil
+    @State private var bookmarkTick = 0
+
+    var body: some View {
+        let isBookmarked = store.bookmarkedIds.contains(paper.id)
+
+        ZStack(alignment: .topTrailing) {
+            NavigationLink(value: paper) {
+                PaperRowCard(paper: paper, palette: palette)
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                Button {
+                    store.toggleBookmark(paper)
+                } label: {
+                    Label(
+                        isBookmarked ? "북마크 해제" : "북마크 & 오프라인 저장",
+                        systemImage: isBookmarked ? "bookmark.slash" : "bookmark"
+                    )
+                }
+                if let pdf = paper.arxivPDFURL, let onOpenPDF {
+                    Button {
+                        onOpenPDF(pdf)
+                    } label: {
+                        Label("원문 PDF 보기", systemImage: "doc.richtext")
+                    }
+                }
+                ShareLink(item: paper.webURL) {
+                    Label("링크 공유", systemImage: "square.and.arrow.up")
+                }
+            }
+
+            Button {
+                bookmarkTick += 1
+                DeskHaptics.medium()
+                withAnimation(DeskMotion.bouncy) {
+                    store.toggleBookmark(paper)
+                }
+            } label: {
+                Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .symbolEffect(.bounce, value: bookmarkTick)
+                    .foregroundStyle(isBookmarked ? palette.coral : palette.muted)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 8)
+            .padding(.trailing, 8)
+        }
+    }
+}
 
 struct PaperRowCard: View {
     @EnvironmentObject private var store: DeskStore
     let paper: PaperMetadata
     let palette: DeskPalette
-    @State private var bookmarkTick = 0
 
     var body: some View {
-        let isBookmarked = store.bookmarkedIds.contains(paper.id)
         let isRead = store.readIds.contains(paper.id)
 
         VStack(alignment: .leading, spacing: 10) {
@@ -460,22 +494,7 @@ struct PaperRowCard: View {
                         .clipShape(Capsule())
                         .foregroundStyle(palette.muted)
                 }
-                Spacer()
-                Button {
-                    bookmarkTick += 1
-                    DeskHaptics.medium()
-                    withAnimation(DeskMotion.bouncy) {
-                        store.toggleBookmark(paper)
-                    }
-                } label: {
-                    Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                        .font(.system(size: 14, weight: .semibold))
-                        .symbolEffect(.bounce, value: bookmarkTick)
-                        .foregroundStyle(isBookmarked ? palette.coral : palette.muted)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                Spacer(minLength: 32)
             }
 
             HStack(spacing: 6) {
