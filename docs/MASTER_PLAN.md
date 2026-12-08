@@ -1,130 +1,83 @@
-# ArXiv Research Desk 운영 마스터플랜
+# ArXiv Research Desk — 마스터플랜 · 비전 · 인수인계 기준서
 
-> 마지막 갱신: 2026-12-07 · 운영 주소: https://arxiv-ai-blog.vercel.app
-> 이 문서는 제품의 의사결정 기준과 인수인계 기준점이다. 새 작업은 이 문서의 단계, 데이터 계약, 완료 조건을 먼저 확인한다.
+> **마지막 갱신:** `2026-12-08` · **웹 주소:** https://arxiv-ai-blog.vercel.app · **iOS 앱:** `ArXiv Desk` (`App ID: 6843999290`)  
+> 이 문서는 제품의 **비전·고정 원칙·현재 기준선·단계별 로드맵·인수인계 시작 프로토콜**을 정의하는 최상위 기준점입니다. 새로운 개발자나 AI 에이전트는 작업을 시작하기 전 반드시 이 문서를 먼저 읽습니다.
 
-## 1. 제품 목표와 고정 원칙
+---
 
-**목표**는 최신 AI 연구를 한국어 독자가 탐색·이해·재방문할 수 있는 신뢰 가능한 연구 데스크로 만드는 것이다. 단순 자동 번역 카드 모음이나 논문 대량 게시 사이트가 목표가 아니다.
+## 1. 제품 비전 & 고정 원칙
 
-- 공개된 글은 삭제하지 않는다. 아카이브는 누적 자산이며 최신 글이 항상 먼저 보인다.
-- 새 AI 호출은 발행 작업에만 쓴다. 선정·품질·인사이트 계산은 우선 결정론적 내부 알고리즘으로 수행한다.
-- 실패한 논문은 버리지 않고 `retry` 또는 `review` 상태로 남긴다.
-- 비용·품질·성과 중 하나를 위해 나머지 둘을 무너뜨리지 않는다. 자동화에는 예산 상한과 검증 기준이 있어야 한다.
-- 외부 API 비밀값과 개인 식별 정보는 저장소, Markdown, 정적 JSON에 절대 넣지 않는다.
+### 장기 비전 ("무한동력 한국어 AI 리서치 데스크")
+매일 수백 편씩 쏟아지는 arXiv AI 연구를 **한국어 독자가 맥락까지 빠르게 이해하고, 주간 흐름을 읽고, 웹과 iPhone/iPad 어디서나 오프라인으로 소장할 수 있는 신뢰 가능한 오픈 리서치 아카이브**로 성장시킨다.
 
-## 2. 2026-12-07 기준선
+- **본체는 웹(정적 아카이브), 앱은 초고속 네이티브 클라이언트:** 별도 유료 백엔드 서버 없이 `GitHub Actions → Git main → Vercel Static CDN` 단일 파이프라인으로 웹과 iOS/iPadOS 앱을 동시에 구동한다.
+- **자가운영(Low-Touch, Self-Healing):** 예산 상한, 지수 백오프 재시도, `402` 크레딧 소진 조기 중단, GitHub Issue + Telegram 자동 알림으로 사람이 매일 열어보지 않아도 안전하게 굴러간다.
 
-| 항목 | 현재 상태 | 의미 |
+### 절대 타협하지 않는 6대 원칙
+1. **아카이브 보존:** 한 번 공개된 글은 삭제하지 않는다. 아카이브는 누적 자산이며 항상 최신순으로 노출된다.
+2. **결정론 우선 · AI 호출 최소화:** 새 Gemini API 호출은 *논문 발행*과 *주 1회 주간 브리핑*에만 쓴다. 주제 분류, 품질 감사, 인사이트 통계, 편집 후보 선정은 API 호출 0회의 결정론적 알고리즘으로 재현 가능해야 한다.
+3. **실패 보존:** 생성 실패 논문은 버리지 않고 `retry` 또는 `review` 상태로 원장에 보관한다.
+4. **정직한 지표:** 추정·가짜 수치를 사실처럼 보여주지 않는다(GA4/GSC API 실패 시 마지막 정상 집계만 표시하거나 경고).
+5. **프라이버시 & 비밀값 격리:** API 키·서비스 계정 JSON·PAT·개인 식별 정보는 저장소, Markdown, 공개 JSON, Vercel 환경에 절대 넣지 않는다. iOS 앱은 외부 추적 SDK 0개를 유지한다.
+6. **예산·품질·경험 균형:** 발행량을 늘리기 위해 품질 기준이나 월 예산 가드를 무너뜨리지 않는다.
+
+---
+
+## 2. 2026-12-08 현재 기준선 (Live Baseline)
+
+| 영역 | 현재 상태 | 비고 / 핵심 식별자 |
 | --- | --- | --- |
-| 공개 아카이브 | 1,763개 글 (평균 품질 89.8점) | 유지·누적 대상, 24편 단위 페이지네이션 적용 |
-| 발행 주기 | 6시간 (2026-12-07 조정) | GitHub Actions가 생성·커밋, Vercel이 배포 (주 1회 주간 브리핑 병행) |
-| 생성 비용 | 누적 추정 \$6.01 (실제 ₩16,000 ≈ 3개월) | 6시간 주기 기준 ₩16,000 ≈ 약 6개월 운용 예상 |
-| 장애 알림 | `402` 조기 중단 + GitHub Issue 자동 개설/종료 | 별도 외부 시크릿 없이 이메일 알림, Telegram 선택 연동 |
-| 측정 | GA4 `G-V4G2FBSDMG`, Search Console, Vercel Analytics | GA4 이벤트는 연결 확인 완료 |
-| 검색 | sitemap-index.xml 제출, 정적 SEO 페이지 자동 갱신 | 색인·클릭은 시간이 필요한 운영 지표 |
-| 광고 | AdSense 재신청 준비 중 | 주간 에디토리얼 브리핑·신뢰 페이지·모바일 UX 정비 완료 |
+| **공개 아카이브** | **1,767편** 라이브 (로컬 커밋 기준 1,763편, 평균 품질 **89.8점**) | 13개 연구 축, 24편 단위 페이지네이션 |
+| **자동 발행 주기** | **6시간마다 4편** (`0 */6 * * *`, 최대 16편/일) | `.github/workflows/update-papers.yml` |
+| **주간 에디토리얼** | **매주 월요일 00:00 UTC** (`2026-W50` 발행 완료) | `.github/workflows/weekly-briefing.yml` (월 ~`\$0.02`) |
+| **GA4/GSC 피드백** | **매일 01:00 UTC** 자동 수집 (`status: ok` 양쪽 확인) | `.github/workflows/reporting-metrics.yml` |
+| **생성 모델 & 비용** | `gemini-3.1-flash-lite` · 누적 추정 `\$6.02` (`11.3M` 토큰) | `₩16,000` 충전 시 6시간 주기 기준 **약 6개월 운용** |
+| **장애 알림** | `402` 조기 중단 + GitHub Issue 자동 개설/종료 + Telegram | `@arxivdeskbot` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) |
+| **웹 분석 & SEO** | GA4 `G-V4G2FBSDMG` (속성 `546691773`) · GSC · Vercel Analytics | `/sitemap-index.xml`, 정적 `/papers/{id}/` 자동 갱신 |
+| **네이티브 iOS/iPadOS** | **`ArXiv Desk` v1.0.0 (Build 4)** TestFlight 운영 + App Store 출시 세팅 완료 | `com.hundeok.arxivdesk` · App ID `6843999290` · Team `S4P788X68K` |
+| **수익화 (AdSense)** | 신뢰 페이지 4종·주간 브리핑·모바일 UX 완료 → 재신청 시기 관찰 중 | 콘텐츠 독창성 보강 및 2~4주 색인/트래픽 추이 확인 후 신청 |
 
-## 3. 현재 아키텍처와 진실의 원천
+---
 
-```text
-arXiv 발견 → backend/state/pipeline-state.json 큐 → PDF 발췌 → Gemini 발행 → Markdown
-                                   ↓                                         ↓
-                          retry / review 상태                     metadata.json + 정적 SEO 페이지
-                                                                             ↓
-React Research Desk / Archive Mode ← pipeline-status.json · insights.json · weekly-briefings.json
-                                                                             ↓
-GA4 · Search Console · Vercel Analytics (향후 성과 입력)
-```
+## 3. 단계별 로드맵 (Step 1 ~ Step 6)
 
-- **콘텐츠 원본:** `frontend/public/content/post_*.md`
-- **발행 큐와 비용 원장:** `backend/state/pipeline-state.json` *(Vercel 정적 배포에서 분리)*
-- **품질 감사 상세:** `backend/state/quality-report.json` *(Vercel 정적 배포에서 분리)*
-- **화면용 목록:** `frontend/public/content/metadata.json`
-- **상태 카드:** `frontend/public/content/pipeline-status.json`
-- **인사이트 & 주간 브리핑:** `frontend/public/content/insights.json`, `frontend/public/content/weekly-briefings.json`
-- **생성 코드:** `backend/pipeline.py`
-- **프런트엔드:** `frontend/src/`
+| 단계 | 목표 | 상태 | 핵심 결과물 / 다음 액션 |
+| --- | --- | --- | --- |
+| **Step 1 — 신뢰·품질 기반** | 편집 기준과 투명성 확립 | ✅ **완료** (`2026-08-16`) | 결정론적 품질 감사 v1, `editorial-candidates.json`, 신뢰/정책 페이지 4종(`/about/`, `/ai-policy/`, `/privacy/`, `/contact/`) |
+| **Step 2 — 하이브리드 인사이트 & 주간 브리핑** | 재방문 이유 창출 | ✅ **완료** (`2026-12-07`) | `insights.json`(0 API 호출), `weekly-briefings.json`(주 1회 AI), 프런트 인사이트 섹션 & 24편 페이지네이션 |
+| **Step 3 — 독창성·SEO 편집 루프** | 검색 유입 & 깊은 에디토리얼 축적 | 🔄 **진행 가능 (다음 우선순위)** | `editorial-candidates.json` 상위 논문 중 주제별 3~5편에 운영자 심화 코멘트 추가, 주제 허브·관련 논문 내부 링크 강화, GSC 노출/CTR 2~4주 트래킹 |
+| **Step 4 — GA4/GSC 성과 피드백 자동화** | 실제 독자·검색 신호의 안전한 반영 | ✅ **완료** (`2026-12-07`) | GCP 서비스 계정 + `fetch_reporting.py` + `reporting-metrics.yml`, 비공개 원천(`backend/state/reporting-metrics.json`) + 공개 상한 `+12점` 가중치 |
+| **Step 5 — 네이티브 iOS/iPadOS 앱 출시** | 모바일 일상 소비 + 오너 원격 제어 | ✅ **출시 직전** (`2026-12-08`) | SwiftUI `ArXiv Desk` Build 4, 120Hz 최적화, 5탭 Face ID 오너 컨트롤룸, TestFlight 배포, App Store 스크린샷 10장·메타데이터·개인정보·가격 완료 (전화번호 입력 후 심사 제출) |
+| **Step 6 — 수익화 & 차세대 확장 비전** | 지속 가능한 자생 모델 & 생태계 확장 | 🧭 **비전 / 백로그** | ① AdSense 재신청(2~4주 GSC/GA4 추이 확인 후) ② 커스텀 도메인 연결(선택) ③ iOS 홈 화면 위젯("오늘의 논문 1편") & 주간 브리핑 로컬 알림 ④ iPad SplitView 2단 리더 ⑤ 필요 시 영문/글로벌 미러 확장 |
 
-세부 파일·JSON 계약·복구 절차는 [ARCHITECTURE.md](ARCHITECTURE.md), 일상 점검은 [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md)를 따른다.
+---
 
-## 4. 단계별 로드맵
+## 4. 문서 지도 (Documentation Map)
 
-### Step 1 — 신뢰·품질 기반 (완료)
+| 문서 | 언제 읽는가 |
+| --- | --- |
+| [README.md](../README.md) | 프로젝트 전체 개요, 로컬 실행 명령, 외부 서비스 ID 인덱스 |
+| [docs/MASTER_PLAN.md](MASTER_PLAN.md) *(현재 문서)* | 비전, 고정 원칙, 현재 기준선, 로드맵, 인수인계 프로토콜 |
+| [docs/ARCHITECTURE.md](ARCHITECTURE.md) | 풀스택 시스템 흐름도, 9대 JSON 데이터 계약, 보안/시크릿 경계 |
+| [docs/HISTORY_AND_CHANGELOG.md](HISTORY_AND_CHANGELOG.md) | `2026-07-20`부터 `2026-12-08`까지 전 시대 연혁 & 장애 교훈(Post-mortem) |
+| [docs/IOS_APP_GUIDE.md](IOS_APP_GUIDE.md) | SwiftUI 앱 파일 구조, 120Hz 성능 수칙, 오너 Face ID 모드, Xcode/App Store 배포 절차 |
+| [docs/OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md) | 주간 점검, 장애 대응 매트릭스(`402` 등), 수동 워크플로우 실행, 체크리스트 |
 
-목표: 자동 생성량과 별개로 사이트가 편집 기준을 갖고 있음을 증명한다.
+---
 
-- 기존·신규 Markdown을 새 호출 없이 점검하는 결정론적 품질 보고서와 편집 후보 목록 생성
-- 소개·AI/저작권·개인정보·문의 페이지를 실제 운영 기준으로 정비
-- 발행 품질 기준, 정정/삭제 요청 처리 기준, 재검토 대상을 문서화
-- AdSense 재신청 전 체크리스트 마련
+## 5. 인수인계 시작 프로토콜 (Handoff Checklist)
 
-**완료 조건:** 품질 JSON이 재생성 가능하고, 공개 신뢰 페이지에 운영 목적·AI 역할·원문 출처·정정 경로가 있으며, 공개 이메일만 남으면 재신청 준비가 되는 상태.
+누구(개발자 또는 AI 에이전트)든 이 저장소에서 새 작업을 시작할 때 **반드시 아래 5단계를 순서대로 수행**합니다.
 
-### Step 2 — 하이브리드 인사이트·주간 에디토리얼 엔진 (완료 · 2026-12-07)
-
-목표: 결정론적 통계와 초소량 주간 AI 브리핑을 결합해 독자가 재방문할 이유를 만든다.
-
-- `insights.json` (API 호출 0회): 주제 분포, 최근 모멘텀, 월별 추이, 급상승 키워드, 에디토리얼 후보, 큐 건강도
-- `weekly-briefings.json` (주 1회 AI 호출 · 월 ~\$0.02): 매주 월요일 대표 논문 12편을 종합한 주간 AI 연구 브리핑 자동 발행
-- 프런트 메뉴 “인사이트”와 주간 브리핑 섹션 추가, 아카이브 모드 보존 및 24편 단위 페이지네이션 적용
-
-**완료 조건:** 같은 입력에는 같은 통계 결과, 주간 브리핑의 모든 논문 링크가 실제 아카이브 ID와 검증됨.
-
-### Step 3 — 독창성·SEO 운영 루프 (다음 단계)
-
-목표: 자동 해설을 출발점으로 삼고 사람이 선택한 깊은 콘텐츠를 만든다.
-
-- 후보 중 주제별 3~5개를 운영자가 직접 검토해 비교·의미·한계를 보강
-- 주제 허브, 관련 논문 연결, 읽기 경로, 내부 링크 개선
-- Search Console의 색인율·노출·CTR을 2~4주 단위로 기록하고 제목/설명 개선
-
-**완료 조건:** 반복 템플릿이 아닌 편집된 핵심 글과 주제별 진입점이 있고, 성과 변화가 기록된다.
-
-### Step 4 — 성과 피드백 자동화 (완료 · 2026-12-07)
-
-목표: 인기·검색·체류 신호를 다음 선정 우선순위에 안전하게 반영한다.
-
-- `backend/fetch_reporting.py` 및 `.github/workflows/reporting-metrics.yml`이 매일 01:00 UTC(10:00 KST)에 GA4 Data API(`GA4_PROPERTY_ID`)와 Search Console API를 읽기 전용 조회
-- 원천 집계는 비공개 `backend/state/reporting-metrics.json`에만 보관하고, 공개 `insights.json`에는 개인정보·검색 원문 없는 문서/사이트 집계값만 노출
-- 성과 점수는 상한(`+12점`)을 두어 후보 우선순위 가중치로만 사용하며, API 실패 시에도 발행을 막지 않음
-
-**완료 조건:** 자격 증명은 GitHub Secret(`GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON`, `GA4_PROPERTY_ID`)에만 존재하고, 데이터 결측 시 내부 점수만으로 정상 동작하며, 알고리즘 버전·수집 시각이 남는다.
-
-### Step 5 — 수익화·운영 안전망
-
-목표: 사용자 경험을 해치지 않는 상태에서 AdSense 재검토와 장애 알림을 운영한다.
-
-- 실제 공개 문의 수단, 정정/권리 처리 SLA, 신뢰 페이지 최종 검수
-- AdSense 재신청 전 독창 콘텐츠·탐색성·모바일 UX·정책 고지 확인
-- 0건 발행, 재시도 누적, 일일 예산 근접, 배포 실패를 Telegram 등 운영 채널로 알림
-
-**완료 조건:** 광고 코드가 콘텐츠보다 앞서지 않고, 문제는 사람이 매일 확인하기 전에 알림으로 드러난다.
-
-## 5. GA4/Search Console 연동 준비물
-
-브라우저 로그인만으로 자동 수집은 할 수 없다. Step 4에서 아래 권한을 **한 번** 설정한다.
-
-1. 운영자 Google Cloud 프로젝트에서 **Google Analytics Data API**와 **Google Search Console API**를 활성화한다.
-2. 서비스 계정을 만들고 JSON 키를 발급한다.
-3. 해당 서비스 계정 이메일을 GA4 속성(읽기 권한)과 Search Console 속성 `https://arxiv-ai-blog.vercel.app/`(Full user)에 추가한다.
-4. JSON 전문을 GitHub Actions Secret `GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON`으로 등록한다. 저장소·Vercel·프런트엔드에는 넣지 않는다.
-5. 파이프라인은 GA4의 `pagePath`, `screenPageViews`, `engagementRate`와 Search Console의 `page`, `query`, `clicks`, `impressions`, `ctr`, `position`만 최소 조회한다.
-
-수집 실패 또는 권한 철회는 발행 실패가 아니다. 마지막 정상 집계와 내부 점수를 사용하며 상태에 경고만 기록한다.
-
-## 6. 의사결정 규칙
-
-- 발행량을 늘리기 전에 최근 7일의 성공률, 재시도 수, 예산 대비 추정 비용을 확인한다.
-- 성과가 낮은 논문을 삭제하지 않는다. 탐색 노출 우선순위만 조정한다.
-- 모델명·영문 고유명사만을 이유로 콘텐츠를 무조건 탈락시키지 않는다. 제목/부제/필수 섹션/근거성의 균형을 점검한다.
-- 품질 점수는 편집 우선순위 신호이지 연구의 학술적 가치 판정이 아니다.
-- AdSense 재신청은 최소 2~4주간의 신뢰 페이지·핵심 편집 콘텐츠·정상 탐색 경험을 확인한 뒤 결정한다.
-
-## 7. 인수인계 시작 순서
-
-1. `git status --short`로 사용자 작업을 먼저 분리한다.
-2. `backend/test_pipeline.py`와 `npm --prefix frontend run build`를 실행한다.
-3. `pipeline-status.json`, `quality-report.json`, 최근 Actions 실행을 읽는다.
-4. 이 문서의 현재 Step 완료 조건과 변경 요청을 비교한다.
-5. 코드·JSON 스키마를 바꾸면 [ARCHITECTURE.md](ARCHITECTURE.md)와 이 문서의 기준선을 함께 갱신한다.
+1. **작업 트리 분리 확인:** `git status --short` 실행.
+   - ⚠️ **주의:** 루트 및 `backend/`에 운영자의 기존 미추적 테스트 스크립트(`test*.py`, `backend/test_api*.py`, `backend/fast_run.py` 등 약 13개)가 존재합니다. **절대 삭제하거나 `git add -A`로 커밋하지 마세요.**
+2. **현재 건강 상태 확인:**
+   - `frontend/public/content/pipeline-status.json`에서 `last_run.health`, `published_count`, `retry_count`, `usage_total` 확인.
+   - `backend/state/reporting-metrics.json`에서 `ga4.status`와 `search_console.status`가 `ok`인지 확인.
+   - GitHub Issues에 열린 `[Pipeline Alert]` 이슈가 있는지 확인.
+3. **변경 전 검증선 실행:**
+   - 백엔드: `python3 -m unittest backend/test_pipeline.py`
+   - 프런트엔드: `npm --prefix frontend run build`
+   - iOS 수정 시: `docs/IOS_APP_GUIDE.md`의 120Hz 6대 수칙 숙지 + 시뮬레이터 `xcodebuild` 검증.
+4. **데이터 계약 동기화:** JSON 스키마나 워크플로우, iOS 빌드 번호를 변경하면 **같은 커밋 안에서** `docs/ARCHITECTURE.md`, `docs/MASTER_PLAN.md`, `docs/HISTORY_AND_CHANGELOG.md`를 함께 갱신한다.
+5. **배포 후 실검증:** `main` push 후 Vercel Ready 상태와 `https://arxiv-ai-blog.vercel.app/` 실페이지를 확인한다.
