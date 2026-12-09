@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>의도 계약: 에이전트로부터 도구 권한 회수하기 | ArXiv Research Desk</title><meta name="description" content="계획 모델의 도구 사용 권한을 박탈하고, 신뢰할 수 있는 모델이 검증된 &#x27;의도 계약&#x27;을 통해서만 도구 호출을 수행하도록 설계한 안전한 에이전트…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2611_24025v1"><meta property="og:type" content="article"><meta property="og:title" content="의도 계약: 에이전트로부터 도구 권한 회수하기"><meta property="og:description" content="계획 모델의 도구 사용 권한을 박탈하고, 신뢰할 수 있는 모델이 검증된 &#x27;의도 계약&#x27;을 통해서만 도구 호출을 수행하도록 설계한 안전한 에이전트…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2611_24025v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="의도 계약: 에이전트로부터 도구 권한 회수하기"><meta name="twitter:description" content="계획 모델의 도구 사용 권한을 박탈하고, 신뢰할 수 있는 모델이 검증된 &#x27;의도 계약&#x27;을 통해서만 도구 호출을 수행하도록 설계한 안전한 에이전트…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2611_24025v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "의도 계약: 에이전트로부터 도구 권한 회수하기", "description": "계획 모델의 도구 사용 권한을 박탈하고, 신뢰할 수 있는 모델이 검증된 '의도 계약'을 통해서만 도구 호출을 수행하도록 설계한 안전한 에이전트…", "datePublished": "2026-11-18", "url": "https://arxiv-ai-blog.vercel.app/papers/2611_24025v1", "author": [{"@type": "Person", "name": "Ziyuan Wang"}, {"@type": "Person", "name": "Genliang Zhu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2611_24025v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2611_24025v1"});gtag('event', 'paper_view', {"paper_id": "2611_24025v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>의도 계약: 에이전트로부터 도구 권한 회수하기</h1><p>계획 모델의 도구 사용 권한을 박탈하고, 신뢰할 수 있는 모델이 검증된 &#x27;의도 계약&#x27;을 통해서만 도구 호출을 수행하도록 설계한 안전한 에이전트…</p><pre>의도 계약: 에이전트로부터 도구 권한 회수하기
+
+&gt; **원본 논문 정보**
+&gt; - **제목:** Intent Contracts: Taking Tools Away from Agents
+&gt; - **저자:** Ziyuan Wang, Genliang Zhu, Xiaobo Chen, Chu Wang
+&gt; - **발행일:** 2026-11-18
+&gt; - **PDF 링크:** [Intent Contracts: Taking Tools Away from Agents](https://arxiv.org/pdf/2611.24025v1)
+
+✨ 3줄 핵심 요약
+* 계획 모델(Planner)은 도구 직접 호출권 대신 사용자 목표와 범위를 명시한 &#x27;의도 계약&#x27;만을 생성합니다.
+* 소규모 신뢰 모델이 계약을 검증하고 직접 도구 호출을 수행하여 계획 모델의 임의적 행위를 통제합니다.
+* 모호한 참조 문제 해결에는 한계가 있으며, 모든 실험 조건에서 상태 변경 시 40~49%의 오류율이 관찰되었습니다.
+
+📖 쉽게 풀어쓴 1분 핵심
+기존의 AI 에이전트는 계획을 세우는 동시에 도구를 직접 사용하므로, 사용자가 원치 않는 과도한 작업까지 수행할 위험이 있습니다. 이 연구는 &#x27;의도 계약(Intent Contracts)&#x27;이라는 새로운 인터페이스를 제안합니다. 계획 모델은 &quot;무엇을 하겠다&quot;는 계획(계약)만 작성하고, 실제 도구 사용은 권한이 제한된 소규모 신뢰 모델이 담당합니다. 이 방식은 에이전트가 무슨 일을 하려는지 명확히 기록(선언)하게 하여 투명성을 높이지만, 에이전트가 사용자 요청의 모호함을 잘못 해석할 경우 발생하는 오류까지 완전히 방지하지는 못한다는 점을 확인했습니다.
+
+🎯 배경 및 문제점
+* **과잉 행동:** 에이전트가 명확하지 않은 명령(예: 작업 배치 삭제)을 수행할 때 의도치 않게 권한 밖의 대상까지 처리하는 문제가 발생합니다.
+* **불투명한 의도:** 기존의 권한 분류기는 계획 모델의 설명을 배제하거나(블라인드 리뷰), 단순히 명령만을 보고 판단하여 에이전트의 구체적인 의도를 파악하기 어렵습니다.
+* **위험한 권한:** 계획 모델이 도구에 직접 접근할 경우, 계획 단계의 오류나 모델의 오해를 즉각적으로 차단하기 어렵습니다.
+
+💡 핵심 기술 및 아키텍처
+* **도구 분리:** 계획 모델(Planner)에서 모든 도구 사용 권한을 제거합니다.
+* **의도 계약 인터페이스:** 매 단계마다 계획 모델이 [목표, 사용자 인용문, 범위]가 포함된 &#x27;계약&#x27;을 제출합니다.
+* **신뢰 모델(Trusted Model):** 코드에 의한 계약 검증이 통과되면, 신뢰 모델이 계약을 검토하고 실제 도구 호출을 수행합니다. 이를 통해 계획 모델의 영향력을 계약 내의 범위로 엄격히 제한합니다.
+
+📊 실험 결과 분석
+* **선언적 정확성:** &#x27;의도 계약&#x27; 방식은 변경된 모든 객체를 계약의 목표 내에 명시하도록 하여, 기존 리뷰 방식(명령어에만 명시)보다 높은 수준의 선언적 투명성을 확보했습니다.
+* **허가받지 않은 행동:** 계약 방식은 기존의 블라인드 리뷰 방식과 차이가 없었으며, 모호한 참조가 있는 작업의 경우 실험한 모든 조건에서 40~49%의 오류율을 보였습니다.
+* **시간 효율성:** 계약 방식은 검증 과정이 추가됨에 따라 다른 방식들에 비해 실행 시간이 가장 길게 나타났습니다. (구체적인 시간 단위 데이터는 논문 표 2 참고)
+
+🌍 세상에 미치는 영향 &amp; 실무 적용 사례
+* **에이전트 안전성 향상:** 에이전트의 작업 실행 과정을 강제로 문서화하고, 이를 신뢰 모델이 사전에 검토하게 함으로써 에이전트의 동작 과정을 감사(Audit)하기 쉬운 환경을 제공합니다.
+* **실무적 한계:** 본 연구는 악의적인 공격자가 아닌 에이전트의 &#x27;선의의 과잉 행동&#x27;을 다루고 있습니다. 모호한 요청이 들어올 때 에이전트가 잘못된 대상을 선택하는 문제는 여전히 남아있어, 향후 신뢰 모델이 실제 환경을 더 잘 이해하고 계획 모델의 해석을 검증할 수 있는 추가적인 연구가 필요합니다.
+* **공개 자원:** 연구진은 플러그인과 실행 기록 등을 GitHub(https://github.com/zwang-dev/intent-contracts)를 통해 공개하였습니다.
+
+&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
+[
+  {
+    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
+    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
+    &quot;role&quot;: &quot;AI Researcher&quot;,
+    &quot;content&quot;: &quot;논문 제목만 보고 &#x27;드디어 에이전트 안전성에 진전이 있나&#x27; 기대했는데, 실험 결과의 40%가 넘는 오류율을 보고 실소를 금치 못했습니다. 계획 모델과 도구 실행 모델을 분리하는 구조 자체는 타당하지만, 모호성 문제를 해결하지 못한 상태에서 단순히 &#x27;계약&#x27;이라는 레이어를 하나 더 얹는 게 과연 실무적인 정답일까요? 학술적으로는 흥미로운 시도이나, 실제 프로덕션 환경에선 레이턴시만 늘리는 병목 지점이 될 가능성이 다분하군요.&quot;
+  },
+  {
+    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
+    &quot;avatar&quot;: &quot;👨‍💻&quot;,
+    &quot;role&quot;: &quot;ML Engineer&quot;,
+    &quot;content&quot;: &quot;교수님 말씀대로 레이턴시 문제는 심각합니다. 안 그래도 에이전트 추론 속도가 느린데, 검증 단계까지 추가되면 서비스 응답 시간은 거의 2배가 되겠네요. 하지만 실무자 입장에서 &#x27;감사(Audit) 가능한 로그&#x27;를 강제로 남긴다는 점은 꽤 매력적입니다. 사고 터졌을 때 &#x27;왜 이 툴을 썼는가&#x27;에 대한 근거를 계약서 형태로 뽑아낼 수 있으니까요. 물론 40%의 오류율을 잡기 전까진 제 프로덕션 코드엔 절대 못 올리겠지만요.&quot;
+  },
+  {
+    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
+    &quot;avatar&quot;: &quot;🎓&quot;,
+    &quot;role&quot;: &quot;Ph.D Student&quot;,
+    &quot;content&quot;: &quot;두 분 다 너무 보수적이신 거 아니에요? 이번 주 내내 이 논문 깃허브 보면서 아이디어 구상 중인데, 오류율이 높은 건 오히려 &#x27;신뢰 모델&#x27;의 성능을 개선할 수 있는 엄청난 기회라고 봅니다! 지금은 단순히 계약 검증만 하지만, 여기에 경량화된 비전 모델이나 컨텍스트 인식 모듈을 붙이면 모호성 문제도 획기적으로 줄일 수 있을 것 같아요. 일단 이 &#x27;의도 계약&#x27; 구조가 표준으로 자리 잡으면, 앞으로 에이전트 보안 시장의 판도가 바뀔 겁니다. 전 벌써 이 구조 기반으로 다음 학기 프로젝트 짜고 있어요!&quot;
+  }
+]
+&lt;/script&gt;
+</pre></article></main></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검색 증강 언어 모델을 위한 증거 기반 기여도 할당 | ArXiv Research Desk</title><meta name="description" content="검색된 정보의 유용성을 독립적으로 평가하는 &#x27;증거 기반 기여도 할당(ECA)&#x27; 기법을 통해 검색 성능을 최적화하고 모델의 추론 정확도를 향상함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2611_23824v1"><meta property="og:type" content="article"><meta property="og:title" content="검색 증강 언어 모델을 위한 증거 기반 기여도 할당"><meta property="og:description" content="검색된 정보의 유용성을 독립적으로 평가하는 &#x27;증거 기반 기여도 할당(ECA)&#x27; 기법을 통해 검색 성능을 최적화하고 모델의 추론 정확도를 향상함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2611_23824v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="검색 증강 언어 모델을 위한 증거 기반 기여도 할당"><meta name="twitter:description" content="검색된 정보의 유용성을 독립적으로 평가하는 &#x27;증거 기반 기여도 할당(ECA)&#x27; 기법을 통해 검색 성능을 최적화하고 모델의 추론 정확도를 향상함."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2611_23824v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "검색 증강 언어 모델을 위한 증거 기반 기여도 할당", "description": "검색된 정보의 유용성을 독립적으로 평가하는 '증거 기반 기여도 할당(ECA)' 기법을 통해 검색 성능을 최적화하고 모델의 추론 정확도를 향상함.", "datePublished": "2026-11-18", "url": "https://arxiv-ai-blog.vercel.app/papers/2611_23824v1", "author": [{"@type": "Person", "name": "Wen Wang"}, {"@type": "Person", "name": "Jindong Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2611_23824v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2611_23824v1"});gtag('event', 'paper_view', {"paper_id": "2611_23824v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>검색 증강 언어 모델을 위한 증거 기반 기여도 할당</h1><p>검색된 정보의 유용성을 독립적으로 평가하는 &#x27;증거 기반 기여도 할당(ECA)&#x27; 기법을 통해 검색 성능을 최적화하고 모델의 추론 정확도를 향상함.</p><pre>검색 증강 언어 모델을 위한 증거 기반 기여도 할당
+
+&gt; **원본 논문 정보**
+&gt; - **제목:** Evidence-Based Credit Assignment for Search-Augmented Language Models
+&gt; - **저자:** Wen Wang, Jindong Wang, Jiahua Bao, Tu Yongsiqi, Yihao Liu, Junwei He, Wenkui Fan
+&gt; - **발행일:** 2026-11-18
+&gt; - **PDF 링크:** [Evidence-Based Credit Assignment for Search-Augmented Language Models](https://arxiv.org/pdf/2611.23824v1)
+
+✨ 3줄 핵심 요약
+- 기존 언어 모델은 최종 답변의 결과로만 전체 과정을 평가해, 유용한 검색 단계에 정확한 점수를 매기지 못하는 한계가 있음.
+- ECA는 검색된 문서가 정답 도출에 기여하는지를 별도의 &#x27;증거 전용&#x27; 프롬프트로 평가하여, 각 검색 단계의 가치를 정확히 산정함.
+- 실험 결과, 3B 및 7B 모델 모두에서 기존 방식(GRPO, RLOO 등) 대비 검색 정확도와 답변 능력이 크게 향상됨.
+
+📖 쉽게 풀어쓴 1분 핵심
+검색 증강 언어 모델은 정보를 찾아 답변을 만듭니다. 지금까지는 모델이 최종 정답을 맞혔는지로만 과정을 평가했기에, 중간에 아주 좋은 정보를 찾았더라도 최종 답이 틀리면 그 노력을 제대로 인정받지 못했습니다. 반대로, 정답을 맞혔을 때 이미 알고 있던 정보로 검색해도 후한 점수를 받는 불합리함도 있었습니다.
+
+&#x27;ECA&#x27;는 이 문제를 해결하기 위해 **&#x27;질문&#x27;과 &#x27;검색된 문서&#x27;만 가지고 정답 가능성을 측정**합니다. 모델의 말투나 사소한 추론 과정은 배제하고, 오직 &#x27;검색 결과가 정답에 얼마나 도움이 되었는가&#x27;만을 독립적으로 평가하여 검색 단계마다 정확한 점수(기여도)를 매깁니다. 이를 통해 모델은 정말 도움이 되는 정보를 찾는 방법을 더 효과적으로 학습하게 됩니다.
+
+🎯 배경 및 문제점
+- **결과 중심 보상의 한계**: 최종 결과로만 보상을 주면, 다단계 추론 과정에서 어떤 검색 행동이 유효했는지 구분하기 어렵습니다.
+- **정보 편향**: 특히 모든 시도(rollout)가 실패하는 어려운 질문의 경우, 전체 보상이 0으로 수렴하여 학습 데이터가 버려지는 &#x27;신용 할당 병목 현상&#x27;이 발생합니다.
+- **모호한 기여도**: 이전 방식들은 전체 대화 기록을 평가하므로, 모델이 단순히 문장을 재구성하는 것만으로도 보상을 왜곡할 수 있습니다.
+
+💡 핵심 기술 및 아키텍처
+- **증거 전용 평가(Evidence-only potential)**: 중간 추론을 제거하고 질문과 검색된 문서만을 입력하여 정보의 실질적 가치를 측정합니다.
+- **ECA-Step vs ECA-Horizon**: 단계별 증분 합산 방식(Step)과 전체적인 정보 도달 범위의 증가분 유지 방식(Horizon)을 비교 분석했습니다.
+- **교차 폴드 정규화(Cross-Fold Normalization)**: 질문 그룹 내에서 다른 시도들과 비교해 공정하게 점수를 매기며, 특정 시도가 전체 평균을 왜곡하지 않도록 합니다.
+- **참신성 게이트(Novelty Gating)**: 이미 확인한 문서를 중복 검색하는 행위에는 보상을 주지 않아, 모델이 불필요한 검색을 줄이도록 강제합니다.
+
+📊 실험 결과 분석
+- **성능 향상**: 7개 검색 QA 벤치마크에서 ECA-Horizon 방식 적용 시, Qwen2.5-3B 모델은 1.03%p, 7B 모델은 4.80%p의 정밀 일치도(Exact Match) 향상을 기록했습니다.
+- **비교 우위**: 기존 방식인 GRPO, RLOO, GiGPO보다 더 높은 성능을 보였습니다.
+- **효율성**: 중복 검색 빈도를 3B 모델 기준 54.07%(RLOO)에서 24.84%(ECA-Horizon)로 대폭 낮추고, 추론에 소요되는 토큰 효율성도 개선했습니다.
+- **범용성**: MultiHop-RAG 벤치마크를 통해 다단계 추론 질문에서도 뛰어난 전이 학습 능력을 입증했습니다.
+
+🌍 세상에 미치는 영향 &amp; 실무 적용 사례
+- **더 똑똑한 검색 모델**: 답변의 근거를 찾는 능력이 정교해짐에 따라, 할루시네이션(환각 현상)을 줄이고 보다 정확한 사실 기반 답변을 제공하는 AI 개발이 가능해집니다.
+- **실무 적용 한계 및 향후 과제**: 현재는 QA 도메인에 집중되어 있으며, 코드 생성이나 API 활용 등 일반적인 에이전트 환경으로의 확장이 필요합니다. 또한 학습 시 평가 비용이 증가하는 기술적 제약이 존재합니다.
+
+&gt; **🔗 함께 읽어볼 만한 관련 문서**
+&gt; - [2611.23824v1 Evidence-Based Credit Assignment for Search-Augmented Language Models](/go/v1/ARx9lCLOEoYCaxm1IAEawE9YQbDo4mKuQK2AMatKgDoEQbmsBQHUoTHJ96Lsv2oFGfpfvk5cSEff3p7mgj_7xoxoMmh_Q0v5ys-0Rgi-PddE396agQkKKr0WtK8LLUQxWieygturVK_NkwVt0uuBdDSc2sYOq-UjEp0Q6ockhq-w7TW9faIa8eGvv9V5yqzlWVpdQAs)
+&gt; - [2611.23824 Evidence-Based Credit Assignment for Search-Augmented Language Models](/go/v1/ARx9lCLOEoYCaxm1IAEawE9YQbDo4mKuQK2AMatKgUt3D39puvi3mBO0ZqHQo7RJFvNsgOJJYtwanKUMc5g9kdm4mynHVdyVQpZPp85XV0lOXpeBaenbQG-ZwqbBT6zptGJnDdOHYYBCSlAJ8cMz_aNeOAXpu4hdL-r5AA_YIkjQEvr-LTrJHeO7irZz3ZjTkvcC)
+&gt; - [Evidence-Based Credit Assignment for Search-Augmented Language Models](/go/v1/ARx9lCLOEoYCaxm1IAEawE9YQbDo4mKuQK2AMatKggK95ZF_8wZeaTQIj03f4_6ItjbCzbZirk_e0ajKL5t4PHMTYb_hwHM-9_BE5Q97KllwOfXULxdksDR39sjBEvIwCGWfeaQv49ZLvCmAW2W6b8fIVGoxbshPtB7-s9Inh2IC_g2dAGamPLzRLn1XcgFJtTsB)
+
+
+
+&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
+[
+  {
+    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
+    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
+    &quot;role&quot;: &quot;AI Researcher&quot;,
+    &quot;content&quot;: &quot;Credit Assignment 문제는 강화학습 기반 추론 모델의 고질적인 병목이었는데, 이를 &#x27;증거 전용 평가&#x27;라는 독립적 모듈로 분리한 접근은 꽤 흥미롭네요. 다만, 학습 시 평가 비용이 증가한다는 치명적인 단점이 있는데, 과연 대규모 프로덕션 환경에서 실시간 추론 시 이 오버헤드를 어떻게 상쇄할지가 관건이겠군요.&quot;
+  },
+  {
+    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
+    &quot;avatar&quot;: &quot;👨‍💻&quot;,
+    &quot;role&quot;: &quot;ML Engineer&quot;,
+    &quot;content&quot;: &quot;교수님 말씀대로 비용은 문제지만, 실험 결과에서 중복 검색을 54%에서 24%로 줄였다는 수치는 실무자 입장에서 솔깃하네요. 토큰 낭비가 곧 비용인데, 이 정도 효율 개선이면 학습 비용 좀 더 들여도 ROI(투자 대비 효율)는 확실히 나올 것 같습니다. 일단 다음 스프린트 때 우리 RAG 파이프라인에 PoC로 돌려봐야겠네요.&quot;
+  },
+  {
+    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
+    &quot;avatar&quot;: &quot;🎓&quot;,
+    &quot;role&quot;: &quot;Ph.D Student&quot;,
+    &quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? 7B 모델에서 4.8%p EM 향상이면 거의 체급을 한 단계 올린 수준인데! 이거 그냥 QA 도메인에만 가둘 게 아니라, 에이전트 환경에서 도구 사용(Tool Use) 정확도 평가할 때 붙여도 대박 날 것 같아요. 내일 당장 이 논문 코드 뜯어서 제 베이스라인에 붙여보겠습니다. 논문 제목만 보고 걸렀으면 큰일 날 뻔했네!&quot;
+  }
+]
+&lt;/script&gt;
+</pre></article></main></body></html>
