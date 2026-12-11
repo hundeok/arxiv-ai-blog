@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파 | ArXiv Research Desk</title><meta name="description" content="기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"><meta property="og:type" content="article"><meta property="og:title" content="시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파"><meta property="og:description" content="기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파"><meta name="twitter:description" content="기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_16002v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파", "description": "기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음.", "datePublished": "2026-08-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_16002v1", "author": [{"@type": "Person", "name": "Zhengzhao Ma. Boxi Cao"}, {"@type": "Person", "name": "Yaojie Lu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_16002v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"});gtag('event', 'paper_view', {"paper_id": "2608_16002v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파</h1><p>기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음.</p><pre>시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** From Sequence to Structure: Relational Uncertainty Propagation for LLM Agents
-&gt; - **저자:** Zhengzhao Ma. Boxi Cao, Yaojie Lu, Hongyu Lin, Xianpei Han, Le Sun
-&gt; - **발행일:** 2026-08-17
-&gt; - **PDF 링크:** [From Sequence to Structure: Relational Uncertainty Propagation for LLM Agents](https://arxiv.org/pdf/2608.16002v1)
-
-
-✨ 3줄 핵심 요약
-* 기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음.
-* RUPA는 에이전트 실행 과정을 의존성 그래프로 모델링하고, 관계를 따라 위험도를 전파하여 전체 경로의 신뢰성을 평가함.
-* 다양한 벤치마크 실험 결과, RUPA는 기존 방식보다 더 정확한 불확실성 추정을 제공하며 조기 실패 감지 및 실행 최적화에 기여함.
-
-📖 쉽게 풀어쓴 1분 핵심
-LLM 에이전트는 복잡한 작업을 수행할 때 여러 단계의 사고와 도구 사용, 외부 환경과의 상호작용을 거칩니다. 기존 기술들은 각 단계에서 LLM이 얼마나 확신하는지(토큰 확률 등)만을 확인했는데, 이는 여러 단계를 거치며 쌓이는 &#x27;잠재적 오류&#x27;를 놓치기 쉽습니다. 이 논문이 제안하는 **RUPA**는 에이전트의 전체 과정을 하나의 &#x27;의존성 지도(그래프)&#x27;로 그립니다. 즉, 현재의 행동이 이전의 어떤 사고나 도구 결과와 연결되어 있는지 분석하고, 그 연결 고리를 따라 위험 요소가 어떻게 흘러가고 커지는지를 계산합니다. 이를 통해 단순히 지금 답변이 맞을 확률뿐만 아니라, 전체 작업이 실패할 가능성을 더욱 정밀하게 예측할 수 있습니다.
-
-🎯 배경 및 문제점
-* **기존 방법의 한계:** 토큰 확률이나 예측 엔트로피 같은 국소적 신호에만 의존하여, 긴 호흡의 작업에서 발생하는 오류 누적이나 장기적 의존성을 간과함.
-* **실패의 복합성:** 에이전트의 실패는 단일 예측 오류가 아니라, 추론·도구 사용·환경 상호작용이 얽힌 과정에서 단계적으로 발생함.
-* **신뢰성 부족:** 현실 환경에서의 에이전트 배포를 위해서는 실행 전 위험을 평가하는 기술이 필수적이나, 기존 방식은 충분한 정보를 제공하지 못함.
-
-💡 핵심 기술 및 아키텍처
-* **관계적 궤적 그래프(Relational Trajectory Graph):** 실행 이력을 순차적인 나열이 아닌, 7가지 관계(순차, 최신, 반복, 진행, 병렬, 피드백, 목표 정렬)로 연결된 그래프로 구조화함.
-* **불확실성 전파(Uncertainty Propagation):** 단순히 정보를 더하는 것이 아니라, 각 관계의 중요도와 시간적 거리를 고려한 가중치를 부여하여 과거 노드의 위험도를 현재 노드로 전파함.
-* **통합적 평가:** 전파된 구조적 위험도와 현재 단계의 국소적 불확실성을 결합하여 최종적인 &#x27;궤적 단위 신뢰도&#x27;를 산출함.
-
-📊 실험 결과 분석
-* **성능 향상:** τ-2, Terminal-Bench-2, GAIA 벤치마크에서 기존 불확실성 측정 기법들을 능가하는 성능을 보임.
-* **보완적 정보 제공:** 국소적 확률 정보(엔트로피)가 비슷한 상황이라도, RUPA는 그래프 구조를 통해 실패 가능성을 훨씬 더 정확하게 구분해냄 (AUROC 약 0.85 기록).
-* **구성 요소 입증:** 삭감 연구(Ablation Study) 결과, 그래프 모델링을 제거하거나 전파 과정을 생략할 때 성능이 유의미하게 하락하여, 제안된 구조와 전파 방식의 유효성을 확인함.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **신뢰할 수 있는 자동화:** 자율적인 소프트웨어 엔지니어링, 웹 자동화, 과학적 탐구 등 복잡한 다단계 과업을 수행하는 에이전트의 신뢰성을 크게 향상할 수 있음.
-* **위험 관리:** 에이전트가 중대한 오류를 범하기 전에 스스로 멈추거나 재시도하도록 유도하는 등, 불확실성에 기반한 지능형 의사결정 전략의 기초를 제공함.
-* **실무적 기반:** 6종의 오픈소스 LLM을 활용한 실험을 통해 모델 패밀리에 상관없이 적용 가능한 범용적인 프레임워크임을 증명함.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Towards Agents That Know When They Don’t Know: Uncertainty as a Control Signal for Structured Reasoning](https://arxiv.org/html/2509.02401v1)
-&gt; - [Uncertainty Propagation on LLM Agent | Request PDF](https://www.researchgate.net/publication/394300431_Uncertainty_Propagation_on_LLM_Agent)
-&gt; - [Uncertainty Propagation in LLM-Based Systems](https://arxiv.org/html/2604.23505v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문에서 제안한 &#x27;관계적 궤적 그래프&#x27;는 흥미롭지만, 과연 7가지 관계 정의가 일반적인 에이전트 환경에서 얼마나 견고할지 의문이 드는군요. 특히 복잡한 피드백 루프에서 위험도가 무한히 증폭되거나 감쇄되는 현상을 어떻게 수학적으로 정규화했는지 실험 섹션을 더 파고들 필요가 있습니다. 이론적으로는 그럴듯해도, 실시간 에이전트 추론 비용을 고려하면 오버헤드가 만만치 않을 텐데 말이죠.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 인프라 측면에서 보면 latency가 걱정되는 건 사실입니다. 하지만 현업에서는 &#x27;모델이 틀릴 때&#x27;보다 &#x27;언제 틀리는지 모를 때&#x27;가 더 치명적이거든요. RUPA가 실제로 AUROC 0.85를 찍어준다면, 프로덕션 환경에서 &#x27;재시도 트리거&#x27;를 잡는 용도로는 충분히 가치가 있습니다. 당장 우리 파이프라인에 이 구조적 불확실성 로직을 끼워 넣어서, 에이전트 헬스 체크용 사이드카로 돌려봐도 되겠는데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 선배님 벌써 사이드카 생각하시는 거 실화인가요? 역시 실전파.. 저는 이 논문 보면서 &#x27;드디어 토큰 확률에만 목매던 시절이 끝나는구나&#x27; 싶어서 소름 돋았거든요. 사실 지금 에이전트들이 도구 쓰다가 꼬이는 이유가 결국 문맥의 의존성 때문인데, 이걸 그래프로 시각화해서 불확실성을 &#x27;전파&#x27;시킨다는 아이디어는 정말 폼 미쳤습니다. 이거 곧 CVPR이나 NeurIPS에서 에이전트 세션 메인으로 올라올 것 같은데, 코드 공개되면 바로 클론해서 돌려봐야겠어요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파 | ArXiv Research Desk</title><meta name="description" content="기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"><meta property="og:type" content="article"><meta property="og:title" content="시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파"><meta property="og:description" content="기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파"><meta name="twitter:description" content="기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파", "description": "기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음.", "datePublished": "2026-08-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_16002v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zhengzhao Ma. Boxi Cao"}, {"@type": "Person", "name": "Yaojie Lu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_16002v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_16002v1"});gtag('event', 'paper_view', {"paper_id": "2608_16002v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>시퀀스에서 구조로: LLM 에이전트를 위한 관계적 불확실성 전파</h1><p class="subtitle">기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음.</p><a class="desk-cta" href="/?p=2608_16002v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> From Sequence to Structure: Relational Uncertainty Propagation for LLM Agents</p>
+<p>- <strong>저자:</strong> Zhengzhao Ma. Boxi Cao, Yaojie Lu, Hongyu Lin, Xianpei Han, Le Sun</p>
+<p>- <strong>발행일:</strong> 2026-08-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.16002v1" target="_blank" rel="noopener noreferrer">From Sequence to Structure: Relational Uncertainty Propagation for LLM Agents</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 불확실성 측정법은 개별 단계의 확률에만 의존하여 에이전트의 누적된 오류를 포착하지 못하는 한계가 있음.</li>
+<li>RUPA는 에이전트 실행 과정을 의존성 그래프로 모델링하고, 관계를 따라 위험도를 전파하여 전체 경로의 신뢰성을 평가함.</li>
+<li>다양한 벤치마크 실험 결과, RUPA는 기존 방식보다 더 정확한 불확실성 추정을 제공하며 조기 실패 감지 및 실행 최적화에 기여함.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>LLM 에이전트는 복잡한 작업을 수행할 때 여러 단계의 사고와 도구 사용, 외부 환경과의 상호작용을 거칩니다. 기존 기술들은 각 단계에서 LLM이 얼마나 확신하는지(토큰 확률 등)만을 확인했는데, 이는 여러 단계를 거치며 쌓이는 &#x27;잠재적 오류&#x27;를 놓치기 쉽습니다. 이 논문이 제안하는 <strong>RUPA</strong>는 에이전트의 전체 과정을 하나의 &#x27;의존성 지도(그래프)&#x27;로 그립니다. 즉, 현재의 행동이 이전의 어떤 사고나 도구 결과와 연결되어 있는지 분석하고, 그 연결 고리를 따라 위험 요소가 어떻게 흘러가고 커지는지를 계산합니다. 이를 통해 단순히 지금 답변이 맞을 확률뿐만 아니라, 전체 작업이 실패할 가능성을 더욱 정밀하게 예측할 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 방법의 한계:</strong> 토큰 확률이나 예측 엔트로피 같은 국소적 신호에만 의존하여, 긴 호흡의 작업에서 발생하는 오류 누적이나 장기적 의존성을 간과함.</li>
+<li><strong>실패의 복합성:</strong> 에이전트의 실패는 단일 예측 오류가 아니라, 추론·도구 사용·환경 상호작용이 얽힌 과정에서 단계적으로 발생함.</li>
+<li><strong>신뢰성 부족:</strong> 현실 환경에서의 에이전트 배포를 위해서는 실행 전 위험을 평가하는 기술이 필수적이나, 기존 방식은 충분한 정보를 제공하지 못함.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>관계적 궤적 그래프(Relational Trajectory Graph):</strong> 실행 이력을 순차적인 나열이 아닌, 7가지 관계(순차, 최신, 반복, 진행, 병렬, 피드백, 목표 정렬)로 연결된 그래프로 구조화함.</li>
+<li><strong>불확실성 전파(Uncertainty Propagation):</strong> 단순히 정보를 더하는 것이 아니라, 각 관계의 중요도와 시간적 거리를 고려한 가중치를 부여하여 과거 노드의 위험도를 현재 노드로 전파함.</li>
+<li><strong>통합적 평가:</strong> 전파된 구조적 위험도와 현재 단계의 국소적 불확실성을 결합하여 최종적인 &#x27;궤적 단위 신뢰도&#x27;를 산출함.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> τ-2, Terminal-Bench-2, GAIA 벤치마크에서 기존 불확실성 측정 기법들을 능가하는 성능을 보임.</li>
+<li><strong>보완적 정보 제공:</strong> 국소적 확률 정보(엔트로피)가 비슷한 상황이라도, RUPA는 그래프 구조를 통해 실패 가능성을 훨씬 더 정확하게 구분해냄 (AUROC 약 0.85 기록).</li>
+<li><strong>구성 요소 입증:</strong> 삭감 연구(Ablation Study) 결과, 그래프 모델링을 제거하거나 전파 과정을 생략할 때 성능이 유의미하게 하락하여, 제안된 구조와 전파 방식의 유효성을 확인함.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>신뢰할 수 있는 자동화:</strong> 자율적인 소프트웨어 엔지니어링, 웹 자동화, 과학적 탐구 등 복잡한 다단계 과업을 수행하는 에이전트의 신뢰성을 크게 향상할 수 있음.</li>
+<li><strong>위험 관리:</strong> 에이전트가 중대한 오류를 범하기 전에 스스로 멈추거나 재시도하도록 유도하는 등, 불확실성에 기반한 지능형 의사결정 전략의 기초를 제공함.</li>
+<li><strong>실무적 기반:</strong> 6종의 오픈소스 LLM을 활용한 실험을 통해 모델 패밀리에 상관없이 적용 가능한 범용적인 프레임워크임을 증명함.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2509.02401v1" target="_blank" rel="noopener noreferrer">Towards Agents That Know When They Don’t Know: Uncertainty as a Control Signal for Structured Reasoning</a></p>
+<p>- <a href="https://www.researchgate.net/publication/394300431_Uncertainty_Propagation_on_LLM_Agent" target="_blank" rel="noopener noreferrer">Uncertainty Propagation on LLM Agent | Request PDF</a></p>
+<p>- <a href="https://arxiv.org/html/2604.23505v1" target="_blank" rel="noopener noreferrer">Uncertainty Propagation in LLM-Based Systems</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문에서 제안한 &#x27;관계적 궤적 그래프&#x27;는 흥미롭지만, 과연 7가지 관계 정의가 일반적인 에이전트 환경에서 얼마나 견고할지 의문이 드는군요. 특히 복잡한 피드백 루프에서 위험도가 무한히 증폭되거나 감쇄되는 현상을 어떻게 수학적으로 정규화했는지 실험 섹션을 더 파고들 필요가 있습니다. 이론적으로는 그럴듯해도, 실시간 에이전트 추론 비용을 고려하면 오버헤드가 만만치 않을 텐데 말이죠.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 인프라 측면에서 보면 latency가 걱정되는 건 사실입니다. 하지만 현업에서는 &#x27;모델이 틀릴 때&#x27;보다 &#x27;언제 틀리는지 모를 때&#x27;가 더 치명적이거든요. RUPA가 실제로 AUROC 0.85를 찍어준다면, 프로덕션 환경에서 &#x27;재시도 트리거&#x27;를 잡는 용도로는 충분히 가치가 있습니다. 당장 우리 파이프라인에 이 구조적 불확실성 로직을 끼워 넣어서, 에이전트 헬스 체크용 사이드카로 돌려봐도 되겠는데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 선배님 벌써 사이드카 생각하시는 거 실화인가요? 역시 실전파.. 저는 이 논문 보면서 &#x27;드디어 토큰 확률에만 목매던 시절이 끝나는구나&#x27; 싶어서 소름 돋았거든요. 사실 지금 에이전트들이 도구 쓰다가 꼬이는 이유가 결국 문맥의 의존성 때문인데, 이걸 그래프로 시각화해서 불확실성을 &#x27;전파&#x27;시킨다는 아이디어는 정말 폼 미쳤습니다. 이거 곧 CVPR이나 NeurIPS에서 에이전트 세션 메인으로 올라올 것 같은데, 코드 공개되면 바로 클론해서 돌려봐야겠어요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

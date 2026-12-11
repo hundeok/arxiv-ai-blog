@@ -1,67 +1,65 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩 | ArXiv Research Desk</title><meta name="description" content="표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"><meta property="og:type" content="article"><meta property="og:title" content="InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩"><meta property="og:description" content="표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩"><meta name="twitter:description" content="표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_02437v2");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩", "description": "표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다.", "datePublished": "2026-08-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_02437v2", "author": [{"@type": "Person", "name": "Jiawei Wang"}, {"@type": "Person", "name": "Hao Yu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_02437v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"});gtag('event', 'paper_view', {"paper_id": "2608_02437v2", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩</h1><p>표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다.</p><pre>InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** InfiniSplat: Implicit Gaussian Decoding for Large-Baseline Monocular View Synthesis
-&gt; - **저자:** Jiawei Wang, Hao Yu, Yongzhen Hu, Xinyi Yang, Tao Ni, Xin Zhan, Junbo Chen, Xiaowei Zhou, Ruizhen Hu, Sida Peng
-&gt; - **발행일:** 2026-08-03
-&gt; - **PDF 링크:** [InfiniSplat: Implicit Gaussian Decoding for Large-Baseline Monocular View Synthesis](https://arxiv.org/pdf/2608.02437v2)
-
-
-✨ 3줄 핵심 요약
-* **표면 정렬형 표현:** 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다.
-* **암시적 디코딩:** 기하학적 샘플링 위치를 기반으로 가우시안 속성을 예측하는 쿼리 조건부 디코더를 통해 일관된 장면 재구성을 구현합니다.
-* **강력한 일반화:** 대규모 시점 변화가 발생하는 환경에서도 기존 방식 대비 향상된 시각적 품질과 구조적 일관성을 제공하며, 다양한 데이터셋에서 최첨단 성능을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-사진 한 장만으로 입체적인 3D 장면을 만들어내는 기술은 AR/VR 분야에서 매우 중요합니다. 하지만 기존 기술들은 사진의 픽셀 위치에 가우시안(3D 구성 요소)을 고정하는 방식을 사용하여, 시점을 조금만 이동해도 장면이 붕괴하거나 왜곡되는 문제가 있었습니다. InfiniSplat은 사진 속 사물의 &#x27;표면&#x27;을 먼저 파악하고 그에 맞춰 가우시안을 배치합니다. 이를 통해 마치 사물을 실제로 3D 공간에 모델링한 것처럼, 시점을 크게 이동해도 일관되고 선명한 화면을 보여줍니다.
-
-🎯 배경 및 문제점
-기존의 단일 이미지 기반 3D 가우시안 스플래팅(3DGS)은 픽셀 그리드에 고정된 방식으로 가우시안을 예측합니다. 이는 가까운 시점에서는 잘 작동하지만, **시점이 크게 변하는 경우(Large-Baseline) 장면의 일관된 구조를 유지하지 못하고 분산된 파편이 발생하는 한계**가 있습니다. 또한, 가우시안들이 실제 사물의 표면과 긴밀하게 연결되지 않아 렌더링 품질이 떨어지는 문제가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-1. **기하학적 샘플링(Geometry-guided Sampling):** 단순 픽셀 그리드가 아닌, 깊이 정보를 활용해 장면의 실제 표면 구조를 따라 가우시안을 배치합니다.
-2. **쿼리 조건부 암시적 디코더:** 선택된 샘플링 위치와 이미지 특징을 쿼리하여 가우시안의 위치, 형태, 색상 등을 예측합니다. 모든 가우시안이 공유된 디코딩 함수를 사용함으로써 일관된 업데이트 규칙을 학습합니다.
-3. **가우시안 정규화:** 가우시안의 크기와 불투명도가 비정상적으로 커지거나 사라지지 않도록 제약 조건을 걸어 학습의 안정성을 높였습니다.
-4. **변형 모델:** 기본 RGB 이미지 입력 방식 외에, 희소(Sparse) LiDAR 데이터를 결합하여 더욱 정밀한 기하학적 구조를 생성하는 변형 모델도 함께 제공합니다.
-
-📊 실험 결과 분석
-* **최첨단 성능:** ETH3D, ScanNet++, Tanks and Temples, DL3DV 등 다양한 데이터셋에서 기존 단일 이미지 피드포워드 방식보다 우수한 정량적 지표를 기록했습니다.
-* **구조적 안정성:** 시점 변화가 클 때 기존 방식보다 구멍이나 갈라짐 현상이 적고, 표면 조직이 훨씬 깔끔하게 유지됨을 시각적으로 확인했습니다.
-* **견고성:** LiDAR 데이터를 결합한 모델의 경우, 노이즈가 유입되어도 PSNR, SSIM, LPIPS 등의 성능 지표가 급격히 하락하지 않고 완만하게 저하되는 등 높은 안정성을 보였습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **AR/VR 콘텐츠 생성:** 정적인 2D 사진만으로도 사용자가 자유롭게 이동하며 관람할 수 있는 3D 환경을 빠르게 구축할 수 있습니다.
-* **공간 컴퓨팅:** 스마트폰 등 휴대용 기기에서 간단한 사진 촬영만으로 즉시 공간을 3D로 시각화하여 공유하거나 브라우징하는 서비스에 활용될 수 있습니다.
-* **현실적 한계:** 본 논문에서는 차폐된 영역(Occluded regions)에 대한 정보 부족, 복잡한 반사 표면이나 투명한 물체에 대한 예측 오류가 여전히 존재한다는 점을 한계로 언급했습니다. 향후 더 강력한 생성 모델이나 불확실성을 고려한 기하학적 추정 기술과의 결합이 필요할 것으로 보입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [InfiniSplat](https://zju3dv.github.io/InfiniSplat/)
-&gt; - [InfiniSplat: Implicit Gaussian Decoding for Large-Baseline...](https://arxiv.org/html/2608.02437v1)
-&gt; - [GitHub - zju3dv/InfiniSplat: SIGGRAPH Asia 2026 Journal Track...](https://github.com/zju3dv/InfiniSplat)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;표면 정렬형 표현을 위해 기하학적 샘플링을 도입한 점은 높게 평가하나, 여전히 차폐 영역(Occluded regions)에 대한 Hallucination 문제를 암시적 디코더가 얼마나 일반화된 방식으로 풀어낼지 의문입니다. 가우시안 정규화 제약 조건이 학습 안정성을 높였다고는 하지만, 복잡한 반사 표면에서의 수렴 속도가 논문처럼 이상적일지 검증이 필요해 보이네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 반사 표면은 여전히 골칫거리죠. 하지만 실무자 입장에선 픽셀 그리드 붕괴 문제를 기하학적 샘플링으로 잡았다는 것만으로도 일단 박수칩니다. 특히 LiDAR 데이터와의 Hybrid 추론이 가능하다는 점은 AR/VR 프로덕트 파이프라인에 즉시 이식 가능할 수준이라, 조만간 우리 서비스에도 PoC 한번 돌려볼 생각입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 논의하시는데 죄송하지만, 저는 이 아키텍처가 3DGS를 넘어 &#x27;단일 이미지 3D 생성&#x27;의 게임 체인저가 될 것 같아서 벌써 가슴이 뜁니다! 기존 방식들에서 보이던 파편화 현상이 사라지니 렌더링 품질 차원이 다르던데요? 내일 당장 코드 뜯어보고 논문에서 언급한 한계점들, 혹시 VLM(Vision-Language Model)으로 사전 학습된 깊이 정보 융합하면 해결되지 않을까 바로 실험 들어갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩 | ArXiv Research Desk</title><meta name="description" content="표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"><meta property="og:type" content="article"><meta property="og:title" content="InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩"><meta property="og:description" content="표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩"><meta name="twitter:description" content="표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩", "description": "표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다.", "datePublished": "2026-08-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_02437v2", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jiawei Wang"}, {"@type": "Person", "name": "Hao Yu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_02437v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_02437v2"});gtag('event', 'paper_view', {"paper_id": "2608_02437v2", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-08-03</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>InfiniSplat: 대규모 베이스라인 단일 이미지 뷰 합성을 위한 암시적 가우시안 디코딩</h1><p class="subtitle">표면 정렬형 표현: 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다.</p><a class="desk-cta" href="/?p=2608_02437v2">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> InfiniSplat: Implicit Gaussian Decoding for Large-Baseline Monocular View Synthesis</p>
+<p>- <strong>저자:</strong> Jiawei Wang, Hao Yu, Yongzhen Hu, Xinyi Yang, Tao Ni, Xin Zhan, Junbo Chen, Xiaowei Zhou, Ruizhen Hu, Sida Peng</p>
+<p>- <strong>발행일:</strong> 2026-08-03</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.02437v2" target="_blank" rel="noopener noreferrer">InfiniSplat: Implicit Gaussian Decoding for Large-Baseline Monocular View Synthesis</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>표면 정렬형 표현:</strong> 기존의 픽셀 중심 방식에서 벗어나, 깊이 정보를 활용한 표면 정렬형 가우시안 표현 방식을 도입하여 구조적 안정성을 강화했습니다.</li>
+<li><strong>암시적 디코딩:</strong> 기하학적 샘플링 위치를 기반으로 가우시안 속성을 예측하는 쿼리 조건부 디코더를 통해 일관된 장면 재구성을 구현합니다.</li>
+<li><strong>강력한 일반화:</strong> 대규모 시점 변화가 발생하는 환경에서도 기존 방식 대비 향상된 시각적 품질과 구조적 일관성을 제공하며, 다양한 데이터셋에서 최첨단 성능을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>사진 한 장만으로 입체적인 3D 장면을 만들어내는 기술은 AR/VR 분야에서 매우 중요합니다. 하지만 기존 기술들은 사진의 픽셀 위치에 가우시안(3D 구성 요소)을 고정하는 방식을 사용하여, 시점을 조금만 이동해도 장면이 붕괴하거나 왜곡되는 문제가 있었습니다. InfiniSplat은 사진 속 사물의 &#x27;표면&#x27;을 먼저 파악하고 그에 맞춰 가우시안을 배치합니다. 이를 통해 마치 사물을 실제로 3D 공간에 모델링한 것처럼, 시점을 크게 이동해도 일관되고 선명한 화면을 보여줍니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존의 단일 이미지 기반 3D 가우시안 스플래팅(3DGS)은 픽셀 그리드에 고정된 방식으로 가우시안을 예측합니다. 이는 가까운 시점에서는 잘 작동하지만, <strong>시점이 크게 변하는 경우(Large-Baseline) 장면의 일관된 구조를 유지하지 못하고 분산된 파편이 발생하는 한계</strong>가 있습니다. 또한, 가우시안들이 실제 사물의 표면과 긴밀하게 연결되지 않아 렌더링 품질이 떨어지는 문제가 있었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ol>
+<li><strong>기하학적 샘플링(Geometry-guided Sampling):</strong> 단순 픽셀 그리드가 아닌, 깊이 정보를 활용해 장면의 실제 표면 구조를 따라 가우시안을 배치합니다.</li>
+<li><strong>쿼리 조건부 암시적 디코더:</strong> 선택된 샘플링 위치와 이미지 특징을 쿼리하여 가우시안의 위치, 형태, 색상 등을 예측합니다. 모든 가우시안이 공유된 디코딩 함수를 사용함으로써 일관된 업데이트 규칙을 학습합니다.</li>
+<li><strong>가우시안 정규화:</strong> 가우시안의 크기와 불투명도가 비정상적으로 커지거나 사라지지 않도록 제약 조건을 걸어 학습의 안정성을 높였습니다.</li>
+<li><strong>변형 모델:</strong> 기본 RGB 이미지 입력 방식 외에, 희소(Sparse) LiDAR 데이터를 결합하여 더욱 정밀한 기하학적 구조를 생성하는 변형 모델도 함께 제공합니다.</li>
+</ol>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>최첨단 성능:</strong> ETH3D, ScanNet++, Tanks and Temples, DL3DV 등 다양한 데이터셋에서 기존 단일 이미지 피드포워드 방식보다 우수한 정량적 지표를 기록했습니다.</li>
+<li><strong>구조적 안정성:</strong> 시점 변화가 클 때 기존 방식보다 구멍이나 갈라짐 현상이 적고, 표면 조직이 훨씬 깔끔하게 유지됨을 시각적으로 확인했습니다.</li>
+<li><strong>견고성:</strong> LiDAR 데이터를 결합한 모델의 경우, 노이즈가 유입되어도 PSNR, SSIM, LPIPS 등의 성능 지표가 급격히 하락하지 않고 완만하게 저하되는 등 높은 안정성을 보였습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>AR/VR 콘텐츠 생성:</strong> 정적인 2D 사진만으로도 사용자가 자유롭게 이동하며 관람할 수 있는 3D 환경을 빠르게 구축할 수 있습니다.</li>
+<li><strong>공간 컴퓨팅:</strong> 스마트폰 등 휴대용 기기에서 간단한 사진 촬영만으로 즉시 공간을 3D로 시각화하여 공유하거나 브라우징하는 서비스에 활용될 수 있습니다.</li>
+<li><strong>현실적 한계:</strong> 본 논문에서는 차폐된 영역(Occluded regions)에 대한 정보 부족, 복잡한 반사 표면이나 투명한 물체에 대한 예측 오류가 여전히 존재한다는 점을 한계로 언급했습니다. 향후 더 강력한 생성 모델이나 불확실성을 고려한 기하학적 추정 기술과의 결합이 필요할 것으로 보입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://zju3dv.github.io/InfiniSplat/" target="_blank" rel="noopener noreferrer">InfiniSplat</a></p>
+<p>- <a href="https://arxiv.org/html/2608.02437v1" target="_blank" rel="noopener noreferrer">InfiniSplat: Implicit Gaussian Decoding for Large-Baseline...</a></p>
+<p>- <a href="https://github.com/zju3dv/InfiniSplat" target="_blank" rel="noopener noreferrer">GitHub - zju3dv/InfiniSplat: SIGGRAPH Asia 2026 Journal Track...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;표면 정렬형 표현을 위해 기하학적 샘플링을 도입한 점은 높게 평가하나, 여전히 차폐 영역(Occluded regions)에 대한 Hallucination 문제를 암시적 디코더가 얼마나 일반화된 방식으로 풀어낼지 의문입니다. 가우시안 정규화 제약 조건이 학습 안정성을 높였다고는 하지만, 복잡한 반사 표면에서의 수렴 속도가 논문처럼 이상적일지 검증이 필요해 보이네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 반사 표면은 여전히 골칫거리죠. 하지만 실무자 입장에선 픽셀 그리드 붕괴 문제를 기하학적 샘플링으로 잡았다는 것만으로도 일단 박수칩니다. 특히 LiDAR 데이터와의 Hybrid 추론이 가능하다는 점은 AR/VR 프로덕트 파이프라인에 즉시 이식 가능할 수준이라, 조만간 우리 서비스에도 PoC 한번 돌려볼 생각입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 논의하시는데 죄송하지만, 저는 이 아키텍처가 3DGS를 넘어 &#x27;단일 이미지 3D 생성&#x27;의 게임 체인저가 될 것 같아서 벌써 가슴이 뜁니다! 기존 방식들에서 보이던 파편화 현상이 사라지니 렌더링 품질 차원이 다르던데요? 내일 당장 코드 뜯어보고 논문에서 언급한 한계점들, 혹시 VLM(Vision-Language Model)으로 사전 학습된 깊이 정보 융합하면 해결되지 않을까 바로 실험 들어갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

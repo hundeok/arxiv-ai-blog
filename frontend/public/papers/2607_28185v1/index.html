@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지 | ArXiv Research Desk</title><meta name="description" content="그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"><meta property="og:type" content="article"><meta property="og:title" content="반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지"><meta property="og:description" content="그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지"><meta name="twitter:description" content="그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28185v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지", "description": "그래프 신경망(GNN)의 고질적 문제인 '과평활화(oversmoothing)'를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28185v1", "author": [{"@type": "Person", "name": "Mostafa Haghir Chehreghani"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28185v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"});gtag('event', 'paper_view', {"paper_id": "2607_28185v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지</h1><p>그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다.</p><pre>반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Persistent Gaussian Perturbations Prevent Oversmoothing in Recurrent Graph Neural Networks
-&gt; - **저자:** Mostafa Haghir Chehreghani
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [Persistent Gaussian Perturbations Prevent Oversmoothing in Recurrent Graph Neural Networks](https://arxiv.org/pdf/2607.28185v1)
-
-
-✨ 3줄 핵심 요약
-* 그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다.
-* 해당 아키텍처를 확률적 동역학 시스템으로 모델링하여, 노드 표현이 고정된 상태로 붕괴하지 않고 고유한 정적 분포로 수렴함을 증명했습니다.
-* 정적 디리클레 에너지(Dirichlet energy)의 하한값을 제시함으로써, 노이즈 강도와 그래프 스펙트럼 간격에 따라 표현의 다양성이 유지됨을 규명했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-그래프 신경망(GNN)은 정보를 교환할수록 노드들의 특징이 서로 비슷해지는 &#x27;과평활화&#x27; 현상을 겪습니다. 이 논문은 매 정보 전달 단계마다 가우스 노이즈를 주입함으로써 이 문제를 해결합니다. 연구진은 이 과정을 수학적으로 분석하여, 노이즈가 노드들이 획일적인 값으로 뭉치는 것을 방해하고 항상 일정한 수준 이상의 차이를 유지하도록 만든다는 사실을 증명했습니다. 즉, 노이즈가 단순한 학습 방해물이 아니라, 그래프 모델의 표현력을 지키는 핵심적인 동역학적 장치임을 확인한 것입니다.
-
-🎯 배경 및 문제점
-* **과평활화:** 반복적인 메시지 전달은 노드 표현을 저차원 부분 공간으로 붕괴시키거나 상수 벡터로 만들어, GNN의 실질적인 층 깊이를 제한합니다.
-* **기존 방식의 한계:** 잔차 연결, 정규화 등 기존의 결정론적 접근법들은 특정 구조에서만 유효하거나 일반적인 수학적 보장이 부족한 경우가 많았습니다.
-* **연구 질문:** 무작위 섭동(노이즈)이 반복적 GNN의 점근적 동역학을 근본적으로 바꾸어 표현 붕괴를 막을 수 있는가?
-
-💡 핵심 기술 및 아키텍처
-* **확률적 동역학 시스템:** 반복적 GNN을 결정론적 업데이트에 노이즈가 더해지는 시스템으로 재정의했습니다.
-* **에르고딕성 활용:** 시스템이 고유한 정적 확률 분포를 가지며, 모든 초기 상태로부터 이 분포로 수렴함을 수학적으로 입증했습니다.
-* **디리클레 에너지 하한 도출:** 노이즈 분산과 그래프의 스펙트럼 간격에 비례하는 디리클레 에너지의 하한을 설정하여, 노드 표현이 상수 값으로 붕괴하지 않음을 보장했습니다.
-
-📊 실험 결과 분석
-* **이론과의 일치:** 선형 및 비선형 GNN 모두에서 실험 결과가 정적 분포의 형성 및 노이즈 강도에 따른 디리클레 에너지의 변화를 예측한 이론적 수치와 매우 유사하게 나타났습니다.
-* **표현 다양성 유지:** 실험을 통해 추가된 노이즈가 노드 간의 완전한 특징 붕괴를 방지하고, 비퇴화된 정적 상태로 수렴하게 함을 확인했습니다.
-* **정량적 관계:** 정적 디리클레 에너지가 노이즈 수준의 제곱에 비례하여 변한다는 이론적 예측이 실험적으로 검증되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **GNN 설계의 패러다임 변화:** 노이즈 주입을 단순한 정규화 기법이 아닌, 과평활화를 막는 근본적인 동역학적 메커니즘으로 활용할 수 있는 이론적 근거를 마련했습니다.
-* **적용 가능성:** 특정 아키텍처에 종속되지 않는 범용적인 프레임워크를 제공하여, 깊은 층을 가진 GNN 모델을 설계할 때 안정성을 높이는 전략으로 활용될 수 있습니다.
-* **향후 과제:** 현재는 전역적 수축 가정을 바탕으로 하지만, 실무적인 부분 수축이나 상태 의존적 노이즈 등 보다 복잡한 실제 환경으로의 분석 확장이 기대됩니다. (논문에 구체적인 수치 적용 사례는 언급되지 않음)
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Persistent Gaussian Perturbations Prevent Oversmoothing in...](https://arxiv.org/pdf/2607.28185)
-&gt; - [2607.28185v1 Persistent Gaussian Perturbations Prevent...](https://arxiv.org/abs/2607.28185v1)
-&gt; - [Persistent Gaussian Perturbations Prevent Oversmoothing in...](https://arxiv.org/html/2607.28185v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이론적 토대가 탄탄하군. 디리클레 에너지의 하한을 스펙트럼 간격과 노이즈 분산의 관계로 도출한 건 훌륭해. 하지만 에르고딕성을 가정할 때, 실제 그래프의 노드 간 연결성이 희소할 경우에도 이 정적 분포가 유의미한 수렴 속도를 보일지 의문이 드는군. 수학적 증명은 아름답지만, 수치적 안정성이 실제 대규모 그래프에서도 보장될지 검증이 필요해.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;노이즈를 얼마나 섞을 것인가&#x27;가 결국 하이퍼파라미터 튜닝 지옥이 될 것 같은데요. 노이즈가 과평활화는 막아주겠지만, 모델 학습의 수렴 속도를 늦추거나 노이즈로 인한 분산 때문에 오히려 성능 고점이 낮아지지는 않을지 걱정됩니다. 당장 프로덕션에 적용하기엔 노이즈 스케줄링 전략이 훨씬 더 정교해져야 할 것 같아요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니 교수님, 엔지니어님, 이건 &#x27;노이즈&#x27;를 단순 규제 항목에서 &#x27;동역학적 동력원&#x27;으로 격상시킨 것만으로도 대박인 논문이라구요! 지금 Deep GNN에서 Residual Connect만으로는 한계가 명확한데, 이걸 확률적 동역학으로 풀어낸 시도 자체가 너무 힙하지 않나요? 다음 주 세미나 때 당장 이거 리뷰 발표하겠습니다. 일단 노이즈 강도 $\\sigma$를 어떻게 튜닝하는지 실험 코드부터 뜯어봐야겠네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지 | ArXiv Research Desk</title><meta name="description" content="그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"><meta property="og:type" content="article"><meta property="og:title" content="반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지"><meta property="og:description" content="그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지"><meta name="twitter:description" content="그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지", "description": "그래프 신경망(GNN)의 고질적 문제인 '과평활화(oversmoothing)'를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28185v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Mostafa Haghir Chehreghani"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 연구", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28185v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28185v1"});gtag('event', 'paper_view', {"paper_id": "2607_28185v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 연구</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>반복 그래프 신경망에서의 지속적 가우스 섭동을 통한 과평활화 방지</h1><p class="subtitle">그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다.</p><a class="desk-cta" href="/?p=2607_28185v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Persistent Gaussian Perturbations Prevent Oversmoothing in Recurrent Graph Neural Networks</p>
+<p>- <strong>저자:</strong> Mostafa Haghir Chehreghani</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28185v1" target="_blank" rel="noopener noreferrer">Persistent Gaussian Perturbations Prevent Oversmoothing in Recurrent Graph Neural Networks</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>그래프 신경망(GNN)의 고질적 문제인 &#x27;과평활화(oversmoothing)&#x27;를 반복적인 가우스 노이즈 주입을 통해 이론적으로 해결했습니다.</li>
+<li>해당 아키텍처를 확률적 동역학 시스템으로 모델링하여, 노드 표현이 고정된 상태로 붕괴하지 않고 고유한 정적 분포로 수렴함을 증명했습니다.</li>
+<li>정적 디리클레 에너지(Dirichlet energy)의 하한값을 제시함으로써, 노이즈 강도와 그래프 스펙트럼 간격에 따라 표현의 다양성이 유지됨을 규명했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>그래프 신경망(GNN)은 정보를 교환할수록 노드들의 특징이 서로 비슷해지는 &#x27;과평활화&#x27; 현상을 겪습니다. 이 논문은 매 정보 전달 단계마다 가우스 노이즈를 주입함으로써 이 문제를 해결합니다. 연구진은 이 과정을 수학적으로 분석하여, 노이즈가 노드들이 획일적인 값으로 뭉치는 것을 방해하고 항상 일정한 수준 이상의 차이를 유지하도록 만든다는 사실을 증명했습니다. 즉, 노이즈가 단순한 학습 방해물이 아니라, 그래프 모델의 표현력을 지키는 핵심적인 동역학적 장치임을 확인한 것입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>과평활화:</strong> 반복적인 메시지 전달은 노드 표현을 저차원 부분 공간으로 붕괴시키거나 상수 벡터로 만들어, GNN의 실질적인 층 깊이를 제한합니다.</li>
+<li><strong>기존 방식의 한계:</strong> 잔차 연결, 정규화 등 기존의 결정론적 접근법들은 특정 구조에서만 유효하거나 일반적인 수학적 보장이 부족한 경우가 많았습니다.</li>
+<li><strong>연구 질문:</strong> 무작위 섭동(노이즈)이 반복적 GNN의 점근적 동역학을 근본적으로 바꾸어 표현 붕괴를 막을 수 있는가?</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>확률적 동역학 시스템:</strong> 반복적 GNN을 결정론적 업데이트에 노이즈가 더해지는 시스템으로 재정의했습니다.</li>
+<li><strong>에르고딕성 활용:</strong> 시스템이 고유한 정적 확률 분포를 가지며, 모든 초기 상태로부터 이 분포로 수렴함을 수학적으로 입증했습니다.</li>
+<li><strong>디리클레 에너지 하한 도출:</strong> 노이즈 분산과 그래프의 스펙트럼 간격에 비례하는 디리클레 에너지의 하한을 설정하여, 노드 표현이 상수 값으로 붕괴하지 않음을 보장했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>이론과의 일치:</strong> 선형 및 비선형 GNN 모두에서 실험 결과가 정적 분포의 형성 및 노이즈 강도에 따른 디리클레 에너지의 변화를 예측한 이론적 수치와 매우 유사하게 나타났습니다.</li>
+<li><strong>표현 다양성 유지:</strong> 실험을 통해 추가된 노이즈가 노드 간의 완전한 특징 붕괴를 방지하고, 비퇴화된 정적 상태로 수렴하게 함을 확인했습니다.</li>
+<li><strong>정량적 관계:</strong> 정적 디리클레 에너지가 노이즈 수준의 제곱에 비례하여 변한다는 이론적 예측이 실험적으로 검증되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>GNN 설계의 패러다임 변화:</strong> 노이즈 주입을 단순한 정규화 기법이 아닌, 과평활화를 막는 근본적인 동역학적 메커니즘으로 활용할 수 있는 이론적 근거를 마련했습니다.</li>
+<li><strong>적용 가능성:</strong> 특정 아키텍처에 종속되지 않는 범용적인 프레임워크를 제공하여, 깊은 층을 가진 GNN 모델을 설계할 때 안정성을 높이는 전략으로 활용될 수 있습니다.</li>
+<li><strong>향후 과제:</strong> 현재는 전역적 수축 가정을 바탕으로 하지만, 실무적인 부분 수축이나 상태 의존적 노이즈 등 보다 복잡한 실제 환경으로의 분석 확장이 기대됩니다. (논문에 구체적인 수치 적용 사례는 언급되지 않음)</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/pdf/2607.28185" target="_blank" rel="noopener noreferrer">Persistent Gaussian Perturbations Prevent Oversmoothing in...</a></p>
+<p>- <a href="https://arxiv.org/abs/2607.28185v1" target="_blank" rel="noopener noreferrer">2607.28185v1 Persistent Gaussian Perturbations Prevent...</a></p>
+<p>- <a href="https://arxiv.org/html/2607.28185v1" target="_blank" rel="noopener noreferrer">Persistent Gaussian Perturbations Prevent Oversmoothing in...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이론적 토대가 탄탄하군. 디리클레 에너지의 하한을 스펙트럼 간격과 노이즈 분산의 관계로 도출한 건 훌륭해. 하지만 에르고딕성을 가정할 때, 실제 그래프의 노드 간 연결성이 희소할 경우에도 이 정적 분포가 유의미한 수렴 속도를 보일지 의문이 드는군. 수학적 증명은 아름답지만, 수치적 안정성이 실제 대규모 그래프에서도 보장될지 검증이 필요해.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;노이즈를 얼마나 섞을 것인가&#x27;가 결국 하이퍼파라미터 튜닝 지옥이 될 것 같은데요. 노이즈가 과평활화는 막아주겠지만, 모델 학습의 수렴 속도를 늦추거나 노이즈로 인한 분산 때문에 오히려 성능 고점이 낮아지지는 않을지 걱정됩니다. 당장 프로덕션에 적용하기엔 노이즈 스케줄링 전략이 훨씬 더 정교해져야 할 것 같아요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니 교수님, 엔지니어님, 이건 &#x27;노이즈&#x27;를 단순 규제 항목에서 &#x27;동역학적 동력원&#x27;으로 격상시킨 것만으로도 대박인 논문이라구요! 지금 Deep GNN에서 Residual Connect만으로는 한계가 명확한데, 이걸 확률적 동역학으로 풀어낸 시도 자체가 너무 힙하지 않나요? 다음 주 세미나 때 당장 이거 리뷰 발표하겠습니다. 일단 노이즈 강도 $\\sigma$를 어떻게 튜닝하는지 실험 코드부터 뜯어봐야겠네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 연구) 추천 해설</h2><ul><li><a href="/papers/2609_28137v1"><strong>&quot;나중에 해결할게요&quot;: 교육 기술(EdTech)에서의 교육, AI, 그리고 학생 개인정보 보호의 지연</strong><span>교육 기술(EdTech) 기업들은 개인정보 보호를 중요하게 인식하면서도, 제품의 기능성이나 성장 등 다른 우선순위에 밀려 이를 지속적으로 뒤로 미루는…</span></a></li><li><a href="/papers/2609_26547v1"><strong>위상적으로 계층화된 유동 기반 생성 모델을 통한 재료 발견</strong><span>UFO-MGen 개발: 결정 구조의 위상적 특징을 학습하는 새로운 유동 기반 생성 모델을 도입하여 복잡한 결정 생성을 최적화함.</span></a></li><li><a href="/papers/2609_17521v1"><strong>PhysStream: 구조화된 장면 메모리와 세밀한 동작 제어를 통한 스트리밍 물리 기반 비디오 생성</strong><span>물리 기반 제어: 사용자가 물체의 속도 방향을 지정하면, 모델이 이를 물리적으로 타당한 다중 객체 역학으로 변환하여 비디오를 생성합니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

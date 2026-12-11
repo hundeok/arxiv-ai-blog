@@ -1,74 +1,78 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색 | ArXiv Research Desk</title><meta name="description" content="문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"><meta property="og:type" content="article"><meta property="og:title" content="LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색"><meta property="og:description" content="문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색"><meta name="twitter:description" content="문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_39938v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색", "description": "문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다.", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_39938v1", "author": [{"@type": "Person", "name": "Juyi Lin"}, {"@type": "Person", "name": "Zhiqiang Lao"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_39938v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"});gtag('event', 'paper_view', {"paper_id": "2609_39938v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색</h1><p>문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다.</p><pre>LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** LEAP: Learned Block-wise Evidence Retrieval for Long Audio-Video Perception
-&gt; - **저자:** Juyi Lin, Zhiqiang Lao, Jiali Cui, Lin Zhao, Pu Zhao, Dichang Zhang, Arman Akbari, Yu Qi, Xinru Jiang, Yanzhi Wang, Heather Yu, Liang Peng
-&gt; - **발행일:** 2026-09-30
-&gt; - **PDF 링크:** [LEAP: Learned Block-wise Evidence Retrieval for Long Audio-Video Perception](https://arxiv.org/pdf/2609.39938v1)
-
-
-✨ 3줄 핵심 요약
-- **문맥 병목 해소:** 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다.
-- **2단계 처리 방식:** 가벼운 로컬라이제이션(위치 탐색) 단계로 후보를 선별하고, 최종 답변 단계에서 선별된 정보만 정밀하게 재구성합니다.
-- **성능 향상:** 기존 베이스라인 모델 대비 주요 벤치마크에서 3.1%에서 최대 16.8%까지 성능 향상을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-긴 영상(수 시간 분량)을 다루는 AI는 전체를 한꺼번에 처리하려다 보니 기억력 한계에 부딪히거나 중요한 세부 정보를 놓치는 문제가 발생합니다. LEAP은 마치 사람이 긴 책을 읽을 때 전체를 외우지 않고 필요한 부분만 찾아보는 방식과 비슷하게 작동합니다. 먼저 전체 영상을 작은 조각(블록)으로 나누고, 질문과 관련된 중요한 부분만 빠르게 찾아냅니다. 이후 찾아낸 핵심 조각들만 모아서 모델이 깊이 있게 분석하도록 유도함으로써, 영상 길이에 상관없이 일관되고 정확한 답변을 생성합니다.
-
-🎯 배경 및 문제점
-- **문맥 딜레마:** 전체 영상을 인코딩하면 AI의 제한된 문맥 길이를 금방 초과하며, 반대로 전체를 압축하면 시각적·청각적 세부 정보가 손실됩니다.
-- **기존 방식의 한계:** 
-    - **선택적 방식:** 너무 넓은 범위에서 정보를 고르다 핵심 증거를 놓칩니다.
-    - **압축 방식:** 압축 과정에서 중요한 상세 내용이 사라집니다.
-    - **에이전트 방식:** 증거를 찾는 별도의 훈련이 되어 있지 않아 일반 모델에 의존합니다.
-
-💡 핵심 기술 및 아키텍처
-- **블록 단위 검색:** 영상을 고정된 시간 길이의 블록으로 분할합니다.
-- **2단계 파이프라인:**
-    1. **로컬라이제이션 패스(Localization pass):** 질문과 관련도가 높은 후보 구간을 짧은 윈도우 단위로 검색하고 순위를 매깁니다.
-    2. **답변 패스(Answer pass):** 선별된 상위 윈도우들만을 정밀하게 재인코딩하여 최종 답변을 생성합니다.
-- **특화된 어댑터:** 위치 탐색 성능을 높이는 &#x27;Localization LoRA&#x27;와 답변 정확도를 높이는 &#x27;Answer LoRA&#x27;를 각각 학습시켜 모델의 효율을 최적화했습니다.
-
-📊 실험 결과 분석
-- **성능 비교:** 
-    - Qwen3-Omni-30B-A3B 베이스라인 대비 4.5~16.8% 향상된 성능을 보였습니다.
-    - MiniCPM-o 4.5 모델 적용 시, 기존 발표 성능보다 3.1~13.0% 향상되었습니다.
-- **일관성:** 증거가 영상의 어느 부분(시작, 중간, 끝)에 위치하든 성능 저하 없이 안정적인 결과를 유지했습니다.
-- **효율성:** vLLM 서버 환경에서 블록 프리픽스 캐싱(prefix caching)을 통해 추론 속도를 약 1.6배 가속했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **장시간 영상 분석:** 영화, 강의, 회의 기록 등 수 시간짜리 콘텐츠에서 특정 정보를 즉각적으로 찾아내야 하는 서비스(영상 검색, 지능형 요약)에 즉시 적용 가능합니다.
-- **실시간 추론 지원:** 본 프레임워크는 스트리밍 방식의 질의도 별도의 추가 훈련 없이 지원하므로, 실시간 라이브 스트리밍 분석 환경에서도 활용도가 높습니다.
-- **컴퓨팅 효율:** 전체 영상을 매번 다시 처리할 필요가 없어 메모리 자원을 절감하면서도 정밀한 지각 능력을 유지할 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [LEAP: Learned Block-wise Evidence Retrieval for Long Audio-Video Perception](https://arxiv.org/abs/2609.39938)
-&gt; - [Recent AI research papers | Papers with Code](https://paperswithcode.co/papers/recent)
-&gt; - [Daily Papers - Hugging Face](https://huggingface.co/papers)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 방식, 2010년대 중반에 유행하던 &#x27;Retriever-Reader&#x27; 아키텍처를 멀티모달 환경으로 우아하게 이식했군. 하지만 Localization 단계에서 거짓 양성(False Positive)이 섞일 경우 Answer 단계에서 복구가 불가능하다는 구조적 위험은 여전해 보여. 특히 다중 모달 간의 정렬이 미세하게 틀어지는 긴 영상에서, 과연 이 &#x27;블록 단위&#x27; 선택이 의미론적 일관성을 보장할 수 있을지 의문이네.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 현업 입장에선 &#x27;효율성&#x27;이 깡패입니다. vLLM 환경에서 블록 프리픽스 캐싱으로 추론 속도 1.6배 땡긴 건 진짜 미친 수치거든요. 사실 프로덕션에서 모델 사이즈 키우는 건 비용 때문에 한계가 있는데, 이런 식으로 파이프라인 최적화해서 SOTA 찍는 게 훨씬 현실적인 엔지니어링 솔루션이라고 봅니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋㅋ 어차피 요즘은 &#x27;어떻게 긴 걸 다 넣느냐&#x27;보다 &#x27;어떻게 적게 보고 잘 대답하느냐&#x27;가 핫한데, LEAP은 딱 그 니즈를 저격했네요. LoRA를 Localization용이랑 Answer용으로 나눠서 튜닝한 것도 꽤 영리한 포인트 같아요. 당장 내일 있을 랩미팅에서 이거 구현해서 기존 베이스라인 털어버릴 생각에 벌써 설렙니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색 | ArXiv Research Desk</title><meta name="description" content="문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"><meta property="og:type" content="article"><meta property="og:title" content="LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색"><meta property="og:description" content="문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색"><meta name="twitter:description" content="문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색", "description": "문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다.", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_39938v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Juyi Lin"}, {"@type": "Person", "name": "Zhiqiang Lao"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_39938v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_39938v1"});gtag('event', 'paper_view', {"paper_id": "2609_39938v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>LEAP: 장시간 시청각 지각을 위한 학습된 블록 단위 증거 검색</h1><p class="subtitle">문맥 병목 해소: 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다.</p><a class="desk-cta" href="/?p=2609_39938v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> LEAP: Learned Block-wise Evidence Retrieval for Long Audio-Video Perception</p>
+<p>- <strong>저자:</strong> Juyi Lin, Zhiqiang Lao, Jiali Cui, Lin Zhao, Pu Zhao, Dichang Zhang, Arman Akbari, Yu Qi, Xinru Jiang, Yanzhi Wang, Heather Yu, Liang Peng</p>
+<p>- <strong>발행일:</strong> 2026-09-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.39938v1" target="_blank" rel="noopener noreferrer">LEAP: Learned Block-wise Evidence Retrieval for Long Audio-Video Perception</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>문맥 병목 해소:</strong> 전체 영상을 한 번에 입력하지 않고, 영상을 짧은 블록으로 나누어 필요한 정보만 검색하여 처리합니다.</li>
+<li><strong>2단계 처리 방식:</strong> 가벼운 로컬라이제이션(위치 탐색) 단계로 후보를 선별하고, 최종 답변 단계에서 선별된 정보만 정밀하게 재구성합니다.</li>
+<li><strong>성능 향상:</strong> 기존 베이스라인 모델 대비 주요 벤치마크에서 3.1%에서 최대 16.8%까지 성능 향상을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>긴 영상(수 시간 분량)을 다루는 AI는 전체를 한꺼번에 처리하려다 보니 기억력 한계에 부딪히거나 중요한 세부 정보를 놓치는 문제가 발생합니다. LEAP은 마치 사람이 긴 책을 읽을 때 전체를 외우지 않고 필요한 부분만 찾아보는 방식과 비슷하게 작동합니다. 먼저 전체 영상을 작은 조각(블록)으로 나누고, 질문과 관련된 중요한 부분만 빠르게 찾아냅니다. 이후 찾아낸 핵심 조각들만 모아서 모델이 깊이 있게 분석하도록 유도함으로써, 영상 길이에 상관없이 일관되고 정확한 답변을 생성합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>문맥 딜레마:</strong> 전체 영상을 인코딩하면 AI의 제한된 문맥 길이를 금방 초과하며, 반대로 전체를 압축하면 시각적·청각적 세부 정보가 손실됩니다.</li>
+<li><strong>기존 방식의 한계:</strong></li>
+<li><strong>선택적 방식:</strong> 너무 넓은 범위에서 정보를 고르다 핵심 증거를 놓칩니다.</li>
+<li><strong>압축 방식:</strong> 압축 과정에서 중요한 상세 내용이 사라집니다.</li>
+<li><strong>에이전트 방식:</strong> 증거를 찾는 별도의 훈련이 되어 있지 않아 일반 모델에 의존합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>블록 단위 검색:</strong> 영상을 고정된 시간 길이의 블록으로 분할합니다.</li>
+<li><strong>2단계 파이프라인:</strong></li>
+</ul>
+<ol>
+<li><strong>로컬라이제이션 패스(Localization pass):</strong> 질문과 관련도가 높은 후보 구간을 짧은 윈도우 단위로 검색하고 순위를 매깁니다.</li>
+<li><strong>답변 패스(Answer pass):</strong> 선별된 상위 윈도우들만을 정밀하게 재인코딩하여 최종 답변을 생성합니다.</li>
+</ol>
+<ul>
+<li><strong>특화된 어댑터:</strong> 위치 탐색 성능을 높이는 &#x27;Localization LoRA&#x27;와 답변 정확도를 높이는 &#x27;Answer LoRA&#x27;를 각각 학습시켜 모델의 효율을 최적화했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 비교:</strong></li>
+<li>Qwen3-Omni-30B-A3B 베이스라인 대비 4.5~16.8% 향상된 성능을 보였습니다.</li>
+<li>MiniCPM-o 4.5 모델 적용 시, 기존 발표 성능보다 3.1~13.0% 향상되었습니다.</li>
+<li><strong>일관성:</strong> 증거가 영상의 어느 부분(시작, 중간, 끝)에 위치하든 성능 저하 없이 안정적인 결과를 유지했습니다.</li>
+<li><strong>효율성:</strong> vLLM 서버 환경에서 블록 프리픽스 캐싱(prefix caching)을 통해 추론 속도를 약 1.6배 가속했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>장시간 영상 분석:</strong> 영화, 강의, 회의 기록 등 수 시간짜리 콘텐츠에서 특정 정보를 즉각적으로 찾아내야 하는 서비스(영상 검색, 지능형 요약)에 즉시 적용 가능합니다.</li>
+<li><strong>실시간 추론 지원:</strong> 본 프레임워크는 스트리밍 방식의 질의도 별도의 추가 훈련 없이 지원하므로, 실시간 라이브 스트리밍 분석 환경에서도 활용도가 높습니다.</li>
+<li><strong>컴퓨팅 효율:</strong> 전체 영상을 매번 다시 처리할 필요가 없어 메모리 자원을 절감하면서도 정밀한 지각 능력을 유지할 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.39938" target="_blank" rel="noopener noreferrer">LEAP: Learned Block-wise Evidence Retrieval for Long Audio-Video Perception</a></p>
+<p>- <a href="https://paperswithcode.co/papers/recent" target="_blank" rel="noopener noreferrer">Recent AI research papers | Papers with Code</a></p>
+<p>- <a href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">Daily Papers - Hugging Face</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 방식, 2010년대 중반에 유행하던 &#x27;Retriever-Reader&#x27; 아키텍처를 멀티모달 환경으로 우아하게 이식했군. 하지만 Localization 단계에서 거짓 양성(False Positive)이 섞일 경우 Answer 단계에서 복구가 불가능하다는 구조적 위험은 여전해 보여. 특히 다중 모달 간의 정렬이 미세하게 틀어지는 긴 영상에서, 과연 이 &#x27;블록 단위&#x27; 선택이 의미론적 일관성을 보장할 수 있을지 의문이네.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 현업 입장에선 &#x27;효율성&#x27;이 깡패입니다. vLLM 환경에서 블록 프리픽스 캐싱으로 추론 속도 1.6배 땡긴 건 진짜 미친 수치거든요. 사실 프로덕션에서 모델 사이즈 키우는 건 비용 때문에 한계가 있는데, 이런 식으로 파이프라인 최적화해서 SOTA 찍는 게 훨씬 현실적인 엔지니어링 솔루션이라고 봅니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋㅋ 어차피 요즘은 &#x27;어떻게 긴 걸 다 넣느냐&#x27;보다 &#x27;어떻게 적게 보고 잘 대답하느냐&#x27;가 핫한데, LEAP은 딱 그 니즈를 저격했네요. LoRA를 Localization용이랑 Answer용으로 나눠서 튜닝한 것도 꽤 영리한 포인트 같아요. 당장 내일 있을 랩미팅에서 이거 구현해서 기존 베이스라인 털어버릴 생각에 벌써 설렙니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

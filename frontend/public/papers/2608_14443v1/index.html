@@ -1,71 +1,71 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계 | ArXiv Research Desk</title><meta name="description" content="신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"><meta property="og:type" content="article"><meta property="og:title" content="신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계"><meta property="og:description" content="신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계"><meta name="twitter:description" content="신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_14443v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계", "description": "신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…", "datePublished": "2026-08-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_14443v1", "author": [{"@type": "Person", "name": "Abhishek Shukla"}, {"@type": "Person", "name": "Ankur Sinha"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_14443v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"});gtag('event', 'paper_view', {"paper_id": "2608_14443v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계</h1><p>신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…</p><pre>신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Designing Compact Neural Architectures via Neuron Gating and Mixed Activation
-&gt; - **저자:** Abhishek Shukla, Ankur Sinha, Faiz Hamid
-&gt; - **발행일:** 2026-08-14
-&gt; - **PDF 링크:** [Designing Compact Neural Architectures via Neuron Gating and Mixed Activation](https://arxiv.org/pdf/2608.14443v1)
-
-
-✨ 3줄 핵심 요약
-* 신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여 효율성을 높였습니다.
-* 뉴런 단위의 게이팅(NAS-NG), 활성화 함수 혼합(NAS-MA), 그리고 두 가지를 결합한(NAS-NGMA) 세 가지 최적화 기법을 제안합니다.
-* 다양한 신경망(MLP, CNN 등)에서 기존 모델 대비 파라미터 수를 획기적으로 줄이면서도 동등하거나 더 높은 예측 성능을 확보했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 신경망 구조 탐색(NAS)은 최적의 모델을 찾기 위해 너무 많은 계산 자원과 시간이 필요했습니다. 연구진은 이를 해결하기 위해 구조적 결정(어떤 뉴런을 살리고 어떤 활성화 함수를 쓸지 등)을 &#x27;연속적인 수치&#x27;로 바꿔서, 우리가 딥러닝 모델을 학습시킬 때 쓰는 &#x27;경사하강법(Gradient Descent)&#x27;처럼 자연스럽게 구조를 최적화하는 방식을 도입했습니다. 이를 통해 복잡한 시행착오 없이도 작고 효율적인 인공지능 모델을 빠르게 설계할 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-* **조합 최적화의 난제:** NAS는 네트워크 깊이와 폭이 커질수록 탐색 공간이 지수적으로 증가하는 조합 최적화 문제라 계산 비용이 매우 큽니다.
-* **비효율적 설계:** 기존에는 전문가의 직관이나 수많은 시행착오를 통해 모델을 설계했는데, 이는 자원 소모가 크고 도메인 지식이 없는 경우 성능 좋은 모델을 찾기 어렵습니다.
-* **과도한 파라미터:** 성능 향상을 위해 무조건 모델을 키우는 경향이 있어, 실제 배포 시에는 메모리와 처리 능력이 부족한 상황이 발생합니다.
-
-💡 핵심 기술 및 아키텍처
-* **이중 수준 최적화(Bilevel Optimization):** 구조 탐색(상위 수준)과 가중치 학습(하위 수준)을 분리하여 효율적으로 처리합니다.
-* **연속적 완화(Continuous Relaxation):** 이산적인 아키텍처 선택 과정을 미분 가능한 연속적인 값으로 치환하여, 경사도 기반의 효율적인 최적화가 가능하게 했습니다.
-* **세 가지 전략:**
-    * **NAS-NG:** 뉴런의 활성화 여부를 결정하는 게이팅 메커니즘을 학습.
-    * **NAS-MA:** 여러 활성화 함수 중 최적의 조합을 학습.
-    * **NAS-NGMA:** 위 두 가지를 결합하여 구조와 활성화 방식을 동시에 최적화.
-
-📊 실험 결과 분석
-* **MNIST 결과:** NAS-NGMA는 7.69M 파라미터로 98.68%의 정확도를, NAS-NG는 단 0.26M 파라미터로 99.63%라는 높은 정확도를 달성했습니다.
-* **CIFAR-10 결과:** 기존의 대표적인 구조 탐색 기법인 DARTS보다 일관되게 우수한 성능을 보였습니다.
-* **효율성:** 하이퍼그래디언트 기반 기법을 통해 매우 짧은 시간(NAS-NG의 경우 시간 단위의 탐색) 안에 구조를 찾아냈으며, 과도하게 큰 모델을 효과적으로 압축했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무적 유용성:** 하드웨어 자원이 제한적인 환경(모바일, 엣지 디바이스)에서 최적화된 소형 모델을 구축하는 데 기여합니다.
-* **일반화된 범용성:** MLP, CNN뿐만 아니라 RNN, Transformer 등 다양한 신경망 구조에 적용 가능한 범용적인 설계 프레임워크를 제시했습니다.
-* **설계 패러다임의 변화:** 무조건적인 모델 크기 증대보다는 작업 목적에 최적화된 효율적인 구조를 설계하는 것이 성능을 담보할 수 있음을 입증하여, 향후 실질적인 효율 중심의 인공지능 개발 환경을 촉진할 것으로 기대됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Rethinking Neural Nonlinearity as Gating Muhammad Sabih, Frank Hannig,](https://arxiv.org/pdf/2607.03148)
-&gt; - [Gating Mechanisms in Modern Neural Architectures | by Adnan Masood, PhD. | Medium](https://medium.com/@adnanmasood/gating-mechanisms-in-modern-neural-architectures-6f5268412733)
-&gt; - [Learned Gating Networks](https://www.emergentmind.com/topics/learned-gating-networks)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;Continuous Relaxation을 통한 미분 가능한 NAS는 DARTS 시절부터 고질적인 &#x27;하이퍼파라미터 민감도&#x27; 문제가 있었지. 이번 논문의 NAS-NGMA가 과연 다양한 데이터셋에서 그만큼의 안정성을 보여줄지 의문이네. 단순히 파라미터 수만 줄이는 게 아니라, 실제 추론 시의 Latency나 하드웨어 친화적인 연산 복잡도까지 고려했는지 실험 데이터를 더 뜯어봐야겠어.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 단순 파라미터 수보단 메모리 풋프린트와 연산 효율이 핵심이죠. 0.26M 파라미터로 99.63% 정확도라니, 이게 진짜라면 엣지 디바이스 배포 환경에선 혁명입니다. 다만, 활성화 함수를 뉴런마다 동적으로 섞는 방식(NAS-MA)이 GPU Kernel 수준에서 병렬 연산 최적화가 제대로 될지 걱정되네요. 커널 커스터마이징 비용이 더 크면 배보다 배꼽이 더 클 것 같은데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋ 일단 NAS가 DARTS의 악몽에서 벗어나 &#x27;시간 단위&#x27;로 탐색을 끝냈다는 것 자체가 학계에 큰 메시지를 준다고 봅니다. 트랜스포머 구조에도 적용 가능하다니, 이제 거대 모델 무지성 파인튜닝은 끝물이고 &#x27;효율적인 구조 설계&#x27;가 다음 타자라는 증거 아닐까요? 당장 내일 랩 세미나 주제로 이거 가져가서 실험 돌려볼 생각에 벌써 설레네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계 | ArXiv Research Desk</title><meta name="description" content="신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"><meta property="og:type" content="article"><meta property="og:title" content="신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계"><meta property="og:description" content="신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계"><meta name="twitter:description" content="신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계", "description": "신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…", "datePublished": "2026-08-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_14443v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Abhishek Shukla"}, {"@type": "Person", "name": "Ankur Sinha"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_14443v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_14443v1"});gtag('event', 'paper_view', {"paper_id": "2608_14443v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-08-14</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>신경세포 게이팅 및 혼합 활성화 함수를 통한 소형 신경망 구조 설계</h1><p class="subtitle">신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여…</p><a class="desk-cta" href="/?p=2608_14443v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Designing Compact Neural Architectures via Neuron Gating and Mixed Activation</p>
+<p>- <strong>저자:</strong> Abhishek Shukla, Ankur Sinha, Faiz Hamid</p>
+<p>- <strong>발행일:</strong> 2026-08-14</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.14443v1" target="_blank" rel="noopener noreferrer">Designing Compact Neural Architectures via Neuron Gating and Mixed Activation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>신경망 구조 탐색(NAS)의 이산적 조합 최적화 문제를 연속적 완화(Continuous Relaxation)를 통한 미분 가능한 최적화 문제로 변환하여 효율성을 높였습니다.</li>
+<li>뉴런 단위의 게이팅(NAS-NG), 활성화 함수 혼합(NAS-MA), 그리고 두 가지를 결합한(NAS-NGMA) 세 가지 최적화 기법을 제안합니다.</li>
+<li>다양한 신경망(MLP, CNN 등)에서 기존 모델 대비 파라미터 수를 획기적으로 줄이면서도 동등하거나 더 높은 예측 성능을 확보했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 신경망 구조 탐색(NAS)은 최적의 모델을 찾기 위해 너무 많은 계산 자원과 시간이 필요했습니다. 연구진은 이를 해결하기 위해 구조적 결정(어떤 뉴런을 살리고 어떤 활성화 함수를 쓸지 등)을 &#x27;연속적인 수치&#x27;로 바꿔서, 우리가 딥러닝 모델을 학습시킬 때 쓰는 &#x27;경사하강법(Gradient Descent)&#x27;처럼 자연스럽게 구조를 최적화하는 방식을 도입했습니다. 이를 통해 복잡한 시행착오 없이도 작고 효율적인 인공지능 모델을 빠르게 설계할 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>조합 최적화의 난제:</strong> NAS는 네트워크 깊이와 폭이 커질수록 탐색 공간이 지수적으로 증가하는 조합 최적화 문제라 계산 비용이 매우 큽니다.</li>
+<li><strong>비효율적 설계:</strong> 기존에는 전문가의 직관이나 수많은 시행착오를 통해 모델을 설계했는데, 이는 자원 소모가 크고 도메인 지식이 없는 경우 성능 좋은 모델을 찾기 어렵습니다.</li>
+<li><strong>과도한 파라미터:</strong> 성능 향상을 위해 무조건 모델을 키우는 경향이 있어, 실제 배포 시에는 메모리와 처리 능력이 부족한 상황이 발생합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>이중 수준 최적화(Bilevel Optimization):</strong> 구조 탐색(상위 수준)과 가중치 학습(하위 수준)을 분리하여 효율적으로 처리합니다.</li>
+<li><strong>연속적 완화(Continuous Relaxation):</strong> 이산적인 아키텍처 선택 과정을 미분 가능한 연속적인 값으로 치환하여, 경사도 기반의 효율적인 최적화가 가능하게 했습니다.</li>
+<li><strong>세 가지 전략:</strong></li>
+<li><strong>NAS-NG:</strong> 뉴런의 활성화 여부를 결정하는 게이팅 메커니즘을 학습.</li>
+<li><strong>NAS-MA:</strong> 여러 활성화 함수 중 최적의 조합을 학습.</li>
+<li><strong>NAS-NGMA:</strong> 위 두 가지를 결합하여 구조와 활성화 방식을 동시에 최적화.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>MNIST 결과:</strong> NAS-NGMA는 7.69M 파라미터로 98.68%의 정확도를, NAS-NG는 단 0.26M 파라미터로 99.63%라는 높은 정확도를 달성했습니다.</li>
+<li><strong>CIFAR-10 결과:</strong> 기존의 대표적인 구조 탐색 기법인 DARTS보다 일관되게 우수한 성능을 보였습니다.</li>
+<li><strong>효율성:</strong> 하이퍼그래디언트 기반 기법을 통해 매우 짧은 시간(NAS-NG의 경우 시간 단위의 탐색) 안에 구조를 찾아냈으며, 과도하게 큰 모델을 효과적으로 압축했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무적 유용성:</strong> 하드웨어 자원이 제한적인 환경(모바일, 엣지 디바이스)에서 최적화된 소형 모델을 구축하는 데 기여합니다.</li>
+<li><strong>일반화된 범용성:</strong> MLP, CNN뿐만 아니라 RNN, Transformer 등 다양한 신경망 구조에 적용 가능한 범용적인 설계 프레임워크를 제시했습니다.</li>
+<li><strong>설계 패러다임의 변화:</strong> 무조건적인 모델 크기 증대보다는 작업 목적에 최적화된 효율적인 구조를 설계하는 것이 성능을 담보할 수 있음을 입증하여, 향후 실질적인 효율 중심의 인공지능 개발 환경을 촉진할 것으로 기대됩니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/pdf/2607.03148" target="_blank" rel="noopener noreferrer">Rethinking Neural Nonlinearity as Gating Muhammad Sabih, Frank Hannig,</a></p>
+<p>- <a href="https://medium.com/@adnanmasood/gating-mechanisms-in-modern-neural-architectures-6f5268412733" target="_blank" rel="noopener noreferrer">Gating Mechanisms in Modern Neural Architectures | by Adnan Masood, PhD. | Medium</a></p>
+<p>- <a href="https://www.emergentmind.com/topics/learned-gating-networks" target="_blank" rel="noopener noreferrer">Learned Gating Networks</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;Continuous Relaxation을 통한 미분 가능한 NAS는 DARTS 시절부터 고질적인 &#x27;하이퍼파라미터 민감도&#x27; 문제가 있었지. 이번 논문의 NAS-NGMA가 과연 다양한 데이터셋에서 그만큼의 안정성을 보여줄지 의문이네. 단순히 파라미터 수만 줄이는 게 아니라, 실제 추론 시의 Latency나 하드웨어 친화적인 연산 복잡도까지 고려했는지 실험 데이터를 더 뜯어봐야겠어.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 단순 파라미터 수보단 메모리 풋프린트와 연산 효율이 핵심이죠. 0.26M 파라미터로 99.63% 정확도라니, 이게 진짜라면 엣지 디바이스 배포 환경에선 혁명입니다. 다만, 활성화 함수를 뉴런마다 동적으로 섞는 방식(NAS-MA)이 GPU Kernel 수준에서 병렬 연산 최적화가 제대로 될지 걱정되네요. 커널 커스터마이징 비용이 더 크면 배보다 배꼽이 더 클 것 같은데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋ 일단 NAS가 DARTS의 악몽에서 벗어나 &#x27;시간 단위&#x27;로 탐색을 끝냈다는 것 자체가 학계에 큰 메시지를 준다고 봅니다. 트랜스포머 구조에도 적용 가능하다니, 이제 거대 모델 무지성 파인튜닝은 끝물이고 &#x27;효율적인 구조 설계&#x27;가 다음 타자라는 증거 아닐까요? 당장 내일 랩 세미나 주제로 이거 가져가서 실험 돌려볼 생각에 벌써 설레네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

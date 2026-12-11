@@ -1,72 +1,72 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트 | ArXiv Research Desk</title><meta name="description" content="구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"><meta property="og:type" content="article"><meta property="og:title" content="SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트"><meta property="og:description" content="구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트"><meta name="twitter:description" content="구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_14452v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트", "description": "구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…", "datePublished": "2026-08-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_14452v1", "author": [{"@type": "Person", "name": "Panjing He"}, {"@type": "Person", "name": "Mingyue Cheng"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_14452v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"});gtag('event', 'paper_view', {"paper_id": "2608_14452v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트</h1><p>구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…</p><pre>SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** SheetCompass: Hierarchical Relation Graphs for Agentic Spreadsheet Reasoning
-&gt; - **저자:** Panjing He, Mingyue Cheng, Yucong Luo, Li Li, Xiaohan Zhang
-&gt; - **발행일:** 2026-08-14
-&gt; - **PDF 링크:** [SheetCompass: Hierarchical Relation Graphs for Agentic Spreadsheet Reasoning](https://arxiv.org/pdf/2608.14452v1)
-
-
-✨ 3줄 핵심 요약
-* **구조 인식의 한계 극복:** 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히 모델링합니다.
-* **전문성 강화:** 도구 사용법 및 도메인 지식을 갖춘 &#x27;전문가 기억&#x27;과 이전 실행 경험을 반영하는 &#x27;추론 기억&#x27;의 이중 메모리 구조를 도입했습니다.
-* **멀티 에이전트 협업:** 탐색, 프로그래밍, 반성(Reflector)이라는 세 가지 특화 에이전트가 유기적으로 상호작용하여 고도의 자동화 추론 성능을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-스프레드시트는 표와 열, 셀 간의 복잡한 연결 고리로 이루어져 있습니다. 그러나 기존의 AI 모델은 이를 단순한 텍스트 줄처럼 읽어 들여 데이터의 구조적 맥락을 자주 놓치곤 했습니다. **SheetCompass**는 스프레드시트를 &#x27;구조화된 그래프&#x27;로 인식하여, 마치 사람이 시각적으로 레이아웃을 파악하듯 데이터 간의 관계를 이해합니다. 여기에 전문가의 지식과 과거의 실수 경험을 기록하는 메모리 장치를 더해, 복잡한 스프레드시트 작업을 정확하고 반복 가능한 형태로 수행하도록 설계되었습니다.
-
-🎯 배경 및 문제점
-대규모 언어 모델(LLM)은 스프레드시트 자동화에 활용되고 있으나, 다음과 같은 한계에 직면해 있습니다.
-* **정보 손실:** 복잡한 스프레드시트 데이터를 1차원적인 시퀀스로 변환하면서 데이터 간의 경계와 의미적 연결성이 소실됩니다.
-* **구조 파악의 부재:** 사람이 시각적으로 파악하는 전역적인 레이아웃 정보를 모델이 이해하지 못해 복잡한 추론 성능이 급격히 저하됩니다.
-
-💡 핵심 기술 및 아키텍처
-* **계층적 관계 그래프(Hierarchical Relation Graph):** 표와 열 수준에서 암시된 레이아웃을 안정적인 앵커(Anchor)로 formalize하여 데이터의 공간적 토폴로지를 인코딩합니다.
-* **이중 수준 메모리(Dual-level Memory):** 
-    * **전문가 지식 메모리:** 도구 사용법과 도메인 지식을 제공합니다.
-    * **추론 경험 메모리:** 실행 경로를 학습하여 오류를 방지하고 워크플로우를 진화시킵니다.
-* **멀티 에이전트 협업:** 
-    * **내비게이셔널 익스플로러(Navigational Explorer):** 탐색 담당.
-    * **로지컬 프로그래머(Logical Programmer):** 실행 담당.
-    * **크리티컬 리플렉터(Critical Reflector):** 반복적인 검증 및 피드백 수행.
-
-📊 실험 결과 분석
-* **성능 우위:** SCB, SB, SheetRM 벤치마크 테스트에서 SOTA(State-of-the-Art) 성능을 기록했습니다. (구체적인 성능 수치는 논문 내 표 1 및 표 2 참조)
-* **구성요소 기여도:** 계층적 그래프를 제거했을 때 가장 큰 성능 하락(SCB pass@1 기준 14.9% 하락 등)이 나타나, 구조적 이해가 추론의 근간임을 입증했습니다.
-* **상호보완성:** 멀티 에이전트 워크플로우와 이중 메모리 모두 전체 모델 성능을 유의미하게 향상시키는 핵심 요소로 확인되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **생산성 향상:** 반복적이고 복잡한 데이터 조작 업무를 자동화하여 산업 생산성의 병목 현상을 해결할 수 있습니다.
-* **실무적 견고성:** 단순 코드 생성을 넘어, 실제 스프레드시트 엔진의 특성(예: 동적 수식 평가, 피벗 테이블 생성 등)을 고려한 호스트 애플리케이션 백엔드 연동을 지원하여 실무 적용 가능성을 높였습니다. 
-* **오류 방지:** 실패 패턴 분석을 통해 실행 중 발생할 수 있는 데이터 손상이나 타입 불일치 등의 문제를 체계적으로 차단합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Artificial Intelligence](https://arxiv.org/list/cs.AI/recent?skip=)
-&gt; - [ChatPaper: Explore and AI Chat with the Academic Papers](https://chatpaper.com/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;구조적 토폴로지를 그래프로 인코딩했다는 점은 높게 평가하나, 소위 &#x27;계층적 관계 그래프&#x27;가 실제 복잡한 중첩 표(Nested tables)나 병합된 셀이 가득한 실무 데이터에서도 런타임 오버헤드 없이 확장성을 가질 수 있을지 의문입니다. 특히 추론 메모리가 누적될 때 그래프 노드가 비대해지면 컨텍스트 윈도우 관리는 어떻게 할 건가요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 런타임이 문제죠. 실무에선 엑셀 파일 하나에 수만 행이 넘어가는데, 매번 그래프 빌드하고 추론 돌리면 API 비용은 둘째치고 지연 시간이 엄청날 텐데요. 그래도 &#x27;크리티컬 리플렉터&#x27;가 중간에 개입해서 오류를 잡는 워크플로우는 꽤 실용적이네요. 매번 프롬프트 엔지니어링으로 쌩쑈하는 것보다 차라리 이런 에이전트 구조가 프로덕션에선 관리하기 훨씬 편합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니 다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 일단 이중 메모리 구조로 SOTA 찍었다는 것만으로도 당장 랩 세미나 주제 확정인데요? 특히 &#x27;추론 경험 메모리&#x27;는 RAG랑 결합하면 진짜 물건일 듯. 성능 하락폭 14.9%는 그래프 구조가 깡패라는 증거인데, 이거 빨리 구현해서 다음 학회 논문 낼 생각부터 듭니다. 다들 엑셀 데이터 긁으러 가시죠!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트 | ArXiv Research Desk</title><meta name="description" content="구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"><meta property="og:type" content="article"><meta property="og:title" content="SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트"><meta property="og:description" content="구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트"><meta name="twitter:description" content="구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트", "description": "구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…", "datePublished": "2026-08-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_14452v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Panjing He"}, {"@type": "Person", "name": "Mingyue Cheng"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_14452v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_14452v1"});gtag('event', 'paper_view', {"paper_id": "2608_14452v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-14</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>SheetCompass: 스프레드시트 추론을 위한 계층적 관계 그래프 에이전트</h1><p class="subtitle">구조 인식의 한계 극복: 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히…</p><a class="desk-cta" href="/?p=2608_14452v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> SheetCompass: Hierarchical Relation Graphs for Agentic Spreadsheet Reasoning</p>
+<p>- <strong>저자:</strong> Panjing He, Mingyue Cheng, Yucong Luo, Li Li, Xiaohan Zhang</p>
+<p>- <strong>발행일:</strong> 2026-08-14</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.14452v1" target="_blank" rel="noopener noreferrer">SheetCompass: Hierarchical Relation Graphs for Agentic Spreadsheet Reasoning</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>구조 인식의 한계 극복:</strong> 기존 모델의 평탄화(Flattening) 방식에서 벗어나, 계층적 그래프를 통해 스프레드시트의 표와 열 단위 구조를 명확히 모델링합니다.</li>
+<li><strong>전문성 강화:</strong> 도구 사용법 및 도메인 지식을 갖춘 &#x27;전문가 기억&#x27;과 이전 실행 경험을 반영하는 &#x27;추론 기억&#x27;의 이중 메모리 구조를 도입했습니다.</li>
+<li><strong>멀티 에이전트 협업:</strong> 탐색, 프로그래밍, 반성(Reflector)이라는 세 가지 특화 에이전트가 유기적으로 상호작용하여 고도의 자동화 추론 성능을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>스프레드시트는 표와 열, 셀 간의 복잡한 연결 고리로 이루어져 있습니다. 그러나 기존의 AI 모델은 이를 단순한 텍스트 줄처럼 읽어 들여 데이터의 구조적 맥락을 자주 놓치곤 했습니다. <strong>SheetCompass</strong>는 스프레드시트를 &#x27;구조화된 그래프&#x27;로 인식하여, 마치 사람이 시각적으로 레이아웃을 파악하듯 데이터 간의 관계를 이해합니다. 여기에 전문가의 지식과 과거의 실수 경험을 기록하는 메모리 장치를 더해, 복잡한 스프레드시트 작업을 정확하고 반복 가능한 형태로 수행하도록 설계되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>대규모 언어 모델(LLM)은 스프레드시트 자동화에 활용되고 있으나, 다음과 같은 한계에 직면해 있습니다.</p>
+<ul>
+<li><strong>정보 손실:</strong> 복잡한 스프레드시트 데이터를 1차원적인 시퀀스로 변환하면서 데이터 간의 경계와 의미적 연결성이 소실됩니다.</li>
+<li><strong>구조 파악의 부재:</strong> 사람이 시각적으로 파악하는 전역적인 레이아웃 정보를 모델이 이해하지 못해 복잡한 추론 성능이 급격히 저하됩니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>계층적 관계 그래프(Hierarchical Relation Graph):</strong> 표와 열 수준에서 암시된 레이아웃을 안정적인 앵커(Anchor)로 formalize하여 데이터의 공간적 토폴로지를 인코딩합니다.</li>
+<li><strong>이중 수준 메모리(Dual-level Memory):</strong></li>
+<li><strong>전문가 지식 메모리:</strong> 도구 사용법과 도메인 지식을 제공합니다.</li>
+<li><strong>추론 경험 메모리:</strong> 실행 경로를 학습하여 오류를 방지하고 워크플로우를 진화시킵니다.</li>
+<li><strong>멀티 에이전트 협업:</strong></li>
+<li><strong>내비게이셔널 익스플로러(Navigational Explorer):</strong> 탐색 담당.</li>
+<li><strong>로지컬 프로그래머(Logical Programmer):</strong> 실행 담당.</li>
+<li><strong>크리티컬 리플렉터(Critical Reflector):</strong> 반복적인 검증 및 피드백 수행.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 우위:</strong> SCB, SB, SheetRM 벤치마크 테스트에서 SOTA(State-of-the-Art) 성능을 기록했습니다. (구체적인 성능 수치는 논문 내 표 1 및 표 2 참조)</li>
+<li><strong>구성요소 기여도:</strong> 계층적 그래프를 제거했을 때 가장 큰 성능 하락(SCB pass@1 기준 14.9% 하락 등)이 나타나, 구조적 이해가 추론의 근간임을 입증했습니다.</li>
+<li><strong>상호보완성:</strong> 멀티 에이전트 워크플로우와 이중 메모리 모두 전체 모델 성능을 유의미하게 향상시키는 핵심 요소로 확인되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>생산성 향상:</strong> 반복적이고 복잡한 데이터 조작 업무를 자동화하여 산업 생산성의 병목 현상을 해결할 수 있습니다.</li>
+<li><strong>실무적 견고성:</strong> 단순 코드 생성을 넘어, 실제 스프레드시트 엔진의 특성(예: 동적 수식 평가, 피벗 테이블 생성 등)을 고려한 호스트 애플리케이션 백엔드 연동을 지원하여 실무 적용 가능성을 높였습니다.</li>
+<li><strong>오류 방지:</strong> 실패 패턴 분석을 통해 실행 중 발생할 수 있는 데이터 손상이나 타입 불일치 등의 문제를 체계적으로 차단합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/list/cs.AI/recent?skip=" target="_blank" rel="noopener noreferrer">Artificial Intelligence</a></p>
+<p>- <a href="https://chatpaper.com/" target="_blank" rel="noopener noreferrer">ChatPaper: Explore and AI Chat with the Academic Papers</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;구조적 토폴로지를 그래프로 인코딩했다는 점은 높게 평가하나, 소위 &#x27;계층적 관계 그래프&#x27;가 실제 복잡한 중첩 표(Nested tables)나 병합된 셀이 가득한 실무 데이터에서도 런타임 오버헤드 없이 확장성을 가질 수 있을지 의문입니다. 특히 추론 메모리가 누적될 때 그래프 노드가 비대해지면 컨텍스트 윈도우 관리는 어떻게 할 건가요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 런타임이 문제죠. 실무에선 엑셀 파일 하나에 수만 행이 넘어가는데, 매번 그래프 빌드하고 추론 돌리면 API 비용은 둘째치고 지연 시간이 엄청날 텐데요. 그래도 &#x27;크리티컬 리플렉터&#x27;가 중간에 개입해서 오류를 잡는 워크플로우는 꽤 실용적이네요. 매번 프롬프트 엔지니어링으로 쌩쑈하는 것보다 차라리 이런 에이전트 구조가 프로덕션에선 관리하기 훨씬 편합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니 다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 일단 이중 메모리 구조로 SOTA 찍었다는 것만으로도 당장 랩 세미나 주제 확정인데요? 특히 &#x27;추론 경험 메모리&#x27;는 RAG랑 결합하면 진짜 물건일 듯. 성능 하락폭 14.9%는 그래프 구조가 깡패라는 증거인데, 이거 빨리 구현해서 다음 학회 논문 낼 생각부터 듭니다. 다들 엑셀 데이터 긁으러 가시죠!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

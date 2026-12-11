@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다 | ArXiv Research Desk</title><meta name="description" content="비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"><meta property="og:type" content="article"><meta property="og:title" content="파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다"><meta property="og:description" content="비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다"><meta name="twitter:description" content="비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_30396v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다", "description": "비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 'NavMCP' 프레임워크를 제안합니다.", "datePublished": "2026-08-31", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_30396v1", "author": [{"@type": "Person", "name": "Zixing Lei"}, {"@type": "Person", "name": "Gengze Zhou"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_30396v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"});gtag('event', 'paper_view', {"paper_id": "2608_30396v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다</h1><p>비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다.</p><pre>파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Scaffolding Foundation Models into Physical-World Agents Pushes the Frontier of Long-Horizon Navigation
-&gt; - **저자:** Zixing Lei, Gengze Zhou, Xiong-Hui Chen, Jiazhao Zhang, Yiyang Huang, Hang Yin, Haoqi Yuan, Qi Wu, Weixin Li, Siheng Chen
-&gt; - **발행일:** 2026-08-31
-&gt; - **PDF 링크:** [Scaffolding Foundation Models into Physical-World Agents Pushes the Frontier of Long-Horizon Navigation](https://arxiv.org/pdf/2608.30396v1)
-
-
-✨ 3줄 핵심 요약
-*   비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다.
-*   의도(Intent), 관측(Observation), 기억(Memory) 채널을 통해 두 모델을 협업시켜 복잡하고 긴 호흡의 물리적 탐색 문제를 해결합니다.
-*   재학습 없이도 HM-EQA, MT-HM3D 등 주요 벤치마크에서 최신 기술(SOTA) 성능을 달성했으며, 특히 작업 범위가 길어질수록 기존 방식 대비 압도적인 효율을 보입니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-로봇이 복잡한 환경에서 정보를 찾고 질문에 답하는 &#x27;체화된 질의응답(EQA)&#x27;은 매우 어렵습니다. 기존에는 고수준의 생각을 담당하는 모델(VLM)과 실제 이동을 담당하는 모델(NFM)이 따로 놀았습니다. VLM은 계획은 잘 세우지만 정밀한 조종이 서툴고, NFM은 이동은 잘하지만 무엇을 해야 할지 목표를 정하는 데 한계가 있었습니다. NavMCP는 VLM을 &#x27;두뇌(의사결정)&#x27;로, NFM을 &#x27;다리(실행)&#x27;로 연결하여, 로봇이 스스로 무엇을 찾고, 어디를 탐색하며, 언제 멈출지 결정하고 완벽하게 수행하도록 돕습니다.
-
-🎯 배경 및 문제점
-*   **VLM의 한계:** 추론과 계획 능력은 뛰어나지만, 매번 정확한 물리적 이동을 지시하는 과정이 불안정하고 비효율적입니다.
-*   **NFM의 한계:** 특정 목적지까지 가는 능력은 탁월하지만, 전체적인 작업을 관장하는 고차원적인 계획이나 기억 유지 능력이 부족합니다.
-*   **결핍:** 이 두 가지 기능을 통합하여 장기간 지속되는 복잡한 환경 내 탐색을 처리할 수 있는 에이전트 시스템이 부족했습니다.
-
-💡 핵심 기술 및 아키텍처
-NavMCP는 모델을 재학습하지 않고 두 파운데이션 모델을 다음 세 가지 채널로 연결합니다.
-1.  **의도(Intent):** VLM의 추론 결과를 NFM이 이해할 수 있는 구체적인 내비게이션 명령으로 변환합니다.
-2.  **관측(Observation):** 로봇의 이동 결과를 VLM이 이해할 수 있는 형태의 증거 자료로 요약하여 전달합니다.
-3.  **기억(Memory):** 탐색한 장소, 부정적 증거, 미해결 목표 등을 기록하여 작업 전반에 걸쳐 지속적인 판단이 가능하게 합니다.
-
-📊 실험 결과 분석
-*   **성능 우위:** HM-EQA, MT-HM3D, EXPRESS-Bench에서 최신 성능을 기록했습니다.
-*   **효율성:** 동일한 백본(backbone) 모델을 사용했을 때, HM-EQA에서 기존 에피소드 방식보다 14.9% 포인트 더 높은 성능을 보였습니다.
-*   **확장성:** Unitree Go2 로봇에서 테스트 결과 78.3%의 성공률을 달성했으며, 작업 범위(Horizon)가 길어질수록 기준 모델과의 성능 격차가 10에서 45 포인트까지 벌어지며 압도적인 차이를 보였습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **물리적 에이전트의 진화:** 복잡하고 낯선 환경에서도 스스로 정보를 수집하고 판단하는 지능형 로봇 개발의 새로운 이정표를 제시합니다.
-*   **실무적 가치:** 재학습 없이 기존 모델들을 결합하는 방식이므로, 향후 창고 물류 관리, 서비스 로봇, 실내 수색 및 구조 작업 등 긴 호흡의 탐색이 필요한 다양한 분야에 유연하게 적용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.30396 Scaffolding Foundation Models into Physical-World Agents ...](https://arxiv.org/abs/2608.30396)
-&gt; - [Paper page - Scaffolding Foundation Models into Physical-World Agents ...](https://huggingface.co/papers/2608.30396)
-&gt; - [NavMCP Advances Long-Horizon Robot Navigation - CCTest](https://cctest.ai/en/articles/navmcp-turns-foundation-model-collaboration-into-long-horizon-robot-navigation)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문 제목 보고 &#x27;또 뻔한 파이프라인 결합인가&#x27; 싶었는데, Intent/Observation/Memory 채널을 통해 재학습 없이(Zero-shot/Few-shot style) 결합한 아키텍처는 꽤 흥미롭군요. 다만, VLM의 추론 지연(Latency)이 실제 물리 로봇의 실시간 제어 루프에서 병목 현상을 일으킬 텐데, 이 부분에 대한 정량적 분석이 부족해 보입니다. 실험 결과만 좋다고 끝이 아닙니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실시간성은 이슈가 맞습니다. 하지만 필드 엔지니어 입장에선 &#x27;재학습 없이(Plug-and-play)&#x27; SOTA를 찍었다는 게 핵심입니다. 모델 튜닝에 GPU 수천 장 태우는 것보다, 이렇게 VLM과 NFM을 잘 엮어서 시스템 레벨에서 최적화하는 게 훨씬 가성비 좋죠. 당장 Unitree Go2에 올려서 레이턴시 튜닝만 좀 잡으면 프로덕션 적용 가능할 것 같은데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 선배님들 벌써 프로덕션 고민하시는 거 보면 제가 다 떨리네요! 사실 이 논문의 진짜 묘미는 &#x27;Memory&#x27; 채널인 것 같아요. 단순히 VLM이 멍청하게 명령만 내리는 게 아니라, 탐색한 장소를 기억해서 루프를 방지한다는 게... 이거 완전 에이전트 아키텍처의 정석 아닙니까? 저 오늘 밤새서 이 프레임워크 깃허브 클론 뜨고 제 로봇 팔에 붙여봅니다. 1등은 제 거예요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다 | ArXiv Research Desk</title><meta name="description" content="비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"><meta property="og:type" content="article"><meta property="og:title" content="파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다"><meta property="og:description" content="비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다"><meta name="twitter:description" content="비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다", "description": "비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 'NavMCP' 프레임워크를 제안합니다.", "datePublished": "2026-08-31", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_30396v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zixing Lei"}, {"@type": "Person", "name": "Gengze Zhou"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_30396v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_30396v1"});gtag('event', 'paper_view', {"paper_id": "2608_30396v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-31</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>파운데이션 모델을 물리 세계 에이전트로 결합하여 장기 내비게이션의 한계를 돌파하다</h1><p class="subtitle">비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다.</p><a class="desk-cta" href="/?p=2608_30396v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Scaffolding Foundation Models into Physical-World Agents Pushes the Frontier of Long-Horizon Navigation</p>
+<p>- <strong>저자:</strong> Zixing Lei, Gengze Zhou, Xiong-Hui Chen, Jiazhao Zhang, Yiyang Huang, Hang Yin, Haoqi Yuan, Qi Wu, Weixin Li, Siheng Chen</p>
+<p>- <strong>발행일:</strong> 2026-08-31</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.30396v1" target="_blank" rel="noopener noreferrer">Scaffolding Foundation Models into Physical-World Agents Pushes the Frontier of Long-Horizon Navigation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>비전-언어 모델(VLM)의 고차원 추론 능력과 내비게이션 파운데이션 모델(NFM)의 견고한 실행 능력을 결합한 &#x27;NavMCP&#x27; 프레임워크를 제안합니다.</li>
+<li>의도(Intent), 관측(Observation), 기억(Memory) 채널을 통해 두 모델을 협업시켜 복잡하고 긴 호흡의 물리적 탐색 문제를 해결합니다.</li>
+<li>재학습 없이도 HM-EQA, MT-HM3D 등 주요 벤치마크에서 최신 기술(SOTA) 성능을 달성했으며, 특히 작업 범위가 길어질수록 기존 방식 대비 압도적인 효율을 보입니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>로봇이 복잡한 환경에서 정보를 찾고 질문에 답하는 &#x27;체화된 질의응답(EQA)&#x27;은 매우 어렵습니다. 기존에는 고수준의 생각을 담당하는 모델(VLM)과 실제 이동을 담당하는 모델(NFM)이 따로 놀았습니다. VLM은 계획은 잘 세우지만 정밀한 조종이 서툴고, NFM은 이동은 잘하지만 무엇을 해야 할지 목표를 정하는 데 한계가 있었습니다. NavMCP는 VLM을 &#x27;두뇌(의사결정)&#x27;로, NFM을 &#x27;다리(실행)&#x27;로 연결하여, 로봇이 스스로 무엇을 찾고, 어디를 탐색하며, 언제 멈출지 결정하고 완벽하게 수행하도록 돕습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>VLM의 한계:</strong> 추론과 계획 능력은 뛰어나지만, 매번 정확한 물리적 이동을 지시하는 과정이 불안정하고 비효율적입니다.</li>
+<li><strong>NFM의 한계:</strong> 특정 목적지까지 가는 능력은 탁월하지만, 전체적인 작업을 관장하는 고차원적인 계획이나 기억 유지 능력이 부족합니다.</li>
+<li><strong>결핍:</strong> 이 두 가지 기능을 통합하여 장기간 지속되는 복잡한 환경 내 탐색을 처리할 수 있는 에이전트 시스템이 부족했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>NavMCP는 모델을 재학습하지 않고 두 파운데이션 모델을 다음 세 가지 채널로 연결합니다.</p>
+<ol>
+<li><strong>의도(Intent):</strong> VLM의 추론 결과를 NFM이 이해할 수 있는 구체적인 내비게이션 명령으로 변환합니다.</li>
+<li><strong>관측(Observation):</strong> 로봇의 이동 결과를 VLM이 이해할 수 있는 형태의 증거 자료로 요약하여 전달합니다.</li>
+<li><strong>기억(Memory):</strong> 탐색한 장소, 부정적 증거, 미해결 목표 등을 기록하여 작업 전반에 걸쳐 지속적인 판단이 가능하게 합니다.</li>
+</ol>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 우위:</strong> HM-EQA, MT-HM3D, EXPRESS-Bench에서 최신 성능을 기록했습니다.</li>
+<li><strong>효율성:</strong> 동일한 백본(backbone) 모델을 사용했을 때, HM-EQA에서 기존 에피소드 방식보다 14.9% 포인트 더 높은 성능을 보였습니다.</li>
+<li><strong>확장성:</strong> Unitree Go2 로봇에서 테스트 결과 78.3%의 성공률을 달성했으며, 작업 범위(Horizon)가 길어질수록 기준 모델과의 성능 격차가 10에서 45 포인트까지 벌어지며 압도적인 차이를 보였습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>물리적 에이전트의 진화:</strong> 복잡하고 낯선 환경에서도 스스로 정보를 수집하고 판단하는 지능형 로봇 개발의 새로운 이정표를 제시합니다.</li>
+<li><strong>실무적 가치:</strong> 재학습 없이 기존 모델들을 결합하는 방식이므로, 향후 창고 물류 관리, 서비스 로봇, 실내 수색 및 구조 작업 등 긴 호흡의 탐색이 필요한 다양한 분야에 유연하게 적용될 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.30396" target="_blank" rel="noopener noreferrer">2608.30396 Scaffolding Foundation Models into Physical-World Agents ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2608.30396" target="_blank" rel="noopener noreferrer">Paper page - Scaffolding Foundation Models into Physical-World Agents ...</a></p>
+<p>- <a href="https://cctest.ai/en/articles/navmcp-turns-foundation-model-collaboration-into-long-horizon-robot-navigation" target="_blank" rel="noopener noreferrer">NavMCP Advances Long-Horizon Robot Navigation - CCTest</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문 제목 보고 &#x27;또 뻔한 파이프라인 결합인가&#x27; 싶었는데, Intent/Observation/Memory 채널을 통해 재학습 없이(Zero-shot/Few-shot style) 결합한 아키텍처는 꽤 흥미롭군요. 다만, VLM의 추론 지연(Latency)이 실제 물리 로봇의 실시간 제어 루프에서 병목 현상을 일으킬 텐데, 이 부분에 대한 정량적 분석이 부족해 보입니다. 실험 결과만 좋다고 끝이 아닙니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실시간성은 이슈가 맞습니다. 하지만 필드 엔지니어 입장에선 &#x27;재학습 없이(Plug-and-play)&#x27; SOTA를 찍었다는 게 핵심입니다. 모델 튜닝에 GPU 수천 장 태우는 것보다, 이렇게 VLM과 NFM을 잘 엮어서 시스템 레벨에서 최적화하는 게 훨씬 가성비 좋죠. 당장 Unitree Go2에 올려서 레이턴시 튜닝만 좀 잡으면 프로덕션 적용 가능할 것 같은데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 선배님들 벌써 프로덕션 고민하시는 거 보면 제가 다 떨리네요! 사실 이 논문의 진짜 묘미는 &#x27;Memory&#x27; 채널인 것 같아요. 단순히 VLM이 멍청하게 명령만 내리는 게 아니라, 탐색한 장소를 기억해서 루프를 방지한다는 게... 이거 완전 에이전트 아키텍처의 정석 아닙니까? 저 오늘 밤새서 이 프레임워크 깃허브 클론 뜨고 제 로봇 팔에 붙여봅니다. 1등은 제 거예요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

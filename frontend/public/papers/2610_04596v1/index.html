@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내 | ArXiv Research Desk</title><meta name="description" content="기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"><meta property="og:type" content="article"><meta property="og:title" content="DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내"><meta property="og:description" content="기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내"><meta name="twitter:description" content="기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_04596v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내", "description": "기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…", "datePublished": "2026-10-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_04596v1", "author": [{"@type": "Person", "name": "Karn Tiwari"}, {"@type": "Person", "name": "Varnith Chordia"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_04596v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"});gtag('event', 'paper_view', {"paper_id": "2610_04596v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내</h1><p>기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…</p><pre>DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** DiffGate: Difficulty-Gated Teacher Guidance for On-Policy Distillation
-&gt; - **저자:** Karn Tiwari, Varnith Chordia, Prathosh A P
-&gt; - **발행일:** 2026-10-03
-&gt; - **PDF 링크:** [DiffGate: Difficulty-Gated Teacher Guidance for On-Policy Distillation](https://arxiv.org/pdf/2610.04596v1)
-
-
-✨ 3줄 핵심 요약
-* 기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는 &#x27;DiffGate&#x27;를 제안합니다.
-* 교사의 지도를 난이도에 따라 가중치를 두어 제한적으로 적용함으로써, 학습 안정성을 높이고 증류 효율을 극대화했습니다.
-* Qwen3 모델을 대상으로 한 실험에서 코드 및 수학 문제 해결 능력(pass@8 등)이 기존 GRPO 방식 대비 유의미하게 향상되었습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-대규모 언어 모델을 학습시킬 때, 모델이 스스로 생성한 답변을 활용하는 &#x27;온-폴리시 증류(OPD)&#x27;와 정답 여부를 확인하는 &#x27;강화학습(RLVR)&#x27;은 각각 장단점이 있습니다. OPD는 자세하지만 정답과 무관할 수 있고, RLVR은 정답 여부는 알지만 과정이 거칠다는 점입니다. DiffGate는 **&quot;실패한 문제에만 교사가 개입한다&quot;**는 아이디어를 도입했습니다. 모델이 틀렸을 때만 교사가 토큰 단위로 정확한 방향을 제시해주어, 학습이 훨씬 효율적이고 정교하게 이루어지도록 만든 기술입니다.
-
-🎯 배경 및 문제점
-* **기존 OPD의 한계:** 토큰 단위로 교사와 학생의 차이를 줄이는 데 집중하지만, 해당 결과가 전체적으로 옳은지(과정의 정당성)는 무시하며, 학습 방향이 논리적 오류보다 스타일 차이에 치우칠 수 있습니다.
-* **기존 RLVR(GRPO)의 한계:** 결과값의 정답 여부만을 확인하기 때문에 토큰 단위의 세밀한 교정이 어렵습니다. 또한 모든 결과가 실패할 경우 학습 신호 자체가 사라지는 &#x27;학습 공백&#x27; 문제가 발생합니다.
-* **필요성:** OPD의 상세한 가이드와 RLVR의 결과 지향적 보상을 통합하여 서로의 사각지대를 보완할 필요가 있습니다.
-
-💡 핵심 기술 및 아키텍처
-* **결과 게이팅(Outcome-Gated):** 검증기(Verifier)가 경로를 평가하여 실패한 경우에만 교사 지도를 활성화합니다.
-* **제한적 교사 지도(Bounded Teacher Guidance):** 교사와 학생 간의 극단적인 차이가 학습을 방해하지 않도록 교사 신호를 부드럽게 제한(tanh 함수 활용)하여 적용합니다.
-* **난이도 기반 가중치:** 단순히 모든 오류에 개입하는 것이 아니라, 그룹별 난이도를 고려하여 어려운 문제일수록 교사 지도의 중요도를 높여 학습 효과를 증폭시킵니다.
-
-📊 실험 결과 분석
-* **모델:** Qwen3-0.6B 및 Qwen3-1.7B 학생 모델 사용.
-* **코드 생성:** GRPO 대비 avg@8 지표에서 0.6B 모델은 +1.7점, 1.7B 모델은 +1.8점 향상되었으며, pass@8 지표에서도 각각 +1.6점, +5.7점의 성능 향상을 보였습니다.
-* **수학 문제:** pass@8 지표에서 각각 +1.1점, +3.9점 개선되어, 문제 해결 범위(Solution Coverage)가 넓어졌음을 확인했습니다.
-* **데이터:** 해당 수치들은 논문 본문 및 발췌 내용을 근거로 합니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **학습 효율성 극대화:** RLVR의 sparse reward(희소 보상) 문제를 해결하여, 학습 데이터가 부족하거나 난이도가 높은 도메인에서도 효율적인 파인튜닝이 가능합니다.
-* **실무 적용:** 수학적 추론이나 복잡한 코드 작성처럼 정답이 명확한 작업에서 더 높은 신뢰도의 모델을 구축할 수 있습니다. 
-* **확장성:** 복잡한 강화학습 환경에서도 컴퓨팅 오버헤드가 적어, 실제 기업 환경에서 소형 모델(SLM)의 성능을 끌어올리는 데 유용하게 사용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [YouTube - YouTube](https://www.youtube.com/youtube)
-&gt; - [Movies &amp; TV - YouTube](https://movies.youtube.com/)
-&gt; - [YouTube Music](https://music.youtube.com/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문 제목 보고 또 뻔한 distillation 기법인가 싶었는데, 실패 경로에만 게이팅을 걸어 Gradient 신호를 선택적으로 전달한다는 아이디어는 꽤 흥미롭군요. 다만, Verifier의 신뢰도가 낮을 경우 오히려 학습의 분산을 높일 위험이 있는데, 이 부분에 대한 Robustness 검증이 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 Verifier 성능이 곧 모델 성능이라 불안요소가 있죠. 하지만 GRPO 쓸 때마다 학습 공백 때문에 GPU 놀리던 거 생각하면, DiffGate의 &#x27;실패 시 개입&#x27; 전략은 훨씬 효율적이겠네요. 특히 SLM 돌릴 때 컴퓨팅 오버헤드 적은 건 확실히 매력적입니다. 당장 사내 테스트 셋에 올려봐야겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? ㅋㅋ Qwen3 1.7B에서 pass@8 5.7점 향상이면 이건 당장 SOTA 경쟁 판도 바꿀 수준인데! tanh로 교사 신호 댐핑 거는 디테일도 아주 깔끔하고요. 다들 고민할 때 전 벌써 구현 코드 뜯어보고 있는데, 이거 진짜 물건입니다. 내일 아침까지 데일리 리포트 써야겠네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내 | ArXiv Research Desk</title><meta name="description" content="기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"><meta property="og:type" content="article"><meta property="og:title" content="DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내"><meta property="og:description" content="기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내"><meta name="twitter:description" content="기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내", "description": "기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…", "datePublished": "2026-10-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_04596v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Karn Tiwari"}, {"@type": "Person", "name": "Varnith Chordia"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_04596v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_04596v1"});gtag('event', 'paper_view', {"paper_id": "2610_04596v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-10-03</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>DiffGate: 온-폴리시 증류를 위한 난이도 기반 교사 안내</h1><p class="subtitle">기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는…</p><a class="desk-cta" href="/?p=2610_04596v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> DiffGate: Difficulty-Gated Teacher Guidance for On-Policy Distillation</p>
+<p>- <strong>저자:</strong> Karn Tiwari, Varnith Chordia, Prathosh A P</p>
+<p>- <strong>발행일:</strong> 2026-10-03</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.04596v1" target="_blank" rel="noopener noreferrer">DiffGate: Difficulty-Gated Teacher Guidance for On-Policy Distillation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존의 온-폴리시 증류(OPD)와 강화학습(RLVR) 방식이 가진 한계를 보완하기 위해, 실패한 경로에만 선별적으로 교사 지도를 제공하는 &#x27;DiffGate&#x27;를 제안합니다.</li>
+<li>교사의 지도를 난이도에 따라 가중치를 두어 제한적으로 적용함으로써, 학습 안정성을 높이고 증류 효율을 극대화했습니다.</li>
+<li>Qwen3 모델을 대상으로 한 실험에서 코드 및 수학 문제 해결 능력(pass@8 등)이 기존 GRPO 방식 대비 유의미하게 향상되었습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>대규모 언어 모델을 학습시킬 때, 모델이 스스로 생성한 답변을 활용하는 &#x27;온-폴리시 증류(OPD)&#x27;와 정답 여부를 확인하는 &#x27;강화학습(RLVR)&#x27;은 각각 장단점이 있습니다. OPD는 자세하지만 정답과 무관할 수 있고, RLVR은 정답 여부는 알지만 과정이 거칠다는 점입니다. DiffGate는 <strong>&quot;실패한 문제에만 교사가 개입한다&quot;</strong>는 아이디어를 도입했습니다. 모델이 틀렸을 때만 교사가 토큰 단위로 정확한 방향을 제시해주어, 학습이 훨씬 효율적이고 정교하게 이루어지도록 만든 기술입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 OPD의 한계:</strong> 토큰 단위로 교사와 학생의 차이를 줄이는 데 집중하지만, 해당 결과가 전체적으로 옳은지(과정의 정당성)는 무시하며, 학습 방향이 논리적 오류보다 스타일 차이에 치우칠 수 있습니다.</li>
+<li><strong>기존 RLVR(GRPO)의 한계:</strong> 결과값의 정답 여부만을 확인하기 때문에 토큰 단위의 세밀한 교정이 어렵습니다. 또한 모든 결과가 실패할 경우 학습 신호 자체가 사라지는 &#x27;학습 공백&#x27; 문제가 발생합니다.</li>
+<li><strong>필요성:</strong> OPD의 상세한 가이드와 RLVR의 결과 지향적 보상을 통합하여 서로의 사각지대를 보완할 필요가 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>결과 게이팅(Outcome-Gated):</strong> 검증기(Verifier)가 경로를 평가하여 실패한 경우에만 교사 지도를 활성화합니다.</li>
+<li><strong>제한적 교사 지도(Bounded Teacher Guidance):</strong> 교사와 학생 간의 극단적인 차이가 학습을 방해하지 않도록 교사 신호를 부드럽게 제한(tanh 함수 활용)하여 적용합니다.</li>
+<li><strong>난이도 기반 가중치:</strong> 단순히 모든 오류에 개입하는 것이 아니라, 그룹별 난이도를 고려하여 어려운 문제일수록 교사 지도의 중요도를 높여 학습 효과를 증폭시킵니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>모델:</strong> Qwen3-0.6B 및 Qwen3-1.7B 학생 모델 사용.</li>
+<li><strong>코드 생성:</strong> GRPO 대비 avg@8 지표에서 0.6B 모델은 +1.7점, 1.7B 모델은 +1.8점 향상되었으며, pass@8 지표에서도 각각 +1.6점, +5.7점의 성능 향상을 보였습니다.</li>
+<li><strong>수학 문제:</strong> pass@8 지표에서 각각 +1.1점, +3.9점 개선되어, 문제 해결 범위(Solution Coverage)가 넓어졌음을 확인했습니다.</li>
+<li><strong>데이터:</strong> 해당 수치들은 논문 본문 및 발췌 내용을 근거로 합니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>학습 효율성 극대화:</strong> RLVR의 sparse reward(희소 보상) 문제를 해결하여, 학습 데이터가 부족하거나 난이도가 높은 도메인에서도 효율적인 파인튜닝이 가능합니다.</li>
+<li><strong>실무 적용:</strong> 수학적 추론이나 복잡한 코드 작성처럼 정답이 명확한 작업에서 더 높은 신뢰도의 모델을 구축할 수 있습니다.</li>
+<li><strong>확장성:</strong> 복잡한 강화학습 환경에서도 컴퓨팅 오버헤드가 적어, 실제 기업 환경에서 소형 모델(SLM)의 성능을 끌어올리는 데 유용하게 사용될 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://www.youtube.com/youtube" target="_blank" rel="noopener noreferrer">YouTube - YouTube</a></p>
+<p>- <a href="https://movies.youtube.com/" target="_blank" rel="noopener noreferrer">Movies &amp; TV - YouTube</a></p>
+<p>- <a href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Music</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문 제목 보고 또 뻔한 distillation 기법인가 싶었는데, 실패 경로에만 게이팅을 걸어 Gradient 신호를 선택적으로 전달한다는 아이디어는 꽤 흥미롭군요. 다만, Verifier의 신뢰도가 낮을 경우 오히려 학습의 분산을 높일 위험이 있는데, 이 부분에 대한 Robustness 검증이 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 Verifier 성능이 곧 모델 성능이라 불안요소가 있죠. 하지만 GRPO 쓸 때마다 학습 공백 때문에 GPU 놀리던 거 생각하면, DiffGate의 &#x27;실패 시 개입&#x27; 전략은 훨씬 효율적이겠네요. 특히 SLM 돌릴 때 컴퓨팅 오버헤드 적은 건 확실히 매력적입니다. 당장 사내 테스트 셋에 올려봐야겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? ㅋㅋ Qwen3 1.7B에서 pass@8 5.7점 향상이면 이건 당장 SOTA 경쟁 판도 바꿀 수준인데! tanh로 교사 신호 댐핑 거는 디테일도 아주 깔끔하고요. 다들 고민할 때 전 벌써 구현 코드 뜯어보고 있는데, 이거 진짜 물건입니다. 내일 아침까지 데일리 리포트 써야겠네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

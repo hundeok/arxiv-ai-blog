@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여 | ArXiv Research Desk</title><meta name="description" content="설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"><meta property="og:type" content="article"><meta property="og:title" content="망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여"><meta property="og:description" content="설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여"><meta name="twitter:description" content="설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2603_18846v4");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여", "description": "설계부터 해석 가능: 'BagNet' 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다.", "datePublished": "2026-03-19", "url": "https://arxiv-ai-blog.vercel.app/papers/2603_18846v4", "author": [{"@type": "Person", "name": "Samuel Ofosu Mensah"}, {"@type": "Person", "name": "Camila Roa"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2603_18846v4", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"});gtag('event', 'paper_view', {"paper_id": "2603_18846v4", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여</h1><p>설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다.</p><pre>망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Towards Interpretable Foundation Models for Retinal Fundus Images
-&gt; - **저자:** Samuel Ofosu Mensah, Camila Roa, Kerol Djoumessi, Philipp Berens
-&gt; - **발행일:** 2026-03-19
-&gt; - **PDF 링크:** [Towards Interpretable Foundation Models for Retinal Fundus Images](https://arxiv.org/pdf/2603.18846v4)
-
-
-✨ 3줄 핵심 요약
-* **설계부터 해석 가능:** &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다.
-* **효율적인 성능:** 3억 개 이상의 파라미터를 가진 기존 모델(RETFound) 대비 약 1/16 수준인 1,830만 개의 파라미터만으로 대등한 성능을 달성했습니다.
-* **직관적인 공간 구조:** 2D 투영 레이어를 통해 임상적으로 유의미한 데이터 클러스터와 오류 상관관계를 학습 단계에서 직접 관찰할 수 있습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-의료 영상 분야의 인공지능은 높은 성능만큼이나 &quot;왜 그런 판단을 내렸는가?&quot;를 설명하는 해석 능력이 매우 중요합니다. 하지만 기존의 거대 파운데이션 모델들은 내부가 복잡한 블랙박스 형태라 사후에 별도의 설명 도구를 덧붙여야 했습니다. 본 논문에서 제안하는 &#x27;Dual-IFM&#x27;은 모델의 구조 자체가 판단 근거(클래스 증거 지도)를 생성하도록 설계되어, 추가적인 해석 도구 없이도 질병과 관련된 병변 부위를 즉각적으로 확인할 수 있습니다. 또한, 거대 모델보다 훨씬 적은 자원으로도 우수한 진단 성능을 보이며 임상 현장에 더 적합한 투명성을 제공합니다.
-
-🎯 배경 및 문제점
-* **해석의 불충실성:** 기존의 사후 해석 방법(Post-hoc attribution)은 모델의 실제 의사결정 과정과 일치하지 않는 경우가 많아 신뢰하기 어렵습니다.
-* **데이터 구조 이해 부족:** 고차원 데이터 공간에서 학습된 표현이 실제 임상적 의미를 담고 있는지, 아니면 데이터의 우연한 상관관계(spurious correlations)를 쫓는 것인지 확인하기 어렵습니다.
-* **비효율적 시각화:** t-SNE 같은 기존 시각화 도구는 새로운 데이터가 추가될 때마다 다시 계산해야 하는 비효율성이 존재합니다.
-
-💡 핵심 기술 및 아키텍처
-* **BagNet 백본:** 작은 수용 영역(receptive field)을 가진 아키텍처를 사용하여 모델이 이미지의 특정 국소 영역에 근거하여 판단을 내리도록 강제했습니다.
-* **내재적 해석(Inherent Interpretability):** 판단 근거가 되는 &#x27;증거 지도(Evidence maps)&#x27;를 모델 추론 과정의 일부로 통합하여 외부 해석 도구 없이도 병변 위치를 시각화합니다.
-* **2D 투영 레이어:** 학습 과정 중 데이터의 표현 공간을 2D로 투영하여, 데이터셋 수준에서 임상적 군집이나 학습 편향을 직접 확인합니다.
-
-📊 실험 결과 분석
-* **성능 대등성:** 약 80만 장의 안저 영상을 학습한 Dual-IFM은 16배 더 큰 모델인 RETFound와 안저 질환 진단 등에서 대등한 성능을 보였습니다.
-* **추론 속도:** RETFound 대비 추론 속도가 더 빠릅니다(배치당 81ms vs 140ms).
-* **해석 정확도:** 모델이 생성한 증거 지도가 실제 질병 관련 병변을 더 정확하게 강조하는 것으로 나타났습니다.
-* **자원 소모:** BagNet의 특성상 파라미터 수는 적지만 메모리 점유율은 상대적으로 높을 수 있다는 점이 지적되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **임상 도입:** 진단 결과와 함께 그 근거를 의료진에게 직접 제시할 수 있어, AI 기반 진단 시스템의 신뢰도를 크게 높일 수 있습니다.
-* **데이터 신뢰성 검증:** 모델이 학습한 데이터 구조를 시각화함으로써, 데이터 자체의 편향성이나 잘못된 학습 패턴을 발견하여 수정하는 데 기여할 수 있습니다.
-* **효율적 활용:** 거대 모델보다 적은 파라미터로 높은 성능을 내므로, 하드웨어 자원이 제한적인 환경에서도 고성능 안저 분석 모델을 운용할 수 있는 길을 열었습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Towards Interpretable Foundation Models for Retinal Fundus...](https://arxiv.org/html/2603.18846)
-&gt; - [berenslab/interpretable_FM: Dual-IFM: an interpretable foundation...](https://github.com/berenslab/interpretable_FM)
-&gt; - [Ssl](https://www.catalyzex.com/s/Ssl)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;BagNet을 Foundation Model에 접목하여 내재적 해석력을 확보했다는 점은 학술적으로 높게 평가할 만합니다. 사후 해석 기법의 불충실성 문제를 구조적 설계로 해결하려 한 점은 고무적이나, 과연 수용 영역(receptive field)을 강제로 제한했을 때 고차원적인 병변의 맥락적 정보까지 놓치지 않고 유지할 수 있을지 의문입니다. 단순 국소 지표가 전체적인 진단 정확도와 trade-off를 일으키진 않는지 추가 검증이 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 trade-off가 우려되긴 하지만, 현업 입장에선 1/16 수준의 파라미터로 RETFound 성능을 뽑아낸다는 게 진짜 매력적이네요. 서빙할 때 GPU 비용과 추론 latency가 핵심인데, 81ms 수준이면 온프레미스 의료기기 환경에서도 충분히 돌려볼 만합니다. 다만, BagNet 특성상 메모리 점유율이 튄다고 언급된 부분이 실제 배포 시 병목이 될지 체크해봐야겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 성능이랑 효율만 보시는데, 저는 2D 투영 레이어로 학습 편향을 실시간 모니터링할 수 있다는 점이 제일 대박이라고 생각해요! 데이터셋 오염이나 편향성 잡아내는 게 보통 일이 아닌데, 시각화까지 내재화했다니... 이거 당장 다음 세미나 때 발표 자료로 쓰면 교수님께 칭찬받겠는데요? 바로 깃허브 스타 찍고 코드 뜯어보러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여 | ArXiv Research Desk</title><meta name="description" content="설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"><meta property="og:type" content="article"><meta property="og:title" content="망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여"><meta property="og:description" content="설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여"><meta name="twitter:description" content="설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여", "description": "설계부터 해석 가능: 'BagNet' 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다.", "datePublished": "2026-03-19", "url": "https://arxiv-ai-blog.vercel.app/papers/2603_18846v4", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Samuel Ofosu Mensah"}, {"@type": "Person", "name": "Camila Roa"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여", "item": "https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2603_18846v4", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2603_18846v4"});gtag('event', 'paper_view', {"paper_id": "2603_18846v4", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-03-19</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>망막 안저 영상을 위한 해석 가능한 파운데이션 모델을 향하여</h1><p class="subtitle">설계부터 해석 가능: &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다.</p><a class="desk-cta" href="/?p=2603_18846v4">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Towards Interpretable Foundation Models for Retinal Fundus Images</p>
+<p>- <strong>저자:</strong> Samuel Ofosu Mensah, Camila Roa, Kerol Djoumessi, Philipp Berens</p>
+<p>- <strong>발행일:</strong> 2026-03-19</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2603.18846v4" target="_blank" rel="noopener noreferrer">Towards Interpretable Foundation Models for Retinal Fundus Images</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>설계부터 해석 가능:</strong> &#x27;BagNet&#x27; 아키텍처를 도입하여 복잡한 사후 해석 기법 없이도 모델의 판단 근거를 직접 시각화합니다.</li>
+<li><strong>효율적인 성능:</strong> 3억 개 이상의 파라미터를 가진 기존 모델(RETFound) 대비 약 1/16 수준인 1,830만 개의 파라미터만으로 대등한 성능을 달성했습니다.</li>
+<li><strong>직관적인 공간 구조:</strong> 2D 투영 레이어를 통해 임상적으로 유의미한 데이터 클러스터와 오류 상관관계를 학습 단계에서 직접 관찰할 수 있습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>의료 영상 분야의 인공지능은 높은 성능만큼이나 &quot;왜 그런 판단을 내렸는가?&quot;를 설명하는 해석 능력이 매우 중요합니다. 하지만 기존의 거대 파운데이션 모델들은 내부가 복잡한 블랙박스 형태라 사후에 별도의 설명 도구를 덧붙여야 했습니다. 본 논문에서 제안하는 &#x27;Dual-IFM&#x27;은 모델의 구조 자체가 판단 근거(클래스 증거 지도)를 생성하도록 설계되어, 추가적인 해석 도구 없이도 질병과 관련된 병변 부위를 즉각적으로 확인할 수 있습니다. 또한, 거대 모델보다 훨씬 적은 자원으로도 우수한 진단 성능을 보이며 임상 현장에 더 적합한 투명성을 제공합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>해석의 불충실성:</strong> 기존의 사후 해석 방법(Post-hoc attribution)은 모델의 실제 의사결정 과정과 일치하지 않는 경우가 많아 신뢰하기 어렵습니다.</li>
+<li><strong>데이터 구조 이해 부족:</strong> 고차원 데이터 공간에서 학습된 표현이 실제 임상적 의미를 담고 있는지, 아니면 데이터의 우연한 상관관계(spurious correlations)를 쫓는 것인지 확인하기 어렵습니다.</li>
+<li><strong>비효율적 시각화:</strong> t-SNE 같은 기존 시각화 도구는 새로운 데이터가 추가될 때마다 다시 계산해야 하는 비효율성이 존재합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>BagNet 백본:</strong> 작은 수용 영역(receptive field)을 가진 아키텍처를 사용하여 모델이 이미지의 특정 국소 영역에 근거하여 판단을 내리도록 강제했습니다.</li>
+<li><strong>내재적 해석(Inherent Interpretability):</strong> 판단 근거가 되는 &#x27;증거 지도(Evidence maps)&#x27;를 모델 추론 과정의 일부로 통합하여 외부 해석 도구 없이도 병변 위치를 시각화합니다.</li>
+<li><strong>2D 투영 레이어:</strong> 학습 과정 중 데이터의 표현 공간을 2D로 투영하여, 데이터셋 수준에서 임상적 군집이나 학습 편향을 직접 확인합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 대등성:</strong> 약 80만 장의 안저 영상을 학습한 Dual-IFM은 16배 더 큰 모델인 RETFound와 안저 질환 진단 등에서 대등한 성능을 보였습니다.</li>
+<li><strong>추론 속도:</strong> RETFound 대비 추론 속도가 더 빠릅니다(배치당 81ms vs 140ms).</li>
+<li><strong>해석 정확도:</strong> 모델이 생성한 증거 지도가 실제 질병 관련 병변을 더 정확하게 강조하는 것으로 나타났습니다.</li>
+<li><strong>자원 소모:</strong> BagNet의 특성상 파라미터 수는 적지만 메모리 점유율은 상대적으로 높을 수 있다는 점이 지적되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>임상 도입:</strong> 진단 결과와 함께 그 근거를 의료진에게 직접 제시할 수 있어, AI 기반 진단 시스템의 신뢰도를 크게 높일 수 있습니다.</li>
+<li><strong>데이터 신뢰성 검증:</strong> 모델이 학습한 데이터 구조를 시각화함으로써, 데이터 자체의 편향성이나 잘못된 학습 패턴을 발견하여 수정하는 데 기여할 수 있습니다.</li>
+<li><strong>효율적 활용:</strong> 거대 모델보다 적은 파라미터로 높은 성능을 내므로, 하드웨어 자원이 제한적인 환경에서도 고성능 안저 분석 모델을 운용할 수 있는 길을 열었습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2603.18846" target="_blank" rel="noopener noreferrer">Towards Interpretable Foundation Models for Retinal Fundus...</a></p>
+<p>- <a href="https://github.com/berenslab/interpretable_FM" target="_blank" rel="noopener noreferrer">berenslab/interpretable_FM: Dual-IFM: an interpretable foundation...</a></p>
+<p>- <a href="https://www.catalyzex.com/s/Ssl" target="_blank" rel="noopener noreferrer">Ssl</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;BagNet을 Foundation Model에 접목하여 내재적 해석력을 확보했다는 점은 학술적으로 높게 평가할 만합니다. 사후 해석 기법의 불충실성 문제를 구조적 설계로 해결하려 한 점은 고무적이나, 과연 수용 영역(receptive field)을 강제로 제한했을 때 고차원적인 병변의 맥락적 정보까지 놓치지 않고 유지할 수 있을지 의문입니다. 단순 국소 지표가 전체적인 진단 정확도와 trade-off를 일으키진 않는지 추가 검증이 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 trade-off가 우려되긴 하지만, 현업 입장에선 1/16 수준의 파라미터로 RETFound 성능을 뽑아낸다는 게 진짜 매력적이네요. 서빙할 때 GPU 비용과 추론 latency가 핵심인데, 81ms 수준이면 온프레미스 의료기기 환경에서도 충분히 돌려볼 만합니다. 다만, BagNet 특성상 메모리 점유율이 튄다고 언급된 부분이 실제 배포 시 병목이 될지 체크해봐야겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 성능이랑 효율만 보시는데, 저는 2D 투영 레이어로 학습 편향을 실시간 모니터링할 수 있다는 점이 제일 대박이라고 생각해요! 데이터셋 오염이나 편향성 잡아내는 게 보통 일이 아닌데, 시각화까지 내재화했다니... 이거 당장 다음 세미나 때 발표 자료로 쓰면 교수님께 칭찬받겠는데요? 바로 깃허브 스타 찍고 코드 뜯어보러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,66 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론 | ArXiv Research Desk</title><meta name="description" content="외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"><meta property="og:type" content="article"><meta property="og:title" content="시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론"><meta property="og:description" content="외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론"><meta name="twitter:description" content="외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_21400v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론", "description": "외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 'VoLN'을 제안함.", "datePublished": "2026-07-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_21400v1", "author": [{"@type": "Person", "name": "Jiabin Lou"}, {"@type": "Person", "name": "Haopeng Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_21400v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"});gtag('event', 'paper_view', {"paper_id": "2607_21400v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론</h1><p>외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함.</p><pre>시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** VoLN: Vision-Only Long-Horizon Navigation---Paradigm, Benchmark, and Method
-&gt; - **저자:** Jiabin Lou, Haopeng Wang, Yuanshuai Wang, Xinyu Liu, Xuxin Lv, Yuxin Guo, Lei Huang, Rongye Shi, Wenjun Wu
-&gt; - **발행일:** 2026-07-23
-&gt; - **PDF 링크:** [VoLN: Vision-Only Long-Horizon Navigation---Paradigm, Benchmark, and Method](https://arxiv.org/pdf/2607.21400v1)
-
-
-✨ 3줄 핵심 요약
-- 외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함.
-- 공중 항법을 위한 대규모 벤치마크 &#x27;VoLN-UAV&#x27;(7,210개 에피소드)와 이를 해결하기 위한 기준 모델 &#x27;VoLN-MLLM&#x27;을 구축함.
-- 실험 결과, 난도가 높아질수록 성공률이 급격히 낮아지는 등 장거리 탐색과 실시간 정보 통합 측면에서 해결해야 할 난제들이 확인됨.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 내비게이션 AI는 GPS나 언어로 된 상세 지시사항을 통해 움직였습니다. 하지만 실제 환경에서는 이런 정보가 항상 주어지지 않습니다. 본 논문은 AI가 마치 사람처럼 &#x27;목적지 사진&#x27;만 보고, 주변 환경에 놓인 표지판(Beacon) 등을 스스로 발견하고 해석하여 길을 찾아가게 하는 **&#x27;시각 전용(Vision-Only) 내비게이션&#x27;** 방식을 제시합니다. 이를 테스트하기 위해 드론이 복잡한 환경에서 길을 찾는 벤치마크를 만들었고, 기초적인 인공지능 모델을 통해 가능성을 증명했습니다.
-
-🎯 배경 및 문제점
-- **기존 방식의 한계:** &#x27;비전-언어 내비게이션(VLN)&#x27;은 언어 지시어에 의존하는데, 이는 현실의 GPS가 차단된 환경이나 3D 공간에서는 직접적인 도움을 받기 어렵습니다. 
-- **문제 인식:** 기존 벤치마크는 시각적 능력뿐 아니라 언어 지시문에 담긴 &#x27;경로 구조&#x27; 정보를 활용하는 비중이 커서, AI의 진정한 시각적 탐색 능력을 분리해서 평가하기 어렵습니다.
-- **연구 목적:** 외부 가이드 없이 오직 현장에서 관찰 가능한 시각적 단서에만 의존하는 탐색 모델의 필요성이 대두되었습니다.
-
-💡 핵심 기술 및 아키텍처
-- **VoLN-UAV 벤치마크:** 사막, 숲, 도시 등 다양한 환경에서 수집된 7,210개의 비행 에피소드로 구성되었습니다. 특히 항로 선택을 돕는 &#x27;능동적 표지판(Active beacons)&#x27;과 방해 요소인 &#x27;수동적 표지판(Passive beacons)&#x27;을 배치했습니다.
-- **VoLN-MLLM 모델:** 
-    - 1단계: 시각적 특징(DINO)을 언어적 의미 공간(CLIP)과 결합하여 환경을 이해합니다.
-    - 2단계: 과거 관찰 기록, 목적지 이미지, 현재 상태 정보를 활용해 짧은 단위의 경로(Waypoint)를 예측하고 이동하는 폐루프(Closed-loop) 계획 방식을 사용합니다.
-
-📊 실험 결과 분석
-- **성공률(Test-Unseen 기준):** 
-    - 쉬움(Easy): 7.4%
-    - 보통(Normal): 4.5%
-    - 어려움(Hard): 1.8%
-- **결과 해석:** 난도가 올라갈수록 성능이 급격히 하락하는 것으로 보아, 장거리 이동 중 정보를 축적하고 실제 경로와 관계없는 시각적 방해물을 걸러내는 능력이 아직 부족함을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **실무 적용 가능성:** 저자들은 소규모 실내 테스트베드에서 드론이 표지판을 보고 경로를 수정하며 목적지에 도달하는 시연을 통해, 시뮬레이션 외 실제 하드웨어 적용 가능성을 입증했습니다.
-- **학계에 미치는 영향:** 외부 안내 없이 오직 자신의 눈(카메라)으로만 세상을 탐색해야 하는 &#x27;완전 자율 내비게이션&#x27; 연구의 기초적인 평가 틀을 제공했습니다. 향후 드론이나 자율주행 로봇이 복잡한 도시 환경에서 스스로 길을 개척하는 기술 발전에 기여할 것으로 기대됩니다.
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문의 의도는 흥미롭지만, 성공률이 Hard 케이스에서 1.8%라니... 이건 학술적 가치를 논하기 이전에 방법론 자체에 심각한 결함이 있다는 방증 아닌가요? 장기적 종속성(Long-term dependency)을 처리하는 메커니즘이 단순히 폐루프 계획 방식으로는 턱없이 부족해 보이는데, 이걸 과연 &#x27;내비게이션&#x27;이라고 부를 수 있는지 의문입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 1.8%면 실제 프로덕션 환경에 올렸다간 드론이 아니라 &#x27;추락하는 고철&#x27;이 될 수준이죠. 특히 실시간 폐루프 제어에서 Latency 이슈는 어떻게 해결할 건지 논문에 언급이 없네요. 시각적 단서에만 의존한다는 점은 매력적이지만, 현업에선 GPS나 IMU 데이터 없이 비전만으로 저걸 다 처리하겠다는 건 엔지니어 입장에선 리스크가 너무 큽니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 보수적이신 거 아니에요? ㅋㅋㅋ 이제 막 시작된 벤치마크잖아요! 기존 VLN이 언어 정보에만 의존하던 &#x27;커닝 페이퍼&#x27; 식 학습이었다면, 이건 진짜 에이전트가 환경을 &#x27;해석&#x27;하게 만드는 첫 단추라고요. 저 성공률은 오히려 앞으로 이 분야에서 SOTA 찍을 논문들이 쏟아져 나올 &#x27;블루오션&#x27;이라는 뜻 아닌가요? 저는 당장 DINOv2 백본 갈아끼우고 실험 돌려볼 생각입니다.&quot;
-  }
-]
-  }
-]
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론 | ArXiv Research Desk</title><meta name="description" content="외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"><meta property="og:type" content="article"><meta property="og:title" content="시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론"><meta property="og:description" content="외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론"><meta name="twitter:description" content="외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론", "description": "외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 'VoLN'을 제안함.", "datePublished": "2026-07-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_21400v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jiabin Lou"}, {"@type": "Person", "name": "Haopeng Wang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_21400v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_21400v1"});gtag('event', 'paper_view', {"paper_id": "2607_21400v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-23</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>시각 정보 기반의 장거리 내비게이션: 패러다임, 벤치마크 및 방법론</h1><p class="subtitle">외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함.</p><a class="desk-cta" href="/?p=2607_21400v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> VoLN: Vision-Only Long-Horizon Navigation---Paradigm, Benchmark, and Method</p>
+<p>- <strong>저자:</strong> Jiabin Lou, Haopeng Wang, Yuanshuai Wang, Xinyu Liu, Xuxin Lv, Yuxin Guo, Lei Huang, Rongye Shi, Wenjun Wu</p>
+<p>- <strong>발행일:</strong> 2026-07-23</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.21400v1" target="_blank" rel="noopener noreferrer">VoLN: Vision-Only Long-Horizon Navigation---Paradigm, Benchmark, and Method</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>외부 지시어(언어, GPS) 없이 오직 시각 정보와 환경 내 단서(Cues)만으로 경로를 탐색하는 새로운 내비게이션 패러다임 &#x27;VoLN&#x27;을 제안함.</li>
+<li>공중 항법을 위한 대규모 벤치마크 &#x27;VoLN-UAV&#x27;(7,210개 에피소드)와 이를 해결하기 위한 기준 모델 &#x27;VoLN-MLLM&#x27;을 구축함.</li>
+<li>실험 결과, 난도가 높아질수록 성공률이 급격히 낮아지는 등 장거리 탐색과 실시간 정보 통합 측면에서 해결해야 할 난제들이 확인됨.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 내비게이션 AI는 GPS나 언어로 된 상세 지시사항을 통해 움직였습니다. 하지만 실제 환경에서는 이런 정보가 항상 주어지지 않습니다. 본 논문은 AI가 마치 사람처럼 &#x27;목적지 사진&#x27;만 보고, 주변 환경에 놓인 표지판(Beacon) 등을 스스로 발견하고 해석하여 길을 찾아가게 하는 <strong>&#x27;시각 전용(Vision-Only) 내비게이션&#x27;</strong> 방식을 제시합니다. 이를 테스트하기 위해 드론이 복잡한 환경에서 길을 찾는 벤치마크를 만들었고, 기초적인 인공지능 모델을 통해 가능성을 증명했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 방식의 한계:</strong> &#x27;비전-언어 내비게이션(VLN)&#x27;은 언어 지시어에 의존하는데, 이는 현실의 GPS가 차단된 환경이나 3D 공간에서는 직접적인 도움을 받기 어렵습니다.</li>
+<li><strong>문제 인식:</strong> 기존 벤치마크는 시각적 능력뿐 아니라 언어 지시문에 담긴 &#x27;경로 구조&#x27; 정보를 활용하는 비중이 커서, AI의 진정한 시각적 탐색 능력을 분리해서 평가하기 어렵습니다.</li>
+<li><strong>연구 목적:</strong> 외부 가이드 없이 오직 현장에서 관찰 가능한 시각적 단서에만 의존하는 탐색 모델의 필요성이 대두되었습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>VoLN-UAV 벤치마크:</strong> 사막, 숲, 도시 등 다양한 환경에서 수집된 7,210개의 비행 에피소드로 구성되었습니다. 특히 항로 선택을 돕는 &#x27;능동적 표지판(Active beacons)&#x27;과 방해 요소인 &#x27;수동적 표지판(Passive beacons)&#x27;을 배치했습니다.</li>
+<li><strong>VoLN-MLLM 모델:</strong></li>
+<li>1단계: 시각적 특징(DINO)을 언어적 의미 공간(CLIP)과 결합하여 환경을 이해합니다.</li>
+<li>2단계: 과거 관찰 기록, 목적지 이미지, 현재 상태 정보를 활용해 짧은 단위의 경로(Waypoint)를 예측하고 이동하는 폐루프(Closed-loop) 계획 방식을 사용합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성공률(Test-Unseen 기준):</strong></li>
+<li>쉬움(Easy): 7.4%</li>
+<li>보통(Normal): 4.5%</li>
+<li>어려움(Hard): 1.8%</li>
+<li><strong>결과 해석:</strong> 난도가 올라갈수록 성능이 급격히 하락하는 것으로 보아, 장거리 이동 중 정보를 축적하고 실제 경로와 관계없는 시각적 방해물을 걸러내는 능력이 아직 부족함을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용 가능성:</strong> 저자들은 소규모 실내 테스트베드에서 드론이 표지판을 보고 경로를 수정하며 목적지에 도달하는 시연을 통해, 시뮬레이션 외 실제 하드웨어 적용 가능성을 입증했습니다.</li>
+<li><strong>학계에 미치는 영향:</strong> 외부 안내 없이 오직 자신의 눈(카메라)으로만 세상을 탐색해야 하는 &#x27;완전 자율 내비게이션&#x27; 연구의 기초적인 평가 틀을 제공했습니다. 향후 드론이나 자율주행 로봇이 복잡한 도시 환경에서 스스로 길을 개척하는 기술 발전에 기여할 것으로 기대됩니다.</li>
+</ul>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 의도는 흥미롭지만, 성공률이 Hard 케이스에서 1.8%라니... 이건 학술적 가치를 논하기 이전에 방법론 자체에 심각한 결함이 있다는 방증 아닌가요? 장기적 종속성(Long-term dependency)을 처리하는 메커니즘이 단순히 폐루프 계획 방식으로는 턱없이 부족해 보이는데, 이걸 과연 &#x27;내비게이션&#x27;이라고 부를 수 있는지 의문입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 1.8%면 실제 프로덕션 환경에 올렸다간 드론이 아니라 &#x27;추락하는 고철&#x27;이 될 수준이죠. 특히 실시간 폐루프 제어에서 Latency 이슈는 어떻게 해결할 건지 논문에 언급이 없네요. 시각적 단서에만 의존한다는 점은 매력적이지만, 현업에선 GPS나 IMU 데이터 없이 비전만으로 저걸 다 처리하겠다는 건 엔지니어 입장에선 리스크가 너무 큽니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 보수적이신 거 아니에요? ㅋㅋㅋ 이제 막 시작된 벤치마크잖아요! 기존 VLN이 언어 정보에만 의존하던 &#x27;커닝 페이퍼&#x27; 식 학습이었다면, 이건 진짜 에이전트가 환경을 &#x27;해석&#x27;하게 만드는 첫 단추라고요. 저 성공률은 오히려 앞으로 이 분야에서 SOTA 찍을 논문들이 쏟아져 나올 &#x27;블루오션&#x27;이라는 뜻 아닌가요? 저는 당장 DINOv2 백본 갈아끼우고 실험 돌려볼 생각입니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>}</p>
+<p>]</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

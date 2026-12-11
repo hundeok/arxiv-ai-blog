@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색 | ArXiv Research Desk</title><meta name="description" content="기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"><meta property="og:type" content="article"><meta property="og:title" content="도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색"><meta property="og:description" content="기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색"><meta name="twitter:description" content="기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_25718v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색", "description": "기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 '세트 단위' 검색 모델인 HYSET을 제안함.", "datePublished": "2026-07-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_25718v1", "author": [{"@type": "Person", "name": "Xinyi Hong"}, {"@type": "Person", "name": "Pinjun Dong"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_25718v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"});gtag('event', 'paper_view', {"paper_id": "2607_25718v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색</h1><p>기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함.</p><pre>도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Tools Are Not Islands: Set-Level Tool Retrieval for LLM Agents via Query-Conditioned Hyperedge Prediction
-&gt; - **저자:** Xinyi Hong, Pinjun Dong, Xinyang Yu, Binyan Jiang
-&gt; - **발행일:** 2026-07-28
-&gt; - **PDF 링크:** [Tools Are Not Islands: Set-Level Tool Retrieval for LLM Agents via Query-Conditioned Hyperedge Prediction](https://arxiv.org/pdf/2607.25718v1)
-
-
-✨ 3줄 핵심 요약
-* 기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함.
-* 도구 검색 문제를 하이퍼그래프상의 &#x27;쿼리 조건부 하이퍼에지 예측&#x27;으로 재정의하여 도구 집합의 전체 효용을 평가함.
-* ToolBench 실험 결과, 기존 최신 모델 대비 뛰어난 성능을 보였으며 새로운 도구와 도메인으로의 일반화 능력도 입증함.
-
-📖 쉽게 풀어쓴 1분 핵심
-LLM 에이전트가 복잡한 작업을 수행하려면 여러 도구를 함께 사용해야 합니다. 하지만 기존 방식은 도구 하나하나의 점수를 매겨 나열할 뿐, 정작 &#x27;어떤 도구들을 함께 썼을 때 가장 시너지가 나는지&#x27;는 평가하지 못했습니다. HYSET은 도구들을 개별적인 섬처럼 취급하지 않고, 서로 협력하는 관계망(하이퍼그래프)으로 봅니다. 이를 통해 사용자의 질문(쿼리)에 맞춰 가장 최적화된 &#x27;도구 세트&#x27;를 통째로 추천함으로써 에이전트의 작업 성공률을 높입니다.
-
-🎯 배경 및 문제점
-* **복잡한 작업의 한계:** 현실의 작업은 여러 API를 연동해야 해결되지만, 기존 검색기는 도구를 독립적으로 평가하여 세트 전체의 효율성을 판단하지 못함.
-* **컨텍스트 제한:** 수천 개의 API를 모두 프롬프트에 넣는 것은 비용과 지연 시간 측면에서 불가능하며, 컨텍스트가 길어질수록 정보 활용 능력이 떨어짐.
-* **불완전한 평가:** 개별적으로는 점수가 낮은 도구라도, 특정 조합에서는 핵심적인 역할을 할 수 있는데 기존 모델들은 이를 포착하지 못함.
-
-💡 핵심 기술 및 아키텍처
-* **세트 단위 검색(Set-level Retrieval):** 도구 검색을 도구 동시 호출 하이퍼그래프에서의 하이퍼에지 예측으로 공식화함.
-* **카디널리티 의존적 호환성:** 세트의 크기에 따라 도구 간의 호환성이 어떻게 변하는지를 파악하여 다중 도구의 결합 효과를 계산함.
-* **독립적 모듈 설계:** 별도의 다운스트림 에이전트 수정 없이 독립적인 &#x27;사전 선택 모듈&#x27;로 작동하여 범용성이 높음.
-* **학습 전략:** 음성 샘플링(Negative sampling)을 통해 후보 도구 집합을 구성하고, 실행 피드백을 결합하여 모델을 최적화함.
-
-📊 실험 결과 분석
-* **성능 우위:** ToolBench 데이터셋에서 기존 최신(SOTA) 모델들을 상회하는 검색 성능 및 최종 작업 성공률을 기록함.
-* **일반화 성능:** 학습에 포함되지 않은 새로운 도구(Held-out tools)나 도메인에서도 뛰어난 제로샷(Zero-shot) 및 퓨샷(Few-shot) 전이 성능을 보임.
-* **효율성:** 기존 도구 생성 모델 대비 추론 시간 및 메모리 점유율에서 효율적인 모습을 보임(상세 수치는 논문 발췌문에 제시된 각 모델별 지표 참조).
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **에이전트 효율성 향상:** 수많은 API가 존재하는 대규모 생태계에서 에이전트가 필요한 도구만을 정확히 선별하여 호출함으로써 운영 비용 절감 및 반응 속도 향상.
-* **확장성:** 도구 라이브러리가 동적으로 성장하는 환경에서도 유연하게 대응할 수 있어 기업용 에이전트 인프라 구축에 핵심적인 역할을 할 것으로 기대됨.
-* **실무적 유연성:** 별도의 에이전트 재학습 없이도 즉시 도입 가능한 모듈로서, 복잡한 비즈니스 로직 처리가 필요한 LLM 에이전트의 완성도를 높이는 데 기여함.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2607.25718 Tools Are Not Islands: Set-Level Tool Retrieval for...](https://arxiv.org/abs/2607.25718)
-&gt; - [Tools Are Not Islands: Set-Level Tool Retrieval for LLM Agents via...](https://databubble.co/news/tools-are-not-islands-set-level-tool-retrieval-for-llm-agents-via-query-conditioned-hyperedge-prediction)
-&gt; - [ChatPaper: Explore and AI Chat with the Academic Papers](https://chatpaper.com/?id=5&amp;date=1785254400&amp;page=1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;하이퍼그래프 기반의 접근 자체는 흥미롭지만, 하이퍼에지 예측이 연산 비용 대비 실제 에이전트의 Reasoning 단계에서 얼마나 유의미한 가시적 이득을 주는지 의문이군요. 도구 간의 의존성을 그래프로 명시하는 과정에서 발생하는 정보 손실이나 노이즈 문제에 대한 분석이 다소 빈약해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있는데, 실무자 입장에서는 &#x27;기존 에이전트 재학습 없이 플러그인처럼 붙일 수 있다&#x27;는 점이 핵심이죠. 사실 수천 개 API 관리하는 레포지토리에서 쿼리마다 최적의 세트 뽑아내는 게 지옥인데, 추론 시간 효율성까지 잡았다면 프로덕션 도입은 바로 검토해 볼 만합니다. 다만 Negative sampling 전략이 실제 도메인 데이터에서도 잘 먹힐지 테스트가 필요하겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? &#x27;Tools Are Not Islands&#x27;라는 제목부터가 요즘 에이전트 트렌드인 &#x27;Composable AI&#x27;를 제대로 저격했잖아요! RAG만 파던 친구들이 이제 도구 검색으로 다 넘어오고 있는데, 이거 당장 구현해서 다음 세미나 때 발표하면 딱일 듯? 논문대로 제로샷 일반화만 보장된다면, 당장 제 에이전트 파이프라인부터 갈아엎어 보겠습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색 | ArXiv Research Desk</title><meta name="description" content="기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"><meta property="og:type" content="article"><meta property="og:title" content="도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색"><meta property="og:description" content="기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색"><meta name="twitter:description" content="기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색", "description": "기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 '세트 단위' 검색 모델인 HYSET을 제안함.", "datePublished": "2026-07-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_25718v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Xinyi Hong"}, {"@type": "Person", "name": "Pinjun Dong"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_25718v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_25718v1"});gtag('event', 'paper_view', {"paper_id": "2607_25718v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>도구는 섬이 아니다: 쿼리 조건부 하이퍼에지 예측을 통한 LLM 에이전트의 세트 단위 도구 검색</h1><p class="subtitle">기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함.</p><a class="desk-cta" href="/?p=2607_25718v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Tools Are Not Islands: Set-Level Tool Retrieval for LLM Agents via Query-Conditioned Hyperedge Prediction</p>
+<p>- <strong>저자:</strong> Xinyi Hong, Pinjun Dong, Xinyang Yu, Binyan Jiang</p>
+<p>- <strong>발행일:</strong> 2026-07-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.25718v1" target="_blank" rel="noopener noreferrer">Tools Are Not Islands: Set-Level Tool Retrieval for LLM Agents via Query-Conditioned Hyperedge Prediction</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존의 개별 도구 검색 방식에서 벗어나, 도구 간의 상호작용을 고려한 &#x27;세트 단위&#x27; 검색 모델인 HYSET을 제안함.</li>
+<li>도구 검색 문제를 하이퍼그래프상의 &#x27;쿼리 조건부 하이퍼에지 예측&#x27;으로 재정의하여 도구 집합의 전체 효용을 평가함.</li>
+<li>ToolBench 실험 결과, 기존 최신 모델 대비 뛰어난 성능을 보였으며 새로운 도구와 도메인으로의 일반화 능력도 입증함.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>LLM 에이전트가 복잡한 작업을 수행하려면 여러 도구를 함께 사용해야 합니다. 하지만 기존 방식은 도구 하나하나의 점수를 매겨 나열할 뿐, 정작 &#x27;어떤 도구들을 함께 썼을 때 가장 시너지가 나는지&#x27;는 평가하지 못했습니다. HYSET은 도구들을 개별적인 섬처럼 취급하지 않고, 서로 협력하는 관계망(하이퍼그래프)으로 봅니다. 이를 통해 사용자의 질문(쿼리)에 맞춰 가장 최적화된 &#x27;도구 세트&#x27;를 통째로 추천함으로써 에이전트의 작업 성공률을 높입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>복잡한 작업의 한계:</strong> 현실의 작업은 여러 API를 연동해야 해결되지만, 기존 검색기는 도구를 독립적으로 평가하여 세트 전체의 효율성을 판단하지 못함.</li>
+<li><strong>컨텍스트 제한:</strong> 수천 개의 API를 모두 프롬프트에 넣는 것은 비용과 지연 시간 측면에서 불가능하며, 컨텍스트가 길어질수록 정보 활용 능력이 떨어짐.</li>
+<li><strong>불완전한 평가:</strong> 개별적으로는 점수가 낮은 도구라도, 특정 조합에서는 핵심적인 역할을 할 수 있는데 기존 모델들은 이를 포착하지 못함.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>세트 단위 검색(Set-level Retrieval):</strong> 도구 검색을 도구 동시 호출 하이퍼그래프에서의 하이퍼에지 예측으로 공식화함.</li>
+<li><strong>카디널리티 의존적 호환성:</strong> 세트의 크기에 따라 도구 간의 호환성이 어떻게 변하는지를 파악하여 다중 도구의 결합 효과를 계산함.</li>
+<li><strong>독립적 모듈 설계:</strong> 별도의 다운스트림 에이전트 수정 없이 독립적인 &#x27;사전 선택 모듈&#x27;로 작동하여 범용성이 높음.</li>
+<li><strong>학습 전략:</strong> 음성 샘플링(Negative sampling)을 통해 후보 도구 집합을 구성하고, 실행 피드백을 결합하여 모델을 최적화함.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 우위:</strong> ToolBench 데이터셋에서 기존 최신(SOTA) 모델들을 상회하는 검색 성능 및 최종 작업 성공률을 기록함.</li>
+<li><strong>일반화 성능:</strong> 학습에 포함되지 않은 새로운 도구(Held-out tools)나 도메인에서도 뛰어난 제로샷(Zero-shot) 및 퓨샷(Few-shot) 전이 성능을 보임.</li>
+<li><strong>효율성:</strong> 기존 도구 생성 모델 대비 추론 시간 및 메모리 점유율에서 효율적인 모습을 보임(상세 수치는 논문 발췌문에 제시된 각 모델별 지표 참조).</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>에이전트 효율성 향상:</strong> 수많은 API가 존재하는 대규모 생태계에서 에이전트가 필요한 도구만을 정확히 선별하여 호출함으로써 운영 비용 절감 및 반응 속도 향상.</li>
+<li><strong>확장성:</strong> 도구 라이브러리가 동적으로 성장하는 환경에서도 유연하게 대응할 수 있어 기업용 에이전트 인프라 구축에 핵심적인 역할을 할 것으로 기대됨.</li>
+<li><strong>실무적 유연성:</strong> 별도의 에이전트 재학습 없이도 즉시 도입 가능한 모듈로서, 복잡한 비즈니스 로직 처리가 필요한 LLM 에이전트의 완성도를 높이는 데 기여함.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2607.25718" target="_blank" rel="noopener noreferrer">2607.25718 Tools Are Not Islands: Set-Level Tool Retrieval for...</a></p>
+<p>- <a href="https://databubble.co/news/tools-are-not-islands-set-level-tool-retrieval-for-llm-agents-via-query-conditioned-hyperedge-prediction" target="_blank" rel="noopener noreferrer">Tools Are Not Islands: Set-Level Tool Retrieval for LLM Agents via...</a></p>
+<p>- <a href="https://chatpaper.com/?id=5&amp;date=1785254400&amp;page=1" target="_blank" rel="noopener noreferrer">ChatPaper: Explore and AI Chat with the Academic Papers</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;하이퍼그래프 기반의 접근 자체는 흥미롭지만, 하이퍼에지 예측이 연산 비용 대비 실제 에이전트의 Reasoning 단계에서 얼마나 유의미한 가시적 이득을 주는지 의문이군요. 도구 간의 의존성을 그래프로 명시하는 과정에서 발생하는 정보 손실이나 노이즈 문제에 대한 분석이 다소 빈약해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있는데, 실무자 입장에서는 &#x27;기존 에이전트 재학습 없이 플러그인처럼 붙일 수 있다&#x27;는 점이 핵심이죠. 사실 수천 개 API 관리하는 레포지토리에서 쿼리마다 최적의 세트 뽑아내는 게 지옥인데, 추론 시간 효율성까지 잡았다면 프로덕션 도입은 바로 검토해 볼 만합니다. 다만 Negative sampling 전략이 실제 도메인 데이터에서도 잘 먹힐지 테스트가 필요하겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? &#x27;Tools Are Not Islands&#x27;라는 제목부터가 요즘 에이전트 트렌드인 &#x27;Composable AI&#x27;를 제대로 저격했잖아요! RAG만 파던 친구들이 이제 도구 검색으로 다 넘어오고 있는데, 이거 당장 구현해서 다음 세미나 때 발표하면 딱일 듯? 논문대로 제로샷 일반화만 보장된다면, 당장 제 에이전트 파이프라인부터 갈아엎어 보겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

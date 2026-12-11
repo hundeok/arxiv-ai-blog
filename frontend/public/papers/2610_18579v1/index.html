@@ -1,71 +1,71 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단 | ArXiv Research Desk</title><meta name="description" content="&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"><meta property="og:type" content="article"><meta property="og:title" content="올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단"><meta property="og:description" content="&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단"><meta name="twitter:description" content="&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_18579v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단", "description": "'시스템 1' 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다.", "datePublished": "2026-10-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_18579v1", "author": [{"@type": "Person", "name": "Yubo Li"}, {"@type": "Person", "name": "Ramayya Krishnan"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_18579v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"});gtag('event', 'paper_view', {"paper_id": "2610_18579v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단</h1><p>&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다.</p><pre>올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Reading Right, Acting Wrong: Diagnosing Decision Failures of System One Models in Agent Loops
-&gt; - **저자:** Yubo Li, Ramayya Krishnan, Rema Padman
-&gt; - **발행일:** 2026-10-13
-&gt; - **PDF 링크:** [Reading Right, Acting Wrong: Diagnosing Decision Failures of System One Models in Agent Loops](https://arxiv.org/pdf/2610.18579v1)
-
-
-✨ 3줄 핵심 요약
-- &#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다.
-- 연구 결과, 우수한 모델일수록 정보를 정확히 읽고도 잘못된 행동을 선택하는 &#x27;읽기 올바름, 행동 잘못됨&#x27; 현상이 빈번합니다.
-- 모델의 읽기 능력과 결정 능력을 별도로 측정하여, 결정 단계에만 코드나 계획 도구를 결합하는 방식이 에이전트 설계의 핵심임을 확인했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-빠르고 저렴한 비용으로 작동하는 &#x27;시스템 1&#x27; 인공지능 모델들은 정보를 한 번에 읽고 즉시 결과를 내놓습니다. 하지만 이들이 잘못된 행동을 할 때, 과연 정보를 잘못 이해한 것인지(읽기 실패), 아니면 정보는 제대로 알았는데 판단을 잘못한 것인지(결정 실패)를 알 수 없었습니다. 본 연구는 모델에게 환경 상태에 관한 구체적인 질문(프로브)을 따로 던져, 정보 이해력과 의사결정력을 분리 평가했습니다. 분석 결과, 성능이 뛰어난 모델조차 정보를 정확히 파악하고도 이를 논리적으로 조합해 올바른 행동으로 연결하지 못하는 문제가 공통적으로 발견되었습니다.
-
-🎯 배경 및 문제점
-- **시스템 1 모델의 특징:** 문장을 생성하지 않고 선택지 중 하나를 확률적으로 골라내어 속도가 매우 빠르지만, 내부 작동 과정을 추적할 수 없는 &#x27;블랙박스&#x27; 구조입니다.
-- **진단 난제:** 최종 행동이 틀렸을 때, 그것이 정보 인지 오류인지 의사결정 알고리즘 오류인지 구분할 방법이 부족했습니다.
-- **연구 질문:** 행동을 유도하는 &#x27;정보 파악&#x27;과 최종적인 &#x27;행동 결정&#x27; 능력을 분리하여 측정하고, 그 실패의 원인을 행동적 관점에서 분석하고자 했습니다.
-
-💡 핵심 기술 및 아키텍처
-- **행동 기반 진단:** 모델이 환경 상태를 보고 행동을 결정할 때, 동시에 해당 상태와 관련된 사실 확인 질문(Factual probes)을 수행하여 일치 여부를 대조했습니다.
-- **벤치마크 구성:** 시뮬레이터(ALFWorld 등), 고객 서비스 정책, 웹 내비게이션, 코딩 등 65,228개의 기록으로 구성된 고정 벤치마크를 활용했습니다.
-- **진단 방법론:** 
-    - **조합 사다리(Composition ladder):** 모델이 사실은 알고 있으나 이를 행동으로 결합하는 데 실패하는지 확인.
-    - **프로브 후 결정(Probe-then-decide):** 사실 정보를 명시적으로 제공했을 때 행동 오류가 교정되는지 측정.
-
-📊 실험 결과 분석
-- **읽기 vs 결정:** 테스트한 17개의 시스템과 1개의 추론 모델 모두에서, 잘못된 행동의 대부분은 정보를 정확히 읽은 후에 발생했습니다.
-- **오류의 집중:** 시스템의 종류와 무관하게 특정 상태에서 오류가 반복적으로 발생하는 패턴이 관찰되었습니다.
-- **결정력의 공백:** 결정적인 사실들을 충분히 제공받은 상태에서도 모델이 이를 조합하지 못하는 경우가 많았습니다. 코드 등을 통해 모델이 직접 답한 사실들을 다시 입력해주자 상당수의 실패가 복구되었습니다.
-- **추가 발견:** 복잡한 작업에서는 단순히 정보가 부족한 것이 아니라, &#x27;다음 하위 목표(sub-goal)&#x27;를 설정하는 능력이 부족함이 드러났습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **에이전트 설계 전략:** 모델이 스스로 모든 것을 판단하게 하기보다, 모델은 &#x27;읽기&#x27;에 집중하게 하고, 결정 조합은 코드나 계획 엔진(Planner)에게 맡기는 하이브리드 설계가 필요함을 시사합니다.
-- **신뢰성 검증:** 단순히 최종 정확도 지표에 의존하는 대신, 특정 상태별로 읽기 능력과 결정 능력을 별도로 측정하는 진단 패널을 도입해야 합니다.
-- **비용 효율적 모델 활용:** 모든 상태에 무거운 추론 모델을 쓰는 대신, 어떤 상태에서 빠른 모델을 믿고 어떤 상태에서 깊은 숙고가 필요한지 구분하는 기준을 마련하는 데 본 연구의 진단 도구가 활용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Reading Right, Acting Wrong: Diagnosing Decision Failures ... - OpenReview](https://openreview.net/pdf?id=4LUGpFl5De)
-&gt; - [Fugu-MT 論文翻訳 (概要): Reading Right, Acting Wrong: Diagnosing Decision ...](https://fugumt.com/fugumt/paper_check/2610.18579v1)
-&gt; - [Artificial Intelligence - arXiv.org](https://arxiv.org/list/cs.AI/recent?skip=0)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문을 읽어보니 시스템 1 모델의 블랙박스 문제를 &#x27;정보 인지&#x27;와 &#x27;의사결정&#x27;으로 분리해낸 방법론은 훌륭하군요. 하지만 결국 모델이 사후적으로 정보를 다시 주입받았을 때 오류가 교정된다는 점은, 단순한 &#x27;결정 실패&#x27;라기보다는 모델 내부의 표상(Representation)이 행동 정책으로 올바르게 매핑되지 못하는 구조적 결함을 시사합니다. 이걸 단순히 하이브리드 설계로 땜질하는 게 근본적인 해결책이 될 수 있을까요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 당장 프로덕션 돌리는 입장에서는 &#x27;땜질&#x27;이라도 해야 합니다. 읽기는 잘하는데 행동이 꼬이는 모델을 붙잡고 가중치 튜닝만 할 순 없잖아요. 논문에서 제안한 것처럼 &#x27;결정 단계에만 코드나 플래너를 붙이는 전략&#x27;은 실무적으로 바로 적용 가능한 꿀팁입니다. 사실 추론 모델(System 2) 다 붙이면 비용 감당 안 되는데, 시스템 1 모델의 의사결정 보완용으로 경량 플래너 쓰는 게 훨씬 효율적이죠.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 의견 다 재밌네요! 근데 저는 &#x27;복잡한 작업일수록 하위 목표 설정 실패&#x27;가 일어난다는 지점이 진짜 핵심 같아요. 단순히 읽기/결정 분리가 아니라, 모델이 컨텍스트의 우선순위를 결정하지 못하는 거잖아요? 이거 LLM 에이전트 프레임워크 짤 때 &#x27;System 1-2 혼합형 아키텍처&#x27;로 벤치마크 점수 펌핑하기 딱 좋은 주제인 듯합니다. 다음 주 세미나 때 이 논문 들고 가서 &#x27;우리의 시스템은 결정력 공백을 어떻게 메꿀 것인가&#x27; 주제로 발제해야겠어요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단 | ArXiv Research Desk</title><meta name="description" content="&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"><meta property="og:type" content="article"><meta property="og:title" content="올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단"><meta property="og:description" content="&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단"><meta name="twitter:description" content="&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단", "description": "'시스템 1' 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다.", "datePublished": "2026-10-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_18579v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yubo Li"}, {"@type": "Person", "name": "Ramayya Krishnan"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_18579v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_18579v1"});gtag('event', 'paper_view', {"paper_id": "2610_18579v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-13</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>올바르게 읽고 잘못 행동하기: 에이전트 루프에서 시스템 1 모델의 의사결정 실패 진단</h1><p class="subtitle">&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다.</p><a class="desk-cta" href="/?p=2610_18579v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Reading Right, Acting Wrong: Diagnosing Decision Failures of System One Models in Agent Loops</p>
+<p>- <strong>저자:</strong> Yubo Li, Ramayya Krishnan, Rema Padman</p>
+<p>- <strong>발행일:</strong> 2026-10-13</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.18579v1" target="_blank" rel="noopener noreferrer">Reading Right, Acting Wrong: Diagnosing Decision Failures of System One Models in Agent Loops</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>&#x27;시스템 1&#x27; 모델은 의사결정 과정에서 추론 흔적(Chain of Thought)을 남기지 않아 오류 원인 파악이 어렵습니다.</li>
+<li>연구 결과, 우수한 모델일수록 정보를 정확히 읽고도 잘못된 행동을 선택하는 &#x27;읽기 올바름, 행동 잘못됨&#x27; 현상이 빈번합니다.</li>
+<li>모델의 읽기 능력과 결정 능력을 별도로 측정하여, 결정 단계에만 코드나 계획 도구를 결합하는 방식이 에이전트 설계의 핵심임을 확인했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>빠르고 저렴한 비용으로 작동하는 &#x27;시스템 1&#x27; 인공지능 모델들은 정보를 한 번에 읽고 즉시 결과를 내놓습니다. 하지만 이들이 잘못된 행동을 할 때, 과연 정보를 잘못 이해한 것인지(읽기 실패), 아니면 정보는 제대로 알았는데 판단을 잘못한 것인지(결정 실패)를 알 수 없었습니다. 본 연구는 모델에게 환경 상태에 관한 구체적인 질문(프로브)을 따로 던져, 정보 이해력과 의사결정력을 분리 평가했습니다. 분석 결과, 성능이 뛰어난 모델조차 정보를 정확히 파악하고도 이를 논리적으로 조합해 올바른 행동으로 연결하지 못하는 문제가 공통적으로 발견되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>시스템 1 모델의 특징:</strong> 문장을 생성하지 않고 선택지 중 하나를 확률적으로 골라내어 속도가 매우 빠르지만, 내부 작동 과정을 추적할 수 없는 &#x27;블랙박스&#x27; 구조입니다.</li>
+<li><strong>진단 난제:</strong> 최종 행동이 틀렸을 때, 그것이 정보 인지 오류인지 의사결정 알고리즘 오류인지 구분할 방법이 부족했습니다.</li>
+<li><strong>연구 질문:</strong> 행동을 유도하는 &#x27;정보 파악&#x27;과 최종적인 &#x27;행동 결정&#x27; 능력을 분리하여 측정하고, 그 실패의 원인을 행동적 관점에서 분석하고자 했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>행동 기반 진단:</strong> 모델이 환경 상태를 보고 행동을 결정할 때, 동시에 해당 상태와 관련된 사실 확인 질문(Factual probes)을 수행하여 일치 여부를 대조했습니다.</li>
+<li><strong>벤치마크 구성:</strong> 시뮬레이터(ALFWorld 등), 고객 서비스 정책, 웹 내비게이션, 코딩 등 65,228개의 기록으로 구성된 고정 벤치마크를 활용했습니다.</li>
+<li><strong>진단 방법론:</strong></li>
+<li><strong>조합 사다리(Composition ladder):</strong> 모델이 사실은 알고 있으나 이를 행동으로 결합하는 데 실패하는지 확인.</li>
+<li><strong>프로브 후 결정(Probe-then-decide):</strong> 사실 정보를 명시적으로 제공했을 때 행동 오류가 교정되는지 측정.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>읽기 vs 결정:</strong> 테스트한 17개의 시스템과 1개의 추론 모델 모두에서, 잘못된 행동의 대부분은 정보를 정확히 읽은 후에 발생했습니다.</li>
+<li><strong>오류의 집중:</strong> 시스템의 종류와 무관하게 특정 상태에서 오류가 반복적으로 발생하는 패턴이 관찰되었습니다.</li>
+<li><strong>결정력의 공백:</strong> 결정적인 사실들을 충분히 제공받은 상태에서도 모델이 이를 조합하지 못하는 경우가 많았습니다. 코드 등을 통해 모델이 직접 답한 사실들을 다시 입력해주자 상당수의 실패가 복구되었습니다.</li>
+<li><strong>추가 발견:</strong> 복잡한 작업에서는 단순히 정보가 부족한 것이 아니라, &#x27;다음 하위 목표(sub-goal)&#x27;를 설정하는 능력이 부족함이 드러났습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>에이전트 설계 전략:</strong> 모델이 스스로 모든 것을 판단하게 하기보다, 모델은 &#x27;읽기&#x27;에 집중하게 하고, 결정 조합은 코드나 계획 엔진(Planner)에게 맡기는 하이브리드 설계가 필요함을 시사합니다.</li>
+<li><strong>신뢰성 검증:</strong> 단순히 최종 정확도 지표에 의존하는 대신, 특정 상태별로 읽기 능력과 결정 능력을 별도로 측정하는 진단 패널을 도입해야 합니다.</li>
+<li><strong>비용 효율적 모델 활용:</strong> 모든 상태에 무거운 추론 모델을 쓰는 대신, 어떤 상태에서 빠른 모델을 믿고 어떤 상태에서 깊은 숙고가 필요한지 구분하는 기준을 마련하는 데 본 연구의 진단 도구가 활용될 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://openreview.net/pdf?id=4LUGpFl5De" target="_blank" rel="noopener noreferrer">Reading Right, Acting Wrong: Diagnosing Decision Failures ... - OpenReview</a></p>
+<p>- <a href="https://fugumt.com/fugumt/paper_check/2610.18579v1" target="_blank" rel="noopener noreferrer">Fugu-MT 論文翻訳 (概要): Reading Right, Acting Wrong: Diagnosing Decision ...</a></p>
+<p>- <a href="https://arxiv.org/list/cs.AI/recent?skip=0" target="_blank" rel="noopener noreferrer">Artificial Intelligence - arXiv.org</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문을 읽어보니 시스템 1 모델의 블랙박스 문제를 &#x27;정보 인지&#x27;와 &#x27;의사결정&#x27;으로 분리해낸 방법론은 훌륭하군요. 하지만 결국 모델이 사후적으로 정보를 다시 주입받았을 때 오류가 교정된다는 점은, 단순한 &#x27;결정 실패&#x27;라기보다는 모델 내부의 표상(Representation)이 행동 정책으로 올바르게 매핑되지 못하는 구조적 결함을 시사합니다. 이걸 단순히 하이브리드 설계로 땜질하는 게 근본적인 해결책이 될 수 있을까요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 당장 프로덕션 돌리는 입장에서는 &#x27;땜질&#x27;이라도 해야 합니다. 읽기는 잘하는데 행동이 꼬이는 모델을 붙잡고 가중치 튜닝만 할 순 없잖아요. 논문에서 제안한 것처럼 &#x27;결정 단계에만 코드나 플래너를 붙이는 전략&#x27;은 실무적으로 바로 적용 가능한 꿀팁입니다. 사실 추론 모델(System 2) 다 붙이면 비용 감당 안 되는데, 시스템 1 모델의 의사결정 보완용으로 경량 플래너 쓰는 게 훨씬 효율적이죠.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 의견 다 재밌네요! 근데 저는 &#x27;복잡한 작업일수록 하위 목표 설정 실패&#x27;가 일어난다는 지점이 진짜 핵심 같아요. 단순히 읽기/결정 분리가 아니라, 모델이 컨텍스트의 우선순위를 결정하지 못하는 거잖아요? 이거 LLM 에이전트 프레임워크 짤 때 &#x27;System 1-2 혼합형 아키텍처&#x27;로 벤치마크 점수 펌핑하기 딱 좋은 주제인 듯합니다. 다음 주 세미나 때 이 논문 들고 가서 &#x27;우리의 시스템은 결정력 공백을 어떻게 메꿀 것인가&#x27; 주제로 발제해야겠어요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

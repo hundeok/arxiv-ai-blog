@@ -1,61 +1,62 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습 | ArXiv Research Desk</title><meta name="description" content="GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"><meta property="og:type" content="article"><meta property="og:title" content="기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습"><meta property="og:description" content="GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습"><meta name="twitter:description" content="GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_12303v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습", "description": "GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…", "datePublished": "2026-10-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_12303v1", "author": [{"@type": "Person", "name": "Saurabh Mathur"}, {"@type": "Person", "name": "Sahil Sidheekh"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_12303v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"});gtag('event', 'paper_view', {"paper_id": "2610_12303v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습</h1><p>GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…</p><pre>기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Learning Probabilistic Logic Programs with Functional Gradient Guided Language Models
-&gt; - **저자:** Saurabh Mathur, Sahil Sidheekh, Bhavan Vasu, Farbod Tavakkoli, Prasad Tadepalli, Kristian Kersting, Sriraam Natarajan
-&gt; - **발행일:** 2026-10-08
-&gt; - **PDF 링크:** [Learning Probabilistic Logic Programs with Functional Gradient Guided Language Models](https://arxiv.org/pdf/2610.12303v1)
-
-
-✨ 3줄 핵심 요약
-* **GRASP**는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한 새로운 신경 기호(Neurosymbolic) 프레임워크입니다.
-* 복잡한 관계형 데이터에서 규칙을 탐색하는 조합적 폭발 문제를 LLM을 통해 해결하며, 해석 가능한 확률적 논리 프로그램을 생성합니다.
-* 분자 독성 예측, 돌연변이 유발성 분석 등 다양한 관계형 벤치마크에서 기존의 기호적·신경망 기반 모델보다 우수한 성능을 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-데이터 간의 복잡한 관계를 설명하는 &#x27;논리 프로그램&#x27;을 만드는 것은 매우 어려운 일입니다. 기존 방법은 가능한 모든 규칙을 일일이 검사해야 했기에 데이터가 커지면 계산이 불가능했습니다. 반면, 언어 모델(LLM)은 창의적이지만 데이터와 동떨어진 잘못된 규칙을 만들 위험이 있습니다. **GRASP**는 LLM을 똑똑한 &#x27;추천기&#x27;로 사용하여 데이터의 오류를 줄이는 방향으로 규칙을 제안하게 합니다. 마치 경사하강법으로 정답을 찾아가듯, LLM이 조금씩 더 정확한 논리 규칙을 제안하도록 유도하여 투명하고 해석 가능한 결과를 얻어냅니다.
-
-🎯 배경 및 문제점
-* **관계형 데이터의 복잡성:** 생물학적 네트워크나 인용 그래프 같은 데이터는 규칙과 관계가 얽혀 있어 학습이 어렵습니다.
-* **조합적 폭발:** 전통적인 귀납적 논리 프로그래밍(ILP)은 가능한 모든 규칙을 탐색해야 하는데, 규칙이 복잡해질수록 탐색 공간이 기하급수적으로 커져 계산 효율이 떨어집니다.
-* **LLM의 한계:** LLM은 규칙 생성에 탁월하지만, 데이터 분포에 근거한 검증 메커니즘이 없어 생성된 규칙의 정확성이나 유효성을 보장할 수 없습니다.
-
-💡 핵심 기술 및 아키텍처
-* **함수적 경사 부스팅:** 구조 학습을 일련의 회귀 문제로 분해하여 점진적으로 규칙을 학습합니다. 이때 LLM이 다음 규칙을 제안하는 &#x27;약한 학습기(Weak Learner)&#x27; 역할을 수행합니다.
-* **관계형 컨텍스트 생성:** 현재 모델의 예측 오류(잔차)가 큰 데이터들을 선택하고, 이를 LLM이 이해할 수 있는 짧은 기호 형태로 요약하여 입력으로 제공합니다.
-* **규칙 템플릿(Clause Template):** LLM이 규칙을 만들 때 문법적으로 정확하고 도메인에 부합하는 규칙만 생성하도록 제약을 걸어 탐색 공간을 효과적으로 줄입니다.
-
-📊 실험 결과 분석
-* **성능 및 효율성:** Tox21(독성 예측), 돌연변이성, Cora(인용 매칭) 벤치마크에서 기존의 기호적, 신경망, LLM 단독 모델보다 우수한 성능을 보였습니다. 
-* **해석 가능성:** 전체 태스크에서 평균 약 12~20개의 규칙을 생성했으며, 그중 2~4개의 핵심 규칙만으로도 데이터 분산의 대부분을 설명할 수 있었습니다.
-* **도메인 지식 부합:** 생성된 규칙들이 실제 화학적 구조-활동 관계와 일치하여, 모델이 의미 있는 생물학적 패턴을 찾아냈음을 입증했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **투명한 AI:** 블랙박스 모델과 달리, 생성된 규칙이 기호 기반이므로 도메인 전문가가 직접 규칙을 검토하고 수정할 수 있는 환경을 제공합니다.
-* **미래 확장성:** 현재는 정형 데이터 기반이지만, 향후 이미지나 텍스트 같은 비정형 데이터를 논리적 규칙으로 연결하는 신경 술어 학습으로의 확장이 기대됩니다.
-* **실무 적용:** 화학물질 독성 평가나 신약 개발 등 관계형 데이터가 핵심인 과학 도메인에서, AI의 판단 근거를 사람이 이해할 수 있는 형태로 제시하는 핵심 도구가 될 수 있습니다.
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;신경 기호(Neurosymbolic)의 오랜 난제였던 조합적 폭발을 LLM의 휴리스틱으로 우회하려는 시도는 흥미롭군. 하지만 &#x27;함수적 경사 부스팅&#x27;의 수렴 조건과 LLM의 비결정적 출력을 결합했을 때, 과연 학습의 안정성을 이론적으로 어떻게 보장할 것인가? 특히 잔차(residual)를 기호화하는 과정에서 발생하는 정보 손실이 모델의 논리적 무결성을 해치지 않는지 엄밀한 증명이 필요해 보인다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에선 &#x27;해석 가능한 결과물&#x27;이 나온다는 것 자체가 일단 엄청난 메리트입니다. 매번 블랙박스 모델 결과 들고 기획자나 도메인 전문가들 설득하느라 진땀 뺐는데, 이 모델이 뱉어내는 20개 내외의 규칙만으로 설명이 된다면 프로덕션 배포 장벽이 확 낮아지거든요. 다만, LLM API 비용과 추론 latency를 생각하면 실시간 서비스에 붙이기엔 아직 갈 길이 멀어 보이네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 형님들! 이 논문 벌써 트위터에서 난리 났어요. LLM을 단순히 &#x27;말하는 지능&#x27;이 아니라, ILP의 &#x27;규칙 탐색기&#x27;로 쓴다는 발상이 너무 힙하지 않나요? 깐깐한 교수님은 이론적 엄밀함을 따지시지만, 사실 이런 융합 연구가 지금 학계 트렌드잖아요! 특히 Tox21 같은 데이터에서 도메인 지식 부합하는 규칙 쏙쏙 뽑아내는 거 보고 소름 돋았습니다. 내일 랩 세미나 주제는 무조건 이걸로 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습 | ArXiv Research Desk</title><meta name="description" content="GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"><meta property="og:type" content="article"><meta property="og:title" content="기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습"><meta property="og:description" content="GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습"><meta name="twitter:description" content="GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습", "description": "GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…", "datePublished": "2026-10-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_12303v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Saurabh Mathur"}, {"@type": "Person", "name": "Sahil Sidheekh"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_12303v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_12303v1"});gtag('event', 'paper_view', {"paper_id": "2610_12303v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-10-08</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>기능적 경사면 유도 언어 모델을 이용한 확률 논리 프로그램 학습</h1><p class="subtitle">GRASP는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한…</p><a class="desk-cta" href="/?p=2610_12303v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Learning Probabilistic Logic Programs with Functional Gradient Guided Language Models</p>
+<p>- <strong>저자:</strong> Saurabh Mathur, Sahil Sidheekh, Bhavan Vasu, Farbod Tavakkoli, Prasad Tadepalli, Kristian Kersting, Sriraam Natarajan</p>
+<p>- <strong>발행일:</strong> 2026-10-08</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.12303v1" target="_blank" rel="noopener noreferrer">Learning Probabilistic Logic Programs with Functional Gradient Guided Language Models</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>GRASP</strong>는 거대 언어 모델(LLM)의 생성 능력과 함수적 경사 부스팅(Functional Gradient Boosting)의 추론 원리를 결합한 새로운 신경 기호(Neurosymbolic) 프레임워크입니다.</li>
+<li>복잡한 관계형 데이터에서 규칙을 탐색하는 조합적 폭발 문제를 LLM을 통해 해결하며, 해석 가능한 확률적 논리 프로그램을 생성합니다.</li>
+<li>분자 독성 예측, 돌연변이 유발성 분석 등 다양한 관계형 벤치마크에서 기존의 기호적·신경망 기반 모델보다 우수한 성능을 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>데이터 간의 복잡한 관계를 설명하는 &#x27;논리 프로그램&#x27;을 만드는 것은 매우 어려운 일입니다. 기존 방법은 가능한 모든 규칙을 일일이 검사해야 했기에 데이터가 커지면 계산이 불가능했습니다. 반면, 언어 모델(LLM)은 창의적이지만 데이터와 동떨어진 잘못된 규칙을 만들 위험이 있습니다. <strong>GRASP</strong>는 LLM을 똑똑한 &#x27;추천기&#x27;로 사용하여 데이터의 오류를 줄이는 방향으로 규칙을 제안하게 합니다. 마치 경사하강법으로 정답을 찾아가듯, LLM이 조금씩 더 정확한 논리 규칙을 제안하도록 유도하여 투명하고 해석 가능한 결과를 얻어냅니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>관계형 데이터의 복잡성:</strong> 생물학적 네트워크나 인용 그래프 같은 데이터는 규칙과 관계가 얽혀 있어 학습이 어렵습니다.</li>
+<li><strong>조합적 폭발:</strong> 전통적인 귀납적 논리 프로그래밍(ILP)은 가능한 모든 규칙을 탐색해야 하는데, 규칙이 복잡해질수록 탐색 공간이 기하급수적으로 커져 계산 효율이 떨어집니다.</li>
+<li><strong>LLM의 한계:</strong> LLM은 규칙 생성에 탁월하지만, 데이터 분포에 근거한 검증 메커니즘이 없어 생성된 규칙의 정확성이나 유효성을 보장할 수 없습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>함수적 경사 부스팅:</strong> 구조 학습을 일련의 회귀 문제로 분해하여 점진적으로 규칙을 학습합니다. 이때 LLM이 다음 규칙을 제안하는 &#x27;약한 학습기(Weak Learner)&#x27; 역할을 수행합니다.</li>
+<li><strong>관계형 컨텍스트 생성:</strong> 현재 모델의 예측 오류(잔차)가 큰 데이터들을 선택하고, 이를 LLM이 이해할 수 있는 짧은 기호 형태로 요약하여 입력으로 제공합니다.</li>
+<li><strong>규칙 템플릿(Clause Template):</strong> LLM이 규칙을 만들 때 문법적으로 정확하고 도메인에 부합하는 규칙만 생성하도록 제약을 걸어 탐색 공간을 효과적으로 줄입니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 및 효율성:</strong> Tox21(독성 예측), 돌연변이성, Cora(인용 매칭) 벤치마크에서 기존의 기호적, 신경망, LLM 단독 모델보다 우수한 성능을 보였습니다.</li>
+<li><strong>해석 가능성:</strong> 전체 태스크에서 평균 약 12~20개의 규칙을 생성했으며, 그중 2~4개의 핵심 규칙만으로도 데이터 분산의 대부분을 설명할 수 있었습니다.</li>
+<li><strong>도메인 지식 부합:</strong> 생성된 규칙들이 실제 화학적 구조-활동 관계와 일치하여, 모델이 의미 있는 생물학적 패턴을 찾아냈음을 입증했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>투명한 AI:</strong> 블랙박스 모델과 달리, 생성된 규칙이 기호 기반이므로 도메인 전문가가 직접 규칙을 검토하고 수정할 수 있는 환경을 제공합니다.</li>
+<li><strong>미래 확장성:</strong> 현재는 정형 데이터 기반이지만, 향후 이미지나 텍스트 같은 비정형 데이터를 논리적 규칙으로 연결하는 신경 술어 학습으로의 확장이 기대됩니다.</li>
+<li><strong>실무 적용:</strong> 화학물질 독성 평가나 신약 개발 등 관계형 데이터가 핵심인 과학 도메인에서, AI의 판단 근거를 사람이 이해할 수 있는 형태로 제시하는 핵심 도구가 될 수 있습니다.</li>
+</ul>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;신경 기호(Neurosymbolic)의 오랜 난제였던 조합적 폭발을 LLM의 휴리스틱으로 우회하려는 시도는 흥미롭군. 하지만 &#x27;함수적 경사 부스팅&#x27;의 수렴 조건과 LLM의 비결정적 출력을 결합했을 때, 과연 학습의 안정성을 이론적으로 어떻게 보장할 것인가? 특히 잔차(residual)를 기호화하는 과정에서 발생하는 정보 손실이 모델의 논리적 무결성을 해치지 않는지 엄밀한 증명이 필요해 보인다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에선 &#x27;해석 가능한 결과물&#x27;이 나온다는 것 자체가 일단 엄청난 메리트입니다. 매번 블랙박스 모델 결과 들고 기획자나 도메인 전문가들 설득하느라 진땀 뺐는데, 이 모델이 뱉어내는 20개 내외의 규칙만으로 설명이 된다면 프로덕션 배포 장벽이 확 낮아지거든요. 다만, LLM API 비용과 추론 latency를 생각하면 실시간 서비스에 붙이기엔 아직 갈 길이 멀어 보이네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 형님들! 이 논문 벌써 트위터에서 난리 났어요. LLM을 단순히 &#x27;말하는 지능&#x27;이 아니라, ILP의 &#x27;규칙 탐색기&#x27;로 쓴다는 발상이 너무 힙하지 않나요? 깐깐한 교수님은 이론적 엄밀함을 따지시지만, 사실 이런 융합 연구가 지금 학계 트렌드잖아요! 특히 Tox21 같은 데이터에서 도메인 지식 부합하는 규칙 쏙쏙 뽑아내는 거 보고 소름 돋았습니다. 내일 랩 세미나 주제는 무조건 이걸로 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

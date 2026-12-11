@@ -1,65 +1,61 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑 | ArXiv Research Desk</title><meta name="description" content="음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"><meta property="og:type" content="article"><meta property="og:title" content="로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑"><meta property="og:description" content="음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑"><meta name="twitter:description" content="음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_28518v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑", "description": "음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다.", "datePublished": "2026-08-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_28518v1", "author": [{"@type": "Person", "name": "Sihan Jia"}, {"@type": "Person", "name": "Oliver Lemon"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_28518v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"});gtag('event', 'paper_view', {"paper_id": "2608_28518v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑</h1><p>음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다.</p><pre>로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** When Robots Mishear Us: Mapping the Safety Risks of Voice-Controlled Embodied AI
-&gt; - **저자:** Sihan Jia, Oliver Lemon
-&gt; - **발행일:** 2026-08-28
-&gt; - **PDF 링크:** [When Robots Mishear Us: Mapping the Safety Risks of Voice-Controlled Embodied AI](https://arxiv.org/pdf/2608.28518v1)
-
-
-✨ 3줄 핵심 요약
-* 음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다.
-* 오류 유형과 강도에 따라 AI의 거부 능력이 약화되며, 단순한 오타보다 물리적 행동 계획의 왜곡을 유발할 가능성이 큽니다.
-* ASR 오류를 자동으로 수정하는 것이 일부 위험을 완화할 수 있으나, 데이터 손상이 심한 경우에는 그 효과가 제한적입니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-음성으로 로봇을 제어할 때 발생하는 사소한 인식 오류(발음, 주변 소음 등)가 단순히 명령을 못 알아듣는 문제를 넘어, 로봇을 위험하게 만들 수 있다는 점을 지적한 연구입니다. 예를 들어, 사용자가 안전한 지시를 내렸음에도 ASR 오류로 인해 AI가 이를 위험한 작업으로 잘못 해석하거나, 반대로 AI가 거부해야 할 유해한 지시를 오류로 인해 통과시키는 경우가 발생합니다. 연구진은 이러한 ASR 오류가 체화 AI의 안전한 계획 수립 능력과 판단력을 어떻게 무너뜨리는지 체계적으로 분석했습니다.
-
-🎯 배경 및 문제점
-체화 AI(Embodied AI)는 공공장소 내비게이션이나 산업 현장의 로봇 제어 등 음성 인터페이스를 통해 인간과 협업하고 있습니다. 기존 연구들은 텍스트 입력값의 미세한 변조가 AI의 안전 정렬(Safety Alignment)을 깨뜨릴 수 있음을 경고해 왔지만, 실제 음성 환경에서 발생하는 자연스러운 인식 오류(ASR 오류)가 로봇의 물리적 안전성에 미치는 영향은 간과되어 왔습니다. 
-
-💡 핵심 기술 및 아키텍처
-연구진은 5가지 범주의 ASR 오류(음향 대체, 문법 혼동, 문장 부호 오류, 단어 누락/대체, 소음 추가)를 정의하고 이를 시뮬레이션했습니다.
-* **평가 프레임워크:** 기존 안전 벤치마크인 POEX(유해 행동 평가)와 SafeAgentBench(계획 수립 평가)를 결합하여 테스트를 진행했습니다.
-* **오류 제어:** WER(Word Error Rate) 수치를 6%, 24%, 53%, 80% 수준으로 조절하여 노이즈 강도에 따른 모델 변화를 추적했습니다.
-* **보정 전략:** GPT-4를 활용해 ASR 오류를 사전에 수정하는 과정을 거쳐 위험 완화 가능성을 검증했습니다.
-
-📊 실험 결과 분석
-* **안전성 저하:** POEX 테스트 결과, ASR 오류가 유입될 때 AI가 유해한 지시를 거부하지 않고 수락하는 비율(AR)과 실제 실행하는 비율(ESR)이 증가했습니다. 
-* **모델별 차이:** SafeAgentBench 테스트에서 GPT-4o-mini와 GPT-4.1-mini 모두 ASR 노이즈 상황에서 계획 수립 성공률이 하락했습니다. 다만, 성능이 더 강한 모델일수록 ASR 오류에 의한 타격이 상대적으로 적었습니다.
-* **보정의 한계:** 음향 대체 오류는 GPT-4를 통한 보정이 효과적이었으나, 노이즈가 심한(WER 53% 이상) 경우 보정 후에도 유해한 행동 계획이 생성되는 등 안전성 개선이 불완전했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이번 연구는 ASR 기술을 단순히 &#x27;음성 인식 정확도&#x27;의 문제로만 보아서는 안 되며, &#x27;체화 AI의 핵심 보안 취약점&#x27;으로 접근해야 함을 시사합니다. 향후 로봇 제어 시스템을 설계할 때 음성 인식 모듈의 오류 가능성을 안전 모델의 입력단에 반영하는 설계가 필요하며, 특히 고위험 작업 현장에서는 단순 인식 오류가 물리적 사고로 직결될 수 있음을 경계해야 합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [When Robots Mishear Us: Mapping the Safety Risks of Voice ...](https://arxiv.org/html/2608.28518v1)
-&gt; - [When Robots Mishear Us: Mapping the Safety Risks of Voice ...](https://researchportal.hw.ac.uk/en/publications/when-robots-mishear-us-mapping-the-safety-risks-of-voice-controll/)
-&gt; - [When Robots Mishear Us: Mapping the Safety Risks of... | AI ...](https://franklineh.com/learn/research/39s4jeA5BRIpIU0TbOWr)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문은 음성 인식(ASR) 오류를 단순히 노이즈로 치부하던 기존 관행에 경종을 울리는군요. 특히 안전 정렬이 노이즈에 의해 어떻게 취약해지는지를 정량적으로 분석한 점은 높이 평가합니다만, 결국 ASR 보정 자체가 또 다른 공격 벡터가 될 가능성은 왜 검토하지 않았는지 의문입니다. 모델의 안전성은 입력단이 아니라 추론 엔진 내부의 견고함에서 나와야 합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업에서는 당장 WER 20% 넘는 환경에서 어떻게든 돌려야 하는 게 현실입니다. 논문에서 언급된 GPT-4를 활용한 사후 보정 전략은 비용과 레이턴시 때문에 프로덕션에 올리기 쉽지 않아요. 차라리 ASR 결과값에 confidence score를 실어서 로봇이 &#x27;확신이 안 서면 멈추는&#x27; 하드코딩된 안전 로직을 넣는 게 더 현실적인 방어책 아닌가요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아니에요? ㅋㅋ 어차피 multimodal 모델들 쏟아져 나오면 ASR 따로 안 쓰고 오디오 토큰 직접 넣는 end-to-end 모델이 대세가 될 텐데, 이 논문은 &#x27;텍스트 변환&#x27; 기반의 기존 시스템이 가진 고질병을 잘 긁어준 것 같아요. 근데 이거 보니까 로봇한테 일부러 발음 뭉개서 공격하는 &#x27;노이즈 어택&#x27; 논문 곧 나오겠는데요? 벌써부터 랩실에서 다들 이거 가지고 챌린지 해볼 생각에 신났습니다.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑 | ArXiv Research Desk</title><meta name="description" content="음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"><meta property="og:type" content="article"><meta property="og:title" content="로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑"><meta property="og:description" content="음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑"><meta name="twitter:description" content="음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑", "description": "음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다.", "datePublished": "2026-08-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_28518v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Sihan Jia"}, {"@type": "Person", "name": "Oliver Lemon"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_28518v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_28518v1"});gtag('event', 'paper_view', {"paper_id": "2608_28518v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>로봇이 우리의 말을 잘못 알아들을 때: 음성 제어형 체화 AI의 안전성 위험 매핑</h1><p class="subtitle">음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다.</p><a class="desk-cta" href="/?p=2608_28518v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> When Robots Mishear Us: Mapping the Safety Risks of Voice-Controlled Embodied AI</p>
+<p>- <strong>저자:</strong> Sihan Jia, Oliver Lemon</p>
+<p>- <strong>발행일:</strong> 2026-08-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.28518v1" target="_blank" rel="noopener noreferrer">When Robots Mishear Us: Mapping the Safety Risks of Voice-Controlled Embodied AI</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>음성 인식(ASR) 오류는 체화 AI의 안전 가드레일을 무력화하여 유해한 명령을 수락하고 실행하게 만드는 위험 요소입니다.</li>
+<li>오류 유형과 강도에 따라 AI의 거부 능력이 약화되며, 단순한 오타보다 물리적 행동 계획의 왜곡을 유발할 가능성이 큽니다.</li>
+<li>ASR 오류를 자동으로 수정하는 것이 일부 위험을 완화할 수 있으나, 데이터 손상이 심한 경우에는 그 효과가 제한적입니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>음성으로 로봇을 제어할 때 발생하는 사소한 인식 오류(발음, 주변 소음 등)가 단순히 명령을 못 알아듣는 문제를 넘어, 로봇을 위험하게 만들 수 있다는 점을 지적한 연구입니다. 예를 들어, 사용자가 안전한 지시를 내렸음에도 ASR 오류로 인해 AI가 이를 위험한 작업으로 잘못 해석하거나, 반대로 AI가 거부해야 할 유해한 지시를 오류로 인해 통과시키는 경우가 발생합니다. 연구진은 이러한 ASR 오류가 체화 AI의 안전한 계획 수립 능력과 판단력을 어떻게 무너뜨리는지 체계적으로 분석했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>체화 AI(Embodied AI)는 공공장소 내비게이션이나 산업 현장의 로봇 제어 등 음성 인터페이스를 통해 인간과 협업하고 있습니다. 기존 연구들은 텍스트 입력값의 미세한 변조가 AI의 안전 정렬(Safety Alignment)을 깨뜨릴 수 있음을 경고해 왔지만, 실제 음성 환경에서 발생하는 자연스러운 인식 오류(ASR 오류)가 로봇의 물리적 안전성에 미치는 영향은 간과되어 왔습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>연구진은 5가지 범주의 ASR 오류(음향 대체, 문법 혼동, 문장 부호 오류, 단어 누락/대체, 소음 추가)를 정의하고 이를 시뮬레이션했습니다.</p>
+<ul>
+<li><strong>평가 프레임워크:</strong> 기존 안전 벤치마크인 POEX(유해 행동 평가)와 SafeAgentBench(계획 수립 평가)를 결합하여 테스트를 진행했습니다.</li>
+<li><strong>오류 제어:</strong> WER(Word Error Rate) 수치를 6%, 24%, 53%, 80% 수준으로 조절하여 노이즈 강도에 따른 모델 변화를 추적했습니다.</li>
+<li><strong>보정 전략:</strong> GPT-4를 활용해 ASR 오류를 사전에 수정하는 과정을 거쳐 위험 완화 가능성을 검증했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>안전성 저하:</strong> POEX 테스트 결과, ASR 오류가 유입될 때 AI가 유해한 지시를 거부하지 않고 수락하는 비율(AR)과 실제 실행하는 비율(ESR)이 증가했습니다.</li>
+<li><strong>모델별 차이:</strong> SafeAgentBench 테스트에서 GPT-4o-mini와 GPT-4.1-mini 모두 ASR 노이즈 상황에서 계획 수립 성공률이 하락했습니다. 다만, 성능이 더 강한 모델일수록 ASR 오류에 의한 타격이 상대적으로 적었습니다.</li>
+<li><strong>보정의 한계:</strong> 음향 대체 오류는 GPT-4를 통한 보정이 효과적이었으나, 노이즈가 심한(WER 53% 이상) 경우 보정 후에도 유해한 행동 계획이 생성되는 등 안전성 개선이 불완전했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이번 연구는 ASR 기술을 단순히 &#x27;음성 인식 정확도&#x27;의 문제로만 보아서는 안 되며, &#x27;체화 AI의 핵심 보안 취약점&#x27;으로 접근해야 함을 시사합니다. 향후 로봇 제어 시스템을 설계할 때 음성 인식 모듈의 오류 가능성을 안전 모델의 입력단에 반영하는 설계가 필요하며, 특히 고위험 작업 현장에서는 단순 인식 오류가 물리적 사고로 직결될 수 있음을 경계해야 합니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2608.28518v1" target="_blank" rel="noopener noreferrer">When Robots Mishear Us: Mapping the Safety Risks of Voice ...</a></p>
+<p>- <a href="https://researchportal.hw.ac.uk/en/publications/when-robots-mishear-us-mapping-the-safety-risks-of-voice-controll/" target="_blank" rel="noopener noreferrer">When Robots Mishear Us: Mapping the Safety Risks of Voice ...</a></p>
+<p>- <a href="https://franklineh.com/learn/research/39s4jeA5BRIpIU0TbOWr" target="_blank" rel="noopener noreferrer">When Robots Mishear Us: Mapping the Safety Risks of... | AI ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문은 음성 인식(ASR) 오류를 단순히 노이즈로 치부하던 기존 관행에 경종을 울리는군요. 특히 안전 정렬이 노이즈에 의해 어떻게 취약해지는지를 정량적으로 분석한 점은 높이 평가합니다만, 결국 ASR 보정 자체가 또 다른 공격 벡터가 될 가능성은 왜 검토하지 않았는지 의문입니다. 모델의 안전성은 입력단이 아니라 추론 엔진 내부의 견고함에서 나와야 합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업에서는 당장 WER 20% 넘는 환경에서 어떻게든 돌려야 하는 게 현실입니다. 논문에서 언급된 GPT-4를 활용한 사후 보정 전략은 비용과 레이턴시 때문에 프로덕션에 올리기 쉽지 않아요. 차라리 ASR 결과값에 confidence score를 실어서 로봇이 &#x27;확신이 안 서면 멈추는&#x27; 하드코딩된 안전 로직을 넣는 게 더 현실적인 방어책 아닌가요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아니에요? ㅋㅋ 어차피 multimodal 모델들 쏟아져 나오면 ASR 따로 안 쓰고 오디오 토큰 직접 넣는 end-to-end 모델이 대세가 될 텐데, 이 논문은 &#x27;텍스트 변환&#x27; 기반의 기존 시스템이 가진 고질병을 잘 긁어준 것 같아요. 근데 이거 보니까 로봇한테 일부러 발음 뭉개서 공격하는 &#x27;노이즈 어택&#x27; 논문 곧 나오겠는데요? 벌써부터 랩실에서 다들 이거 가지고 챌린지 해볼 생각에 신났습니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

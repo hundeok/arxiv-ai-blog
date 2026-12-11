@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크 | ArXiv Research Desk</title><meta name="description" content="특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"><meta property="og:type" content="article"><meta property="og:title" content="StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크"><meta property="og:description" content="특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크"><meta name="twitter:description" content="특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_09264v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크", "description": "특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다.", "datePublished": "2026-09-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_09264v1", "author": [{"@type": "Person", "name": "Idan Davidovich"}, {"@type": "Person", "name": "Debargha Ganguly"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_09264v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"});gtag('event', 'paper_view', {"paper_id": "2609_09264v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크</h1><p>특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다.</p><pre>StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** StochBench: A Domain-Specific Benchmark for Stochastic Processes in Lean
-&gt; - **저자:** Idan Davidovich, Debargha Ganguly, Vikash Singh, Vipin Chaudhary
-&gt; - **발행일:** 2026-09-08
-&gt; - **PDF 링크:** [StochBench: A Domain-Specific Benchmark for Stochastic Processes in Lean](https://arxiv.org/pdf/2609.09264v1)
-
-
-✨ 3줄 핵심 요약
-* **특화된 벤치마크:** 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다.
-* **학문적 깊이:** 마르코프 연쇄, 마팅게일, 브라운 운동, 확률 미분 등 8개 핵심 분야를 포괄하며 도메인 내의 깊이 있는 추론 능력을 측정합니다.
-* **기초 평가 결과:** Claude Opus 4.8 기반 에이전트를 테스트한 결과, 문제당 15분 제한 조건에서 34.9%(157/450)의 증명 성공률을 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-최근 거대 언어 모델(LLM)을 이용한 수학적 증명 도구들이 발전하고 있지만, 대부분이 경시대회 문제에 편중되어 있어 실제 응용 수학 분야에서의 역량을 파악하기 어려웠습니다. 연구진은 통계학 및 머신러닝의 근간이 되는 &#x27;확률 과정&#x27; 분야에 특화된 &#x27;StochBench&#x27;를 공개했습니다. 이 벤치마크는 단순한 문제 모음이 아니라, 사람이 직접 작성한 정의와 가설을 바탕으로 컴퓨터가 검증할 수 있는(Lean 4 기반) 문제를 제공합니다. 이를 통해 자동화된 증명 모델이 확률 과정의 복잡한 논리를 얼마나 잘 이해하고 다루는지 체계적으로 평가할 수 있습니다.
-
-🎯 배경 및 문제점
-* **기존 벤치마크의 한계:** MINIF2F, PROOFNET 등은 주로 경시대회 스타일의 수학에 집중되어 있어, 특정 학문 분야의 응용력을 제대로 대변하지 못합니다.
-* **도메인 특수성:** 통계 및 머신러닝의 핵심인 확률 과정 분야의 복잡한 논리 구조를 평가할 수 있는 표준화된 테스트 셋이 부족합니다.
-* **데이터 부족:** 분야별로 반복되는 수학적 논증을 일관되게 처리하는 자동화 증명기의 능력을 검증할 환경이 마련되지 않았습니다.
-
-💡 핵심 기술 및 아키텍처
-* **Lean 4 기반 설계:** 모든 문제는 기계가 검증 가능한 Lean 4 언어로 작성되어 있으며, 자연어 문제와 쌍을 이룹니다.
-* **구조적 구성:** 450개의 타겟 문제 중 114개는 기존 Mathlib를 직접 활용하고, 나머지 336개는 추상적인 가설을 포함하도록 구성하여 난이도를 조절했습니다.
-* **범위:** 유한/가산 마르코프 연쇄, 재생 과정, 랜덤 워크, 마팅게일, 정지 시간, 큐잉 이론, 브라운 운동, 확률 미분 등을 다룹니다.
-* **에이전트 평가:** Claude Opus 4.8 모델을 컴파일러 안내형 증명 에이전트로 활용하여 성능을 측정했습니다.
-
-📊 실험 결과 분석
-* **증명 성공률:** 전체 450개 문제 중 157개를 증명하여 34.9%의 성공률을 기록했습니다.
-* **평가 조건:** 문제당 15분이라는 시간 제한을 두어 실질적인 자동 증명 성능을 평가했습니다.
-* **한계:** 벤치마크의 각 문제는 사람이 직접 작성했으나, 향후 지속적인 동료 검토(peer review)를 통해 정확도를 보완할 계획이라고 밝히고 있습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **학술적 가치:** 수학적 정형화(Formalization)를 통해 확률 과정 이론의 검증 자동화를 가속화합니다.
-* **분야 확장:** 기존 경쟁 중심의 수학 평가에서 벗어나, 데이터 과학 및 통계학의 실제적인 복잡한 문제를 해결하는 AI 개발을 장려합니다.
-* **활용 가능성:** 향후 복잡한 통계적 모델의 증명 및 확률론적 분석이 필요한 연구나 실무 프로젝트에서 AI 모델의 논리적 정확성을 측정하는 핵심 지표로 활용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [A Domain-Specific Benchmark for Stochastic Processes in Lean](https://arxiv.org/html/2609.09264v1)
-&gt; - [IdanDavidovich/StochBench · Datasets at Hugging Face](https://huggingface.co/datasets/IdanDavidovich/StochBench)
-&gt; - [OpenAI is sharing its full Defense Factory architecture so…](https://nerranetwork.com/blog/models_agents/ep169.html)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;34.9%라는 수치에 너무 고무될 필요 없습니다. 벤치마크 구성의 25%가 기존 Mathlib를 직접 인용했다는 점을 고려하면, 모델이 실제로 확률적 추론을 수행한 것인지 단순 암기된 증명 패턴을 매칭한 것인지 명확히 구분해야 합니다. 학계의 엄밀함을 갖추려면 오답 분석에서 &#x27;Hallucination&#x27;이 Lean의 타입 체크 단계에서 어떻게 필터링되는지에 대한 심층적인 로그 공개가 선행되어야 할 것입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 34%도 대단한 겁니다. 당장 우리 팀에서 복잡한 큐잉 이론 모델링 자동화하려 해도, LLM이 뱉는 코드는 매번 &#x27;Compile Error&#x27; 파티거든요. Lean 4 기반으로 컴파일러 피드백 루프를 태운다는 것 자체가 프로덕션 레벨에선 혁명적이죠. 다만, 문제당 15분 제한은 실제 워크플로우에선 너무 깁니다. 추론 비용과 응답 속도를 최적화할 방법이 없다면, 결국 &#x27;연구실용 장난감&#x27; 수준에 머물 것 같네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 보수적이신 거 아니에요? ㅋㅋ 지금 중요한 건 &#x27;확률 과정&#x27;이라는 구체적인 도메인으로 벤치마크가 분화되기 시작했다는 거예요. 이제 경시대회 수학 말고 마팅게일이나 확률 미분 방정식까지 LLM이 건드리기 시작했다는 게 핵심이죠. 곧 이 데이터셋으로 파인튜닝한 &#x27;Stochastic-LLM&#x27; 쏟아질 텐데, 그때 되면 34%는 80%까지 금방 오를걸요? 깃허브 스타 찍으러 갑니다.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크 | ArXiv Research Desk</title><meta name="description" content="특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"><meta property="og:type" content="article"><meta property="og:title" content="StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크"><meta property="og:description" content="특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크"><meta name="twitter:description" content="특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크", "description": "특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다.", "datePublished": "2026-09-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_09264v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Idan Davidovich"}, {"@type": "Person", "name": "Debargha Ganguly"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_09264v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_09264v1"});gtag('event', 'paper_view', {"paper_id": "2609_09264v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-08</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>StochBench: Lean을 활용한 확률 과정 도메인별 벤치마크</h1><p class="subtitle">특화된 벤치마크: 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다.</p><a class="desk-cta" href="/?p=2609_09264v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> StochBench: A Domain-Specific Benchmark for Stochastic Processes in Lean</p>
+<p>- <strong>저자:</strong> Idan Davidovich, Debargha Ganguly, Vikash Singh, Vipin Chaudhary</p>
+<p>- <strong>발행일:</strong> 2026-09-08</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.09264v1" target="_blank" rel="noopener noreferrer">StochBench: A Domain-Specific Benchmark for Stochastic Processes in Lean</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>특화된 벤치마크:</strong> 기존 수학 올림피아드 중심 벤치마크의 한계를 넘어, 확률 과정 분야의 대학원 수준 문제 450개를 Lean 4 형식으로 구축했습니다.</li>
+<li><strong>학문적 깊이:</strong> 마르코프 연쇄, 마팅게일, 브라운 운동, 확률 미분 등 8개 핵심 분야를 포괄하며 도메인 내의 깊이 있는 추론 능력을 측정합니다.</li>
+<li><strong>기초 평가 결과:</strong> Claude Opus 4.8 기반 에이전트를 테스트한 결과, 문제당 15분 제한 조건에서 34.9%(157/450)의 증명 성공률을 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 거대 언어 모델(LLM)을 이용한 수학적 증명 도구들이 발전하고 있지만, 대부분이 경시대회 문제에 편중되어 있어 실제 응용 수학 분야에서의 역량을 파악하기 어려웠습니다. 연구진은 통계학 및 머신러닝의 근간이 되는 &#x27;확률 과정&#x27; 분야에 특화된 &#x27;StochBench&#x27;를 공개했습니다. 이 벤치마크는 단순한 문제 모음이 아니라, 사람이 직접 작성한 정의와 가설을 바탕으로 컴퓨터가 검증할 수 있는(Lean 4 기반) 문제를 제공합니다. 이를 통해 자동화된 증명 모델이 확률 과정의 복잡한 논리를 얼마나 잘 이해하고 다루는지 체계적으로 평가할 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 벤치마크의 한계:</strong> MINIF2F, PROOFNET 등은 주로 경시대회 스타일의 수학에 집중되어 있어, 특정 학문 분야의 응용력을 제대로 대변하지 못합니다.</li>
+<li><strong>도메인 특수성:</strong> 통계 및 머신러닝의 핵심인 확률 과정 분야의 복잡한 논리 구조를 평가할 수 있는 표준화된 테스트 셋이 부족합니다.</li>
+<li><strong>데이터 부족:</strong> 분야별로 반복되는 수학적 논증을 일관되게 처리하는 자동화 증명기의 능력을 검증할 환경이 마련되지 않았습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>Lean 4 기반 설계:</strong> 모든 문제는 기계가 검증 가능한 Lean 4 언어로 작성되어 있으며, 자연어 문제와 쌍을 이룹니다.</li>
+<li><strong>구조적 구성:</strong> 450개의 타겟 문제 중 114개는 기존 Mathlib를 직접 활용하고, 나머지 336개는 추상적인 가설을 포함하도록 구성하여 난이도를 조절했습니다.</li>
+<li><strong>범위:</strong> 유한/가산 마르코프 연쇄, 재생 과정, 랜덤 워크, 마팅게일, 정지 시간, 큐잉 이론, 브라운 운동, 확률 미분 등을 다룹니다.</li>
+<li><strong>에이전트 평가:</strong> Claude Opus 4.8 모델을 컴파일러 안내형 증명 에이전트로 활용하여 성능을 측정했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>증명 성공률:</strong> 전체 450개 문제 중 157개를 증명하여 34.9%의 성공률을 기록했습니다.</li>
+<li><strong>평가 조건:</strong> 문제당 15분이라는 시간 제한을 두어 실질적인 자동 증명 성능을 평가했습니다.</li>
+<li><strong>한계:</strong> 벤치마크의 각 문제는 사람이 직접 작성했으나, 향후 지속적인 동료 검토(peer review)를 통해 정확도를 보완할 계획이라고 밝히고 있습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>학술적 가치:</strong> 수학적 정형화(Formalization)를 통해 확률 과정 이론의 검증 자동화를 가속화합니다.</li>
+<li><strong>분야 확장:</strong> 기존 경쟁 중심의 수학 평가에서 벗어나, 데이터 과학 및 통계학의 실제적인 복잡한 문제를 해결하는 AI 개발을 장려합니다.</li>
+<li><strong>활용 가능성:</strong> 향후 복잡한 통계적 모델의 증명 및 확률론적 분석이 필요한 연구나 실무 프로젝트에서 AI 모델의 논리적 정확성을 측정하는 핵심 지표로 활용될 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2609.09264v1" target="_blank" rel="noopener noreferrer">A Domain-Specific Benchmark for Stochastic Processes in Lean</a></p>
+<p>- <a href="https://huggingface.co/datasets/IdanDavidovich/StochBench" target="_blank" rel="noopener noreferrer">IdanDavidovich/StochBench · Datasets at Hugging Face</a></p>
+<p>- <a href="https://nerranetwork.com/blog/models_agents/ep169.html" target="_blank" rel="noopener noreferrer">OpenAI is sharing its full Defense Factory architecture so…</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;34.9%라는 수치에 너무 고무될 필요 없습니다. 벤치마크 구성의 25%가 기존 Mathlib를 직접 인용했다는 점을 고려하면, 모델이 실제로 확률적 추론을 수행한 것인지 단순 암기된 증명 패턴을 매칭한 것인지 명확히 구분해야 합니다. 학계의 엄밀함을 갖추려면 오답 분석에서 &#x27;Hallucination&#x27;이 Lean의 타입 체크 단계에서 어떻게 필터링되는지에 대한 심층적인 로그 공개가 선행되어야 할 것입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 34%도 대단한 겁니다. 당장 우리 팀에서 복잡한 큐잉 이론 모델링 자동화하려 해도, LLM이 뱉는 코드는 매번 &#x27;Compile Error&#x27; 파티거든요. Lean 4 기반으로 컴파일러 피드백 루프를 태운다는 것 자체가 프로덕션 레벨에선 혁명적이죠. 다만, 문제당 15분 제한은 실제 워크플로우에선 너무 깁니다. 추론 비용과 응답 속도를 최적화할 방법이 없다면, 결국 &#x27;연구실용 장난감&#x27; 수준에 머물 것 같네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 보수적이신 거 아니에요? ㅋㅋ 지금 중요한 건 &#x27;확률 과정&#x27;이라는 구체적인 도메인으로 벤치마크가 분화되기 시작했다는 거예요. 이제 경시대회 수학 말고 마팅게일이나 확률 미분 방정식까지 LLM이 건드리기 시작했다는 게 핵심이죠. 곧 이 데이터셋으로 파인튜닝한 &#x27;Stochastic-LLM&#x27; 쏟아질 텐데, 그때 되면 34%는 80%까지 금방 오를걸요? 깃허브 스타 찍으러 갑니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

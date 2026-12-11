@@ -1,64 +1,60 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장 | ArXiv Research Desk</title><meta name="description" content="LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"><meta property="og:type" content="article"><meta property="og:title" content="에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장"><meta property="og:description" content="LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장"><meta name="twitter:description" content="LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_40111v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장", "description": "LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 '오류-진단' 쌍으로 구성된 데이터셋(AED)을 구축했습니다.", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_40111v1", "author": [{"@type": "Person", "name": "Kunlun Zhu"}, {"@type": "Person", "name": "Xuyan Ye"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_40111v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"});gtag('event', 'paper_view', {"paper_id": "2609_40111v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장</h1><p>LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다.</p><pre>에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs for Failure Analysis and Error-Aware Post-Training
-&gt; - **저자:** Kunlun Zhu, Xuyan Ye, Yibo Li, Cheng Qian, Beibin Li, Heng Ji
-&gt; - **발행일:** 2026-09-30
-&gt; - **PDF 링크:** [Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs for Failure Analysis and Error-Aware Post-Training](https://arxiv.org/pdf/2609.40111v1)
-
-
-✨ 3줄 핵심 요약
-* LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다.
-* 에이전트의 오류를 진단하고 수정안을 생성하는 파이프라인(AET)을 통해, 수정안 적용 시 검증 성공률이 18.4%에서 51.1%로 상승했습니다.
-* 해당 데이터셋으로 미세 조정된 모델은 에이전트의 오류 진단 및 행동 복구 성능에서 기존 모델 대비 향상된 정확도를 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-인공지능 에이전트가 업무를 수행하다 실패하면, 우리는 그 과정이 왜 실패했는지 알기 어렵습니다. 본 논문은 에이전트가 실패한 기록(상황, 선택한 행동, 결과)을 모아 &#x27;왜 틀렸는지(진단)&#x27;와 &#x27;어떻게 고쳐야 하는지(수정)&#x27;를 학습시키는 데이터셋인 **AED(Agent Error Dataset)**를 제안합니다. 이 데이터를 학습한 인공지능은 단순히 정답을 외우는 것이 아니라, 자신이 왜 실패했는지 스스로 깨닫고 올바른 행동을 선택하는 능력을 갖추게 됩니다.
-
-🎯 배경 및 문제점
-LLM 기반 에이전트는 다양한 도구를 활용해 복잡한 과업을 수행하지만, 실패 시 원인을 파악하는 것은 매우 어렵습니다. 기존에는 성공 사례(Success-only) 위주의 학습이 주를 이루었으나, 이는 실패를 통해 배우는 과정이 부족하여 에이전트의 일반화 성능과 문제 해결력을 저해했습니다. 
-
-💡 핵심 기술 및 아키텍처
-* **AED(Agent Error Dataset):** 33개 환경, 23개 정책 모델에서 수집한 50,228개의 오류-진단 쌍.
-* **AET(Agentic Error-to-Training) 파이프라인:** 실패 사례를 수집하고, 오류를 진단하며, 수정안을 생성한 뒤 검증하는 5단계 자동화 과정입니다.
-* **학습 방식:** 모델이 스스로 오류를 진단하도록 학습하고, 다음 행동을 수정(Actor recovery)하도록 유도하는 두 가지 관점의 훈련 데이터를 구성했습니다.
-
-📊 실험 결과 분석
-* **수정안 성능:** 첫 번째로 제안된 수정안을 적용했을 때, 에이전트의 검증 성공률이 18.4%에서 51.1%로 32.7%p 상승했습니다.
-* **진단 정확도:** Qwen3-8B 모델을 AED로 미세 조정했을 때, 정답 레이블과 일치하는 정확도가 47.2%에서 63.6%로 향상되었습니다(943개 테스트 케이스 기준).
-* **복구 성능:** WebShop-lite 환경에서 &#x27;행동 수정 기반 학습(action-only repair)&#x27;이 성공 사례만을 학습한 방식보다 6.67%p 더 높은 점수를 기록했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이 연구는 LLM 에이전트가 시행착오를 통해 스스로 학습할 수 있는 기반을 마련합니다. 실무적으로는 소프트웨어 에이전트의 신뢰성을 높이고, 에이전트의 오류를 자동으로 진단하여 시스템의 복원력을 높이는 데 기여할 수 있습니다. 연구팀은 데이터셋과 코드를 공개하여(agenterrordata.apodex.com) 관련 연구가 활발히 이어질 수 있도록 지원합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.40111 Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs ...](https://arxiv.org/abs/2609.40111)
-&gt; - [Paper page - Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs ...](https://huggingface.co/papers/2609.40111)
-&gt; - [Agent Error Dataset - OpenTrain AI](https://www.opentrain.ai/papers/agent-error-dataset-scaling-50-000-error-diagnosis-pairs-for-failure-analysis-an--arxiv-2609.40111/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;데이터셋 규모 자체는 인상적이나, 5만 개의 쌍이 과연 에이전트의 복잡한 추론 공간(reasoning space)을 충분히 커버하는지는 의문입니다. 실패 원인 진단이라는 것이 도메인 특화적인 경향이 강한데, 33개 환경에서 추출한 데이터가 얼마나 일반화 가능할지 엄밀한 검증이 필요해 보이는군요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 당장 현업에서는 &#x27;왜 에이전트가 이 루프에서 뻗었는지&#x27; 로그 분석하는 게 일인데, 이런 구조화된 데이터셋이 있다는 것 자체가 가뭄의 단비입니다. 특히 AET 파이프라인은 그대로 가져와서 우리 사내 에이전트 파이프라인에 적용해볼 만한 가치가 충분하네요. 다만 런타임 오버헤드는 좀 따져봐야겠습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 진지하신 거 아닌가요? 성공률이 18%에서 51%로 점프한 건 수치상으로도 엄청난데요! 지금 제 논문 주제도 에이전트 자기반성(Self-Correction) 쪽인데, 이거 데이터셋 오픈된 걸로 바로 벤치마킹 돌려봐야겠습니다. 일단 레포 스타 누르고 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장 | ArXiv Research Desk</title><meta name="description" content="LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"><meta property="og:type" content="article"><meta property="og:title" content="에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장"><meta property="og:description" content="LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장"><meta name="twitter:description" content="LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장", "description": "LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 '오류-진단' 쌍으로 구성된 데이터셋(AED)을 구축했습니다.", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_40111v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Kunlun Zhu"}, {"@type": "Person", "name": "Xuyan Ye"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_40111v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_40111v1"});gtag('event', 'paper_view', {"paper_id": "2609_40111v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>에이전트 오류 데이터셋: 실패 분석 및 오류 인지 사후 학습을 위한 50,000개 오류-진단 쌍 확장</h1><p class="subtitle">LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다.</p><a class="desk-cta" href="/?p=2609_40111v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs for Failure Analysis and Error-Aware Post-Training</p>
+<p>- <strong>저자:</strong> Kunlun Zhu, Xuyan Ye, Yibo Li, Cheng Qian, Beibin Li, Heng Ji</p>
+<p>- <strong>발행일:</strong> 2026-09-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.40111v1" target="_blank" rel="noopener noreferrer">Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs for Failure Analysis and Error-Aware Post-Training</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>LLM 에이전트의 실패 사례에서 관찰, 행동, 환경 반응을 수집하여 50,228개의 &#x27;오류-진단&#x27; 쌍으로 구성된 데이터셋(AED)을 구축했습니다.</li>
+<li>에이전트의 오류를 진단하고 수정안을 생성하는 파이프라인(AET)을 통해, 수정안 적용 시 검증 성공률이 18.4%에서 51.1%로 상승했습니다.</li>
+<li>해당 데이터셋으로 미세 조정된 모델은 에이전트의 오류 진단 및 행동 복구 성능에서 기존 모델 대비 향상된 정확도를 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>인공지능 에이전트가 업무를 수행하다 실패하면, 우리는 그 과정이 왜 실패했는지 알기 어렵습니다. 본 논문은 에이전트가 실패한 기록(상황, 선택한 행동, 결과)을 모아 &#x27;왜 틀렸는지(진단)&#x27;와 &#x27;어떻게 고쳐야 하는지(수정)&#x27;를 학습시키는 데이터셋인 <strong>AED(Agent Error Dataset)</strong>를 제안합니다. 이 데이터를 학습한 인공지능은 단순히 정답을 외우는 것이 아니라, 자신이 왜 실패했는지 스스로 깨닫고 올바른 행동을 선택하는 능력을 갖추게 됩니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>LLM 기반 에이전트는 다양한 도구를 활용해 복잡한 과업을 수행하지만, 실패 시 원인을 파악하는 것은 매우 어렵습니다. 기존에는 성공 사례(Success-only) 위주의 학습이 주를 이루었으나, 이는 실패를 통해 배우는 과정이 부족하여 에이전트의 일반화 성능과 문제 해결력을 저해했습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>AED(Agent Error Dataset):</strong> 33개 환경, 23개 정책 모델에서 수집한 50,228개의 오류-진단 쌍.</li>
+<li><strong>AET(Agentic Error-to-Training) 파이프라인:</strong> 실패 사례를 수집하고, 오류를 진단하며, 수정안을 생성한 뒤 검증하는 5단계 자동화 과정입니다.</li>
+<li><strong>학습 방식:</strong> 모델이 스스로 오류를 진단하도록 학습하고, 다음 행동을 수정(Actor recovery)하도록 유도하는 두 가지 관점의 훈련 데이터를 구성했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>수정안 성능:</strong> 첫 번째로 제안된 수정안을 적용했을 때, 에이전트의 검증 성공률이 18.4%에서 51.1%로 32.7%p 상승했습니다.</li>
+<li><strong>진단 정확도:</strong> Qwen3-8B 모델을 AED로 미세 조정했을 때, 정답 레이블과 일치하는 정확도가 47.2%에서 63.6%로 향상되었습니다(943개 테스트 케이스 기준).</li>
+<li><strong>복구 성능:</strong> WebShop-lite 환경에서 &#x27;행동 수정 기반 학습(action-only repair)&#x27;이 성공 사례만을 학습한 방식보다 6.67%p 더 높은 점수를 기록했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 연구는 LLM 에이전트가 시행착오를 통해 스스로 학습할 수 있는 기반을 마련합니다. 실무적으로는 소프트웨어 에이전트의 신뢰성을 높이고, 에이전트의 오류를 자동으로 진단하여 시스템의 복원력을 높이는 데 기여할 수 있습니다. 연구팀은 데이터셋과 코드를 공개하여(agenterrordata.apodex.com) 관련 연구가 활발히 이어질 수 있도록 지원합니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.40111" target="_blank" rel="noopener noreferrer">2609.40111 Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.40111" target="_blank" rel="noopener noreferrer">Paper page - Agent Error Dataset: Scaling 50,000 Error--Diagnosis Pairs ...</a></p>
+<p>- <a href="https://www.opentrain.ai/papers/agent-error-dataset-scaling-50-000-error-diagnosis-pairs-for-failure-analysis-an--arxiv-2609.40111/" target="_blank" rel="noopener noreferrer">Agent Error Dataset - OpenTrain AI</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;데이터셋 규모 자체는 인상적이나, 5만 개의 쌍이 과연 에이전트의 복잡한 추론 공간(reasoning space)을 충분히 커버하는지는 의문입니다. 실패 원인 진단이라는 것이 도메인 특화적인 경향이 강한데, 33개 환경에서 추출한 데이터가 얼마나 일반화 가능할지 엄밀한 검증이 필요해 보이는군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 당장 현업에서는 &#x27;왜 에이전트가 이 루프에서 뻗었는지&#x27; 로그 분석하는 게 일인데, 이런 구조화된 데이터셋이 있다는 것 자체가 가뭄의 단비입니다. 특히 AET 파이프라인은 그대로 가져와서 우리 사내 에이전트 파이프라인에 적용해볼 만한 가치가 충분하네요. 다만 런타임 오버헤드는 좀 따져봐야겠습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 진지하신 거 아닌가요? 성공률이 18%에서 51%로 점프한 건 수치상으로도 엄청난데요! 지금 제 논문 주제도 에이전트 자기반성(Self-Correction) 쪽인데, 이거 데이터셋 오픈된 걸로 바로 벤치마킹 돌려봐야겠습니다. 일단 레포 스타 누르고 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

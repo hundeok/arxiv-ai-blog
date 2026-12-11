@@ -1,69 +1,73 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습 | ArXiv Research Desk</title><meta name="description" content="LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"><meta property="og:type" content="article"><meta property="og:title" content="의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습"><meta property="og:description" content="LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습"><meta name="twitter:description" content="LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_27244v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습", "description": "LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 '온라인 학습 프레임워크'를 개발했습니다.", "datePublished": "2026-08-27", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_27244v1", "author": [{"@type": "Person", "name": "Paweł Liskowski"}, {"@type": "Person", "name": "Fuheng Zhao"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_27244v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"});gtag('event', 'paper_view', {"paper_id": "2608_27244v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습</h1><p>LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다.</p><pre>의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Compositional Online Learning for Semantic Data Processing Systems
-&gt; - **저자:** Paweł Liskowski, Fuheng Zhao, Benjamin Han, Anupam Datta, Dimitris Tsirogiannis
-&gt; - **발행일:** 2026-08-27
-&gt; - **PDF 링크:** [Compositional Online Learning for Semantic Data Processing Systems](https://arxiv.org/pdf/2608.27244v1)
-
-
-✨ 3줄 핵심 요약
-* LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다.
-* 메모이제이션, 필터 순서 최적화, 캐스케이드 라우팅이라는 3가지 구성 요소를 결합하여 비용 최적화를 수행합니다.
-* 실제 환경(Cortex AISQL)에서 분석 결과, 이론적 상한선인 11.4배의 비용 절감 효과와 실제적인 8배 수준의 성능 개선을 확인했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-대규모 언어 모델(LLM)을 데이터 처리에 활용하면 한 줄을 처리하는 데 걸리는 시간(지연 시간)이 매우 깁니다. 기존의 데이터 처리 시스템에서는 학습 모델을 가볍게 유지해야 했지만, 이 논문은 오히려 LLM의 긴 대기 시간을 이용합니다. LLM이 답변을 생성하는 동안 CPU가 다음 최적화 과정을 처리해 버리는 것입니다. 이를 통해 여러 개의 학습 구성 요소를 쌓아 올리는 &#x27;구성적 온라인 학습&#x27;이 가능해졌고, 결과적으로 시스템은 스스로 성능을 개선하며 비용을 획기적으로 줄일 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-* **높은 비용:** 데이터 처리 시스템에서 LLM 호출 비용은 전체 쿼리 비용의 80~90%를 차지하며, 관계형 연산보다 10만 배에서 1천만 배가량 비쌉니다.
-* **지연 시간의 역설:** 전통적인 적응형 쿼리 처리에서는 학습자가 최적화 대상보다 가벼워야 했으나, LLM 환경에서는 처리 시간이 매우 길어 오히려 CPU 기반 학습자를 위한 충분한 &#x27;시간 창(latency window)&#x27;이 확보됩니다.
-* **구성 문제:** 다수의 학습 구성 요소를 어떻게 체계적으로 결합할 것인가에 대한 연구가 부족한 상태였습니다.
-
-💡 핵심 기술 및 아키텍처
-* **학습 패턴의 공유:** 각 구성 요소는 실행 중에 실시간으로 데이터를 학습하며, 학습 단계는 항상 다음 LLM 호출의 라운드 트립(응답 대기 시간) 안에 숨겨집니다.
-* **3단계 구성 요소:**
-    1. **메모이제이션:** 정확한 결과 캐싱.
-    2. **필터 순서 학습:** 행(row) 단위로 LLM 호출을 최소화하는 순서 결정.
-    3. **캐스케이드 라우팅:** 배치 단위로 보조 모델과 LLM 사이에서 처리를 분배.
-* **비용 분해:** 전체 LLM 비용을 각각의 학습 구성 요소가 분담하여 제어하도록 설계했습니다.
-
-📊 실험 결과 분석
-* **이론적 성과:** 두 학습 구성 요소가 상호 독립적으로 작용할 때, 비용 최적화의 이론적 상한선은 11.4배 절감으로 나타났습니다.
-* **현실적 성과:** 캐스케이드 경계에서의 자기 선택(self-selection), 표본 예산 감소, 선택도 추정 오차(drift) 등을 고려했을 때, 실제 비용 절감 수치는 약 8배 수준으로 도출되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **차세대 데이터 시스템:** 향후 LLM 기반 데이터 시스템의 경쟁력은 개별 연산자의 성능보다, 지연 시간 예산을 활용하는 다층적 최적화 아키텍처에서 결정될 것입니다.
-* **실무 적용:** 이 프레임워크는 Cortex AISQL 사례를 통해 실제 대규모 데이터 처리 시스템에서 작동함을 입증했습니다. 또한 쿼리 간 학습(Cross-query learning)을 적용하여 반복되는 쿼리 패턴에 대한 성능 향상 가능성도 열어두었습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Compositional Online Learning for Semantic Data Processing ...](https://arxiv.org/html/2608.27244v1)
-&gt; - [PDF Compositional Online Learning for Semantic Data Processing ...](https://www.semanticscholar.org/paper/Compositional-Online-Learning-for-Semantic-Data-Liskowski-Zhao/cf2aa66e67e24bc9c507e6b49d8df339d0fb0667)
-&gt; - [Literature Review Compositional Online Learning for ...](https://www.themoonlight.io/review/compositional-online-learning-for-semantic-data-processing-systems)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문 제목 보고 &#x27;또 뻔한 캐싱 최적화인가&#x27; 했는데, 지연 시간(latency window)을 학습의 가용 자원으로 치환한 발상은 꽤나 우아하군요. 다만, 학습 모델의 드리프트(drift)가 발생할 때 캐스케이드 라우팅이 복구되는 타임라인이 LLM 응답 시간보다 길어질 경우 시스템 전체의 안정성이 급격히 무너질 텐데, 이 부분에 대한 수렴성 증명이 논문에 좀 더 명확히 기술되어야 할 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 그 &#x27;복구 비용&#x27;이 골치죠. 특히 8배 성능 향상이라는 게 이상적인 벤치마크 환경에서의 수치라, 실제 프로덕션에서 데이터 분포가 갑자기 튀는(outlier) 상황에서도 이 프레임워크가 유효할지 의문입니다. 그래도 CPU 유휴 시간을 활용해 필터 순서를 튜닝한다는 접근은 비용 절감이 절실한 우리 팀 입장에서는 당장 다음 스프린트에 테스트해볼 가치가 있네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 비판적이시네! 저는 이 논문이 &#x27;LLM은 무조건 느리다&#x27;는 단점을 &#x27;최적화의 놀이터&#x27;로 바꿨다는 점에서 엄청난 돌파구라고 봐요. 특히 Cortex AISQL 사례처럼 실제 시스템에 녹여낸 게 대박인 듯? 이제 LLM API 호출하는 동안 멍하니 기다리지 말고, 그 틈에 모델 여러 개를 앙상블로 돌리거나 가벼운 모델로 필터링하는 방식이 표준(standard)이 되겠는데요? 당장 내일 세미나 발표 주제는 이거로 정했습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습 | ArXiv Research Desk</title><meta name="description" content="LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"><meta property="og:type" content="article"><meta property="og:title" content="의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습"><meta property="og:description" content="LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습"><meta name="twitter:description" content="LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습", "description": "LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 '온라인 학습 프레임워크'를 개발했습니다.", "datePublished": "2026-08-27", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_27244v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Paweł Liskowski"}, {"@type": "Person", "name": "Fuheng Zhao"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_27244v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_27244v1"});gtag('event', 'paper_view', {"paper_id": "2608_27244v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-08-27</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>의미론적 데이터 처리 시스템을 위한 구성적 온라인 학습</h1><p class="subtitle">LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다.</p><a class="desk-cta" href="/?p=2608_27244v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Compositional Online Learning for Semantic Data Processing Systems</p>
+<p>- <strong>저자:</strong> Paweł Liskowski, Fuheng Zhao, Benjamin Han, Anupam Datta, Dimitris Tsirogiannis</p>
+<p>- <strong>발행일:</strong> 2026-08-27</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.27244v1" target="_blank" rel="noopener noreferrer">Compositional Online Learning for Semantic Data Processing Systems</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>LLM 호출 시 발생하는 긴 지연 시간을 활용해, CPU 기반 학습 모델의 업데이트 과정을 처리 시간에 숨기는 &#x27;온라인 학습 프레임워크&#x27;를 개발했습니다.</li>
+<li>메모이제이션, 필터 순서 최적화, 캐스케이드 라우팅이라는 3가지 구성 요소를 결합하여 비용 최적화를 수행합니다.</li>
+<li>실제 환경(Cortex AISQL)에서 분석 결과, 이론적 상한선인 11.4배의 비용 절감 효과와 실제적인 8배 수준의 성능 개선을 확인했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>대규모 언어 모델(LLM)을 데이터 처리에 활용하면 한 줄을 처리하는 데 걸리는 시간(지연 시간)이 매우 깁니다. 기존의 데이터 처리 시스템에서는 학습 모델을 가볍게 유지해야 했지만, 이 논문은 오히려 LLM의 긴 대기 시간을 이용합니다. LLM이 답변을 생성하는 동안 CPU가 다음 최적화 과정을 처리해 버리는 것입니다. 이를 통해 여러 개의 학습 구성 요소를 쌓아 올리는 &#x27;구성적 온라인 학습&#x27;이 가능해졌고, 결과적으로 시스템은 스스로 성능을 개선하며 비용을 획기적으로 줄일 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>높은 비용:</strong> 데이터 처리 시스템에서 LLM 호출 비용은 전체 쿼리 비용의 80~90%를 차지하며, 관계형 연산보다 10만 배에서 1천만 배가량 비쌉니다.</li>
+<li><strong>지연 시간의 역설:</strong> 전통적인 적응형 쿼리 처리에서는 학습자가 최적화 대상보다 가벼워야 했으나, LLM 환경에서는 처리 시간이 매우 길어 오히려 CPU 기반 학습자를 위한 충분한 &#x27;시간 창(latency window)&#x27;이 확보됩니다.</li>
+<li><strong>구성 문제:</strong> 다수의 학습 구성 요소를 어떻게 체계적으로 결합할 것인가에 대한 연구가 부족한 상태였습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>학습 패턴의 공유:</strong> 각 구성 요소는 실행 중에 실시간으로 데이터를 학습하며, 학습 단계는 항상 다음 LLM 호출의 라운드 트립(응답 대기 시간) 안에 숨겨집니다.</li>
+<li><strong>3단계 구성 요소:</strong></li>
+</ul>
+<ol>
+<li><strong>메모이제이션:</strong> 정확한 결과 캐싱.</li>
+<li><strong>필터 순서 학습:</strong> 행(row) 단위로 LLM 호출을 최소화하는 순서 결정.</li>
+<li><strong>캐스케이드 라우팅:</strong> 배치 단위로 보조 모델과 LLM 사이에서 처리를 분배.</li>
+</ol>
+<ul>
+<li><strong>비용 분해:</strong> 전체 LLM 비용을 각각의 학습 구성 요소가 분담하여 제어하도록 설계했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>이론적 성과:</strong> 두 학습 구성 요소가 상호 독립적으로 작용할 때, 비용 최적화의 이론적 상한선은 11.4배 절감으로 나타났습니다.</li>
+<li><strong>현실적 성과:</strong> 캐스케이드 경계에서의 자기 선택(self-selection), 표본 예산 감소, 선택도 추정 오차(drift) 등을 고려했을 때, 실제 비용 절감 수치는 약 8배 수준으로 도출되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>차세대 데이터 시스템:</strong> 향후 LLM 기반 데이터 시스템의 경쟁력은 개별 연산자의 성능보다, 지연 시간 예산을 활용하는 다층적 최적화 아키텍처에서 결정될 것입니다.</li>
+<li><strong>실무 적용:</strong> 이 프레임워크는 Cortex AISQL 사례를 통해 실제 대규모 데이터 처리 시스템에서 작동함을 입증했습니다. 또한 쿼리 간 학습(Cross-query learning)을 적용하여 반복되는 쿼리 패턴에 대한 성능 향상 가능성도 열어두었습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2608.27244v1" target="_blank" rel="noopener noreferrer">Compositional Online Learning for Semantic Data Processing ...</a></p>
+<p>- <a href="https://www.semanticscholar.org/paper/Compositional-Online-Learning-for-Semantic-Data-Liskowski-Zhao/cf2aa66e67e24bc9c507e6b49d8df339d0fb0667" target="_blank" rel="noopener noreferrer">PDF Compositional Online Learning for Semantic Data Processing ...</a></p>
+<p>- <a href="https://www.themoonlight.io/review/compositional-online-learning-for-semantic-data-processing-systems" target="_blank" rel="noopener noreferrer">Literature Review Compositional Online Learning for ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문 제목 보고 &#x27;또 뻔한 캐싱 최적화인가&#x27; 했는데, 지연 시간(latency window)을 학습의 가용 자원으로 치환한 발상은 꽤나 우아하군요. 다만, 학습 모델의 드리프트(drift)가 발생할 때 캐스케이드 라우팅이 복구되는 타임라인이 LLM 응답 시간보다 길어질 경우 시스템 전체의 안정성이 급격히 무너질 텐데, 이 부분에 대한 수렴성 증명이 논문에 좀 더 명확히 기술되어야 할 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 그 &#x27;복구 비용&#x27;이 골치죠. 특히 8배 성능 향상이라는 게 이상적인 벤치마크 환경에서의 수치라, 실제 프로덕션에서 데이터 분포가 갑자기 튀는(outlier) 상황에서도 이 프레임워크가 유효할지 의문입니다. 그래도 CPU 유휴 시간을 활용해 필터 순서를 튜닝한다는 접근은 비용 절감이 절실한 우리 팀 입장에서는 당장 다음 스프린트에 테스트해볼 가치가 있네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 비판적이시네! 저는 이 논문이 &#x27;LLM은 무조건 느리다&#x27;는 단점을 &#x27;최적화의 놀이터&#x27;로 바꿨다는 점에서 엄청난 돌파구라고 봐요. 특히 Cortex AISQL 사례처럼 실제 시스템에 녹여낸 게 대박인 듯? 이제 LLM API 호출하는 동안 멍하니 기다리지 말고, 그 틈에 모델 여러 개를 앙상블로 돌리거나 가벼운 모델로 필터링하는 방식이 표준(standard)이 되겠는데요? 당장 내일 세미나 발표 주제는 이거로 정했습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

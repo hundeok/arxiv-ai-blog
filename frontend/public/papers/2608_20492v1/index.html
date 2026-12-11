@@ -1,71 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습 | ArXiv Research Desk</title><meta name="description" content="OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"><meta property="og:type" content="article"><meta property="og:title" content="주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습"><meta property="og:description" content="OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습"><meta name="twitter:description" content="OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_20492v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습", "description": "OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 '오라클 롤아웃(Oracle Rollout)'으로 변환하여 강화학습의…", "datePublished": "2026-08-20", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_20492v1", "author": [{"@type": "Person", "name": "Yunheng Li"}, {"@type": "Person", "name": "Guohong Mu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_20492v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"});gtag('event', 'paper_view', {"paper_id": "2608_20492v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습</h1><p>OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…</p><pre>주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Annotations as Rollouts: Efficient and Scalable Reinforcement Learning for Video MLLMs
-&gt; - **저자:** Yunheng Li, Guohong Mu, Hao Li, Shengsheng Qian, Dingwen Zhang, Qibin Hou, Ming-Ming Cheng
-&gt; - **발행일:** 2026-08-20
-&gt; - **PDF 링크:** [Annotations as Rollouts: Efficient and Scalable Reinforcement Learning for Video MLLMs](https://arxiv.org/pdf/2608.20492v1)
-
-
-✨ 3줄 핵심 요약
-- **OraRL**은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의 효율을 극대화합니다.
-- &#x27;이점 역전(Advantage Inversion)&#x27; 현상을 방지하기 위해 오라클과 정책 롤아웃을 분리하여 추정하는 독자적인 알고리즘을 제안합니다.
-- 기존 SFT 대비 학습 시간을 획기적으로 줄이면서도(SFT의 2.2배 수준), 비디오 인식 및 공간 지능 벤치마크에서 기존 모델들을 뛰어넘는 성능을 기록했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-비디오 멀티모달 대규모 언어 모델(MLLM)은 영상의 시간적, 공간적 정보를 이해하는 데 어려움을 겪어왔습니다. 기존 학습 방식인 SFT(지도 미세 조정)는 정답만 강요할 뿐 모델의 논리적 판단을 돕지 못했고, 기존 강화학습 방식은 비용이 많이 들고 속도가 느렸습니다. 
-
-본 논문에서 제안한 **OraRL**은 기존에 준비된 데이터 주석을 &#x27;정답 가이드(오라클)&#x27;로 직접 활용합니다. 이때 발생하는 오류를 수정하기 위해 오라클의 정보와 모델 스스로 탐색한 결과를 분리하여 학습하는 정교한 방식을 도입했습니다. 이를 통해 모델은 훨씬 적은 시간으로도 더 정확하고 똑똑한 비디오 이해 능력을 갖추게 됩니다.
-
-🎯 배경 및 문제점
-- **비디오 인식의 한계:** 최근의 거대 모델들도 세밀한 비디오 이해(시간적 위치 파악, 공간적 분할 등)에서는 전문 모델보다 낮은 성능을 보입니다.
-- **표본 효율성 저하:** 기존의 강화학습 방식(GRPO 등)은 고품질의 롤아웃을 얻기 위해 복잡한 &#x27;사고의 사슬(CoT)&#x27; 생성이 필요하며, 이로 인해 학습 속도가 매우 느립니다(SFT 대비 4.9배 이상의 시간 소요).
-- **데이터 활용의 단절:** 주석 데이터를 단순 결과값으로만 사용하여, 모델이 왜 틀렸는지에 대한 정교한 학습 신호를 주지 못하고 있습니다.
-
-💡 핵심 기술 및 아키텍처
-- **주석의 롤아웃화(Annotations as Rollouts):** 모든 주석 데이터를 &#x27;오라클 롤아웃&#x27;으로 설정하여, 학습 과정에서 모델이 지향해야 할 직접적인 긍정적 목표로 활용합니다.
-- **이점 역전(Advantage Inversion) 해결:** 고득점 오라클을 직접 섞으면 모델의 정책 이점이 뒤바뀌는 문제가 발생합니다. 이를 해결하기 위해 정책 롤아웃과 오라클을 분리하여 &#x27;오라클 없는 베이스라인&#x27;과 &#x27;오라클 이점&#x27;을 각각 추정하는 방식을 사용합니다.
-- **부호 균형 가지치기(Sign-balanced Pruning):** 오라클과 가장 뛰어난 롤아웃들만 남겨 학습 효율을 높여, SFT 대비 2.2배의 시간 내에 학습을 완료합니다.
-
-📊 실험 결과 분석
-- **성능 향상:** 9B 모델 기준, 비디오 인식 관련 벤치마크 점수를 크게 향상했습니다(Temporal mIoU 62.5→66.0, Tracking AO 73.0→78.2, Segmentation 64.3→70.4).
-- **모델 크기 대응:** 0.8B부터 9B 모델까지 일관된 성능 향상을 보이며 확장성을 증명했습니다.
-- **효율성:** 사고의 사슬(CoT) 없이도 복잡한 추론이 가능해져, 기존 방식 대비 디코딩 속도를 4,780ms에서 130ms로 단축했습니다.
-- **비교 우위:** VSI-Bench에서 GPT-5(55.0) 및 Gemini-3-Pro(55.1)보다 월등히 높은 73.1점을 기록했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **실무 적용:** 비디오 데이터 기반의 AI 모델 학습 비용을 획기적으로 낮출 수 있어, 더 빠르고 저렴한 모델 배포가 가능해집니다.
-- **물리 지능 구현:** 로봇의 시각적 이해나 자율 주행, 정밀한 비디오 분석이 필요한 산업 분야에서 정교한 공간 지능을 갖춘 모델을 만드는 표준 가이드라인이 될 수 있습니다.
-- **한계점:** 논문에서는 모호하거나 불완전한 데이터에 대한 반응은 아직 검증되지 않았으며, 극도로 복잡한 추론이 필요한 공간적 작업은 여전히 일부 최상위 모델보다 낮을 수 있음을 언급합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.20492 Annotations as Rollouts: Efficient and Scalable ...](https://arxiv.org/abs/2608.20492)
-&gt; - [Paper page - Annotations as Rollouts: Efficient and Scalable ...](https://huggingface.co/papers/2608.20492)
-&gt; - [PDF Annotations as Rollouts: Efficient and Scalable ...](https://www.semanticscholar.org/paper/Annotations-as-Rollouts:-Efficient-and-Scalable-for-Li-Mu/e860e43b2004aaf11591a06cb578842199b8f459)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이점 역전(Advantage Inversion) 문제를 오라클과 정책 롤아웃을 분리하여 해결했다는 점은 이론적으로 흥미롭지만, 과연 정제되지 않은 노이즈가 섞인 실세계 데이터셋에서도 이 논리가 견고하게 작동할지 의문이군요. 오라클의 정의가 주석 데이터에 지나치게 의존적인데, 만약 Ground Truth 자체가 모호할 경우 모델의 편향이 강화학습을 통해 고착화될 위험은 고려했나요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 일단 현업 입장에선 &#x27;SFT 대비 2.2배&#x27;라는 효율성에 눈이 돌아갑니다. 기존 GRPO 돌릴 때마다 서버 비용 때문에 등골이 휘었는데, 비디오 모델에서 이 정도 퍼포먼스면 당장 우리 서비스 파이프라인에 태워볼 만하겠는데요? 특히 디코딩 속도 130ms 단축은 진짜 실무에서 체감되는 수치라 바로 코드 까봐야겠습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, VSI-Bench에서 Gemini 3 Pro를 20점 가까이 차이로 발라버린 건 진짜 미친 거 아닌가요? 다들 RLHF 효율성 낮다고 징징댈 때 &#x27;주석을 롤아웃으로 쓰자&#x27;는 발상의 전환이라니... 이거 다음 주 학회 세미나 때 무조건 발표 주제로 잡아야겠어요. 교수님, 저 이거 구현해서 다음 주에 코드 리뷰 부탁드려도 될까요?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습 | ArXiv Research Desk</title><meta name="description" content="OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"><meta property="og:type" content="article"><meta property="og:title" content="주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습"><meta property="og:description" content="OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습"><meta name="twitter:description" content="OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습", "description": "OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 '오라클 롤아웃(Oracle Rollout)'으로 변환하여 강화학습의…", "datePublished": "2026-08-20", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_20492v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yunheng Li"}, {"@type": "Person", "name": "Guohong Mu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_20492v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_20492v1"});gtag('event', 'paper_view', {"paper_id": "2608_20492v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-08-20</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>주석을 롤아웃으로 활용하기: 비디오 멀티모달 대규모 언어 모델을 위한 효율적이고 확장 가능한 강화학습</h1><p class="subtitle">OraRL은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의…</p><a class="desk-cta" href="/?p=2608_20492v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Annotations as Rollouts: Efficient and Scalable Reinforcement Learning for Video MLLMs</p>
+<p>- <strong>저자:</strong> Yunheng Li, Guohong Mu, Hao Li, Shengsheng Qian, Dingwen Zhang, Qibin Hou, Ming-Ming Cheng</p>
+<p>- <strong>발행일:</strong> 2026-08-20</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.20492v1" target="_blank" rel="noopener noreferrer">Annotations as Rollouts: Efficient and Scalable Reinforcement Learning for Video MLLMs</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>OraRL</strong>은 기존 데이터셋의 주석(Annotation)을 직접적인 최적화 목표인 &#x27;오라클 롤아웃(Oracle Rollout)&#x27;으로 변환하여 강화학습의 효율을 극대화합니다.</li>
+<li>&#x27;이점 역전(Advantage Inversion)&#x27; 현상을 방지하기 위해 오라클과 정책 롤아웃을 분리하여 추정하는 독자적인 알고리즘을 제안합니다.</li>
+<li>기존 SFT 대비 학습 시간을 획기적으로 줄이면서도(SFT의 2.2배 수준), 비디오 인식 및 공간 지능 벤치마크에서 기존 모델들을 뛰어넘는 성능을 기록했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>비디오 멀티모달 대규모 언어 모델(MLLM)은 영상의 시간적, 공간적 정보를 이해하는 데 어려움을 겪어왔습니다. 기존 학습 방식인 SFT(지도 미세 조정)는 정답만 강요할 뿐 모델의 논리적 판단을 돕지 못했고, 기존 강화학습 방식은 비용이 많이 들고 속도가 느렸습니다.</p>
+<p>본 논문에서 제안한 <strong>OraRL</strong>은 기존에 준비된 데이터 주석을 &#x27;정답 가이드(오라클)&#x27;로 직접 활용합니다. 이때 발생하는 오류를 수정하기 위해 오라클의 정보와 모델 스스로 탐색한 결과를 분리하여 학습하는 정교한 방식을 도입했습니다. 이를 통해 모델은 훨씬 적은 시간으로도 더 정확하고 똑똑한 비디오 이해 능력을 갖추게 됩니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>비디오 인식의 한계:</strong> 최근의 거대 모델들도 세밀한 비디오 이해(시간적 위치 파악, 공간적 분할 등)에서는 전문 모델보다 낮은 성능을 보입니다.</li>
+<li><strong>표본 효율성 저하:</strong> 기존의 강화학습 방식(GRPO 등)은 고품질의 롤아웃을 얻기 위해 복잡한 &#x27;사고의 사슬(CoT)&#x27; 생성이 필요하며, 이로 인해 학습 속도가 매우 느립니다(SFT 대비 4.9배 이상의 시간 소요).</li>
+<li><strong>데이터 활용의 단절:</strong> 주석 데이터를 단순 결과값으로만 사용하여, 모델이 왜 틀렸는지에 대한 정교한 학습 신호를 주지 못하고 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>주석의 롤아웃화(Annotations as Rollouts):</strong> 모든 주석 데이터를 &#x27;오라클 롤아웃&#x27;으로 설정하여, 학습 과정에서 모델이 지향해야 할 직접적인 긍정적 목표로 활용합니다.</li>
+<li><strong>이점 역전(Advantage Inversion) 해결:</strong> 고득점 오라클을 직접 섞으면 모델의 정책 이점이 뒤바뀌는 문제가 발생합니다. 이를 해결하기 위해 정책 롤아웃과 오라클을 분리하여 &#x27;오라클 없는 베이스라인&#x27;과 &#x27;오라클 이점&#x27;을 각각 추정하는 방식을 사용합니다.</li>
+<li><strong>부호 균형 가지치기(Sign-balanced Pruning):</strong> 오라클과 가장 뛰어난 롤아웃들만 남겨 학습 효율을 높여, SFT 대비 2.2배의 시간 내에 학습을 완료합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> 9B 모델 기준, 비디오 인식 관련 벤치마크 점수를 크게 향상했습니다(Temporal mIoU 62.5→66.0, Tracking AO 73.0→78.2, Segmentation 64.3→70.4).</li>
+<li><strong>모델 크기 대응:</strong> 0.8B부터 9B 모델까지 일관된 성능 향상을 보이며 확장성을 증명했습니다.</li>
+<li><strong>효율성:</strong> 사고의 사슬(CoT) 없이도 복잡한 추론이 가능해져, 기존 방식 대비 디코딩 속도를 4,780ms에서 130ms로 단축했습니다.</li>
+<li><strong>비교 우위:</strong> VSI-Bench에서 GPT-5(55.0) 및 Gemini-3-Pro(55.1)보다 월등히 높은 73.1점을 기록했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용:</strong> 비디오 데이터 기반의 AI 모델 학습 비용을 획기적으로 낮출 수 있어, 더 빠르고 저렴한 모델 배포가 가능해집니다.</li>
+<li><strong>물리 지능 구현:</strong> 로봇의 시각적 이해나 자율 주행, 정밀한 비디오 분석이 필요한 산업 분야에서 정교한 공간 지능을 갖춘 모델을 만드는 표준 가이드라인이 될 수 있습니다.</li>
+<li><strong>한계점:</strong> 논문에서는 모호하거나 불완전한 데이터에 대한 반응은 아직 검증되지 않았으며, 극도로 복잡한 추론이 필요한 공간적 작업은 여전히 일부 최상위 모델보다 낮을 수 있음을 언급합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.20492" target="_blank" rel="noopener noreferrer">2608.20492 Annotations as Rollouts: Efficient and Scalable ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2608.20492" target="_blank" rel="noopener noreferrer">Paper page - Annotations as Rollouts: Efficient and Scalable ...</a></p>
+<p>- <a href="https://www.semanticscholar.org/paper/Annotations-as-Rollouts:-Efficient-and-Scalable-for-Li-Mu/e860e43b2004aaf11591a06cb578842199b8f459" target="_blank" rel="noopener noreferrer">PDF Annotations as Rollouts: Efficient and Scalable ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이점 역전(Advantage Inversion) 문제를 오라클과 정책 롤아웃을 분리하여 해결했다는 점은 이론적으로 흥미롭지만, 과연 정제되지 않은 노이즈가 섞인 실세계 데이터셋에서도 이 논리가 견고하게 작동할지 의문이군요. 오라클의 정의가 주석 데이터에 지나치게 의존적인데, 만약 Ground Truth 자체가 모호할 경우 모델의 편향이 강화학습을 통해 고착화될 위험은 고려했나요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 일단 현업 입장에선 &#x27;SFT 대비 2.2배&#x27;라는 효율성에 눈이 돌아갑니다. 기존 GRPO 돌릴 때마다 서버 비용 때문에 등골이 휘었는데, 비디오 모델에서 이 정도 퍼포먼스면 당장 우리 서비스 파이프라인에 태워볼 만하겠는데요? 특히 디코딩 속도 130ms 단축은 진짜 실무에서 체감되는 수치라 바로 코드 까봐야겠습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, VSI-Bench에서 Gemini 3 Pro를 20점 가까이 차이로 발라버린 건 진짜 미친 거 아닌가요? 다들 RLHF 효율성 낮다고 징징댈 때 &#x27;주석을 롤아웃으로 쓰자&#x27;는 발상의 전환이라니... 이거 다음 주 학회 세미나 때 무조건 발표 주제로 잡아야겠어요. 교수님, 저 이거 구현해서 다음 주에 코드 리뷰 부탁드려도 될까요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

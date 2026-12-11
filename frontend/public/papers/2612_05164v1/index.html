@@ -1,66 +1,65 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹 | ArXiv Research Desk</title><meta name="description" content="현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"><meta property="og:type" content="article"><meta property="og:title" content="GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹"><meta property="og:description" content="현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹"><meta name="twitter:description" content="현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2612_05164v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹", "description": "현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다.", "datePublished": "2026-12-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2612_05164v1", "author": [{"@type": "Person", "name": "Xiaoran Shang"}, {"@type": "Person", "name": "Zhenyu Wu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2612_05164v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"});gtag('event', 'paper_view', {"paper_id": "2612_05164v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹</h1><p>현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다.</p><pre>GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games
-&gt; - **저자:** Xiaoran Shang, Zhenyu Wu, Zonglin Li, Tianyao Cai, Qizhi Pei, Jinjie Gu, Feng Zhao, Lijun Wu
-&gt; - **발행일:** 2026-12-03
-&gt; - **PDF 링크:** [GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games](https://arxiv.org/pdf/2612.05164v1)
-
-✨ 3줄 핵심 요약
-* **GameStation**은 퍼즐, 전략, 센서모터 제어 등 9개 게임, 130개 과제로 구성된 장기적 과제 해결 능력 평가 벤치마크입니다.
-* **GameStationHarness(GSH)**를 통해 수천 번의 상호작용이 필요한 긴 호흡의 과제에서도 에이전트가 안정적으로 실행되도록 지원합니다.
-* 최신 멀티모달 대형 언어 모델(MLLM)들을 평가한 결과, 최고 성능의 모델들조차 과제 해결에 어려움을 겪으며 모델 간 40점 이상의 성능 차이를 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 인공지능 에이전트 평가 방식은 짧은 상황이나 단순한 환경에 국한되어 있었습니다. 실제 세상처럼 복잡한 시각적 정보를 처리하며 긴 시간 동안 전략적으로 판단해야 하는 능력을 측정하기엔 한계가 있었죠. 이 논문은 복잡하고 긴 플레이 타임이 요구되는 현대 게임들을 테스트베드로 삼아, 에이전트의 시각적 추론과 장기적 의사결정 능력을 정밀하게 측정하는 시스템을 구축했습니다.
-
-🎯 배경 및 문제점
-기존 벤치마크는 다음과 같은 세 가지 한계로 인해 장기적인 시각적 과제 평가에 어려움이 있었습니다.
-1. **지속성 부족**: 수천 번의 상호작용이 필요한 장기 과제를 다루지 못함.
-2. **평가 체계의 미흡**: 결과 지향적인 평가에 치중하여 에이전트의 세부적인 능력을 변별하기 어려움.
-3. **환경 제약**: 에이전트가 정보를 기억하고 관리하는 방식을 고정된 루프로 제한하여 유연한 대응을 방해함.
-
-💡 핵심 기술 및 아키텍처
-* **GameStation 벤치마크**: 9개의 다양한 게임 장르를 선정하여 퍼즐, 전략적 계획, 복합적 실행, 센서모터 제어 능력을 다각도로 평가합니다.
-* **GameStationHarness (GSH)**: 수백에서 수천 라운드에 걸친 장기 실행을 보장하는 확장 가능한 시스템입니다.
-* **세분화된 평가 지표**: 단순히 승패 여부만 가리는 것이 아니라, 과제 수행 과정의 중간 성과를 포함하여 에이전트의 세부 역량을 점수화합니다.
-
-📊 실험 결과 분석
-* 최고 수준의 독점 및 오픈소스 MLLM들을 평가한 결과, 현재의 기술력으로도 많은 게임 과제를 완벽히 해결하는 데 한계가 있음이 드러났습니다.
-* 평가 점수 범위는 모델 간 40점 이상 차이가 났으며, 이는 모델마다 시각적 이해도와 장기적 전략 수행 능력의 격차가 큼을 시사합니다.
-* GSH는 기존의 게임 평가 환경보다 장기적 과제 수행에서 더 안정적이고 효과적인 평가 결과를 도출했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이 연구는 자율 에이전트가 복잡한 시각적 환경에서 더 고차원적인 추론을 수행하도록 유도하는 이정표가 될 것입니다. 게임 분야를 넘어, 실제 로봇 제어나 컴퓨터 사용 자동화 등 긴 호흡의 논리적 판단과 정밀한 제어가 필요한 산업 현장에서 에이전트의 성능을 검증하고 개선하는 데 핵심적인 도구로 활용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Gamestation - Wikipedia](https://en.wikipedia.org/wiki/Gamestation)
-&gt; - [GameStation](https://www.gamestation.com/)
-&gt; - [Gamestation Retro Go | GameStop](https://www.gamestop.com/consoles-hardware/retro-consoles/products/gamestation-retro-go/20037400.html)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;벤치마크의 등장은 환영하지만, 과연 이 &#x27;GameStation&#x27;이 모델의 일반화된 추론 능력을 측정하는 것인지, 아니면 특정 게임 환경에 대한 오버피팅을 유도하는 것인지 엄밀한 검증이 필요해 보입니다. 특히 장기적 의사결정에서 에이전트가 내부 상태(State)를 어떻게 추상화하는지에 대한 분석이 논문에 부족해요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에선 &#x27;GSH(GameStationHarness)&#x27;의 안정성이 더 눈에 띄네요. 수천 번의 인터랙션에서 환경이 뻗지 않고 유지된다는 건 대규모 에이전트 학습의 파이프라인을 구축할 때 엄청난 강점입니다. 다만, 추론 비용(Latency) 문제로 실제 서비스에 올리기엔 갈 길이 멀어 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 회의적인 거 아니에요? 40점 격차라는 건 모델 간 체급 차이가 명확하다는 건데, 이거 조만간 SOTA 갱신하려고 오픈소스 진영에서 난리 날 각입니다! 특히 장기 기억(Long-term memory) 메커니즘을 제대로 테스트할 수 있는 환경이 드디어 나왔다는 게 핵심이죠. 당장 제 다음 논문 실험 환경으로 써봐야겠어요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹 | ArXiv Research Desk</title><meta name="description" content="현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"><meta property="og:type" content="article"><meta property="og:title" content="GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹"><meta property="og:description" content="현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹"><meta name="twitter:description" content="현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹", "description": "현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다.", "datePublished": "2026-12-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2612_05164v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Xiaoran Shang"}, {"@type": "Person", "name": "Zhenyu Wu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹", "item": "https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2612_05164v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2612_05164v1"});gtag('event', 'paper_view', {"paper_id": "2612_05164v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-12-03</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>GameStation: 장기적 현대 게임 환경에서의 멀티모달 에이전트 벤치마킹</h1><p class="subtitle">현대 비디오 게임을 활용하여 장기적 의사결정과 복합적인 제어 능력을 정밀하게 평가할 수 있는 새로운 벤치마크 시스템을 제안합니다.</p><a class="desk-cta" href="/?p=2612_05164v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games</p>
+<p>- <strong>저자:</strong> Xiaoran Shang, Zhenyu Wu, Zonglin Li, Tianyao Cai, Qizhi Pei, Jinjie Gu, Feng Zhao, Lijun Wu</p>
+<p>- <strong>발행일:</strong> 2026-12-03</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2612.05164v1" target="_blank" rel="noopener noreferrer">GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>GameStation</strong>은 퍼즐, 전략, 센서모터 제어 등 9개 게임, 130개 과제로 구성된 장기적 과제 해결 능력 평가 벤치마크입니다.</li>
+<li><strong>GameStationHarness(GSH)</strong>를 통해 수천 번의 상호작용이 필요한 긴 호흡의 과제에서도 에이전트가 안정적으로 실행되도록 지원합니다.</li>
+<li>최신 멀티모달 대형 언어 모델(MLLM)들을 평가한 결과, 최고 성능의 모델들조차 과제 해결에 어려움을 겪으며 모델 간 40점 이상의 성능 차이를 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 인공지능 에이전트 평가 방식은 짧은 상황이나 단순한 환경에 국한되어 있었습니다. 실제 세상처럼 복잡한 시각적 정보를 처리하며 긴 시간 동안 전략적으로 판단해야 하는 능력을 측정하기엔 한계가 있었죠. 이 논문은 복잡하고 긴 플레이 타임이 요구되는 현대 게임들을 테스트베드로 삼아, 에이전트의 시각적 추론과 장기적 의사결정 능력을 정밀하게 측정하는 시스템을 구축했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존 벤치마크는 다음과 같은 세 가지 한계로 인해 장기적인 시각적 과제 평가에 어려움이 있었습니다.</p>
+<ol>
+<li><strong>지속성 부족</strong>: 수천 번의 상호작용이 필요한 장기 과제를 다루지 못함.</li>
+<li><strong>평가 체계의 미흡</strong>: 결과 지향적인 평가에 치중하여 에이전트의 세부적인 능력을 변별하기 어려움.</li>
+<li><strong>환경 제약</strong>: 에이전트가 정보를 기억하고 관리하는 방식을 고정된 루프로 제한하여 유연한 대응을 방해함.</li>
+</ol>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>GameStation 벤치마크</strong>: 9개의 다양한 게임 장르를 선정하여 퍼즐, 전략적 계획, 복합적 실행, 센서모터 제어 능력을 다각도로 평가합니다.</li>
+<li><strong>GameStationHarness (GSH)</strong>: 수백에서 수천 라운드에 걸친 장기 실행을 보장하는 확장 가능한 시스템입니다.</li>
+<li><strong>세분화된 평가 지표</strong>: 단순히 승패 여부만 가리는 것이 아니라, 과제 수행 과정의 중간 성과를 포함하여 에이전트의 세부 역량을 점수화합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li>최고 수준의 독점 및 오픈소스 MLLM들을 평가한 결과, 현재의 기술력으로도 많은 게임 과제를 완벽히 해결하는 데 한계가 있음이 드러났습니다.</li>
+<li>평가 점수 범위는 모델 간 40점 이상 차이가 났으며, 이는 모델마다 시각적 이해도와 장기적 전략 수행 능력의 격차가 큼을 시사합니다.</li>
+<li>GSH는 기존의 게임 평가 환경보다 장기적 과제 수행에서 더 안정적이고 효과적인 평가 결과를 도출했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 연구는 자율 에이전트가 복잡한 시각적 환경에서 더 고차원적인 추론을 수행하도록 유도하는 이정표가 될 것입니다. 게임 분야를 넘어, 실제 로봇 제어나 컴퓨터 사용 자동화 등 긴 호흡의 논리적 판단과 정밀한 제어가 필요한 산업 현장에서 에이전트의 성능을 검증하고 개선하는 데 핵심적인 도구로 활용될 수 있습니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://en.wikipedia.org/wiki/Gamestation" target="_blank" rel="noopener noreferrer">Gamestation - Wikipedia</a></p>
+<p>- <a href="https://www.gamestation.com/" target="_blank" rel="noopener noreferrer">GameStation</a></p>
+<p>- <a href="https://www.gamestop.com/consoles-hardware/retro-consoles/products/gamestation-retro-go/20037400.html" target="_blank" rel="noopener noreferrer">Gamestation Retro Go | GameStop</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;벤치마크의 등장은 환영하지만, 과연 이 &#x27;GameStation&#x27;이 모델의 일반화된 추론 능력을 측정하는 것인지, 아니면 특정 게임 환경에 대한 오버피팅을 유도하는 것인지 엄밀한 검증이 필요해 보입니다. 특히 장기적 의사결정에서 에이전트가 내부 상태(State)를 어떻게 추상화하는지에 대한 분석이 논문에 부족해요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에선 &#x27;GSH(GameStationHarness)&#x27;의 안정성이 더 눈에 띄네요. 수천 번의 인터랙션에서 환경이 뻗지 않고 유지된다는 건 대규모 에이전트 학습의 파이프라인을 구축할 때 엄청난 강점입니다. 다만, 추론 비용(Latency) 문제로 실제 서비스에 올리기엔 갈 길이 멀어 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 회의적인 거 아니에요? 40점 격차라는 건 모델 간 체급 차이가 명확하다는 건데, 이거 조만간 SOTA 갱신하려고 오픈소스 진영에서 난리 날 각입니다! 특히 장기 기억(Long-term memory) 메커니즘을 제대로 테스트할 수 있는 환경이 드디어 나왔다는 게 핵심이죠. 당장 제 다음 논문 실험 환경으로 써봐야겠어요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

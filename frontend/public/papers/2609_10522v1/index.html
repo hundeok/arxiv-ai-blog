@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트 | ArXiv Research Desk</title><meta name="description" content="쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"><meta property="og:type" content="article"><meta property="og:title" content="쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트"><meta property="og:description" content="쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트"><meta name="twitter:description" content="쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_10522v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트", "description": "쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 '구현 인터페이스(Embodied…", "datePublished": "2026-09-09", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_10522v1", "author": [{"@type": "Person", "name": "Yanzhe Chen"}, {"@type": "Person", "name": "Zechen Bai"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_10522v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"});gtag('event', 'paper_view', {"paper_id": "2609_10522v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트</h1><p>쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…</p><pre>쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Show-Harness: Just a VLM Agent Can Play Robots
-&gt; - **저자:** Yanzhe Chen, Zechen Bai, Zhijun Cao, Wenzheng Zeng, Kevin Qinghong Lin, Yiqi Lin, Guoqiang Liang, Kevin Yuchen Ma, Qiming Huang, Mike Zheng Shou
-&gt; - **발행일:** 2026-09-09
-&gt; - **PDF 링크:** [Show-Harness: Just a VLM Agent Can Play Robots](https://arxiv.org/pdf/2609.10522v1)
-
-
-✨ 3줄 핵심 요약
-* **쇼-하니스(Show-Harness)**는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied Harness)&#x27;입니다.
-* VLM이 추론 가능한 &#x27;의미론적 동작 단위&#x27;와 로봇의 실제 움직임을 연결하여, 모델의 추가 학습 없이도 로봇 조작을 가능하게 합니다.
-* GUI 기반 데이터 수집 도구인 **GUMI**를 통해 전문 장비 없이도 인간과 에이전트가 로봇 학습 데이터를 손쉽게 구축할 수 있습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-로봇을 움직이게 하려면 보통 복잡한 제어 프로그램이 필요하지만, 최신 AI 모델(VLM)은 이미 세상을 이해하는 능력이 뛰어납니다. 연구진은 VLM이 로봇을 &#x27;게임하듯&#x27; 직접 조종할 수 있는 일종의 번역기를 만들었습니다. VLM이 &quot;팔을 오른쪽으로 옮겨&quot;와 같이 명령하면, 쇼-하니스가 이를 로봇의 물리적 움직임으로 바꿔주는 방식입니다. 덕분에 거대한 AI 모델을 로봇에 바로 적용하거나, 작은 모델을 적은 데이터로 학습시켜 효율적으로 로봇을 조종할 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-* **지능과 물리적 제어의 괴리:** VLM은 사물 인식 및 계획 수립 능력은 뛰어나지만, 이를 실제 로봇의 세밀한 물리적 동작으로 변환하는 데 어려움이 있습니다.
-* **기존 방식의 한계:** 기존의 VLA(Vision-Language-Action) 모델은 방대한 양의 데이터를 통해 동작을 학습시켜야 하며, 새로운 로봇이나 환경에 적용할 때마다 반복적인 수정이 필요합니다.
-* **불투명한 매핑:** VLM의 추론 능력이 복잡한 수치 계산 속으로 사라지면서, 모델의 논리적 판단과 실제 로봇 움직임 사이의 직접적인 연결이 약해지는 문제가 있습니다.
-
-💡 핵심 기술 및 아키텍처
-* **의미론적 동작 인터페이스:** VLM이 이해할 수 있는 이산적(discrete) 동작 단위(예: MV_RIGHT, GRASP 등)를 정의합니다. VLM은 이를 기반으로 단계별 의사결정을 내립니다.
-* **동작 해석기(Action Interpreter):** VLM이 내린 추상적인 명령을 로봇의 구체적인 제어값으로 결정론적으로 변환합니다.
-* **GUMI (GUI-based Manipulation Interface):** 키보드나 마우스 등 일반적인 입력 장치를 통해 로봇 조작 데이터를 수집하는 인터페이스입니다. 복잡한 텔레오퍼레이션 장비 없이도 데이터를 기록하고 학습에 재사용할 수 있습니다.
-
-📊 실험 결과 분석
-* **제로샷 성능:** 프론티어(폐쇄형) VLM을 활용하여 별도의 추가 학습 없이 로봇 제어를 성공적으로 수행했습니다.
-* **경량화 학습:** 소형 오픈소스 VLM을 활용할 경우, 단 몇 시간의 GPU 학습만으로도 효율적인 로봇 제어 정책을 생성할 수 있음을 확인했습니다.
-* **일반화 능력:** 새로운 물체, 배경 변화, 조명 변화, 복잡한 공간 추론, 양팔 제어 등 다양한 환경에서 강건한 성능을 보였습니다. 
-* *참고:* 논문에 언급된 실험 수치는 구체적인 성공률 등을 수치로 제시하기보다, 다양한 환경에서의 정성적 성공 사례와 인터페이스 설정에 따른 효율성 비교를 중심으로 서술되어 있습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **효율적인 로봇 학습:** 고가의 특수 장비 없이도 일반적인 GUI 환경에서 로봇 조작 데이터를 수집할 수 있어, 로봇 기술의 진입 장벽을 낮춥니다.
-* **확장성:** 한 번 구축된 의미론적 인터페이스는 다양한 로봇 형태에 재사용이 가능하여 연구 개발 비용을 절감합니다.
-* **향후 과제:** 현재는 주로 평행 그리퍼 로봇에 집중되어 있으나, 향후 인간형 로봇이나 손가락이 많은 로봇, 촉각 피드백이 필요한 환경으로 확장할 가능성을 열어두었습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.10522 Show-Harness: Just a VLM Agent Can Play Robots](https://arxiv.org/abs/2609.10522)
-&gt; - [GitHub - showlab/Show-Harness: Just a VLM Agent Can Play Robots 🦾](https://github.com/showlab/Show-Harness)
-&gt; - [Paper page - Show-Harness: Just a VLM Agent Can Play Robots](https://huggingface.co/papers/2609.10522)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문 제목부터 &#x27;Just a VLM Agent&#x27;라니, 최근의 오만한 경향성이 엿보이는군요. 결정론적 Action Interpreter에 의존하는 방식은 결국 &#x27;의미론적 단위&#x27;의 한계에 봉착할 겁니다. 도메인 간의 미세한 차이를 정교한 제어 없이 어떻게 극복하겠다는 건지, 실험 데이터의 정량적 지표가 부실한 이유가 있겠지요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리는 있지만, 실무에선 &#x27;어떻게든 돌아가게 만드는 것&#x27;이 핵심입니다. GUMI로 수집 데이터를 쉽게 딴다는 건 엄청난 메리트예요. 기존 VLA 모델들 로드해서 학습시키느라 며칠씩 태우는 거 생각하면, 이 정도의 인터페이스만으로도 비즈니스 로직 적용 속도가 10배는 빨라질 것 같은데요? 당장 파이프라인에 태워보고 싶네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 반응이 왜 이렇게 차가우세요! ㅋㅋㅋ 이거 지금 트위터에서 난리 났어요. &#x27;VLM이 로봇을 게임처럼 한다&#x27;는 컨셉 자체가 엄청난 임팩트잖아요. 교수님 지적처럼 정밀도는 나중에 개선하면 되죠. 일단 저도 당장 GUMI 깔아서 제 랩실 로봇에 물려볼 예정입니다. 논문 제목처럼 진짜 &#x27;Just&#x27;한 건지 제가 직접 검증해보고 리포트 올릴게요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트 | ArXiv Research Desk</title><meta name="description" content="쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"><meta property="og:type" content="article"><meta property="og:title" content="쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트"><meta property="og:description" content="쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트"><meta name="twitter:description" content="쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트", "description": "쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 '구현 인터페이스(Embodied…", "datePublished": "2026-09-09", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_10522v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yanzhe Chen"}, {"@type": "Person", "name": "Zechen Bai"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_10522v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_10522v1"});gtag('event', 'paper_view', {"paper_id": "2609_10522v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-09</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>쇼-하니스: 로봇 제어를 수행하는 VLM 에이전트</h1><p class="subtitle">쇼-하니스(Show-Harness)는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied…</p><a class="desk-cta" href="/?p=2609_10522v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Show-Harness: Just a VLM Agent Can Play Robots</p>
+<p>- <strong>저자:</strong> Yanzhe Chen, Zechen Bai, Zhijun Cao, Wenzheng Zeng, Kevin Qinghong Lin, Yiqi Lin, Guoqiang Liang, Kevin Yuchen Ma, Qiming Huang, Mike Zheng Shou</p>
+<p>- <strong>발행일:</strong> 2026-09-09</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.10522v1" target="_blank" rel="noopener noreferrer">Show-Harness: Just a VLM Agent Can Play Robots</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>쇼-하니스(Show-Harness)</strong>는 시각-언어 모델(VLM)이 로봇을 직접 제어할 수 있도록 돕는 범용 &#x27;구현 인터페이스(Embodied Harness)&#x27;입니다.</li>
+<li>VLM이 추론 가능한 &#x27;의미론적 동작 단위&#x27;와 로봇의 실제 움직임을 연결하여, 모델의 추가 학습 없이도 로봇 조작을 가능하게 합니다.</li>
+<li>GUI 기반 데이터 수집 도구인 <strong>GUMI</strong>를 통해 전문 장비 없이도 인간과 에이전트가 로봇 학습 데이터를 손쉽게 구축할 수 있습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>로봇을 움직이게 하려면 보통 복잡한 제어 프로그램이 필요하지만, 최신 AI 모델(VLM)은 이미 세상을 이해하는 능력이 뛰어납니다. 연구진은 VLM이 로봇을 &#x27;게임하듯&#x27; 직접 조종할 수 있는 일종의 번역기를 만들었습니다. VLM이 &quot;팔을 오른쪽으로 옮겨&quot;와 같이 명령하면, 쇼-하니스가 이를 로봇의 물리적 움직임으로 바꿔주는 방식입니다. 덕분에 거대한 AI 모델을 로봇에 바로 적용하거나, 작은 모델을 적은 데이터로 학습시켜 효율적으로 로봇을 조종할 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>지능과 물리적 제어의 괴리:</strong> VLM은 사물 인식 및 계획 수립 능력은 뛰어나지만, 이를 실제 로봇의 세밀한 물리적 동작으로 변환하는 데 어려움이 있습니다.</li>
+<li><strong>기존 방식의 한계:</strong> 기존의 VLA(Vision-Language-Action) 모델은 방대한 양의 데이터를 통해 동작을 학습시켜야 하며, 새로운 로봇이나 환경에 적용할 때마다 반복적인 수정이 필요합니다.</li>
+<li><strong>불투명한 매핑:</strong> VLM의 추론 능력이 복잡한 수치 계산 속으로 사라지면서, 모델의 논리적 판단과 실제 로봇 움직임 사이의 직접적인 연결이 약해지는 문제가 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>의미론적 동작 인터페이스:</strong> VLM이 이해할 수 있는 이산적(discrete) 동작 단위(예: MV_RIGHT, GRASP 등)를 정의합니다. VLM은 이를 기반으로 단계별 의사결정을 내립니다.</li>
+<li><strong>동작 해석기(Action Interpreter):</strong> VLM이 내린 추상적인 명령을 로봇의 구체적인 제어값으로 결정론적으로 변환합니다.</li>
+<li><strong>GUMI (GUI-based Manipulation Interface):</strong> 키보드나 마우스 등 일반적인 입력 장치를 통해 로봇 조작 데이터를 수집하는 인터페이스입니다. 복잡한 텔레오퍼레이션 장비 없이도 데이터를 기록하고 학습에 재사용할 수 있습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>제로샷 성능:</strong> 프론티어(폐쇄형) VLM을 활용하여 별도의 추가 학습 없이 로봇 제어를 성공적으로 수행했습니다.</li>
+<li><strong>경량화 학습:</strong> 소형 오픈소스 VLM을 활용할 경우, 단 몇 시간의 GPU 학습만으로도 효율적인 로봇 제어 정책을 생성할 수 있음을 확인했습니다.</li>
+<li><strong>일반화 능력:</strong> 새로운 물체, 배경 변화, 조명 변화, 복잡한 공간 추론, 양팔 제어 등 다양한 환경에서 강건한 성능을 보였습니다.</li>
+<li>*참고:* 논문에 언급된 실험 수치는 구체적인 성공률 등을 수치로 제시하기보다, 다양한 환경에서의 정성적 성공 사례와 인터페이스 설정에 따른 효율성 비교를 중심으로 서술되어 있습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>효율적인 로봇 학습:</strong> 고가의 특수 장비 없이도 일반적인 GUI 환경에서 로봇 조작 데이터를 수집할 수 있어, 로봇 기술의 진입 장벽을 낮춥니다.</li>
+<li><strong>확장성:</strong> 한 번 구축된 의미론적 인터페이스는 다양한 로봇 형태에 재사용이 가능하여 연구 개발 비용을 절감합니다.</li>
+<li><strong>향후 과제:</strong> 현재는 주로 평행 그리퍼 로봇에 집중되어 있으나, 향후 인간형 로봇이나 손가락이 많은 로봇, 촉각 피드백이 필요한 환경으로 확장할 가능성을 열어두었습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.10522" target="_blank" rel="noopener noreferrer">2609.10522 Show-Harness: Just a VLM Agent Can Play Robots</a></p>
+<p>- <a href="https://github.com/showlab/Show-Harness" target="_blank" rel="noopener noreferrer">GitHub - showlab/Show-Harness: Just a VLM Agent Can Play Robots 🦾</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.10522" target="_blank" rel="noopener noreferrer">Paper page - Show-Harness: Just a VLM Agent Can Play Robots</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문 제목부터 &#x27;Just a VLM Agent&#x27;라니, 최근의 오만한 경향성이 엿보이는군요. 결정론적 Action Interpreter에 의존하는 방식은 결국 &#x27;의미론적 단위&#x27;의 한계에 봉착할 겁니다. 도메인 간의 미세한 차이를 정교한 제어 없이 어떻게 극복하겠다는 건지, 실험 데이터의 정량적 지표가 부실한 이유가 있겠지요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리는 있지만, 실무에선 &#x27;어떻게든 돌아가게 만드는 것&#x27;이 핵심입니다. GUMI로 수집 데이터를 쉽게 딴다는 건 엄청난 메리트예요. 기존 VLA 모델들 로드해서 학습시키느라 며칠씩 태우는 거 생각하면, 이 정도의 인터페이스만으로도 비즈니스 로직 적용 속도가 10배는 빨라질 것 같은데요? 당장 파이프라인에 태워보고 싶네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 반응이 왜 이렇게 차가우세요! ㅋㅋㅋ 이거 지금 트위터에서 난리 났어요. &#x27;VLM이 로봇을 게임처럼 한다&#x27;는 컨셉 자체가 엄청난 임팩트잖아요. 교수님 지적처럼 정밀도는 나중에 개선하면 되죠. 일단 저도 당장 GUMI 깔아서 제 랩실 로봇에 물려볼 예정입니다. 논문 제목처럼 진짜 &#x27;Just&#x27;한 건지 제가 직접 검증해보고 리포트 올릴게요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

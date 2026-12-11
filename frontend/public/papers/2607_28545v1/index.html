@@ -1,68 +1,66 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가? | ArXiv Research Desk</title><meta name="description" content="온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"><meta property="og:type" content="article"><meta property="og:title" content="ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?"><meta property="og:description" content="온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?"><meta name="twitter:description" content="온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28545v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?", "description": "온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28545v1", "author": [{"@type": "Person", "name": "Albert Gong"}, {"@type": "Person", "name": "Kyuseong Choi"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28545v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"});gtag('event', 'paper_view', {"paper_id": "2607_28545v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?</h1><p>온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…</p><pre>ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** ORCA-bench: How Ready Are Language Model Agents for Oncall?
-&gt; - **저자:** Albert Gong, Kyuseong Choi, Abhineet Agarwal, Jason Schechner, Ryan Huang, Raj Agrawal, Anish Agarwal, Raaz Dwivedi
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [ORCA-bench: How Ready Are Language Model Agents for Oncall?](https://arxiv.org/pdf/2607.28545v1)
-
-
-✨ 3줄 핵심 요약
-* **온콜 업무 특화 벤치마크:** 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는 &#x27;ORCA-bench&#x27;를 제안합니다.
-* **낮은 해결 정확도:** 최신 AI 모델들의 중간 난이도 장애 해결 정확도는 25.3%에 불과하며, 난이도가 올라갈수록 성능이 급격히 저하됩니다.
-* **모델의 한계:** 가장 성능이 낮은 모델은 장애 보고서의 40%에서 사실이 아닌 근본 원인을 만들어내는 환각(Hallucination) 현상을 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-현대 IT 서비스는 수많은 마이크로서비스로 얽혀 있어 장애 발생 시 원인을 파악하는 &#x27;온콜(On-call)&#x27; 업무가 매우 어렵습니다. 기존의 AI 코딩 에이전트들은 주로 소스 코드 수정에는 능숙하지만, 복잡한 실무 환경에서 노이즈가 섞인 로그와 모니터링 데이터를 분석해 장애 원인을 찾아내는 능력은 검증된 바가 부족했습니다. 본 논문은 실제와 유사한 인프라 환경에서 AI가 장애 진단을 얼마나 잘 수행하는지 평가합니다. 실험 결과, 현재의 최고 수준 AI 모델들조차 실무 현장에 투입되기에는 정확도가 크게 부족하며, 여전히 많은 오류를 범하고 있음이 확인되었습니다.
-
-🎯 배경 및 문제점
-기존의 소프트웨어 공학 벤치마크는 주로 정적인 코드 저장소에서의 디버깅을 다뤘습니다. 하지만 실제 서비스 장애(RCA)는 다음과 같은 이유로 차원이 다른 도전을 요구합니다.
-* **모호한 입력:** &quot;체크아웃이 안 된다&quot;는 식의 모호한 사용자 불만에서 시작해야 함.
-* **복잡한 데이터:** 수많은 메트릭, 로그, 트레이스 속에서 상관관계를 추론해야 함.
-* **시간 격차:** 장애 발생 후 몇 시간이 지난 뒤에 대응을 시작하는 경우가 많음.
-
-💡 핵심 기술 및 아키텍처
-ORCA-bench는 실제 프로덕션 수준의 환경을 구현하여 에이전트를 테스트합니다.
-* **통합 관측 환경:** Prometheus(메트릭), Jaeger(트레이스), OpenSearch(로그) 인터페이스를 Grafana와 함께 제공.
-* **평가 데이터:** 1,079개의 근본 원인 분석(RCA) 작업을 포함하며, 숙련된 SRE(사이트 신뢰성 엔지니어)가 검증한 정답지 사용.
-* **평가 지표:** 인간 검증과 모델 기반 판단(LLM-as-a-judge)을 병행하여 정확도와 환각률을 측정.
-
-📊 실험 결과 분석
-* **낮은 해결 능력:** 5개의 최신 에이전트 모델을 테스트한 결과, 중간 난이도에서는 최고 25.3%, 어려운 난이도에서는 최고 10.0%의 정확도를 기록했습니다.
-* **환각 현상:** 가장 낮은 성능을 보인 모델은 사례의 40%에서 사실과 무관한 근본 원인을 지어냈습니다.
-* **데이터 의존성:** 소스 코드 접근 권한을 제거했을 때 모든 평가지표가 하락하여, 모델들이 코드와 관측 데이터를 종합적으로 판단하는 것이 중요함이 입증되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이 연구는 현재의 AI 에이전트들이 실무 수준의 시스템 안정성을 전적으로 책임지기에는 무리가 있음을 시사합니다. 논문에서 언급된 결과는 이상적인 환경에서 측정된 &#x27;하한선&#x27;에 가깝기 때문에, 실제 복잡하고 역동적인 대규모 서비스에 적용하기 위해서는 더욱 정교한 엔지니어링 투자가 필요합니다. 연구진은 데이터셋을 공개하여 에이전트 모델들이 실무 장애 대응 역량을 향상할 수 있도록 기여하고 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2607.28545 ORCA-bench: How Ready Are Language Model Agents for Oncall?](https://arxiv.org/abs/2607.28545)
-&gt; - [ORCA-bench: How Ready Are Language Model Agents for Oncall?](https://arxiv.org/html/2607.28545)
-&gt; - [Computation and Language](https://arxiv.org/list/cs.CL/pastweek?skip=1&amp;show=25)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;벤치마크 설계 자체는 훌륭하나, 25%라는 처참한 정확도는 모델의 추론 능력 부재라기보다 시계열 데이터와 구조적 인과관계를 매핑하는 멀티모달 에이전트의 구조적 결함으로 보입니다. 로그의 노이즈를 필터링하는 파이프라인조차 제대로 구축되지 않은 상태에서 &#x27;에이전트&#x27;라 부르는 게 맞는지 의문이네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 단순 추론보다 Grafana/Jaeger 쿼리를 얼마나 정확히 날리느냐가 핵심인데, 모델들이 환각까지 일으키면 알람 대응하다가 오히려 장애를 더 키우는 &#x27;AI 봇 킬러&#x27;가 될 겁니다. 당분간 우리 팀 SRE들은 에이전트에게 쿼리 권한 줄 생각도 없습니다. 로그 분석 자동화는 갈 길이 머네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 부정적이신 거 아닌가요? ORCA-bench 데이터셋이 공개됐다는 게 중요하죠! 이제 이 벤치마크 점수 올리려고 &#x27;RAG for Observability&#x27;나 &#x27;Chain-of-Thought for RCA&#x27; 같은 논문들 쏟아져 나올 텐데, 벌써부터 며칠 밤샐 생각에 가슴이 웅장해지네요. 이번 학기에 이 데이터셋으로 SOTA 한번 찍어보겠습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가? | ArXiv Research Desk</title><meta name="description" content="온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"><meta property="og:type" content="article"><meta property="og:title" content="ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?"><meta property="og:description" content="온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?"><meta name="twitter:description" content="온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?", "description": "온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28545v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Albert Gong"}, {"@type": "Person", "name": "Kyuseong Choi"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28545v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28545v1"});gtag('event', 'paper_view', {"paper_id": "2607_28545v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>ORCA-bench: 언어 모델 에이전트의 온콜(On-call) 준비도는 어느 정도인가?</h1><p class="subtitle">온콜 업무 특화 벤치마크: 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는…</p><a class="desk-cta" href="/?p=2607_28545v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> ORCA-bench: How Ready Are Language Model Agents for Oncall?</p>
+<p>- <strong>저자:</strong> Albert Gong, Kyuseong Choi, Abhineet Agarwal, Jason Schechner, Ryan Huang, Raj Agrawal, Anish Agarwal, Raaz Dwivedi</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28545v1" target="_blank" rel="noopener noreferrer">ORCA-bench: How Ready Are Language Model Agents for Oncall?</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>온콜 업무 특화 벤치마크:</strong> 실무 환경과 유사한 마이크로서비스 시스템에서 로그, 메트릭, 트레이스를 분석하여 장애 근본 원인을 찾아내는 &#x27;ORCA-bench&#x27;를 제안합니다.</li>
+<li><strong>낮은 해결 정확도:</strong> 최신 AI 모델들의 중간 난이도 장애 해결 정확도는 25.3%에 불과하며, 난이도가 올라갈수록 성능이 급격히 저하됩니다.</li>
+<li><strong>모델의 한계:</strong> 가장 성능이 낮은 모델은 장애 보고서의 40%에서 사실이 아닌 근본 원인을 만들어내는 환각(Hallucination) 현상을 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>현대 IT 서비스는 수많은 마이크로서비스로 얽혀 있어 장애 발생 시 원인을 파악하는 &#x27;온콜(On-call)&#x27; 업무가 매우 어렵습니다. 기존의 AI 코딩 에이전트들은 주로 소스 코드 수정에는 능숙하지만, 복잡한 실무 환경에서 노이즈가 섞인 로그와 모니터링 데이터를 분석해 장애 원인을 찾아내는 능력은 검증된 바가 부족했습니다. 본 논문은 실제와 유사한 인프라 환경에서 AI가 장애 진단을 얼마나 잘 수행하는지 평가합니다. 실험 결과, 현재의 최고 수준 AI 모델들조차 실무 현장에 투입되기에는 정확도가 크게 부족하며, 여전히 많은 오류를 범하고 있음이 확인되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존의 소프트웨어 공학 벤치마크는 주로 정적인 코드 저장소에서의 디버깅을 다뤘습니다. 하지만 실제 서비스 장애(RCA)는 다음과 같은 이유로 차원이 다른 도전을 요구합니다.</p>
+<ul>
+<li><strong>모호한 입력:</strong> &quot;체크아웃이 안 된다&quot;는 식의 모호한 사용자 불만에서 시작해야 함.</li>
+<li><strong>복잡한 데이터:</strong> 수많은 메트릭, 로그, 트레이스 속에서 상관관계를 추론해야 함.</li>
+<li><strong>시간 격차:</strong> 장애 발생 후 몇 시간이 지난 뒤에 대응을 시작하는 경우가 많음.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>ORCA-bench는 실제 프로덕션 수준의 환경을 구현하여 에이전트를 테스트합니다.</p>
+<ul>
+<li><strong>통합 관측 환경:</strong> Prometheus(메트릭), Jaeger(트레이스), OpenSearch(로그) 인터페이스를 Grafana와 함께 제공.</li>
+<li><strong>평가 데이터:</strong> 1,079개의 근본 원인 분석(RCA) 작업을 포함하며, 숙련된 SRE(사이트 신뢰성 엔지니어)가 검증한 정답지 사용.</li>
+<li><strong>평가 지표:</strong> 인간 검증과 모델 기반 판단(LLM-as-a-judge)을 병행하여 정확도와 환각률을 측정.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>낮은 해결 능력:</strong> 5개의 최신 에이전트 모델을 테스트한 결과, 중간 난이도에서는 최고 25.3%, 어려운 난이도에서는 최고 10.0%의 정확도를 기록했습니다.</li>
+<li><strong>환각 현상:</strong> 가장 낮은 성능을 보인 모델은 사례의 40%에서 사실과 무관한 근본 원인을 지어냈습니다.</li>
+<li><strong>데이터 의존성:</strong> 소스 코드 접근 권한을 제거했을 때 모든 평가지표가 하락하여, 모델들이 코드와 관측 데이터를 종합적으로 판단하는 것이 중요함이 입증되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 연구는 현재의 AI 에이전트들이 실무 수준의 시스템 안정성을 전적으로 책임지기에는 무리가 있음을 시사합니다. 논문에서 언급된 결과는 이상적인 환경에서 측정된 &#x27;하한선&#x27;에 가깝기 때문에, 실제 복잡하고 역동적인 대규모 서비스에 적용하기 위해서는 더욱 정교한 엔지니어링 투자가 필요합니다. 연구진은 데이터셋을 공개하여 에이전트 모델들이 실무 장애 대응 역량을 향상할 수 있도록 기여하고 있습니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2607.28545" target="_blank" rel="noopener noreferrer">2607.28545 ORCA-bench: How Ready Are Language Model Agents for Oncall?</a></p>
+<p>- <a href="https://arxiv.org/html/2607.28545" target="_blank" rel="noopener noreferrer">ORCA-bench: How Ready Are Language Model Agents for Oncall?</a></p>
+<p>- <a href="https://arxiv.org/list/cs.CL/pastweek?skip=1&amp;show=25" target="_blank" rel="noopener noreferrer">Computation and Language</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;벤치마크 설계 자체는 훌륭하나, 25%라는 처참한 정확도는 모델의 추론 능력 부재라기보다 시계열 데이터와 구조적 인과관계를 매핑하는 멀티모달 에이전트의 구조적 결함으로 보입니다. 로그의 노이즈를 필터링하는 파이프라인조차 제대로 구축되지 않은 상태에서 &#x27;에이전트&#x27;라 부르는 게 맞는지 의문이네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 단순 추론보다 Grafana/Jaeger 쿼리를 얼마나 정확히 날리느냐가 핵심인데, 모델들이 환각까지 일으키면 알람 대응하다가 오히려 장애를 더 키우는 &#x27;AI 봇 킬러&#x27;가 될 겁니다. 당분간 우리 팀 SRE들은 에이전트에게 쿼리 권한 줄 생각도 없습니다. 로그 분석 자동화는 갈 길이 머네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 부정적이신 거 아닌가요? ORCA-bench 데이터셋이 공개됐다는 게 중요하죠! 이제 이 벤치마크 점수 올리려고 &#x27;RAG for Observability&#x27;나 &#x27;Chain-of-Thought for RCA&#x27; 같은 논문들 쏟아져 나올 텐데, 벌써부터 며칠 밤샐 생각에 가슴이 웅장해지네요. 이번 학기에 이 데이터셋으로 SOTA 한번 찍어보겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

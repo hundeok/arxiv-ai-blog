@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략 | ArXiv Research Desk</title><meta name="description" content="비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"><meta property="og:type" content="article"><meta property="og:title" content="멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략"><meta property="og:description" content="비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략"><meta name="twitter:description" content="비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_14425v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략", "description": "비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 'optstop'을 제안합니다.", "datePublished": "2026-08-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_14425v1", "author": [{"@type": "Person", "name": "Toby D. Pilditch"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_14425v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"});gtag('event', 'paper_view', {"paper_id": "2608_14425v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략</h1><p>비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다.</p><pre>멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Knowing When to Stop: Bayesian Optimal Stopping for LLM Evaluations
-&gt; - **저자:** Toby D. Pilditch
-&gt; - **발행일:** 2026-08-14
-&gt; - **PDF 링크:** [Knowing When to Stop: Bayesian Optimal Stopping for LLM Evaluations](https://arxiv.org/pdf/2608.14425v1)
-
-
-✨ 3줄 핵심 요약
-- **비효율적 평가 개선**: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다.
-- **통계적 정밀도 확보**: 계층적 베이지안 추론을 통해 이진, 서열, 연속형 데이터 등 다양한 평가 항목에서 신뢰할 수 있는 결론을 도출합니다.
-- **평가 비용 절감**: 실험 결과, 기존 방식 대비 평가 효율을 최대 97%까지 높이면서도 전체 결론의 일관성을 유지함을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-거대언어모델(LLM)을 평가할 때, 현재 업계는 모든 질문에 대해 똑같이 많은 횟수를 반복하는 &#x27;무식한&#x27; 방식을 사용합니다. 이는 불필요한 컴퓨팅 자원을 낭비할 뿐만 아니라, 통계적으로도 근거가 부족합니다. 이 논문은 마치 시험을 치를 때 정답을 확실히 알게 되면 시험을 그만 봐도 되는 것처럼, 모델의 성능이 충분히 파악되었다고 판단되는 순간 평가를 멈추는 &#x27;optstop&#x27; 프레임워크를 소개합니다. 이를 통해 훨씬 적은 비용으로 정확한 모델 성능 평가가 가능해집니다.
-
-🎯 배경 및 문제점
-- **평가 효율성 저하**: LLM 평가 시 모델 능력과 위험을 검증하기 위해 수백 개의 작업에 대해 수천 번의 반복 평가를 수행하는데, 이는 막대한 컴퓨팅 비용을 초래합니다.
-- **불확실성 관리 실패**: 현재의 &#x27;최다 횟수 평가 방식&#x27;은 측정값의 정밀도나 통계적 불확실성을 체계적으로 고려하지 않아, 자원 낭비 혹은 성급한 결론 도출이라는 위험을 동시에 안고 있습니다.
-
-💡 핵심 기술 및 아키텍처
-- **optstop 프레임워크**: 평가를 순차적 측정 문제로 전환하여, 불확실성이 높은 항목은 더 많이 샘플링하고 정밀도가 확보된 항목은 샘플링을 중단합니다.
-- **계층적 베이지안 추론**: 모델 성능의 위계적 구조(항목, 작업, 도메인)를 반영하여 통계적 신뢰도를 보장합니다.
-- **안전장치(Safeguard)**: 성능이 0에 가까워질수록(즉, 성공 사례가 희귀할수록) 더 신중하게 샘플링하여 성급한 평가 중단을 방지합니다.
-- **범용성**: 이진(True/False), 서열(1~5점 척도), 연속형 등 다양한 유형의 평가 지표에 적용 가능합니다.
-
-📊 실험 결과 분석
-- **효율성**: 200개 항목에 대한 10회 에포크 평가 실험에서, 기존 계획 대비 평가 시행 횟수를 **57%~97%까지 절감**했습니다.
-- **일관성**: 샘플링 횟수를 대폭 줄였음에도 불구하고, 기존의 &#x27;풀 가동&#x27; 평가 방식과 동일한 수준의 결론을 도출했습니다.
-- **신뢰성**: 성능이 매우 낮을 때 성급하게 멈추지 않도록 설계된 파라미터(c=5 등) 적용 시, 과대평가 등의 오류 없이 정확한 성능 추정이 가능함을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **비용 최적화**: 모델 개발 주기가 짧아지는 상황에서 신규 모델의 평가 비용을 획기적으로 줄여, 더 빠르고 빈번한 모델 검증을 가능하게 합니다.
-- **AI 안전성 확보**: 컴퓨팅 자원을 고정된 횟수가 아닌 &#x27;불확실성&#x27;에 집중 배치함으로써, AI의 위험 요소를 보다 정밀하게 측정할 수 있는 통계적 기반을 제공합니다.
-- **실무 적용**: 규제 기관이나 독립적인 AI 감사 기관이 방대한 벤치마크 테스트를 진행할 때, 훨씬 적은 인프라 자원으로도 신뢰성 있는 결과를 확보하는 표준 도구로 활용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [GitHub - UKGovernmentBEIS/optstop · GitHub](https://github.com/UKGovernmentBEIS/optstop)
-&gt; - [Knowing When to Stop: Bayesian Optimal Stopping for LLM ...](https://arxiv.org/html/2608.14425v1)
-&gt; - [Knowing When to Stop: Bayesian Optimal Stopping for LLM ...](https://agentic-design.ai/news-hub/knowing-when-stop-bayesian-optimal-stopping-llm-evaluations-64d589)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;통계적 유의성을 확보하면서 샘플링 효율을 극대화했다는 점은 고무적입니다. 다만, 계층적 베이지안 추론의 사전 분포 설정에 따라 평가 결과가 민감하게 변할 수 있는데, 이 &#x27;안전장치&#x27;가 도메인 특수성을 얼마나 일반화할 수 있을지가 관건이겠군요. 실무에서 남용하다가 귀한 엣지 케이스를 놓칠까 우려됩니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 97% 비용 절감이라는 수치가 훨씬 매력적입니다. 매번 벤치마크 돌릴 때마다 나가는 인프라 비용이 만만치 않거든요. 다만, 프로덕션 파이프라인에 통합할 때 추론 지연 시간과 이 적응형 로직 사이의 오버헤드를 어떻게 최적화했는지가 실무 적용의 핵심이 될 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 97% 효율이면 이제 우리 랩실 GPU 예산도 좀 아낄 수 있겠는데요? 당장 GitHub 레포 뜯어보러 갑니다. 사실 그동안 무지성으로 고정 샘플링 돌리면서 이게 맞는 건가 싶었는데, 역시 데이터는 베이지안으로 다뤄야 제맛이죠. 다들 이 논문 읽고 다음 벤치마크 논문 낼 때 당장 인용합시다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략 | ArXiv Research Desk</title><meta name="description" content="비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"><meta property="og:type" content="article"><meta property="og:title" content="멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략"><meta property="og:description" content="비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략"><meta name="twitter:description" content="비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략", "description": "비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 'optstop'을 제안합니다.", "datePublished": "2026-08-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_14425v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Toby D. Pilditch"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_14425v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_14425v1"});gtag('event', 'paper_view', {"paper_id": "2608_14425v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-14</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>멈출 때를 아는 법: 거대언어모델 평가를 위한 베이지안 최적 중단 전략</h1><p class="subtitle">비효율적 평가 개선: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다.</p><a class="desk-cta" href="/?p=2608_14425v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Knowing When to Stop: Bayesian Optimal Stopping for LLM Evaluations</p>
+<p>- <strong>저자:</strong> Toby D. Pilditch</p>
+<p>- <strong>발행일:</strong> 2026-08-14</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.14425v1" target="_blank" rel="noopener noreferrer">Knowing When to Stop: Bayesian Optimal Stopping for LLM Evaluations</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>비효율적 평가 개선</strong>: 고정된 횟수의 샘플링 대신, 추정치의 불확실성이 충분히 낮아질 때까지만 평가하는 적응형 프레임워크 &#x27;optstop&#x27;을 제안합니다.</li>
+<li><strong>통계적 정밀도 확보</strong>: 계층적 베이지안 추론을 통해 이진, 서열, 연속형 데이터 등 다양한 평가 항목에서 신뢰할 수 있는 결론을 도출합니다.</li>
+<li><strong>평가 비용 절감</strong>: 실험 결과, 기존 방식 대비 평가 효율을 최대 97%까지 높이면서도 전체 결론의 일관성을 유지함을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>거대언어모델(LLM)을 평가할 때, 현재 업계는 모든 질문에 대해 똑같이 많은 횟수를 반복하는 &#x27;무식한&#x27; 방식을 사용합니다. 이는 불필요한 컴퓨팅 자원을 낭비할 뿐만 아니라, 통계적으로도 근거가 부족합니다. 이 논문은 마치 시험을 치를 때 정답을 확실히 알게 되면 시험을 그만 봐도 되는 것처럼, 모델의 성능이 충분히 파악되었다고 판단되는 순간 평가를 멈추는 &#x27;optstop&#x27; 프레임워크를 소개합니다. 이를 통해 훨씬 적은 비용으로 정확한 모델 성능 평가가 가능해집니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>평가 효율성 저하</strong>: LLM 평가 시 모델 능력과 위험을 검증하기 위해 수백 개의 작업에 대해 수천 번의 반복 평가를 수행하는데, 이는 막대한 컴퓨팅 비용을 초래합니다.</li>
+<li><strong>불확실성 관리 실패</strong>: 현재의 &#x27;최다 횟수 평가 방식&#x27;은 측정값의 정밀도나 통계적 불확실성을 체계적으로 고려하지 않아, 자원 낭비 혹은 성급한 결론 도출이라는 위험을 동시에 안고 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>optstop 프레임워크</strong>: 평가를 순차적 측정 문제로 전환하여, 불확실성이 높은 항목은 더 많이 샘플링하고 정밀도가 확보된 항목은 샘플링을 중단합니다.</li>
+<li><strong>계층적 베이지안 추론</strong>: 모델 성능의 위계적 구조(항목, 작업, 도메인)를 반영하여 통계적 신뢰도를 보장합니다.</li>
+<li><strong>안전장치(Safeguard)</strong>: 성능이 0에 가까워질수록(즉, 성공 사례가 희귀할수록) 더 신중하게 샘플링하여 성급한 평가 중단을 방지합니다.</li>
+<li><strong>범용성</strong>: 이진(True/False), 서열(1~5점 척도), 연속형 등 다양한 유형의 평가 지표에 적용 가능합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>효율성</strong>: 200개 항목에 대한 10회 에포크 평가 실험에서, 기존 계획 대비 평가 시행 횟수를 <strong>57%~97%까지 절감</strong>했습니다.</li>
+<li><strong>일관성</strong>: 샘플링 횟수를 대폭 줄였음에도 불구하고, 기존의 &#x27;풀 가동&#x27; 평가 방식과 동일한 수준의 결론을 도출했습니다.</li>
+<li><strong>신뢰성</strong>: 성능이 매우 낮을 때 성급하게 멈추지 않도록 설계된 파라미터(c=5 등) 적용 시, 과대평가 등의 오류 없이 정확한 성능 추정이 가능함을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>비용 최적화</strong>: 모델 개발 주기가 짧아지는 상황에서 신규 모델의 평가 비용을 획기적으로 줄여, 더 빠르고 빈번한 모델 검증을 가능하게 합니다.</li>
+<li><strong>AI 안전성 확보</strong>: 컴퓨팅 자원을 고정된 횟수가 아닌 &#x27;불확실성&#x27;에 집중 배치함으로써, AI의 위험 요소를 보다 정밀하게 측정할 수 있는 통계적 기반을 제공합니다.</li>
+<li><strong>실무 적용</strong>: 규제 기관이나 독립적인 AI 감사 기관이 방대한 벤치마크 테스트를 진행할 때, 훨씬 적은 인프라 자원으로도 신뢰성 있는 결과를 확보하는 표준 도구로 활용될 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://github.com/UKGovernmentBEIS/optstop" target="_blank" rel="noopener noreferrer">GitHub - UKGovernmentBEIS/optstop · GitHub</a></p>
+<p>- <a href="https://arxiv.org/html/2608.14425v1" target="_blank" rel="noopener noreferrer">Knowing When to Stop: Bayesian Optimal Stopping for LLM ...</a></p>
+<p>- <a href="https://agentic-design.ai/news-hub/knowing-when-stop-bayesian-optimal-stopping-llm-evaluations-64d589" target="_blank" rel="noopener noreferrer">Knowing When to Stop: Bayesian Optimal Stopping for LLM ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;통계적 유의성을 확보하면서 샘플링 효율을 극대화했다는 점은 고무적입니다. 다만, 계층적 베이지안 추론의 사전 분포 설정에 따라 평가 결과가 민감하게 변할 수 있는데, 이 &#x27;안전장치&#x27;가 도메인 특수성을 얼마나 일반화할 수 있을지가 관건이겠군요. 실무에서 남용하다가 귀한 엣지 케이스를 놓칠까 우려됩니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 97% 비용 절감이라는 수치가 훨씬 매력적입니다. 매번 벤치마크 돌릴 때마다 나가는 인프라 비용이 만만치 않거든요. 다만, 프로덕션 파이프라인에 통합할 때 추론 지연 시간과 이 적응형 로직 사이의 오버헤드를 어떻게 최적화했는지가 실무 적용의 핵심이 될 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 97% 효율이면 이제 우리 랩실 GPU 예산도 좀 아낄 수 있겠는데요? 당장 GitHub 레포 뜯어보러 갑니다. 사실 그동안 무지성으로 고정 샘플링 돌리면서 이게 맞는 건가 싶었는데, 역시 데이터는 베이지안으로 다뤄야 제맛이죠. 다들 이 논문 읽고 다음 벤치마크 논문 낼 때 당장 인용합시다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

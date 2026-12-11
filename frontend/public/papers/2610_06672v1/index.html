@@ -1,71 +1,71 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제 | ArXiv Research Desk</title><meta name="description" content="VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"><meta property="og:type" content="article"><meta property="og:title" content="비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제"><meta property="og:description" content="VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제"><meta name="twitter:description" content="VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_06672v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제", "description": "VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…", "datePublished": "2026-10-05", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_06672v1", "author": [{"@type": "Person", "name": "Yucheng Liu"}, {"@type": "Person", "name": "Yufei Yin"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_06672v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"});gtag('event', 'paper_view', {"paper_id": "2610_06672v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제</h1><p>VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…</p><pre>비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** VideoTapestry: Query-Adaptive Memory Refinement for Multi-Agent Long-Video Understanding
-&gt; - **저자:** Yucheng Liu, Yufei Yin, Mingxiao Feng, Jiajun Deng, Wengang Zhou, Houqiang Li
-&gt; - **발행일:** 2026-10-05
-&gt; - **PDF 링크:** [VideoTapestry: Query-Adaptive Memory Refinement for Multi-Agent Long-Video Understanding](https://arxiv.org/pdf/2610.06672v1)
-
-
-✨ 3줄 핵심 요약
-*   **VideoTapestry**는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free) 다중 에이전트 프레임워크입니다.
-*   영상 내용을 3단계(글로벌 서사, 이벤트 구조, 미세 관계 증거)로 계층화하여 저장하고, 질의에 따라 각 단계별 전문 에이전트가 정보를 재탐색 및 정제합니다.
-*   기존 GPT-5.5 단독 추론 대비 LVBench, LongVideoBench 등 주요 벤치마크에서 최대 17.2%의 절대 정확도 향상을 기록하며 최신 기술(SOTA)을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-긴 영상을 이해할 때, 모델은 전체 내용을 기억해야 하는 동시에 질문과 관련된 아주 짧은 순간도 놓치지 않아야 합니다. 기존 방식은 전체를 대충 보거나(맥락 부족), 특정 부분만 보려다 핵심을 놓치기(위치 오류) 쉬웠습니다. **VideoTapestry**는 영상을 마치 &#x27;태피스트리(직물)&#x27;를 짜듯 계층적으로 구조화합니다. 질문이 들어오면 각 계층의 전문 에이전트가 투입되어 질문과 관련된 부분만 정밀하게 재조사하고, 이렇게 얻은 정보들을 다시 하나의 큰 지도처럼 합쳐 최종 답변을 내놓습니다. 훈련 과정이 필요 없어 실무 적용이 유연하다는 것이 큰 강점입니다.
-
-🎯 배경 및 문제점
-*   **긴 영상의 난제:** 긴 영상에서 질문에 답하려면 전역적 맥락(Global Context) 보존과 세부 증거(Fine-grained evidence) 포착이 동시에 필요합니다.
-*   **기존 방식의 한계:**
-    *   **하향식(Top-down) 탐색:** 질의를 바탕으로 검색하지만, 위치를 잘못 찾을 경우 엉뚱한 곳을 조사하게 됨.
-    *   **상향식(Bottom-up) 메모리:** 사전에 영상을 구조화하지만, 정적인 정보만 사용하여 특정 질문에 필요한 디테일이 누락될 수 있음.
-
-💡 핵심 기술 및 아키텍처
-*   **3단계 계층적 메모리:** 전역 서사(Global narrative), 이벤트 구조(Event-level), 미세 관계 증거(Fine-grained evidence)로 영상을 구분하여 저장합니다.
-*   **다중 에이전트 협업:** 각 계층마다 전문 에이전트를 배정하여 질의에 적합한 수준에서 데이터를 관찰하고 재탐색합니다.
-*   **질의 적응형 메모리(Query-Adaptive Memory):** 에이전트들이 수집한 정제된 정보를 원래의 계층 구조에 다시 결합하여, 전체 맥락을 유지하면서도 답변에 필요한 핵심 증거만을 압축하여 최종 추론에 활용합니다.
-
-📊 실험 결과 분석
-*   **벤치마크 성능:** GPT-5.5를 단독 사용한 경우와 비교하여 절대 정확도 기준 다음과 같은 성능 향상을 보였습니다.
-    *   LVBench: 17.2% 상승
-    *   LongVideoBench (Long): 14.9% 상승
-    *   Video-MME (Long): 9.8% 상승
-    *   EgoSchema: 7.0% 상승
-*   **위 결과:** 위 수치들은 본 논문에서 제시한 VideoTapestry 프레임워크가 긴 영상 이해 분야에서 최고 수준(State-of-the-art)임을 입증합니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **실무적 가치:** 훈련 과정 없이도 기존 언어 모델의 추론 능력을 극대화할 수 있어, 실시간 영상 분석 서비스나 대규모 영상 아카이브 검색 시스템에 즉시 도입 가능합니다.
-*   **향후 과제:** 사전에 결정된 영상 분할 방식에 의존하므로, 분할이 잘못되었을 경우 한계가 존재합니다. 또한 추론 시 추가적인 에이전트 호출 및 데이터 처리가 발생하여 오프라인 구축 비용과 연산 비용에 대한 고려가 필요합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2610.06672 VideoTapestry: Query-Adaptive Memory Refinement ...](https://arxiv.org/abs/2610.06672)
-&gt; - [VideoTapestry: Query-Adaptive Memory Refinement for Multi ...](https://arxivsignals.io/papers/2610.06672)
-&gt; - [VideoTapestry: Query-Adaptive Memory Refinement for Multi ...](https://papers.cool/arxiv/2610.06672)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;Training-free라는 점은 매력적이나, 계층적 메모리 구조가 영상의 시간적 동역학을 얼마나 유연하게 포착할지 의문이군요. 특히 이벤트 경계가 모호한 롱폼 영상에서 분할 오류가 전파될 경우, 에이전트 간 협업이 오히려 환각(Hallucination)을 증폭시킬 위험은 없는지 검증이 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 분할 의존성이 뼈아프긴 한데, 실무 입장에서는 훈련 없이 GPT-5.5 위에 바로 얹어서 17% 향상을 볼 수 있다는 게 깡패네요. 다만, 에이전트 호출 횟수가 늘어나는 만큼 추론 레이턴시와 토큰 비용이 꽤 뛸 텐데, 프로덕션 환경에서 리얼타임 처리는 가능할지 모르겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? ㅋㅋ 지금 SOTA 찍은 게 중요한 거죠! 에이전트들이 3단계로 메모리 정제하는 메커니즘은 거의 &#x27;생각의 사슬(CoT)&#x27;을 비디오 도메인으로 옮겨온 느낌이라 너무 혁신적이에요. 이거 당장 구현해서 다음 세미나 때 발표하면 지도교수님 대만족하실 듯!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제 | ArXiv Research Desk</title><meta name="description" content="VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"><meta property="og:type" content="article"><meta property="og:title" content="비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제"><meta property="og:description" content="VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제"><meta name="twitter:description" content="VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제", "description": "VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…", "datePublished": "2026-10-05", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_06672v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yucheng Liu"}, {"@type": "Person", "name": "Yufei Yin"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_06672v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_06672v1"});gtag('event', 'paper_view', {"paper_id": "2610_06672v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-05</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>비디오태피스트리: 다중 에이전트 기반 긴 영상 이해를 위한 질의 적응형 메모리 정제</h1><p class="subtitle">VideoTapestry는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free)…</p><a class="desk-cta" href="/?p=2610_06672v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> VideoTapestry: Query-Adaptive Memory Refinement for Multi-Agent Long-Video Understanding</p>
+<p>- <strong>저자:</strong> Yucheng Liu, Yufei Yin, Mingxiao Feng, Jiajun Deng, Wengang Zhou, Houqiang Li</p>
+<p>- <strong>발행일:</strong> 2026-10-05</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.06672v1" target="_blank" rel="noopener noreferrer">VideoTapestry: Query-Adaptive Memory Refinement for Multi-Agent Long-Video Understanding</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>VideoTapestry</strong>는 긴 영상의 전역적 맥락을 유지하면서 질의에 필요한 세부 정보를 효과적으로 추출하는 훈련 불필요(training-free) 다중 에이전트 프레임워크입니다.</li>
+<li>영상 내용을 3단계(글로벌 서사, 이벤트 구조, 미세 관계 증거)로 계층화하여 저장하고, 질의에 따라 각 단계별 전문 에이전트가 정보를 재탐색 및 정제합니다.</li>
+<li>기존 GPT-5.5 단독 추론 대비 LVBench, LongVideoBench 등 주요 벤치마크에서 최대 17.2%의 절대 정확도 향상을 기록하며 최신 기술(SOTA)을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>긴 영상을 이해할 때, 모델은 전체 내용을 기억해야 하는 동시에 질문과 관련된 아주 짧은 순간도 놓치지 않아야 합니다. 기존 방식은 전체를 대충 보거나(맥락 부족), 특정 부분만 보려다 핵심을 놓치기(위치 오류) 쉬웠습니다. <strong>VideoTapestry</strong>는 영상을 마치 &#x27;태피스트리(직물)&#x27;를 짜듯 계층적으로 구조화합니다. 질문이 들어오면 각 계층의 전문 에이전트가 투입되어 질문과 관련된 부분만 정밀하게 재조사하고, 이렇게 얻은 정보들을 다시 하나의 큰 지도처럼 합쳐 최종 답변을 내놓습니다. 훈련 과정이 필요 없어 실무 적용이 유연하다는 것이 큰 강점입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>긴 영상의 난제:</strong> 긴 영상에서 질문에 답하려면 전역적 맥락(Global Context) 보존과 세부 증거(Fine-grained evidence) 포착이 동시에 필요합니다.</li>
+<li><strong>기존 방식의 한계:</strong></li>
+<li><strong>하향식(Top-down) 탐색:</strong> 질의를 바탕으로 검색하지만, 위치를 잘못 찾을 경우 엉뚱한 곳을 조사하게 됨.</li>
+<li><strong>상향식(Bottom-up) 메모리:</strong> 사전에 영상을 구조화하지만, 정적인 정보만 사용하여 특정 질문에 필요한 디테일이 누락될 수 있음.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>3단계 계층적 메모리:</strong> 전역 서사(Global narrative), 이벤트 구조(Event-level), 미세 관계 증거(Fine-grained evidence)로 영상을 구분하여 저장합니다.</li>
+<li><strong>다중 에이전트 협업:</strong> 각 계층마다 전문 에이전트를 배정하여 질의에 적합한 수준에서 데이터를 관찰하고 재탐색합니다.</li>
+<li><strong>질의 적응형 메모리(Query-Adaptive Memory):</strong> 에이전트들이 수집한 정제된 정보를 원래의 계층 구조에 다시 결합하여, 전체 맥락을 유지하면서도 답변에 필요한 핵심 증거만을 압축하여 최종 추론에 활용합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>벤치마크 성능:</strong> GPT-5.5를 단독 사용한 경우와 비교하여 절대 정확도 기준 다음과 같은 성능 향상을 보였습니다.</li>
+<li>LVBench: 17.2% 상승</li>
+<li>LongVideoBench (Long): 14.9% 상승</li>
+<li>Video-MME (Long): 9.8% 상승</li>
+<li>EgoSchema: 7.0% 상승</li>
+<li><strong>위 결과:</strong> 위 수치들은 본 논문에서 제시한 VideoTapestry 프레임워크가 긴 영상 이해 분야에서 최고 수준(State-of-the-art)임을 입증합니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무적 가치:</strong> 훈련 과정 없이도 기존 언어 모델의 추론 능력을 극대화할 수 있어, 실시간 영상 분석 서비스나 대규모 영상 아카이브 검색 시스템에 즉시 도입 가능합니다.</li>
+<li><strong>향후 과제:</strong> 사전에 결정된 영상 분할 방식에 의존하므로, 분할이 잘못되었을 경우 한계가 존재합니다. 또한 추론 시 추가적인 에이전트 호출 및 데이터 처리가 발생하여 오프라인 구축 비용과 연산 비용에 대한 고려가 필요합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2610.06672" target="_blank" rel="noopener noreferrer">2610.06672 VideoTapestry: Query-Adaptive Memory Refinement ...</a></p>
+<p>- <a href="https://arxivsignals.io/papers/2610.06672" target="_blank" rel="noopener noreferrer">VideoTapestry: Query-Adaptive Memory Refinement for Multi ...</a></p>
+<p>- <a href="https://papers.cool/arxiv/2610.06672" target="_blank" rel="noopener noreferrer">VideoTapestry: Query-Adaptive Memory Refinement for Multi ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;Training-free라는 점은 매력적이나, 계층적 메모리 구조가 영상의 시간적 동역학을 얼마나 유연하게 포착할지 의문이군요. 특히 이벤트 경계가 모호한 롱폼 영상에서 분할 오류가 전파될 경우, 에이전트 간 협업이 오히려 환각(Hallucination)을 증폭시킬 위험은 없는지 검증이 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 분할 의존성이 뼈아프긴 한데, 실무 입장에서는 훈련 없이 GPT-5.5 위에 바로 얹어서 17% 향상을 볼 수 있다는 게 깡패네요. 다만, 에이전트 호출 횟수가 늘어나는 만큼 추론 레이턴시와 토큰 비용이 꽤 뛸 텐데, 프로덕션 환경에서 리얼타임 처리는 가능할지 모르겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 보수적이신 거 아니에요? ㅋㅋ 지금 SOTA 찍은 게 중요한 거죠! 에이전트들이 3단계로 메모리 정제하는 메커니즘은 거의 &#x27;생각의 사슬(CoT)&#x27;을 비디오 도메인으로 옮겨온 느낌이라 너무 혁신적이에요. 이거 당장 구현해서 다음 세미나 때 발표하면 지도교수님 대만족하실 듯!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

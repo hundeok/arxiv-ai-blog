@@ -1,71 +1,71 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식 | ArXiv Research Desk</title><meta name="description" content="JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"><meta property="og:type" content="article"><meta property="og:title" content="JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식"><meta property="og:description" content="JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식"><meta name="twitter:description" content="JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_18272v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식", "description": "JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 '빠른 시스템(System One)'과 '느린 시스템(System Two)'을 결합한 이중…", "datePublished": "2026-10-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_18272v1", "author": [{"@type": "Person", "name": "Yasheng Sun"}, {"@type": "Person", "name": "Yanning Dai"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_18272v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"});gtag('event', 'paper_view', {"paper_id": "2610_18272v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식</h1><p>JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…</p><pre>JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** JevGPT: Thinking Fast and Slow in Autonomous Research
-&gt; - **저자:** Yasheng Sun, Yanning Dai, Yimeng Chen, Nanbo Li, Firas Laakom, Yifan Xu, Piotr Piękos, Mateusz Ostaszewski, Wenyi Wang, Cheng Luo, Yuhui Wang, Jürgen Schmidhuber
-&gt; - **발행일:** 2026-10-13
-&gt; - **PDF 링크:** [JevGPT: Thinking Fast and Slow in Autonomous Research](https://arxiv.org/pdf/2610.18272v1)
-
-
-✨ 3줄 핵심 요약
-*   JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중 구조를 도입했습니다.
-*   빠른 시스템은 증거를 선별하고 정보를 수집하며, 느린 시스템은 연구를 계획하고 정보를 종합하여 전체적인 판단을 내립니다.
-*   실험 결과, 기존 연구 에이전트 대비 더 낮은 비용으로 더 빠르게 더 높은 품질의 연구 성과를 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-연구를 수행하는 AI 에이전트는 제한된 시간과 비용 내에서 수많은 자료를 검토해야 합니다. 기존 방식은 자료를 찾는 것과 내용을 분석하는 과정이 분리되어 있어 비효율적이었습니다. JevGPT는 인간의 사고 체계처럼, 즉각적인 판단이 필요한 일상적인 증거 처리는 &#x27;시스템 1&#x27;이 전담하고, 전체적인 전략 수립과 최종 결론 도출 등 깊은 사고가 필요한 작업은 &#x27;시스템 2(GPT 기반)&#x27;가 맡는 방식을 사용합니다. 이를 통해 방대한 자료 속에서 핵심적인 증거를 놓치지 않고 더 정확한 결과를 효율적으로 도출합니다.
-
-🎯 배경 및 문제점
-자율 연구 에이전트는 제한된 예산 안에서 외부 증거를 검색하고 논리적으로 추론해야 합니다. 그러나 현재의 에이전트들은 다음 문제에 직면해 있습니다.
-*   **증거 사용의 불일치:** 검색된 정보가 많아도 실제 연구 결론에 활용되지 못하고 버려지는 경우가 많습니다.
-*   **자원 배분의 한계:** 단순히 정보를 많이 수집하는 것보다, 한정된 시간 동안 어떤 정보를 우선적으로 살펴볼지 결정하는 효율적인 처리 과정이 필수적입니다.
-*   **판단 지연:** 수집된 방대한 데이터를 전부 사람이(또는 고성능 모델이) 하나하나 읽고 판단하기에는 비용과 시간이 너무 많이 소요됩니다.
-
-💡 핵심 기술 및 아키텍처
-JevGPT는 자율 연구를 위해 다음과 같은 두 시스템을 결합했습니다.
-*   **System One (Fast):** 정보 위치 파악, 관련성 평가, 증거 수집 가이드라인 제공 등 빠르고 반복적인 작업을 담당합니다.
-*   **System Two (Deliberative):** 연구 목표를 설정하고, 시스템 1이 찾아낸 증거들을 종합하여 최종 답변이나 문서 순위를 결정합니다.
-*   **적응형 읽기(Adaptive Reading):** 연구의 진행 상황에 따라 증거를 선택적으로 검토하고, 이 결과를 바탕으로 다음 연구 단계를 조정하는 루프를 형성하여 자원을 최적화합니다.
-
-📊 실험 결과 분석
-*   **성능:** BrowseComp-Plus 및 NeuCLIRBench 벤치마크 테스트에서 JevGPT는 기존 에이전트들(Reason-ColBERT, AtlasNav, RankGPT 등) 대비 우수한 성과를 보였습니다.
-*   **비용 및 속도:** 동일한 성능 수준을 가진 다른 에이전트들과 비교했을 때, 더 적은 API 비용으로 더 빠르게 과업을 완수했습니다.
-*   **증거 커버리지:** 시스템 1과 2의 협력을 통해 검색된 자료 중 연구 결론에 기여하는 증거의 도달 범위가 더 넓어졌음이 확인되었습니다.
-*   *참고: 실험 수치는 본 발췌문 내 그래프 및 텍스트에 나타난 바와 같이 상대적인 우위를 나타내나, 특정 수치에 대한 절대적인 비교값은 연구의 맥락에 따라 설정되었습니다.*
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **전문 연구 자동화:** 과학적 논문 조사, 시장 동향 분석, 법률 자료 검토 등 방대한 문서를 빠르게 분석하여 보고서를 작성해야 하는 분야에서 활용도가 높습니다.
-*   **비용 효율적인 AI 에이전트:** 기업들이 제한된 API 예산 내에서도 훨씬 고품질의 지능형 연구 서비스를 구현할 수 있는 실질적인 토대를 제공합니다.
-*   **정보 검색의 질적 향상:** 단순 키워드 매칭을 넘어, 연구의 맥락과 의도에 맞는 깊이 있는 증거 수집이 가능해짐으로써 검색 엔진 및 정보 큐레이션 서비스의 지능화에 기여할 것으로 기대됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [JevGPT: Thinking Fast and Slow in Autonomous Research](https://arxiv.org/html/2610.18272v1)
-&gt; - [JevGPT: Thinking Fast and Slow in Autonomous Research](https://github.com/sunyasheng/JevGPT)
-&gt; - [JevGPT: Thinking Fast and Slow in Autonomous Research](https://huggingface.co/papers/2610.18272)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이중 구조 자체는 카네만의 인지 심리학 모델을 차용한 흔한 접근처럼 보이지만, &#x27;적응형 읽기&#x27;를 통해 검색과 추론의 루프를 최적화했다는 점은 높이 살만하군. 다만, System One이 증거를 필터링하는 과정에서 편향(bias)이 발생할 경우 System Two가 &#x27;가비지 인 가비지 아웃&#x27;의 함정에 빠질 가능성이 다분해 보이는데, 이 부분에 대한 견고성 검증이 더 필요해 보여.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 필터링 편향은 리스크가 있죠. 근데 실무자 입장에선 API 비용 절감 하나만으로도 당장 프로덕션에 도입해볼 가치가 충분합니다. 매번 전체 문맥을 고성능 모델에 때려 넣느라 토큰값 폭탄 맞던 거 생각하면, System One에서 경량 모델로 1차 스크리닝 하는 구조는 당장 레거시 시스템 개선에 바로 적용 가능하겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님, 비용 절감도 좋지만 이건 &#x27;연구 에이전트의 에이전틱 워크플로우&#x27; 패러다임이 바뀌는 지점 아닐까요? 단순 검색 성능을 넘어 시스템 간의 &#x27;협업&#x27;을 자동화했다는 게 핵심이죠. 이제 우리 연구실도 단순 검색 봇 말고, JevGPT 구조 벤치마킹해서 논문 리뷰 자동화 파이프라인 새로 짜야 할 것 같은데... 다들 이번 주말에 코드 뜯어보실 분?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식 | ArXiv Research Desk</title><meta name="description" content="JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"><meta property="og:type" content="article"><meta property="og:title" content="JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식"><meta property="og:description" content="JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식"><meta name="twitter:description" content="JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식", "description": "JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 '빠른 시스템(System One)'과 '느린 시스템(System Two)'을 결합한 이중…", "datePublished": "2026-10-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_18272v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yasheng Sun"}, {"@type": "Person", "name": "Yanning Dai"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_18272v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_18272v1"});gtag('event', 'paper_view', {"paper_id": "2610_18272v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-13</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식</h1><p class="subtitle">JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…</p><a class="desk-cta" href="/?p=2610_18272v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> JevGPT: Thinking Fast and Slow in Autonomous Research</p>
+<p>- <strong>저자:</strong> Yasheng Sun, Yanning Dai, Yimeng Chen, Nanbo Li, Firas Laakom, Yifan Xu, Piotr Piękos, Mateusz Ostaszewski, Wenyi Wang, Cheng Luo, Yuhui Wang, Jürgen Schmidhuber</p>
+<p>- <strong>발행일:</strong> 2026-10-13</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.18272v1" target="_blank" rel="noopener noreferrer">JevGPT: Thinking Fast and Slow in Autonomous Research</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중 구조를 도입했습니다.</li>
+<li>빠른 시스템은 증거를 선별하고 정보를 수집하며, 느린 시스템은 연구를 계획하고 정보를 종합하여 전체적인 판단을 내립니다.</li>
+<li>실험 결과, 기존 연구 에이전트 대비 더 낮은 비용으로 더 빠르게 더 높은 품질의 연구 성과를 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>연구를 수행하는 AI 에이전트는 제한된 시간과 비용 내에서 수많은 자료를 검토해야 합니다. 기존 방식은 자료를 찾는 것과 내용을 분석하는 과정이 분리되어 있어 비효율적이었습니다. JevGPT는 인간의 사고 체계처럼, 즉각적인 판단이 필요한 일상적인 증거 처리는 &#x27;시스템 1&#x27;이 전담하고, 전체적인 전략 수립과 최종 결론 도출 등 깊은 사고가 필요한 작업은 &#x27;시스템 2(GPT 기반)&#x27;가 맡는 방식을 사용합니다. 이를 통해 방대한 자료 속에서 핵심적인 증거를 놓치지 않고 더 정확한 결과를 효율적으로 도출합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>자율 연구 에이전트는 제한된 예산 안에서 외부 증거를 검색하고 논리적으로 추론해야 합니다. 그러나 현재의 에이전트들은 다음 문제에 직면해 있습니다.</p>
+<ul>
+<li><strong>증거 사용의 불일치:</strong> 검색된 정보가 많아도 실제 연구 결론에 활용되지 못하고 버려지는 경우가 많습니다.</li>
+<li><strong>자원 배분의 한계:</strong> 단순히 정보를 많이 수집하는 것보다, 한정된 시간 동안 어떤 정보를 우선적으로 살펴볼지 결정하는 효율적인 처리 과정이 필수적입니다.</li>
+<li><strong>판단 지연:</strong> 수집된 방대한 데이터를 전부 사람이(또는 고성능 모델이) 하나하나 읽고 판단하기에는 비용과 시간이 너무 많이 소요됩니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>JevGPT는 자율 연구를 위해 다음과 같은 두 시스템을 결합했습니다.</p>
+<ul>
+<li><strong>System One (Fast):</strong> 정보 위치 파악, 관련성 평가, 증거 수집 가이드라인 제공 등 빠르고 반복적인 작업을 담당합니다.</li>
+<li><strong>System Two (Deliberative):</strong> 연구 목표를 설정하고, 시스템 1이 찾아낸 증거들을 종합하여 최종 답변이나 문서 순위를 결정합니다.</li>
+<li><strong>적응형 읽기(Adaptive Reading):</strong> 연구의 진행 상황에 따라 증거를 선택적으로 검토하고, 이 결과를 바탕으로 다음 연구 단계를 조정하는 루프를 형성하여 자원을 최적화합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능:</strong> BrowseComp-Plus 및 NeuCLIRBench 벤치마크 테스트에서 JevGPT는 기존 에이전트들(Reason-ColBERT, AtlasNav, RankGPT 등) 대비 우수한 성과를 보였습니다.</li>
+<li><strong>비용 및 속도:</strong> 동일한 성능 수준을 가진 다른 에이전트들과 비교했을 때, 더 적은 API 비용으로 더 빠르게 과업을 완수했습니다.</li>
+<li><strong>증거 커버리지:</strong> 시스템 1과 2의 협력을 통해 검색된 자료 중 연구 결론에 기여하는 증거의 도달 범위가 더 넓어졌음이 확인되었습니다.</li>
+<li>*참고: 실험 수치는 본 발췌문 내 그래프 및 텍스트에 나타난 바와 같이 상대적인 우위를 나타내나, 특정 수치에 대한 절대적인 비교값은 연구의 맥락에 따라 설정되었습니다.*</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>전문 연구 자동화:</strong> 과학적 논문 조사, 시장 동향 분석, 법률 자료 검토 등 방대한 문서를 빠르게 분석하여 보고서를 작성해야 하는 분야에서 활용도가 높습니다.</li>
+<li><strong>비용 효율적인 AI 에이전트:</strong> 기업들이 제한된 API 예산 내에서도 훨씬 고품질의 지능형 연구 서비스를 구현할 수 있는 실질적인 토대를 제공합니다.</li>
+<li><strong>정보 검색의 질적 향상:</strong> 단순 키워드 매칭을 넘어, 연구의 맥락과 의도에 맞는 깊이 있는 증거 수집이 가능해짐으로써 검색 엔진 및 정보 큐레이션 서비스의 지능화에 기여할 것으로 기대됩니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2610.18272v1" target="_blank" rel="noopener noreferrer">JevGPT: Thinking Fast and Slow in Autonomous Research</a></p>
+<p>- <a href="https://github.com/sunyasheng/JevGPT" target="_blank" rel="noopener noreferrer">JevGPT: Thinking Fast and Slow in Autonomous Research</a></p>
+<p>- <a href="https://huggingface.co/papers/2610.18272" target="_blank" rel="noopener noreferrer">JevGPT: Thinking Fast and Slow in Autonomous Research</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이중 구조 자체는 카네만의 인지 심리학 모델을 차용한 흔한 접근처럼 보이지만, &#x27;적응형 읽기&#x27;를 통해 검색과 추론의 루프를 최적화했다는 점은 높이 살만하군. 다만, System One이 증거를 필터링하는 과정에서 편향(bias)이 발생할 경우 System Two가 &#x27;가비지 인 가비지 아웃&#x27;의 함정에 빠질 가능성이 다분해 보이는데, 이 부분에 대한 견고성 검증이 더 필요해 보여.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 필터링 편향은 리스크가 있죠. 근데 실무자 입장에선 API 비용 절감 하나만으로도 당장 프로덕션에 도입해볼 가치가 충분합니다. 매번 전체 문맥을 고성능 모델에 때려 넣느라 토큰값 폭탄 맞던 거 생각하면, System One에서 경량 모델로 1차 스크리닝 하는 구조는 당장 레거시 시스템 개선에 바로 적용 가능하겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 비용 절감도 좋지만 이건 &#x27;연구 에이전트의 에이전틱 워크플로우&#x27; 패러다임이 바뀌는 지점 아닐까요? 단순 검색 성능을 넘어 시스템 간의 &#x27;협업&#x27;을 자동화했다는 게 핵심이죠. 이제 우리 연구실도 단순 검색 봇 말고, JevGPT 구조 벤치마킹해서 논문 리뷰 자동화 파이프라인 새로 짜야 할 것 같은데... 다들 이번 주말에 코드 뜯어보실 분?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

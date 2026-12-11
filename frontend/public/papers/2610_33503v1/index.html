@@ -1,67 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크 | ArXiv Research Desk</title><meta name="description" content="특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"><meta property="og:type" content="article"><meta property="og:title" content="새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크"><meta property="og:description" content="특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크"><meta name="twitter:description" content="특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_33503v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크", "description": "특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다.", "datePublished": "2026-10-24", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_33503v1", "author": [{"@type": "Person", "name": "Qiyao Wang"}, {"@type": "Person", "name": "Xinyi Chen"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_33503v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"});gtag('event', 'paper_view', {"paper_id": "2610_33503v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크</h1><p>특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다.</p><pre>새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination
-&gt; - **저자:** Qiyao Wang, Xinyi Chen, Hongbo Wang, Jiayuan Lu, Jianhang Li, Minghuan Tan, Yuan Lin, Min Yang
-&gt; - **발행일:** 2026-10-24
-&gt; - **PDF 링크:** [Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination](https://arxiv.org/pdf/2610.33503v1)
-
-✨ 3줄 핵심 요약
-* **PatEx-Gym 도입:** 특허 심사 전용 벤치마크, 대규모 검색 데이터셋, 실무 수행 환경을 결합한 최초의 에이전트 평가 프레임워크입니다.
-* **PASS 기술:** 주석 없이도 문서 열람 이력을 바탕으로 고품질 검색 궤적을 합성하여 에이전트 학습 데이터를 생성하는 기법입니다.
-* **경량 모델의 경쟁력:** 4B 규모의 PatEx-Agent를 학습시켜, 훨씬 큰 규모의 범용 모델과 대등한 수준의 선행 기술 검색 성능을 확보했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-특허 심사는 단순히 문서를 검색하는 것을 넘어, 방대한 자료 속에서 핵심 증거를 찾고 법적 기준에 따라 신규성을 판단해야 하는 매우 어려운 지식 집약적 작업입니다. 기존 AI 모델들은 단순히 &#x27;정답 여부&#x27;에만 집중하여 실제 심사 과정의 복잡성을 제대로 담아내지 못했습니다. 연구진은 실제 심사 환경을 구현한 **PatEx-Gym**을 통해 AI가 스스로 검색어를 수정하고, 관련 문서를 확인하며, 법적 판단을 내리는 과정을 추적합니다. 특히 **PASS** 기술을 통해 사람이 일일이 데이터를 입력하지 않아도 AI가 스스로 심사 과정을 학습할 수 있게 하여, 작지만 강력한 전문 에이전트를 개발했습니다.
-
-🎯 배경 및 문제점
-* **기존 벤치마크의 한계:** 정적인 데이터셋 중심의 평가는 검색-추론-평가로 이어지는 심사의 실제 동적인 과정을 반영하지 못함.
-* **심사 과정의 복잡성:** 특허 심사는 단순히 문서를 찾는 것이 아니라, 선행 기술을 조사하고 이를 청구항과 대조하여 최종 보고서(OA)를 작성하는 고도의 추론 과정임.
-* **데이터 부족:** 숙련된 심사관이 작성한 주석이 달린 방대한 데이터셋을 구하기 어려워 에이전트 학습에 제약이 존재함.
-
-💡 핵심 기술 및 아키텍처
-* **PatEx-Bench:** 1,000개의 실전형 심사 과제와 100만 건 이상의 특허, 5만 건 이상의 논문을 포함한 방대한 검색 환경을 제공함.
-* **PASS (Prior-Art Agentic Search Trajectory Synthesis):** 문서 열람(Visit)을 관련성 신호로 활용하여, 심사 과정에서 발생하는 데이터들을 계층적으로 품질 평가하고 학습 데이터(PatEx-SynData)로 자동 변환함.
-* **PatEx-Agent:** 4B 파라미터 크기의 모델로, 학습된 검색 궤적을 통해 전문적인 도구 사용법과 증거 기반 추론 능력을 갖춘 경량화된 모델임.
-
-📊 실험 결과 분석
-* **성능 비교:** 4B 규모의 PatEx-Agent는 훨씬 큰 규모(약 30B급)의 에이전트와 대등한 선행 기술 발견 성능을 기록함.
-* **품질의 다차원성:** 최종 판단의 정확도만으로는 심사 품질을 완전히 설명할 수 없음을 확인함. 즉, 정확한 결론을 내려도 그 과정이 올바른 증거 선택을 거치지 않은 사례가 발견됨.
-* **도구 영향:** 더 강력한 검색기(Retriever)를 사용해도 반드시 선택 결과(Select-R)가 좋아지지는 않음. 이는 너무 많은 후보가 제시될 경우 오히려 핵심 증거를 가려내는 것이 어려워질 수 있음을 시사함.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **심사 자동화 지원:** 심사관이 방대한 선행 기술을 더 효율적으로 검토하고, 핵심 증거를 누락 없이 식별하도록 돕는 보조 도구로 활용 가능함.
-* **법률 및 지식 서비스:** 특허 외에도 법률, 금융 등 정밀한 증거 조사가 필요한 지식 집약적 도메인에서 &#x27;전문 검색 에이전트&#x27;의 표준 모델을 제시함.
-* **딥 리서치 발전:** 단순 검색을 넘어 계획적이고 반복적인 &#x27;에이전트 중심 조사&#x27; 연구의 표준 테스트베드 역할을 수행할 것으로 기대됨.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2610.33503 Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination](/go/v1/AbQOvUZTAFH1axu7GAGeO0HWD7g5g96qMP5btucNgP2ztV6TXVjzSi5YT0OS-6pd-CQtPcp2DQfZszClOLkdpP8OL2gOKCYopmQTxPFkHMYIHc6r1UPqWOUhNDkuXPKtwGhRgkgz2Yjmd70ITOCh7WaTPJKPq3LZAeY6LiZy1KCjp5ECHUcy1Xs8WDmSJOPr7bYF)
-&gt; - [Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination](/go/v1/AbQOvUZTAFH1axu7GAGeO0HWD7g5g96qMP5btucNgf9hBk22Ckimd5ZvB2miwjMKjYXHVvMvVvonyyIU0AkNSINUe7qGjF35cvaoqOm0INGbGGZEvKkgCwhiFiqpxXyTJpf4eZStmtVjl0BZ3LrQMDzT1K_XC1JWQ8xoeGLpjuCWDUVpYvvJceF3qu0A-gGECeUt-voK)
-&gt; - [PatEx-Gym — Novel or Not?](/go/v1/AbQOvUZTAFH1axu7GAGeO0HWD7g5g96qMP5btucNgiJO_mNvQPG3XjQ_yBF2ZLCqalSnEOl_7htM8Y9IQLyVRK8EfDxRnlykBlFygD0jFRwe4jNfBsxNcP5KKD0sWPAGr61iU5qSUK0KIVXmVEMVRPZmuu9qCCBnuaRYrTdvz69LNi-rb1XUzlNJGWi1-_udZwc)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;PASS 기술을 통해 주석 없는 데이터에서 궤적을 합성했다는 점은 흥미롭지만, &#x27;열람 이력&#x27;을 곧 &#x27;관련성 신호&#x27;로 간주하는 것은 매우 위험한 가정입니다. 심사관의 실수나 우연한 클릭까지 학습 데이터로 오염될 가능성이 큰데, 이에 대한 노이즈 필터링 검증이 논문에서 충분히 다뤄졌는지 의문이네요. 4B 모델의 성능이 좋다고 무조건 환호할 게 아니라, 추론 과정의 논리적 정합성부터 정밀하게 검증해야 합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업 입장에서는 도메인 특화 데이터셋을 이렇게 잘 뽑아낸 것만으로도 일단 박수 치고 싶습니다. 특히 실험 결과에서 &#x27;검색기 성능이 좋다고 무조건 결과가 좋아지지는 않는다&#x27;는 부분, 이거 진짜 뼈 때리네요. 결국 랭킹 알고리즘보다 에이전트의 툴 사용 능력(Select-R)이 병목인데, 이를 4B 정도로 튜닝해서 실무에 태울 수 있다면 특허 법인들 비용 절감 효과는 확실할 겁니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 저는 이 논문이 단순 특허를 넘어 &#x27;딥 리서치(Deep Research)&#x27; 에이전트의 표준이 될 것 같아서 설레네요. PASS 기법은 다른 도메인으로 확장성도 무궁무진하잖아요. 4B 모델로 30B급을 잡았다는 건, 이제 거대 모델 파라미터 경쟁보다는 &#x27;에이전트 워크플로우를 얼마나 잘 설계하느냐&#x27;의 싸움으로 넘어갔다는 방증 아닐까요? 당장 제 연구에도 가져다 써봐야겠어요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크 | ArXiv Research Desk</title><meta name="description" content="특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"><meta property="og:type" content="article"><meta property="og:title" content="새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크"><meta property="og:description" content="특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크"><meta name="twitter:description" content="특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크", "description": "특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다.", "datePublished": "2026-10-24", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_33503v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Qiyao Wang"}, {"@type": "Person", "name": "Xinyi Chen"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_33503v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_33503v1"});gtag('event', 'paper_view', {"paper_id": "2610_33503v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-24</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>새롭거나 아니거나? PatEx-Gym: 특허 심사를 위한 선행 기술 조사를 수행하는 에이전트 프레임워크</h1><p class="subtitle">특허 심사의 전 과정을 시뮬레이션하고 에이전트의 선행 기술 조사 능력을 평가·학습시키는 최초의 통합 프레임워크 PatEx-Gym을 소개합니다.</p><a class="desk-cta" href="/?p=2610_33503v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination</p>
+<p>- <strong>저자:</strong> Qiyao Wang, Xinyi Chen, Hongbo Wang, Jiayuan Lu, Jianhang Li, Minghuan Tan, Yuan Lin, Min Yang</p>
+<p>- <strong>발행일:</strong> 2026-10-24</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.33503v1" target="_blank" rel="noopener noreferrer">Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>PatEx-Gym 도입:</strong> 특허 심사 전용 벤치마크, 대규모 검색 데이터셋, 실무 수행 환경을 결합한 최초의 에이전트 평가 프레임워크입니다.</li>
+<li><strong>PASS 기술:</strong> 주석 없이도 문서 열람 이력을 바탕으로 고품질 검색 궤적을 합성하여 에이전트 학습 데이터를 생성하는 기법입니다.</li>
+<li><strong>경량 모델의 경쟁력:</strong> 4B 규모의 PatEx-Agent를 학습시켜, 훨씬 큰 규모의 범용 모델과 대등한 수준의 선행 기술 검색 성능을 확보했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>특허 심사는 단순히 문서를 검색하는 것을 넘어, 방대한 자료 속에서 핵심 증거를 찾고 법적 기준에 따라 신규성을 판단해야 하는 매우 어려운 지식 집약적 작업입니다. 기존 AI 모델들은 단순히 &#x27;정답 여부&#x27;에만 집중하여 실제 심사 과정의 복잡성을 제대로 담아내지 못했습니다. 연구진은 실제 심사 환경을 구현한 <strong>PatEx-Gym</strong>을 통해 AI가 스스로 검색어를 수정하고, 관련 문서를 확인하며, 법적 판단을 내리는 과정을 추적합니다. 특히 <strong>PASS</strong> 기술을 통해 사람이 일일이 데이터를 입력하지 않아도 AI가 스스로 심사 과정을 학습할 수 있게 하여, 작지만 강력한 전문 에이전트를 개발했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 벤치마크의 한계:</strong> 정적인 데이터셋 중심의 평가는 검색-추론-평가로 이어지는 심사의 실제 동적인 과정을 반영하지 못함.</li>
+<li><strong>심사 과정의 복잡성:</strong> 특허 심사는 단순히 문서를 찾는 것이 아니라, 선행 기술을 조사하고 이를 청구항과 대조하여 최종 보고서(OA)를 작성하는 고도의 추론 과정임.</li>
+<li><strong>데이터 부족:</strong> 숙련된 심사관이 작성한 주석이 달린 방대한 데이터셋을 구하기 어려워 에이전트 학습에 제약이 존재함.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>PatEx-Bench:</strong> 1,000개의 실전형 심사 과제와 100만 건 이상의 특허, 5만 건 이상의 논문을 포함한 방대한 검색 환경을 제공함.</li>
+<li><strong>PASS (Prior-Art Agentic Search Trajectory Synthesis):</strong> 문서 열람(Visit)을 관련성 신호로 활용하여, 심사 과정에서 발생하는 데이터들을 계층적으로 품질 평가하고 학습 데이터(PatEx-SynData)로 자동 변환함.</li>
+<li><strong>PatEx-Agent:</strong> 4B 파라미터 크기의 모델로, 학습된 검색 궤적을 통해 전문적인 도구 사용법과 증거 기반 추론 능력을 갖춘 경량화된 모델임.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 비교:</strong> 4B 규모의 PatEx-Agent는 훨씬 큰 규모(약 30B급)의 에이전트와 대등한 선행 기술 발견 성능을 기록함.</li>
+<li><strong>품질의 다차원성:</strong> 최종 판단의 정확도만으로는 심사 품질을 완전히 설명할 수 없음을 확인함. 즉, 정확한 결론을 내려도 그 과정이 올바른 증거 선택을 거치지 않은 사례가 발견됨.</li>
+<li><strong>도구 영향:</strong> 더 강력한 검색기(Retriever)를 사용해도 반드시 선택 결과(Select-R)가 좋아지지는 않음. 이는 너무 많은 후보가 제시될 경우 오히려 핵심 증거를 가려내는 것이 어려워질 수 있음을 시사함.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>심사 자동화 지원:</strong> 심사관이 방대한 선행 기술을 더 효율적으로 검토하고, 핵심 증거를 누락 없이 식별하도록 돕는 보조 도구로 활용 가능함.</li>
+<li><strong>법률 및 지식 서비스:</strong> 특허 외에도 법률, 금융 등 정밀한 증거 조사가 필요한 지식 집약적 도메인에서 &#x27;전문 검색 에이전트&#x27;의 표준 모델을 제시함.</li>
+<li><strong>딥 리서치 발전:</strong> 단순 검색을 넘어 계획적이고 반복적인 &#x27;에이전트 중심 조사&#x27; 연구의 표준 테스트베드 역할을 수행할 것으로 기대됨.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- [2610.33503 Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination](/go/v1/AbQOvUZTAFH1axu7GAGeO0HWD7g5g96qMP5btucNgP2ztV6TXVjzSi5YT0OS-6pd-CQtPcp2DQfZszClOLkdpP8OL2gOKCYopmQTxPFkHMYIHc6r1UPqWOUhNDkuXPKtwGhRgkgz2Yjmd70ITOCh7WaTPJKPq3LZAeY6LiZy1KCjp5ECHUcy1Xs8WDmSJOPr7bYF)</p>
+<p>- [Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination](/go/v1/AbQOvUZTAFH1axu7GAGeO0HWD7g5g96qMP5btucNgf9hBk22Ckimd5ZvB2miwjMKjYXHVvMvVvonyyIU0AkNSINUe7qGjF35cvaoqOm0INGbGGZEvKkgCwhiFiqpxXyTJpf4eZStmtVjl0BZ3LrQMDzT1K_XC1JWQ8xoeGLpjuCWDUVpYvvJceF3qu0A-gGECeUt-voK)</p>
+<p>- [PatEx-Gym — Novel or Not?](/go/v1/AbQOvUZTAFH1axu7GAGeO0HWD7g5g96qMP5btucNgiJO_mNvQPG3XjQ_yBF2ZLCqalSnEOl_7htM8Y9IQLyVRK8EfDxRnlykBlFygD0jFRwe4jNfBsxNcP5KKD0sWPAGr61iU5qSUK0KIVXmVEMVRPZmuu9qCCBnuaRYrTdvz69LNi-rb1XUzlNJGWi1-_udZwc)</p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;PASS 기술을 통해 주석 없는 데이터에서 궤적을 합성했다는 점은 흥미롭지만, &#x27;열람 이력&#x27;을 곧 &#x27;관련성 신호&#x27;로 간주하는 것은 매우 위험한 가정입니다. 심사관의 실수나 우연한 클릭까지 학습 데이터로 오염될 가능성이 큰데, 이에 대한 노이즈 필터링 검증이 논문에서 충분히 다뤄졌는지 의문이네요. 4B 모델의 성능이 좋다고 무조건 환호할 게 아니라, 추론 과정의 논리적 정합성부터 정밀하게 검증해야 합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업 입장에서는 도메인 특화 데이터셋을 이렇게 잘 뽑아낸 것만으로도 일단 박수 치고 싶습니다. 특히 실험 결과에서 &#x27;검색기 성능이 좋다고 무조건 결과가 좋아지지는 않는다&#x27;는 부분, 이거 진짜 뼈 때리네요. 결국 랭킹 알고리즘보다 에이전트의 툴 사용 능력(Select-R)이 병목인데, 이를 4B 정도로 튜닝해서 실무에 태울 수 있다면 특허 법인들 비용 절감 효과는 확실할 겁니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 저는 이 논문이 단순 특허를 넘어 &#x27;딥 리서치(Deep Research)&#x27; 에이전트의 표준이 될 것 같아서 설레네요. PASS 기법은 다른 도메인으로 확장성도 무궁무진하잖아요. 4B 모델로 30B급을 잡았다는 건, 이제 거대 모델 파라미터 경쟁보다는 &#x27;에이전트 워크플로우를 얼마나 잘 설계하느냐&#x27;의 싸움으로 넘어갔다는 방증 아닐까요? 당장 제 연구에도 가져다 써봐야겠어요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

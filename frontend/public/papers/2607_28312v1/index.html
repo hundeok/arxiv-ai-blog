@@ -1,66 +1,64 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커 | ArXiv Research Desk</title><meta name="description" content="객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"><meta property="og:type" content="article"><meta property="og:title" content="객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커"><meta property="og:description" content="객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커"><meta name="twitter:description" content="객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28312v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커", "description": "객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 '메모리 앵커'로 활용하여 시각 정보를 효율적으로 조직화합니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28312v1", "author": [{"@type": "Person", "name": "Mingkang Dong"}, {"@type": "Person", "name": "Muxin Pu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28312v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"});gtag('event', 'paper_view', {"paper_id": "2607_28312v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커</h1><p>객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다.</p><pre>객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** ObjectStream: Latent Objects as Memory Anchors for Streaming Video Understanding
-&gt; - **저자:** Mingkang Dong, Muxin Pu, Jie Li, Bohan Guo, Songruo Chen, Bin Ren, Xu Zheng, Chen Zhao, Tianwen Qian, Mohamed Elhoseiny, Yuqian Fu
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [ObjectStream: Latent Objects as Memory Anchors for Streaming Video Understanding](https://arxiv.org/pdf/2607.28312v1)
-
-
-✨ 3줄 핵심 요약
-* **객체 중심 메모리**: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다.
-* **학습 불필요**: 기존 Video-LLM 모델을 수정하지 않고도 객체의 이력, 변화, 최근 문맥을 유지하여 추론 능력을 극대화합니다.
-* **성능 및 효율성**: 실시간 스트리밍 환경에서 GPU 메모리와 응답 속도(TTFT)를 약 50% 절감하면서도 벤치마크 성능을 크게 향상했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 영상 스트리밍 AI는 방대한 데이터를 처리할 때 무엇이 중요한지 결정하기 어려워 기억 용량이 부족하거나 과거 정보를 놓치기 일쑤였습니다. **ObjectStream**은 영상 속의 중요한 &#x27;객체(사물)&#x27;를 중심으로 기억을 저장하는 방식을 도입했습니다. 마치 사람이 영상을 볼 때 사물의 움직임과 변화를 중심으로 기억하는 것과 비슷합니다. 별도의 복잡한 객체 인식 도구 없이도 AI가 자체적으로 객체를 파악하고 추적하여, 적은 메모리로도 긴 영상의 핵심 내용을 정확히 기억하고 추론할 수 있게 합니다.
-
-🎯 배경 및 문제점
-영상 스트리밍 이해 모델은 미래의 질문을 알 수 없는 상태에서 끊임없이 들어오는 시각 정보를 처리해야 합니다. 기존 방식들은 주로 중요도가 높은 토큰을 선별하거나 시간적 중복을 제거하는 데 그쳤고, 시간 흐름에 따라 지속적으로 변화하는 &#x27;객체&#x27;를 중심으로 기억을 체계화하지 못했습니다. 이로 인해 메모리와 응답 시간(Latency) 제약 속에서 긴 문맥을 유지하는 데 한계가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-* **잠재 객체 발견(Latent Object Discovery)**: 별도의 외부 탐지기 없이 Video-LLM 내부의 시각 토큰을 공간적으로 결합하여 객체 단위의 잠재 정보를 생성합니다.
-* **지속적 메모리 앵커(Persistent Anchors)**: 프레임 간 객체를 연결하여 시간적 일관성을 유지하고, 메모리 제한 내에서 최근성, 중요도, 일관성에 따라 객체를 선별적으로 유지(eviction)합니다.
-* **객체 중심 증거 보존(Evidence Retention)**: 단순히 전체 토큰 중 상위 점수만 뽑는 대신, 객체별로 중요 토큰을 할당하여 물체의 변화와 이력을 더 정밀하게 저장합니다.
-
-📊 실험 결과 분석
-* **실시간 성능**: Qwen2.5-VL-7B 모델에 적용 시 OVO-Bench에서 성능 점수가 10.0포인트 향상되었으며, GPU 메모리 사용량과 TTFT(첫 토큰 생성 시간)를 약 50% 감소시켰습니다.
-* **오프라인 효율성**: 오프라인 긴 영상 벤치마크에서 전체 토큰의 82.5%를 버리면서도 기존 전체 토큰을 사용하는 모델보다 더 뛰어난 성능을 보였습니다.
-* **비교 분석**: 타 방식(Patch Top-K, DINOv2 클러스터링, SAM+DINOv2)과 비교했을 때, 정확도와 효율성(메모리 및 속도) 사이에서 가장 균형 잡힌 성능을 기록했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **웨어러블 기기**: 사용자의 시선을 따라가는 실시간 영상 분석 서비스에서 메모리 제약을 극복하고 정확한 정보를 제공할 수 있습니다.
-* **자율 시스템 및 로봇**: 로봇이 주변 환경의 사물을 지속적으로 추적하고 상호작용의 맥락을 이해하는 데 활용될 수 있습니다.
-* **영상 모니터링**: 라이브 CCTV 등에서 중요한 객체의 상태 변화를 효율적으로 기록하고 검색하는 인공지능 시스템의 기초 기술로 적용 가능합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [What Should a Streaming Video Model Remember?](https://arxiv.org/html/2606.16353)
-&gt; - [A Simple Baseline for Streaming Video Understanding](https://arxiv.org/html/2604.02317)
-&gt; - [CurveStream: Boosting Streaming Video Understanding in MLLMs via Curvature-Aware Hierarchical Visual Memory Management](https://arxiv.org/html/2603.19571v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문은 흥미로우나, &#x27;잠재적 객체&#x27;를 탐지기 없이 추출한다는 논리가 과연 얼마나 견고한가? 토큰 간의 공간적 결합만으로 의미 있는 객체를 정의할 수 있다는 가정은 매우 위험해 보인다. 특히 가려짐(Occlusion)이 잦은 실시간 스트리밍 환경에서 과연 앵커가 객체의 정체성을 제대로 유지할지, 실험 데이터의 편향성은 없는지 면밀히 검증할 필요가 있겠군.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 일단 실무자 입장에선 TTFT 50% 절감이라는 숫자가 너무 매력적이네요. 외부 Detector를 붙이지 않고 모델 내부 토큰만 활용한다는 건 배포 난이도를 획기적으로 낮춰준다는 뜻이거든요. 복잡한 파이프라인 없이 Qwen2.5-VL 같은 모델에 바로 붙여 쓸 수 있다는 게 이 논문의 진짜 가치 아닐까요? 당장 프로덕션에 적용해서 오버헤드 체크해보고 싶네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 반응이 너무 정적이시네요! 지금 중요한 건 토큰을 82.5%나 버리는데도 성능이 오른다는 그 &#x27;압축 효율&#x27;이라구요. LLM도 KV 캐시 때문에 난리인데, 영상 모델에서 이렇게 효율적인 메모리 관리 기법이 나오면 나중에 멀티모달 에이전트 구현할 때 이게 표준이 될 것 같아요. 이번 학회 무조건 &#x27;Accept&#x27; 예상해봅니다. 다들 이거 레포지토리 스타 찍으셨죠?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커 | ArXiv Research Desk</title><meta name="description" content="객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"><meta property="og:type" content="article"><meta property="og:title" content="객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커"><meta property="og:description" content="객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커"><meta name="twitter:description" content="객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커", "description": "객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 '메모리 앵커'로 활용하여 시각 정보를 효율적으로 조직화합니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28312v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Mingkang Dong"}, {"@type": "Person", "name": "Muxin Pu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28312v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28312v1"});gtag('event', 'paper_view', {"paper_id": "2607_28312v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>객체 흐름: 스트리밍 영상 이해를 위한 잠재 객체 메모리 앵커</h1><p class="subtitle">객체 중심 메모리: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다.</p><a class="desk-cta" href="/?p=2607_28312v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> ObjectStream: Latent Objects as Memory Anchors for Streaming Video Understanding</p>
+<p>- <strong>저자:</strong> Mingkang Dong, Muxin Pu, Jie Li, Bohan Guo, Songruo Chen, Bin Ren, Xu Zheng, Chen Zhao, Tianwen Qian, Mohamed Elhoseiny, Yuqian Fu</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28312v1" target="_blank" rel="noopener noreferrer">ObjectStream: Latent Objects as Memory Anchors for Streaming Video Understanding</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>객체 중심 메모리</strong>: 영상 스트리밍에서 외부 탐지기 없이 잠재적 객체를 &#x27;메모리 앵커&#x27;로 활용하여 시각 정보를 효율적으로 조직화합니다.</li>
+<li><strong>학습 불필요</strong>: 기존 Video-LLM 모델을 수정하지 않고도 객체의 이력, 변화, 최근 문맥을 유지하여 추론 능력을 극대화합니다.</li>
+<li><strong>성능 및 효율성</strong>: 실시간 스트리밍 환경에서 GPU 메모리와 응답 속도(TTFT)를 약 50% 절감하면서도 벤치마크 성능을 크게 향상했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 영상 스트리밍 AI는 방대한 데이터를 처리할 때 무엇이 중요한지 결정하기 어려워 기억 용량이 부족하거나 과거 정보를 놓치기 일쑤였습니다. <strong>ObjectStream</strong>은 영상 속의 중요한 &#x27;객체(사물)&#x27;를 중심으로 기억을 저장하는 방식을 도입했습니다. 마치 사람이 영상을 볼 때 사물의 움직임과 변화를 중심으로 기억하는 것과 비슷합니다. 별도의 복잡한 객체 인식 도구 없이도 AI가 자체적으로 객체를 파악하고 추적하여, 적은 메모리로도 긴 영상의 핵심 내용을 정확히 기억하고 추론할 수 있게 합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>영상 스트리밍 이해 모델은 미래의 질문을 알 수 없는 상태에서 끊임없이 들어오는 시각 정보를 처리해야 합니다. 기존 방식들은 주로 중요도가 높은 토큰을 선별하거나 시간적 중복을 제거하는 데 그쳤고, 시간 흐름에 따라 지속적으로 변화하는 &#x27;객체&#x27;를 중심으로 기억을 체계화하지 못했습니다. 이로 인해 메모리와 응답 시간(Latency) 제약 속에서 긴 문맥을 유지하는 데 한계가 있었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>잠재 객체 발견(Latent Object Discovery)</strong>: 별도의 외부 탐지기 없이 Video-LLM 내부의 시각 토큰을 공간적으로 결합하여 객체 단위의 잠재 정보를 생성합니다.</li>
+<li><strong>지속적 메모리 앵커(Persistent Anchors)</strong>: 프레임 간 객체를 연결하여 시간적 일관성을 유지하고, 메모리 제한 내에서 최근성, 중요도, 일관성에 따라 객체를 선별적으로 유지(eviction)합니다.</li>
+<li><strong>객체 중심 증거 보존(Evidence Retention)</strong>: 단순히 전체 토큰 중 상위 점수만 뽑는 대신, 객체별로 중요 토큰을 할당하여 물체의 변화와 이력을 더 정밀하게 저장합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>실시간 성능</strong>: Qwen2.5-VL-7B 모델에 적용 시 OVO-Bench에서 성능 점수가 10.0포인트 향상되었으며, GPU 메모리 사용량과 TTFT(첫 토큰 생성 시간)를 약 50% 감소시켰습니다.</li>
+<li><strong>오프라인 효율성</strong>: 오프라인 긴 영상 벤치마크에서 전체 토큰의 82.5%를 버리면서도 기존 전체 토큰을 사용하는 모델보다 더 뛰어난 성능을 보였습니다.</li>
+<li><strong>비교 분석</strong>: 타 방식(Patch Top-K, DINOv2 클러스터링, SAM+DINOv2)과 비교했을 때, 정확도와 효율성(메모리 및 속도) 사이에서 가장 균형 잡힌 성능을 기록했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>웨어러블 기기</strong>: 사용자의 시선을 따라가는 실시간 영상 분석 서비스에서 메모리 제약을 극복하고 정확한 정보를 제공할 수 있습니다.</li>
+<li><strong>자율 시스템 및 로봇</strong>: 로봇이 주변 환경의 사물을 지속적으로 추적하고 상호작용의 맥락을 이해하는 데 활용될 수 있습니다.</li>
+<li><strong>영상 모니터링</strong>: 라이브 CCTV 등에서 중요한 객체의 상태 변화를 효율적으로 기록하고 검색하는 인공지능 시스템의 기초 기술로 적용 가능합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2606.16353" target="_blank" rel="noopener noreferrer">What Should a Streaming Video Model Remember?</a></p>
+<p>- <a href="https://arxiv.org/html/2604.02317" target="_blank" rel="noopener noreferrer">A Simple Baseline for Streaming Video Understanding</a></p>
+<p>- <a href="https://arxiv.org/html/2603.19571v1" target="_blank" rel="noopener noreferrer">CurveStream: Boosting Streaming Video Understanding in MLLMs via Curvature-Aware Hierarchical Visual Memory Management</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문은 흥미로우나, &#x27;잠재적 객체&#x27;를 탐지기 없이 추출한다는 논리가 과연 얼마나 견고한가? 토큰 간의 공간적 결합만으로 의미 있는 객체를 정의할 수 있다는 가정은 매우 위험해 보인다. 특히 가려짐(Occlusion)이 잦은 실시간 스트리밍 환경에서 과연 앵커가 객체의 정체성을 제대로 유지할지, 실험 데이터의 편향성은 없는지 면밀히 검증할 필요가 있겠군.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 일단 실무자 입장에선 TTFT 50% 절감이라는 숫자가 너무 매력적이네요. 외부 Detector를 붙이지 않고 모델 내부 토큰만 활용한다는 건 배포 난이도를 획기적으로 낮춰준다는 뜻이거든요. 복잡한 파이프라인 없이 Qwen2.5-VL 같은 모델에 바로 붙여 쓸 수 있다는 게 이 논문의 진짜 가치 아닐까요? 당장 프로덕션에 적용해서 오버헤드 체크해보고 싶네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 반응이 너무 정적이시네요! 지금 중요한 건 토큰을 82.5%나 버리는데도 성능이 오른다는 그 &#x27;압축 효율&#x27;이라구요. LLM도 KV 캐시 때문에 난리인데, 영상 모델에서 이렇게 효율적인 메모리 관리 기법이 나오면 나중에 멀티모달 에이전트 구현할 때 이게 표준이 될 것 같아요. 이번 학회 무조건 &#x27;Accept&#x27; 예상해봅니다. 다들 이거 레포지토리 스타 찍으셨죠?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

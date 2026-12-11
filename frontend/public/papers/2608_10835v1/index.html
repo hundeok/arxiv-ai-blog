@@ -1,75 +1,73 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기 | ArXiv Research Desk</title><meta name="description" content="UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"><meta property="og:type" content="article"><meta property="og:title" content="UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기"><meta property="og:description" content="UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기"><meta name="twitter:description" content="UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_10835v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기", "description": "UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다.", "datePublished": "2026-08-11", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_10835v1", "author": [{"@type": "Person", "name": "Dvir Samuel"}, {"@type": "Person", "name": "Guy Bar-Shalom"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_10835v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"});gtag('event', 'paper_view', {"paper_id": "2608_10835v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기</h1><p>UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다.</p><pre>UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** UniProbe: A Learnable Token-Level Hallucination Detector for Large VLMs using Multi-Structural Internal Representations
-&gt; - **저자:** Dvir Samuel, Guy Bar-Shalom, Fabrizio Frasca, Ethan Fetaya, Yftah Ziser, Gal Chechik, Haggai Maron
-&gt; - **발행일:** 2026-08-11
-&gt; - **PDF 링크:** [UniProbe: A Learnable Token-Level Hallucination Detector for Large VLMs using Multi-Structural Internal Representations](https://arxiv.org/pdf/2608.10835v1)
-
-
-✨ 3줄 핵심 요약
-* **UniProbe**는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다.
-* GNN, ViT, GRU를 결합해 시각적 관계, 공간적 배치, 생성 순서 정보를 동시에 학습함으로써 기존 방식보다 정교한 탐지 성능을 제공합니다.
-* 실시간 스트리밍 모드를 통해 생성 과정에서 환각을 즉시 탐지하고 재생성함으로써, 모델의 기본 성능은 유지하면서도 객체 환각을 최대 55%까지 감소시킵니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-AI 모델이 이미지에는 없는 내용을 있는 것처럼 말하는 &#x27;환각(Hallucination)&#x27; 현상은 신뢰성 측면에서 큰 문제입니다. 기존의 해결책들은 모델 전체를 다시 훈련해야 하거나, 모델이 생성하는 과정을 깊이 이해하지 못한다는 한계가 있었습니다. 
-
-UniProbe는 모델이 내부적으로 처리하는 &#x27;연산의 흔적(이미지 조각, 질문, 생성된 단어 간의 관계)&#x27;을 그래프 형태로 분석합니다. 이를 통해 단순히 결과값만 보는 것이 아니라, 모델이 어떤 근거로 그 단어를 선택했는지 추적합니다. 마치 AI의 사고 과정을 들여다보는 것과 같아, 환각이 발생할 때 이를 실시간으로 포착해 수정할 수 있습니다. 
-
-🎯 배경 및 문제점
-거대 시각-언어 모델(LVLM)은 뛰어난 추론 능력을 갖췄음에도 불구하고, 시각적 정보와 무관하거나 상충하는 텍스트를 생성하는 환각 문제가 빈번합니다. 효과적인 대응을 위해서는 응답 전체를 버리는 대신 환각이 발생한 특정 토큰만 정밀하게 찾아내야 합니다. 
-
-기존 연구들은 다음과 같은 문제점이 있었습니다.
-* 모델 전체를 다시 훈련(Fine-tuning)하는 방식은 비용이 너무 많이 듭니다.
-* 외부 검증 도구는 모델 내부의 생성 과정을 간과합니다.
-* 기존 내부 신호 분석 방식은 공간적, 순차적 정보를 단순화하여 모델의 복잡한 추론 구조를 제대로 반영하지 못합니다.
-
-💡 핵심 기술 및 아키텍처
-UniProbe는 고정된(frozen) LVLM의 내부 상태를 읽어오는 구조로, 세 가지 핵심 모듈이 상호작용합니다.
-1. **관계 추적 그래프 (GNN):** 이미지 조각, 질문 토큰, 생성된 토큰 사이의 주의(Attention) 관계를 구조화합니다.
-2. **공간 및 순차 모듈:** 이미지의 기하학적 배치를 분석하는 **ViT**와 생성 순서의 맥락을 파악하는 **GRU**를 교차 배치하여 구조적 특징을 극대화합니다.
-3. **자기 적응 전략:** 실제 모델의 생성 분포에 맞춰 환각을 자동으로 레이블링하고 추가 학습함으로써, 훈련 데이터와 실제 서비스 환경 사이의 분포 차이(Distribution Shift)를 최소화합니다.
-
-📊 실험 결과 분석
-* **환각 감소:** 객체 환각을 최대 55%까지 성공적으로 줄였습니다.
-* **효율성:** 표준 생성 대비 1.06배의 지연 시간(Latency)만 추가되어 실시간 활용이 가능합니다.
-* **구조적 성능:** 단순히 평면적인 프로브(Flat Probe)를 사용했을 때보다 F1 점수가 30.0 이상 높게 나타나, 복합적 구조 학습의 중요성을 입증했습니다.
-* **최적 구간:** 모델 내부의 중간 계층(mid-network layers)에서 환각 탐지 성능이 가장 높게 나타났습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **신뢰성 제고:** 사용자의 질문에 대해 실시간으로 환각 여부를 확인하여, 훨씬 더 신뢰할 수 있는 AI 비서나 멀티모달 인터페이스를 구축할 수 있습니다.
-* **실무 적용:** 모델 전체를 재학습할 필요 없이 기존에 구축된 오픈소스 LVLM 위에 가벼운 탐지기만 얹는 방식이므로 도입 비용이 낮습니다.
-* **한계점:** 논문에 따르면 내부 히든 스테이트와 주의 지도(Attention Map)에 접근할 수 있어야 하므로, 폐쇄형 모델보다는 오픈소스 모델에 직접 적용하기 적합합니다. 또한 모델별로 내부 표현이 다르므로 각 모델에 맞는 별도의 탐지기 훈련이 필요합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.10835 UniProbe: A Learnable Token-Level Hallucination ...](https://arxiv.org/abs/2608.10835)
-&gt; - [UniProbe: A Learnable Token-Level Hallucination Detector for ...](https://arxiv.org/html/2608.10835v1)
-&gt; - [UniProbe: A Learnable Token-Level Hallucination Detector for ...](https://research.nvidia.com/labs/par/uniprobe/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문을 훑어보니 내부 히든 스테이트의 구조적 정보를 GNN으로 엮어낸 아이디어 자체는 흥미롭군. 하지만 &#x27;중간 계층&#x27;에서 탐지 성능이 가장 높다는 결과는, 결국 모델의 최종 아웃풋이 정제되는 과정에서의 불확실성을 완전히 해소하지 못했다는 반증 아닌가? 범용적인 해석 가능성(interpretability) 관점에서 이 &#x27;학습 가능한 탐지기&#x27;가 모델의 블랙박스를 얼마나 투명하게 만드는지 더 엄밀한 검증이 필요해 보이네.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 실무자 입장에선 &#x27;1.06배의 지연 시간&#x27;이라는 수치가 더 눈에 들어옵니다. 모델 전체 파인튜닝 없이 고정된 모델 위에 경량 모듈 하나 얹어서 환각을 55% 잡는다? 이건 프로덕션 레벨에서 바로 테스트해 볼 가치가 충분해요. 다만 모델마다 히든 스테이트 구조가 다르니, 모델 업데이트 때마다 UniProbe도 매번 다시 학습시켜야 할 텐데, 그 운영 비용(Ops)은 어떻게 감당할지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 일단 이번 주 세미나 발표 주제로 바로 찜했습니다. GNN이랑 GRU 섞어서 LVLM 내부 구조 털어먹는 거 보니까 논문 인용수 폭발할 것 같은데요? 비록 폐쇄형 모델엔 적용이 어렵다는 큰 벽이 있지만, Llama-3-V 같은 오픈소스 모델 생태계에선 이거 당장 &#x27;국룰&#x27; 라이브러리 될 듯합니다. 깃허브 코드 올라오자마자 바로 런 해봐야지!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기 | ArXiv Research Desk</title><meta name="description" content="UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"><meta property="og:type" content="article"><meta property="og:title" content="UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기"><meta property="og:description" content="UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기"><meta name="twitter:description" content="UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기", "description": "UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다.", "datePublished": "2026-08-11", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_10835v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Dvir Samuel"}, {"@type": "Person", "name": "Guy Bar-Shalom"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_10835v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_10835v1"});gtag('event', 'paper_view', {"paper_id": "2608_10835v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-08-11</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>UniProbe: 다중 구조 내부 표현을 활용한 거대 시각-언어 모델용 학습 가능한 토큰 단위 환각 탐지기</h1><p class="subtitle">UniProbe는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다.</p><a class="desk-cta" href="/?p=2608_10835v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> UniProbe: A Learnable Token-Level Hallucination Detector for Large VLMs using Multi-Structural Internal Representations</p>
+<p>- <strong>저자:</strong> Dvir Samuel, Guy Bar-Shalom, Fabrizio Frasca, Ethan Fetaya, Yftah Ziser, Gal Chechik, Haggai Maron</p>
+<p>- <strong>발행일:</strong> 2026-08-11</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.10835v1" target="_blank" rel="noopener noreferrer">UniProbe: A Learnable Token-Level Hallucination Detector for Large VLMs using Multi-Structural Internal Representations</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>UniProbe</strong>는 거대 시각-언어 모델(LVLM)의 내부 연산 흔적을 그래프로 구조화하여 토큰 단위로 환각을 탐지하는 경량화된 학습형 탐지기입니다.</li>
+<li>GNN, ViT, GRU를 결합해 시각적 관계, 공간적 배치, 생성 순서 정보를 동시에 학습함으로써 기존 방식보다 정교한 탐지 성능을 제공합니다.</li>
+<li>실시간 스트리밍 모드를 통해 생성 과정에서 환각을 즉시 탐지하고 재생성함으로써, 모델의 기본 성능은 유지하면서도 객체 환각을 최대 55%까지 감소시킵니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 모델이 이미지에는 없는 내용을 있는 것처럼 말하는 &#x27;환각(Hallucination)&#x27; 현상은 신뢰성 측면에서 큰 문제입니다. 기존의 해결책들은 모델 전체를 다시 훈련해야 하거나, 모델이 생성하는 과정을 깊이 이해하지 못한다는 한계가 있었습니다.</p>
+<p>UniProbe는 모델이 내부적으로 처리하는 &#x27;연산의 흔적(이미지 조각, 질문, 생성된 단어 간의 관계)&#x27;을 그래프 형태로 분석합니다. 이를 통해 단순히 결과값만 보는 것이 아니라, 모델이 어떤 근거로 그 단어를 선택했는지 추적합니다. 마치 AI의 사고 과정을 들여다보는 것과 같아, 환각이 발생할 때 이를 실시간으로 포착해 수정할 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>거대 시각-언어 모델(LVLM)은 뛰어난 추론 능력을 갖췄음에도 불구하고, 시각적 정보와 무관하거나 상충하는 텍스트를 생성하는 환각 문제가 빈번합니다. 효과적인 대응을 위해서는 응답 전체를 버리는 대신 환각이 발생한 특정 토큰만 정밀하게 찾아내야 합니다.</p>
+<p>기존 연구들은 다음과 같은 문제점이 있었습니다.</p>
+<ul>
+<li>모델 전체를 다시 훈련(Fine-tuning)하는 방식은 비용이 너무 많이 듭니다.</li>
+<li>외부 검증 도구는 모델 내부의 생성 과정을 간과합니다.</li>
+<li>기존 내부 신호 분석 방식은 공간적, 순차적 정보를 단순화하여 모델의 복잡한 추론 구조를 제대로 반영하지 못합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>UniProbe는 고정된(frozen) LVLM의 내부 상태를 읽어오는 구조로, 세 가지 핵심 모듈이 상호작용합니다.</p>
+<ol>
+<li><strong>관계 추적 그래프 (GNN):</strong> 이미지 조각, 질문 토큰, 생성된 토큰 사이의 주의(Attention) 관계를 구조화합니다.</li>
+<li><strong>공간 및 순차 모듈:</strong> 이미지의 기하학적 배치를 분석하는 <strong>ViT</strong>와 생성 순서의 맥락을 파악하는 <strong>GRU</strong>를 교차 배치하여 구조적 특징을 극대화합니다.</li>
+<li><strong>자기 적응 전략:</strong> 실제 모델의 생성 분포에 맞춰 환각을 자동으로 레이블링하고 추가 학습함으로써, 훈련 데이터와 실제 서비스 환경 사이의 분포 차이(Distribution Shift)를 최소화합니다.</li>
+</ol>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>환각 감소:</strong> 객체 환각을 최대 55%까지 성공적으로 줄였습니다.</li>
+<li><strong>효율성:</strong> 표준 생성 대비 1.06배의 지연 시간(Latency)만 추가되어 실시간 활용이 가능합니다.</li>
+<li><strong>구조적 성능:</strong> 단순히 평면적인 프로브(Flat Probe)를 사용했을 때보다 F1 점수가 30.0 이상 높게 나타나, 복합적 구조 학습의 중요성을 입증했습니다.</li>
+<li><strong>최적 구간:</strong> 모델 내부의 중간 계층(mid-network layers)에서 환각 탐지 성능이 가장 높게 나타났습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>신뢰성 제고:</strong> 사용자의 질문에 대해 실시간으로 환각 여부를 확인하여, 훨씬 더 신뢰할 수 있는 AI 비서나 멀티모달 인터페이스를 구축할 수 있습니다.</li>
+<li><strong>실무 적용:</strong> 모델 전체를 재학습할 필요 없이 기존에 구축된 오픈소스 LVLM 위에 가벼운 탐지기만 얹는 방식이므로 도입 비용이 낮습니다.</li>
+<li><strong>한계점:</strong> 논문에 따르면 내부 히든 스테이트와 주의 지도(Attention Map)에 접근할 수 있어야 하므로, 폐쇄형 모델보다는 오픈소스 모델에 직접 적용하기 적합합니다. 또한 모델별로 내부 표현이 다르므로 각 모델에 맞는 별도의 탐지기 훈련이 필요합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.10835" target="_blank" rel="noopener noreferrer">2608.10835 UniProbe: A Learnable Token-Level Hallucination ...</a></p>
+<p>- <a href="https://arxiv.org/html/2608.10835v1" target="_blank" rel="noopener noreferrer">UniProbe: A Learnable Token-Level Hallucination Detector for ...</a></p>
+<p>- <a href="https://research.nvidia.com/labs/par/uniprobe/" target="_blank" rel="noopener noreferrer">UniProbe: A Learnable Token-Level Hallucination Detector for ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문을 훑어보니 내부 히든 스테이트의 구조적 정보를 GNN으로 엮어낸 아이디어 자체는 흥미롭군. 하지만 &#x27;중간 계층&#x27;에서 탐지 성능이 가장 높다는 결과는, 결국 모델의 최종 아웃풋이 정제되는 과정에서의 불확실성을 완전히 해소하지 못했다는 반증 아닌가? 범용적인 해석 가능성(interpretability) 관점에서 이 &#x27;학습 가능한 탐지기&#x27;가 모델의 블랙박스를 얼마나 투명하게 만드는지 더 엄밀한 검증이 필요해 보이네.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 실무자 입장에선 &#x27;1.06배의 지연 시간&#x27;이라는 수치가 더 눈에 들어옵니다. 모델 전체 파인튜닝 없이 고정된 모델 위에 경량 모듈 하나 얹어서 환각을 55% 잡는다? 이건 프로덕션 레벨에서 바로 테스트해 볼 가치가 충분해요. 다만 모델마다 히든 스테이트 구조가 다르니, 모델 업데이트 때마다 UniProbe도 매번 다시 학습시켜야 할 텐데, 그 운영 비용(Ops)은 어떻게 감당할지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 일단 이번 주 세미나 발표 주제로 바로 찜했습니다. GNN이랑 GRU 섞어서 LVLM 내부 구조 털어먹는 거 보니까 논문 인용수 폭발할 것 같은데요? 비록 폐쇄형 모델엔 적용이 어렵다는 큰 벽이 있지만, Llama-3-V 같은 오픈소스 모델 생태계에선 이거 당장 &#x27;국룰&#x27; 라이브러리 될 듯합니다. 깃허브 코드 올라오자마자 바로 런 해봐야지!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

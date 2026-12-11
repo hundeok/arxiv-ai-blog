@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안 | ArXiv Research Desk</title><meta name="description" content="프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"><meta property="og:type" content="article"><meta property="og:title" content="제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안"><meta property="og:description" content="프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안"><meta name="twitter:description" content="프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_15888v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안", "description": "프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 '권한 부여 아키텍처'의 문제로, 모델 외부에서 보안을 통제해야 합니다.", "datePublished": "2026-08-16", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_15888v1", "author": [{"@type": "Person", "name": "Xabier Muruaga"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_15888v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"});gtag('event', 'paper_view', {"paper_id": "2608_15888v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안</h1><p>프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다.</p><pre>제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Bounded Agents: Delegation Security for Multi-Agent AI Systems
-&gt; - **저자:** Xabier Muruaga
-&gt; - **발행일:** 2026-08-16
-&gt; - **PDF 링크:** [Bounded Agents: Delegation Security for Multi-Agent AI Systems](https://arxiv.org/pdf/2608.15888v1)
-
-
-✨ 3줄 핵심 요약
-* 프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다.
-* &#x27;에이전트 주체 체인(APC)&#x27; 모델을 통해 에이전트의 위임된 권한과 작업 이력을 세션 단위로 추적하고, 금지된 행동 조합을 사전 차단합니다.
-* 데이터 탈취 공격 성공률을 0%로 낮추는 등 기존의 권한 관리 방식보다 훨씬 강력한 보안성을 실무적으로 증명했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-AI 에이전트가 사람 대신 복잡한 업무를 수행할 때, 기존 보안 방식은 에이전트가 &quot;무엇을 할 수 있는지&quot;만 정적으로 설정했습니다. 하지만 에이전트는 상황에 따라 스스로 도구를 선택하고 하위 에이전트에게 권한을 넘기는 등 유연하게 움직입니다. 이때 프롬프트 인젝션 공격이 발생하면 에이전트가 원래 의도와 다른 위험한 행동을 할 수 있습니다. 이 논문은 에이전트의 권한을 고정하지 않고, 작업 진행 상황에 따라 권한을 실시간으로 관리하는 &#x27;APC(Agentic Principal Chain)&#x27; 시스템을 제안합니다. 이는 마치 에이전트에게 &#x27;활동 일지&#x27;와 &#x27;엄격한 행동 수칙&#x27;을 부여하여, 위험한 행동을 시도할 때 즉시 차단하는 안전장치와 같습니다.
-
-🎯 배경 및 문제점
-* **모델 중심 보안의 한계:** 기존 방식은 프롬프트에 &quot;삭제하기 전에 물어봐&quot;라고 적는 수준인데, 이는 공격자가 프롬프트를 조작하면 쉽게 무력화됩니다.
-* **혼란스러운 대리인(Confused Deputy) 문제:** 개별적으로는 허용된 권한이라도, 이를 악의적으로 조합하면 보안 사고(예: 데이터 열람 권한 + 외부 이메일 발송 권한 = 데이터 유출)가 발생할 수 있습니다.
-* **위임의 복잡성:** 에이전트가 하위 에이전트를 생성하고 권한을 넘기는 과정에서 권한 범위가 제대로 제한되지 않는 구조적 결함이 존재합니다.
-
-💡 핵심 기술 및 아키텍처
-* **APC (Agentic Principal Chain):** 위임된 권한의 흐름을 체인 형태로 기록합니다. 모델 실행 환경 외부에 위치한 인프라가 6가지 승인 조건을 검사합니다.
-* **구성 폐쇄(Composition Closure):** 에이전트가 이전에 수행한 작업들을 세션 전체 기록으로 관리하여, 위험한 행동 조합이 발생하지 않도록 강제로 차단합니다.
-* **의도 결합(Intent Binding):** 에이전트의 현재 작업이 위임받은 목적과 일치하는지 확인하여 비정상적인 파괴적 행동을 통제합니다.
-
-📊 실험 결과 분석
-* **데이터 탈취 차단:** &#x27;AgentDojo&#x27; 실험에서 기존 75~100%였던 데이터 탈취 공격 성공률이 APC 적용 후 0%로 감소했습니다.
-* **파괴적 행동 감소:** 의도 결합 기술을 통해 파괴적 행동은 38.6%에서 4.0%로, 조작 시도는 90.5%에서 12.1%로 대폭 줄었습니다.
-* **성능 지표:** 보안 검사로 인한 지연 시간(Latency)은 99번째 백분위수 기준으로 0.24ms에 불과하여 실무 적용에 충분히 빠른 속도를 보였습니다. (원문에 따르면 이는 모델 추론이나 네트워크 시간을 제외한 수치입니다.)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **보안 패러다임의 전환:** AI 보안의 무게 중심을 &#x27;모델 자체의 방어&#x27;에서 &#x27;외부 인프라에 의한 권한 제어&#x27;로 옮겨야 한다는 이정표를 제시합니다.
-* **기업 환경 적용:** 이 시스템은 기존의 IAM(권한 관리) 정책과 유사하게 각 보안 도메인별로 제약 조건을 설정할 수 있어, 기업용 AI 시스템의 안정성을 획기적으로 높일 수 있습니다.
-* **오픈 소스:** 저자는 구현체와 평가 도구, 데이터를 공개하여 실무자들이 직접 구축 및 테스트를 수행할 수 있도록 했습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [How to secure AI agent delegation and multi-agent communication — WorkOS](https://workos.com/blog/ai-agent-delegation-multi-agent-security)
-&gt; - [Who Authorized That? The Delegation Problem in Multi-Agent AI](https://www.oreilly.com/radar/who-authorized-that-the-delegation-problem-in-multi-agent-ai/)
-&gt; - [Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure](https://arxiv.org/html/2605.05440v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;APC 모델은 흥미롭지만, &#x27;구성 폐쇄&#x27; 과정에서 발생하는 상태 공간 폭발 문제는 어떻게 해결했나? 에이전트 체인이 길어질수록 검증 오버헤드가 선형적으로 증가할 텐데, 0.24ms라는 수치는 지나치게 이상적인 실험 환경에서 도출된 것 같군. 이론적 엄밀함보다 실용적 타협에 치중한 논문이라 학생들에게 추천하기엔 좀 망설여지는군.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업 입장에선 0.24ms든 24ms든 상관없습니다. 프롬프트 인젝션으로 DB 날아가는 것보다야 백번 낫죠. 기존 IAM 정책을 에이전트 단위로 가져오려는 시도 자체가 드디어 &#x27;AI 보안&#x27;이 &#x27;IT 보안&#x27;의 영역으로 들어왔다는 방증이라 환영합니다. 바로 우리 서비스에 도입해 볼 만한 아키텍처네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;오, 역시 교수님은 비판적이시네요! 하지만 이 논문은 단순히 보안을 넘어 &#x27;에이전트 오케스트레이션&#x27;의 표준을 제시했다는 점에서 엄청난 임팩트라고 봅니다. AgentDojo 벤치마크 0% 탈취율은 진짜 미친 수치 아닌가요? 오늘 저녁 세미나 주제는 무조건 이걸로 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안 | ArXiv Research Desk</title><meta name="description" content="프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"><meta property="og:type" content="article"><meta property="og:title" content="제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안"><meta property="og:description" content="프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안"><meta name="twitter:description" content="프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안", "description": "프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 '권한 부여 아키텍처'의 문제로, 모델 외부에서 보안을 통제해야 합니다.", "datePublished": "2026-08-16", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_15888v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Xabier Muruaga"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_15888v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_15888v1"});gtag('event', 'paper_view', {"paper_id": "2608_15888v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-16</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>제한된 에이전트: 멀티 에이전트 AI 시스템을 위한 위임 보안</h1><p class="subtitle">프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다.</p><a class="desk-cta" href="/?p=2608_15888v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Bounded Agents: Delegation Security for Multi-Agent AI Systems</p>
+<p>- <strong>저자:</strong> Xabier Muruaga</p>
+<p>- <strong>발행일:</strong> 2026-08-16</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.15888v1" target="_blank" rel="noopener noreferrer">Bounded Agents: Delegation Security for Multi-Agent AI Systems</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>프롬프트 인젝션 공격은 모델의 견고함 문제가 아닌 &#x27;권한 부여 아키텍처&#x27;의 문제로, 모델 외부에서 보안을 통제해야 합니다.</li>
+<li>&#x27;에이전트 주체 체인(APC)&#x27; 모델을 통해 에이전트의 위임된 권한과 작업 이력을 세션 단위로 추적하고, 금지된 행동 조합을 사전 차단합니다.</li>
+<li>데이터 탈취 공격 성공률을 0%로 낮추는 등 기존의 권한 관리 방식보다 훨씬 강력한 보안성을 실무적으로 증명했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 에이전트가 사람 대신 복잡한 업무를 수행할 때, 기존 보안 방식은 에이전트가 &quot;무엇을 할 수 있는지&quot;만 정적으로 설정했습니다. 하지만 에이전트는 상황에 따라 스스로 도구를 선택하고 하위 에이전트에게 권한을 넘기는 등 유연하게 움직입니다. 이때 프롬프트 인젝션 공격이 발생하면 에이전트가 원래 의도와 다른 위험한 행동을 할 수 있습니다. 이 논문은 에이전트의 권한을 고정하지 않고, 작업 진행 상황에 따라 권한을 실시간으로 관리하는 &#x27;APC(Agentic Principal Chain)&#x27; 시스템을 제안합니다. 이는 마치 에이전트에게 &#x27;활동 일지&#x27;와 &#x27;엄격한 행동 수칙&#x27;을 부여하여, 위험한 행동을 시도할 때 즉시 차단하는 안전장치와 같습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>모델 중심 보안의 한계:</strong> 기존 방식은 프롬프트에 &quot;삭제하기 전에 물어봐&quot;라고 적는 수준인데, 이는 공격자가 프롬프트를 조작하면 쉽게 무력화됩니다.</li>
+<li><strong>혼란스러운 대리인(Confused Deputy) 문제:</strong> 개별적으로는 허용된 권한이라도, 이를 악의적으로 조합하면 보안 사고(예: 데이터 열람 권한 + 외부 이메일 발송 권한 = 데이터 유출)가 발생할 수 있습니다.</li>
+<li><strong>위임의 복잡성:</strong> 에이전트가 하위 에이전트를 생성하고 권한을 넘기는 과정에서 권한 범위가 제대로 제한되지 않는 구조적 결함이 존재합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>APC (Agentic Principal Chain):</strong> 위임된 권한의 흐름을 체인 형태로 기록합니다. 모델 실행 환경 외부에 위치한 인프라가 6가지 승인 조건을 검사합니다.</li>
+<li><strong>구성 폐쇄(Composition Closure):</strong> 에이전트가 이전에 수행한 작업들을 세션 전체 기록으로 관리하여, 위험한 행동 조합이 발생하지 않도록 강제로 차단합니다.</li>
+<li><strong>의도 결합(Intent Binding):</strong> 에이전트의 현재 작업이 위임받은 목적과 일치하는지 확인하여 비정상적인 파괴적 행동을 통제합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>데이터 탈취 차단:</strong> &#x27;AgentDojo&#x27; 실험에서 기존 75~100%였던 데이터 탈취 공격 성공률이 APC 적용 후 0%로 감소했습니다.</li>
+<li><strong>파괴적 행동 감소:</strong> 의도 결합 기술을 통해 파괴적 행동은 38.6%에서 4.0%로, 조작 시도는 90.5%에서 12.1%로 대폭 줄었습니다.</li>
+<li><strong>성능 지표:</strong> 보안 검사로 인한 지연 시간(Latency)은 99번째 백분위수 기준으로 0.24ms에 불과하여 실무 적용에 충분히 빠른 속도를 보였습니다. (원문에 따르면 이는 모델 추론이나 네트워크 시간을 제외한 수치입니다.)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>보안 패러다임의 전환:</strong> AI 보안의 무게 중심을 &#x27;모델 자체의 방어&#x27;에서 &#x27;외부 인프라에 의한 권한 제어&#x27;로 옮겨야 한다는 이정표를 제시합니다.</li>
+<li><strong>기업 환경 적용:</strong> 이 시스템은 기존의 IAM(권한 관리) 정책과 유사하게 각 보안 도메인별로 제약 조건을 설정할 수 있어, 기업용 AI 시스템의 안정성을 획기적으로 높일 수 있습니다.</li>
+<li><strong>오픈 소스:</strong> 저자는 구현체와 평가 도구, 데이터를 공개하여 실무자들이 직접 구축 및 테스트를 수행할 수 있도록 했습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://workos.com/blog/ai-agent-delegation-multi-agent-security" target="_blank" rel="noopener noreferrer">How to secure AI agent delegation and multi-agent communication — WorkOS</a></p>
+<p>- <a href="https://www.oreilly.com/radar/who-authorized-that-the-delegation-problem-in-multi-agent-ai/" target="_blank" rel="noopener noreferrer">Who Authorized That? The Delegation Problem in Multi-Agent AI</a></p>
+<p>- <a href="https://arxiv.org/html/2605.05440v1" target="_blank" rel="noopener noreferrer">Authorization Propagation in Multi-Agent AI Systems: Identity Governance as Infrastructure</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;APC 모델은 흥미롭지만, &#x27;구성 폐쇄&#x27; 과정에서 발생하는 상태 공간 폭발 문제는 어떻게 해결했나? 에이전트 체인이 길어질수록 검증 오버헤드가 선형적으로 증가할 텐데, 0.24ms라는 수치는 지나치게 이상적인 실험 환경에서 도출된 것 같군. 이론적 엄밀함보다 실용적 타협에 치중한 논문이라 학생들에게 추천하기엔 좀 망설여지는군.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업 입장에선 0.24ms든 24ms든 상관없습니다. 프롬프트 인젝션으로 DB 날아가는 것보다야 백번 낫죠. 기존 IAM 정책을 에이전트 단위로 가져오려는 시도 자체가 드디어 &#x27;AI 보안&#x27;이 &#x27;IT 보안&#x27;의 영역으로 들어왔다는 방증이라 환영합니다. 바로 우리 서비스에 도입해 볼 만한 아키텍처네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;오, 역시 교수님은 비판적이시네요! 하지만 이 논문은 단순히 보안을 넘어 &#x27;에이전트 오케스트레이션&#x27;의 표준을 제시했다는 점에서 엄청난 임팩트라고 봅니다. AgentDojo 벤치마크 0% 탈취율은 진짜 미친 수치 아닌가요? 오늘 저녁 세미나 주제는 무조건 이걸로 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

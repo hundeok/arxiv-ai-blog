@@ -1,65 +1,65 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합 | ArXiv Research Desk</title><meta name="description" content="검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"><meta property="og:type" content="article"><meta property="og:title" content="교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합"><meta property="og:description" content="검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합"><meta name="twitter:description" content="검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_28385v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합", "description": "검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다.", "datePublished": "2026-09-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_28385v1", "author": [{"@type": "Person", "name": "Jie Zhang"}, {"@type": "Person", "name": "Jingxiao Yang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_28385v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"});gtag('event', 'paper_view', {"paper_id": "2609_28385v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합</h1><p>검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다.</p><pre>교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment
-&gt; - **저자:** Jie Zhang, Jingxiao Yang, Zhehao Huang, Yuhang Liu, Xiaolin Huang
-&gt; - **발행일:** 2026-09-23
-&gt; - **PDF 링크:** [When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment](https://arxiv.org/pdf/2609.28385v1)
-
-
-✨ 3줄 핵심 요약
-*   검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다.
-*   궤적 수준의 효용을 통합하는 PUU와 토큰 수준의 신용을 재분배하는 ECR을 결합하여 학습의 정확도와 정밀도를 높였습니다.
-*   수학적 추론 벤치마크 5종 실험에서 기존 방식 대비 성능 향상을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-수학 문제 풀이 모델을 학습시킬 때, 정답 여부만 알려주는 &#x27;검증자&#x27;와 중간 과정을 지도해주는 &#x27;교사 모델&#x27;의 피드백을 어떻게 합칠지가 중요합니다. 기존 방식들은 이 둘을 별개로 처리하거나 순차적으로 적용하여 비효율적이었으나, 본 논문은 두 신호를 통합하는 **UECR-GRPO**를 개발했습니다. 이 기술은 전체 응답의 순위를 정할 때 두 신호를 함께 고려하고(PUU), 문제 해결의 핵심 토큰에 더 많은 책임을 묻도록 신용을 재분배(ECR)함으로써 더 정교한 학습을 가능하게 합니다.
-
-🎯 배경 및 문제점
-*   **기존 방식의 한계:** 정답 여부(Verifier)는 최종 결과에 대한 단편적인 정보만 제공하며, 교사 모델(OPD)은 정답이 아닌 과정도 선호할 수 있어 신뢰도가 낮습니다.
-*   **통합의 난제:** 기존 하이브리드 학습은 검증자 기반 정규화 이후에 교사 지침을 적용하여 우선순위 반영이 어렵고, 토큰별 가중치 조절 시 전체 신용도가 보존되지 않는 문제가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-*   **PUU(Path-Utility Unification):** 그룹 정규화 이전에 검증 보상과 교사 모델의 지침을 하나의 &#x27;궤적 효용&#x27;으로 통합합니다. 이를 통해 교사 모델의 피드백이 응답 순위 결정에 직접적인 영향을 미치게 합니다.
-*   **ECR(Entropy-Calibrated Redistribution):** 교사 모델의 불확실성을 나타내는 엔트로피와 교사-정책 간의 차이를 활용하여, 검증 보상을 토큰 단위로 재분배합니다. &#x27;제로섬(Zero-sum)&#x27; 투영 방식을 사용하여 전체 신용 예산을 유지하면서도 오류 토큰에 부정적 가중치를 집중시킵니다.
-
-📊 실험 결과 분석
-*   **성능:** Qwen3-1.7B 및 Qwen3-4B 모델을 활용한 5개 수학적 추론 벤치마크에서, UECR-GRPO는 평균 17.21% 및 65.09%의 정확도(Avg@12)를 기록했습니다.
-*   **비교 우위:** 각 모델 규모에서 기존의 가장 강력한 베이스라인 대비 각각 0.89%p, 0.56%p 높은 성능을 보였습니다.
-*   **통계적 검증:** 오프라인 진단 결과, 제안 기법은 검증자가 판별하지 못하는 응답 간의 차이를 식별하고, 유효하지 않은 추론 단계에 더 큰 부정적 신용을 할당하는 의도된 localization 성능을 보였습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **효율적인 모델 학습:** 정답 여부 외에 중간 논리 과정에 대한 정밀한 피드백을 학습에 활용함으로써, 더 적은 계산 자원으로도 높은 수학적 추론 능력을 갖춘 모델을 개발할 수 있습니다.
-*   **실무적 의의:** 언어 모델이 단순히 정답만을 맞히는 것을 넘어, 논리적 타당성을 확보하도록 유도함으로써 신뢰성이 중요한 학술·기술적 질의응답 시스템의 성능 개선에 기여할 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.28385 When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment](https://arxiv.org/abs/2609.28385)
-&gt; - [When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment](https://arxiv.org/html/2609.28385)
-&gt; - [📚 ArXiv AI 研究日报 2026-09-24 · Issue #576 · howe12/agents-radar](https://github.com/howe12/agents-radar/issues/576)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;UECR-GRPO의 핵심인 &#x27;엔트로피 기반 신용 재분배(ECR)&#x27;는 흥미롭지만, 제로섬 투영 과정에서 정보 손실이 발생할 리스크는 고려했나? 모델이 교사에게 과도하게 의존하는 &#x27;교사 편향(Teacher Bias)&#x27;을 완전히 배제하기엔 수학적 논리 부족이 여전히 우려되는군. 정밀도는 높였을지 몰라도, 과연 모델이 스스로 추론의 경계를 설정할 수 있을지 의문이네.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 &#x27;일단 성능 오르면 장땡&#x27;입니다. 정답률 17% 향상이면 1.7B 모델로도 꽤 쏠쏠한 성과죠. 특히 토큰 단위로 신용을 재분배해서 오류 토큰에 페널티를 주는 방식은 추론 과정(CoT) 디버깅하기에도 아주 직관적이라 당장 실무 파이프라인에 태워보고 싶네요. 배포 효율 면에서 이 정도 리소스 최적화는 매우 훌륭합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 말씀도 맞지만, 저는 이 논문이 &#x27;Verifier가 못 잡는 미묘한 추론 차이&#x27;를 잡아냈다는 점에 주목하고 싶어요! 단순히 정답만 맞히는 게 아니라, 모델이 &#x27;왜&#x27; 틀렸는지를 토큰 레벨에서 localization 한다는 게 진짜 킬링 포인트 아닌가요? 이게 RLHF의 미래라고 봅니다. 당장 내일 랩 세미나에서 이거 발표하고 구현 들어가야겠네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합 | ArXiv Research Desk</title><meta name="description" content="검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"><meta property="og:type" content="article"><meta property="og:title" content="교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합"><meta property="og:description" content="검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합"><meta name="twitter:description" content="검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합", "description": "검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다.", "datePublished": "2026-09-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_28385v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jie Zhang"}, {"@type": "Person", "name": "Jingxiao Yang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_28385v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_28385v1"});gtag('event', 'paper_view', {"paper_id": "2609_28385v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-23</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>교사 모델의 신뢰 시점과 위치 결정: 엔트로피 보정 신용 할당을 통한 온-폴리시 증류와 GRPO의 통합</h1><p class="subtitle">검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다.</p><a class="desk-cta" href="/?p=2609_28385v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment</p>
+<p>- <strong>저자:</strong> Jie Zhang, Jingxiao Yang, Zhehao Huang, Yuhang Liu, Xiaolin Huang</p>
+<p>- <strong>발행일:</strong> 2026-09-23</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.28385v1" target="_blank" rel="noopener noreferrer">When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>검증 가능한 보상(Verifier)과 교사 모델의 피드백을 통합하는 새로운 학습 방법인 UECR-GRPO를 제안했습니다.</li>
+<li>궤적 수준의 효용을 통합하는 PUU와 토큰 수준의 신용을 재분배하는 ECR을 결합하여 학습의 정확도와 정밀도를 높였습니다.</li>
+<li>수학적 추론 벤치마크 5종 실험에서 기존 방식 대비 성능 향상을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>수학 문제 풀이 모델을 학습시킬 때, 정답 여부만 알려주는 &#x27;검증자&#x27;와 중간 과정을 지도해주는 &#x27;교사 모델&#x27;의 피드백을 어떻게 합칠지가 중요합니다. 기존 방식들은 이 둘을 별개로 처리하거나 순차적으로 적용하여 비효율적이었으나, 본 논문은 두 신호를 통합하는 <strong>UECR-GRPO</strong>를 개발했습니다. 이 기술은 전체 응답의 순위를 정할 때 두 신호를 함께 고려하고(PUU), 문제 해결의 핵심 토큰에 더 많은 책임을 묻도록 신용을 재분배(ECR)함으로써 더 정교한 학습을 가능하게 합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 방식의 한계:</strong> 정답 여부(Verifier)는 최종 결과에 대한 단편적인 정보만 제공하며, 교사 모델(OPD)은 정답이 아닌 과정도 선호할 수 있어 신뢰도가 낮습니다.</li>
+<li><strong>통합의 난제:</strong> 기존 하이브리드 학습은 검증자 기반 정규화 이후에 교사 지침을 적용하여 우선순위 반영이 어렵고, 토큰별 가중치 조절 시 전체 신용도가 보존되지 않는 문제가 있었습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>PUU(Path-Utility Unification):</strong> 그룹 정규화 이전에 검증 보상과 교사 모델의 지침을 하나의 &#x27;궤적 효용&#x27;으로 통합합니다. 이를 통해 교사 모델의 피드백이 응답 순위 결정에 직접적인 영향을 미치게 합니다.</li>
+<li><strong>ECR(Entropy-Calibrated Redistribution):</strong> 교사 모델의 불확실성을 나타내는 엔트로피와 교사-정책 간의 차이를 활용하여, 검증 보상을 토큰 단위로 재분배합니다. &#x27;제로섬(Zero-sum)&#x27; 투영 방식을 사용하여 전체 신용 예산을 유지하면서도 오류 토큰에 부정적 가중치를 집중시킵니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능:</strong> Qwen3-1.7B 및 Qwen3-4B 모델을 활용한 5개 수학적 추론 벤치마크에서, UECR-GRPO는 평균 17.21% 및 65.09%의 정확도(Avg@12)를 기록했습니다.</li>
+<li><strong>비교 우위:</strong> 각 모델 규모에서 기존의 가장 강력한 베이스라인 대비 각각 0.89%p, 0.56%p 높은 성능을 보였습니다.</li>
+<li><strong>통계적 검증:</strong> 오프라인 진단 결과, 제안 기법은 검증자가 판별하지 못하는 응답 간의 차이를 식별하고, 유효하지 않은 추론 단계에 더 큰 부정적 신용을 할당하는 의도된 localization 성능을 보였습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>효율적인 모델 학습:</strong> 정답 여부 외에 중간 논리 과정에 대한 정밀한 피드백을 학습에 활용함으로써, 더 적은 계산 자원으로도 높은 수학적 추론 능력을 갖춘 모델을 개발할 수 있습니다.</li>
+<li><strong>실무적 의의:</strong> 언어 모델이 단순히 정답만을 맞히는 것을 넘어, 논리적 타당성을 확보하도록 유도함으로써 신뢰성이 중요한 학술·기술적 질의응답 시스템의 성능 개선에 기여할 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.28385" target="_blank" rel="noopener noreferrer">2609.28385 When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment</a></p>
+<p>- <a href="https://arxiv.org/html/2609.28385" target="_blank" rel="noopener noreferrer">When and Where to Trust the Teacher: Unifying On-Policy Distillation and GRPO through Entropy-Calibrated Credit Assignment</a></p>
+<p>- <a href="https://github.com/howe12/agents-radar/issues/576" target="_blank" rel="noopener noreferrer">📚 ArXiv AI 研究日报 2026-09-24 · Issue #576 · howe12/agents-radar</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;UECR-GRPO의 핵심인 &#x27;엔트로피 기반 신용 재분배(ECR)&#x27;는 흥미롭지만, 제로섬 투영 과정에서 정보 손실이 발생할 리스크는 고려했나? 모델이 교사에게 과도하게 의존하는 &#x27;교사 편향(Teacher Bias)&#x27;을 완전히 배제하기엔 수학적 논리 부족이 여전히 우려되는군. 정밀도는 높였을지 몰라도, 과연 모델이 스스로 추론의 경계를 설정할 수 있을지 의문이네.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 &#x27;일단 성능 오르면 장땡&#x27;입니다. 정답률 17% 향상이면 1.7B 모델로도 꽤 쏠쏠한 성과죠. 특히 토큰 단위로 신용을 재분배해서 오류 토큰에 페널티를 주는 방식은 추론 과정(CoT) 디버깅하기에도 아주 직관적이라 당장 실무 파이프라인에 태워보고 싶네요. 배포 효율 면에서 이 정도 리소스 최적화는 매우 훌륭합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 말씀도 맞지만, 저는 이 논문이 &#x27;Verifier가 못 잡는 미묘한 추론 차이&#x27;를 잡아냈다는 점에 주목하고 싶어요! 단순히 정답만 맞히는 게 아니라, 모델이 &#x27;왜&#x27; 틀렸는지를 토큰 레벨에서 localization 한다는 게 진짜 킬링 포인트 아닌가요? 이게 RLHF의 미래라고 봅니다. 당장 내일 랩 세미나에서 이거 발표하고 구현 들어가야겠네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

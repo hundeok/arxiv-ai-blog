@@ -1,64 +1,60 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사후 학습을 위한 완전한 추론 경로 재고 | ArXiv Research Desk</title><meta name="description" content="거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"><meta property="og:type" content="article"><meta property="og:title" content="사후 학습을 위한 완전한 추론 경로 재고"><meta property="og:description" content="거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="사후 학습을 위한 완전한 추론 경로 재고"><meta name="twitter:description" content="거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_07103v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "사후 학습을 위한 완전한 추론 경로 재고", "description": "거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…", "datePublished": "2026-09-07", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_07103v1", "author": [{"@type": "Person", "name": "Jaehui Hwang"}, {"@type": "Person", "name": "Sangdoo Yun"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_07103v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"});gtag('event', 'paper_view', {"paper_id": "2609_07103v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>사후 학습을 위한 완전한 추론 경로 재고</h1><p>거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…</p><pre>사후 학습을 위한 완전한 추론 경로 재고
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Revisiting Complete Reasoning Traces for Post-Training
-&gt; - **저자:** Jaehui Hwang, Sangdoo Yun, Byeongho Heo, Dongyoon Han
-&gt; - **발행일:** 2026-09-07
-&gt; - **PDF 링크:** [Revisiting Complete Reasoning Traces for Post-Training](https://arxiv.org/pdf/2609.07103v1)
-
-
-✨ 3줄 핵심 요약
-* 거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을 저하시킵니다.
-* 연구진은 불필요한 중간 단계를 생략하고 핵심적인 시작과 끝 부분 위주로 학습하는 &#x27;E-SFT(Essential SFT)&#x27; 방식을 제안했습니다.
-* 실험 결과, E-SFT는 모델이 스스로 누락된 논리를 보완하게 함으로써 추론 품질을 높이고 학습 수렴 속도를 개선함을 확인했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-인공지능 모델을 학습시킬 때, 문제부터 정답까지의 모든 과정을 상세히 적은 &#x27;추론 경로(Reasoning Traces)&#x27;를 함께 학습시키는 방식이 널리 쓰입니다. 하지만 이 과정은 종종 너무 길고 중복된 내용을 포함하여 모델의 학습을 방해합니다. 본 논문은 이 긴 경로의 &#x27;중간 과정&#x27;이 사실은 추론 성능에 큰 도움이 되지 않는다는 점을 밝혀냈습니다. 모델에게 정답과 핵심적인 단서만 제공해도, 모델은 자신의 지식을 활용해 스스로 논리적 단계를 채워 넣으며 더 똑똑하게 학습합니다. 결과적으로 전체 추론 과정을 다 보여주는 것보다 핵심 위주로 학습하는 것이 훨씬 효율적이라는 사실을 증명했습니다.
-
-🎯 배경 및 문제점
-기존의 LLM 사후 학습(SFT 등)에서는 정답에 이르기까지의 모든 추론 경로를 데이터로 활용해 왔습니다. 그러나 이러한 경로들은 길고 복잡하며, 때로는 불필요한 우회로를 포함하고 있어 오히려 모델의 학습에 혼란을 주거나 비효율적인 최적화 결과를 초래한다는 의문이 제기되어 왔습니다. 핵심은 &quot;전체 경로가 반드시 필요한가?&quot;와 &quot;어떤 부분이 중복인가?&quot;를 파악하는 것이었습니다.
-
-💡 핵심 기술 및 아키텍처
-* **중간 단계 제거 분석**: 어텐션 분석 및 토큰 제거 실험을 통해 추론 경로의 시작과 끝 부분은 중요하지만, 중간 부분은 최종 결과물에 미치는 영향이 미미함을 정량적으로 입증했습니다.
-* **E-SFT(Essential SFT)**: 추론 경로의 중간 단계를 의도적으로 마스킹(생략)하여 모델이 학습하는 방식을 도입했습니다. 이를 통해 모델이 부족한 정보를 내부 지식으로 직접 메우도록 유도합니다.
-* **학습 최적화**: 이 방식은 단순히 SFT뿐만 아니라 강화학습(RL)이나 온-폴리시 증류(On-policy distillation) 방식의 사후 학습에도 적용하여 성능을 높일 수 있음을 확인했습니다.
-
-📊 실험 결과 분석
-* **추론 품질**: GPT-OSS-120B를 이용한 LLM-as-judge 평가에서 E-SFT로 학습된 모델은 표준 SFT 대비 불필요한 반복이 줄고 논리적 흐름이 매끄러운 답변을 생성했습니다.
-* **학습 효율**: 학습 과정에서의 손실(Perplexity) 곡선을 분석한 결과, 중간 단계를 제거한 E-SFT가 표준 SFT보다 더 낮은 손실 값으로 안정적으로 수렴함을 확인했습니다.
-* **적응형 행동**: E-SFT는 지나치게 긴 원본 추론 데이터는 줄이고, 짧은 데이터는 보완하는 등 모델의 추론 길이를 상황에 맞게 최적화하는 특성을 보였습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이번 연구는 거대 모델 학습 시 방대한 양의 추론 데이터를 무조건 학습시키는 것이 능사가 아님을 시사합니다. 실무적으로는 학습 데이터 정제 비용을 줄이고, 모델의 추론 능력을 극대화할 수 있는 새로운 가이드라인을 제시합니다. 특히 복잡한 논리적 추론이 필요한 수학, 코딩 분야의 모델 학습에서 데이터의 &#x27;양&#x27;보다 &#x27;질&#x27;과 &#x27;효율&#x27; 중심의 학습 체계로 전환하는 계기가 될 것으로 보입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Revisiting Complete Reasoning Traces for Post-Training](https://arxiv.org/abs/2609.07103)
-&gt; - [Revisiting Complete Reasoning Traces for Post-Training](https://huggingface.co/papers/2609.07103)
-&gt; - [GitHub - naver-ai/revisiting-trace: EMNLP 2026 Findings](https://github.com/naver-ai/revisiting-trace)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;데이터의 양보다 질이라는 명제는 고전적이지만, &#x27;중간 추론 단계&#x27;를 의도적으로 마스킹하여 모델의 내적 논리 보완을 유도했다는 점은 주목할 만합니다. 다만, 이 &#x27;Essential&#x27;한 부분을 결정짓는 기준이 데이터셋의 도메인이나 복잡도에 따라 얼마나 견고하게 유지될지 의문이 드는군요. 일반화 성능에 대한 엄밀한 검증이 추가로 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 일반화는 지켜봐야겠지만, 실무 입장에서는 이게 진짜 &#x27;가뭄의 단비&#x27;입니다. 매번 토큰 길이 때문에 컨텍스트 윈도우 터지고 학습 비용 폭증해서 골머리 앓았는데, E-SFT로 학습 데이터 정제하면 비용 절감은 물론이고 추론 속도까지 잡을 수 있겠는데요? 당장 내일 프로덕션 파이프라인에 테스트 데이터셋으로 돌려봅니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 선배님들 벌써 실무 적용 고민하시네요! 저는 이 논문 보고 &#x27;모델이 스스로 부족한 논리를 메운다&#x27;는 부분에서 소름 돋았습니다. 이게 결국 모델이 추론을 &#x27;흉내&#x27; 내는 게 아니라 &#x27;이해&#x27;하고 있다는 증거 아닐까요? 당장 오늘 저녁부터 깃허브 코드 클론해서 제 실험용 모델에 E-SFT 적용해 보겠습니다. SOTA 기록 갈아치우러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사후 학습을 위한 완전한 추론 경로 재고 | ArXiv Research Desk</title><meta name="description" content="거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"><meta property="og:type" content="article"><meta property="og:title" content="사후 학습을 위한 완전한 추론 경로 재고"><meta property="og:description" content="거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="사후 학습을 위한 완전한 추론 경로 재고"><meta name="twitter:description" content="거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "사후 학습을 위한 완전한 추론 경로 재고", "description": "거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…", "datePublished": "2026-09-07", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_07103v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jaehui Hwang"}, {"@type": "Person", "name": "Sangdoo Yun"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "사후 학습을 위한 완전한 추론 경로 재고", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_07103v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_07103v1"});gtag('event', 'paper_view', {"paper_id": "2609_07103v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-07</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>사후 학습을 위한 완전한 추론 경로 재고</h1><p class="subtitle">거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을…</p><a class="desk-cta" href="/?p=2609_07103v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Revisiting Complete Reasoning Traces for Post-Training</p>
+<p>- <strong>저자:</strong> Jaehui Hwang, Sangdoo Yun, Byeongho Heo, Dongyoon Han</p>
+<p>- <strong>발행일:</strong> 2026-09-07</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.07103v1" target="_blank" rel="noopener noreferrer">Revisiting Complete Reasoning Traces for Post-Training</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>거대 언어 모델(LLM)의 사후 학습에 쓰이는 긴 추론 경로 중 중간 단계는 추론 품질에 기여도가 낮으며, 오히려 중복된 정보로 인해 학습 효율을 저하시킵니다.</li>
+<li>연구진은 불필요한 중간 단계를 생략하고 핵심적인 시작과 끝 부분 위주로 학습하는 &#x27;E-SFT(Essential SFT)&#x27; 방식을 제안했습니다.</li>
+<li>실험 결과, E-SFT는 모델이 스스로 누락된 논리를 보완하게 함으로써 추론 품질을 높이고 학습 수렴 속도를 개선함을 확인했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>인공지능 모델을 학습시킬 때, 문제부터 정답까지의 모든 과정을 상세히 적은 &#x27;추론 경로(Reasoning Traces)&#x27;를 함께 학습시키는 방식이 널리 쓰입니다. 하지만 이 과정은 종종 너무 길고 중복된 내용을 포함하여 모델의 학습을 방해합니다. 본 논문은 이 긴 경로의 &#x27;중간 과정&#x27;이 사실은 추론 성능에 큰 도움이 되지 않는다는 점을 밝혀냈습니다. 모델에게 정답과 핵심적인 단서만 제공해도, 모델은 자신의 지식을 활용해 스스로 논리적 단계를 채워 넣으며 더 똑똑하게 학습합니다. 결과적으로 전체 추론 과정을 다 보여주는 것보다 핵심 위주로 학습하는 것이 훨씬 효율적이라는 사실을 증명했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존의 LLM 사후 학습(SFT 등)에서는 정답에 이르기까지의 모든 추론 경로를 데이터로 활용해 왔습니다. 그러나 이러한 경로들은 길고 복잡하며, 때로는 불필요한 우회로를 포함하고 있어 오히려 모델의 학습에 혼란을 주거나 비효율적인 최적화 결과를 초래한다는 의문이 제기되어 왔습니다. 핵심은 &quot;전체 경로가 반드시 필요한가?&quot;와 &quot;어떤 부분이 중복인가?&quot;를 파악하는 것이었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>중간 단계 제거 분석</strong>: 어텐션 분석 및 토큰 제거 실험을 통해 추론 경로의 시작과 끝 부분은 중요하지만, 중간 부분은 최종 결과물에 미치는 영향이 미미함을 정량적으로 입증했습니다.</li>
+<li><strong>E-SFT(Essential SFT)</strong>: 추론 경로의 중간 단계를 의도적으로 마스킹(생략)하여 모델이 학습하는 방식을 도입했습니다. 이를 통해 모델이 부족한 정보를 내부 지식으로 직접 메우도록 유도합니다.</li>
+<li><strong>학습 최적화</strong>: 이 방식은 단순히 SFT뿐만 아니라 강화학습(RL)이나 온-폴리시 증류(On-policy distillation) 방식의 사후 학습에도 적용하여 성능을 높일 수 있음을 확인했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>추론 품질</strong>: GPT-OSS-120B를 이용한 LLM-as-judge 평가에서 E-SFT로 학습된 모델은 표준 SFT 대비 불필요한 반복이 줄고 논리적 흐름이 매끄러운 답변을 생성했습니다.</li>
+<li><strong>학습 효율</strong>: 학습 과정에서의 손실(Perplexity) 곡선을 분석한 결과, 중간 단계를 제거한 E-SFT가 표준 SFT보다 더 낮은 손실 값으로 안정적으로 수렴함을 확인했습니다.</li>
+<li><strong>적응형 행동</strong>: E-SFT는 지나치게 긴 원본 추론 데이터는 줄이고, 짧은 데이터는 보완하는 등 모델의 추론 길이를 상황에 맞게 최적화하는 특성을 보였습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이번 연구는 거대 모델 학습 시 방대한 양의 추론 데이터를 무조건 학습시키는 것이 능사가 아님을 시사합니다. 실무적으로는 학습 데이터 정제 비용을 줄이고, 모델의 추론 능력을 극대화할 수 있는 새로운 가이드라인을 제시합니다. 특히 복잡한 논리적 추론이 필요한 수학, 코딩 분야의 모델 학습에서 데이터의 &#x27;양&#x27;보다 &#x27;질&#x27;과 &#x27;효율&#x27; 중심의 학습 체계로 전환하는 계기가 될 것으로 보입니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.07103" target="_blank" rel="noopener noreferrer">Revisiting Complete Reasoning Traces for Post-Training</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.07103" target="_blank" rel="noopener noreferrer">Revisiting Complete Reasoning Traces for Post-Training</a></p>
+<p>- <a href="https://github.com/naver-ai/revisiting-trace" target="_blank" rel="noopener noreferrer">GitHub - naver-ai/revisiting-trace: EMNLP 2026 Findings</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;데이터의 양보다 질이라는 명제는 고전적이지만, &#x27;중간 추론 단계&#x27;를 의도적으로 마스킹하여 모델의 내적 논리 보완을 유도했다는 점은 주목할 만합니다. 다만, 이 &#x27;Essential&#x27;한 부분을 결정짓는 기준이 데이터셋의 도메인이나 복잡도에 따라 얼마나 견고하게 유지될지 의문이 드는군요. 일반화 성능에 대한 엄밀한 검증이 추가로 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 일반화는 지켜봐야겠지만, 실무 입장에서는 이게 진짜 &#x27;가뭄의 단비&#x27;입니다. 매번 토큰 길이 때문에 컨텍스트 윈도우 터지고 학습 비용 폭증해서 골머리 앓았는데, E-SFT로 학습 데이터 정제하면 비용 절감은 물론이고 추론 속도까지 잡을 수 있겠는데요? 당장 내일 프로덕션 파이프라인에 테스트 데이터셋으로 돌려봅니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 선배님들 벌써 실무 적용 고민하시네요! 저는 이 논문 보고 &#x27;모델이 스스로 부족한 논리를 메운다&#x27;는 부분에서 소름 돋았습니다. 이게 결국 모델이 추론을 &#x27;흉내&#x27; 내는 게 아니라 &#x27;이해&#x27;하고 있다는 증거 아닐까요? 당장 오늘 저녁부터 깃허브 코드 클론해서 제 실험용 모델에 E-SFT 적용해 보겠습니다. SOTA 기록 갈아치우러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

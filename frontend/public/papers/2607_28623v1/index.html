@@ -1,66 +1,62 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습 | ArXiv Research Desk</title><meta name="description" content="PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"><meta property="og:type" content="article"><meta property="og:title" content="팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습"><meta property="og:description" content="PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습"><meta name="twitter:description" content="PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28623v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습", "description": "PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28623v1", "author": [{"@type": "Person", "name": "Lizhi Yang"}, {"@type": "Person", "name": "Junheng Li"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28623v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"});gtag('event', 'paper_view', {"paper_id": "2607_28623v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습</h1><p>PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다.</p><pre>팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball
-&gt; - **저자:** Lizhi Yang, Junheng Li, Aaron D. Ames
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball](https://arxiv.org/pdf/2607.28623v1)
-
-
-✨ 3줄 핵심 요약
-*   PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다.
-*   학습 과정에서 &#x27;제어 장벽 함수(CBF)&#x27;를 통해 안전 정보를 내재화하고, 실전에서는 카메라 센서 정보만으로 동작합니다.
-*   Unitree G1 로봇을 이용한 실제 실험에서 95%의 피구 성공률을 기록했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-휴머노이드 로봇이 날아오는 물체를 피하려면 단순히 제자리에서 숙이는 것만으로는 부족합니다. 팔, 다리, 몸통 등 전신이 공과 부딪히지 않도록 정교하게 움직여야 하죠. PAC-MAN은 이를 위해 로봇을 훈련할 때 &#x27;안전 거리(제어 장벽)&#x27; 개념을 주입합니다. 로봇은 학습을 통해 공이 날아오는 짧은 순간에도 어떤 신체 부위를 어떻게 움직여야 안전할지를 스스로 깨닫습니다. 결과적으로 실제 로봇은 비싼 외부 장비 없이 내장된 카메라만으로도 날아오는 공을 성공적으로 회피할 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-로봇은 빠르게 움직이는 물체에 대응할 때 균형을 잃지 않으면서도 전신을 안전하게 옮겨야 합니다. 기존의 제어 장벽 함수(CBF)는 정확한 상태 정보를 알아야 작동하는데, 실제 현장에서는 카메라의 시야 제한이나 노이즈 때문에 공의 정확한 위치를 실시간으로 파악하기 어렵습니다. 따라서 단순히 안전 규칙을 외부에서 강제하는 것이 아니라, 로봇이 인지 가능한 수준에서 안전한 행동을 스스로 익히게 만드는 것이 핵심 과제입니다.
-
-💡 핵심 기술 및 아키텍처
-*   **PAC-MAN 프레임워크:** 인지와 제어 안전을 하나로 통합한 학습 방식입니다.
-*   **Link-CBF(경량형):** 학습 시 각 신체 부위별로 충돌 방지 보상을 부여하여 안전을 학습시킵니다.
-*   **Joint-CBF(강력형):** 관절 단위에서 더 정교한 안전 제약을 적용하는 방식입니다.
-*   **인지-제어 연동:** 공의 위치 정보가 완벽할 때는 Joint-CBF가 유리하지만, 제한된 카메라 정보만 있을 때는 Link-CBF가 더 효과적임을 확인했습니다.
-*   **적대적 모션 사전:** 사람의 회피 동작을 참고하여 로봇이 자연스럽고 효율적으로 반응하도록 돕습니다.
-
-📊 실험 결과 분석
-*   **시뮬레이션:** 다양한 환경에서 제어 장벽 구조의 효율성을 검증했습니다.
-*   **실제 로봇 테스트:** Unitree G1 로봇을 대상으로 수행한 20회의 피구 테스트 중 19회 성공(95%)이라는 결과를 얻었습니다.
-*   **관찰:** 내장된 고정 카메라의 깊이 정보만으로도 충분히 회피가 가능하며, 시맨틱 분할(Semantic Segmentation)을 통해 공의 종류가 바뀌어도 대응이 가능함을 증명했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이 연구는 복잡한 센서 없이도 로봇이 동적인 환경에서 스스로 안전을 확보할 수 있는 길을 열었습니다. 공장이나 물류 창고 등 사람이 이동하는 공간에서 작업하는 휴머노이드 로봇이 주변 위험 요소와 충돌하지 않고 안정적으로 임무를 수행하는 데 응용될 수 있습니다. 연구진은 향후 더 정확한 공 추적 시스템과 결합하여, 제자리뿐만 아니라 보행 중에도 공을 피할 수 있도록 기술을 고도화할 계획입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in...](https://arxiv.org/pdf/2607.28623)
-&gt; - [PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in...](https://deeplearn.org/arxiv/798689/pac-man:-perception-aware-cbf-rl-for-whole-body-safety-in-humanoid-dodgeball)
-&gt; - [2607.28623v1 PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball](https://arxiv.org/abs/2607.28623v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;CBF를 단순히 제어 레이어에 얹는 것을 넘어, 인지 불확실성까지 고려해 RL 보상 체계에 내재화한 점은 높게 평가합니다. 하지만 20회 실험 중 19회 성공이라는 수치는 통계적으로 유의미한 안전성 보장을 논하기엔 샘플 사이즈가 너무 작군요. 과연 실제 산업 환경의 복잡한 노이즈 상황에서도 이 &#x27;Link-CBF&#x27;가 수학적 안전 경계를 보장할 수 있을지 의문입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 일단 95% 성공률이면 프로덕션 고려해 볼 만합니다. 로봇이 복잡한 외장 센서 없이 내장 카메라만으로 저 정도 반응 속도를 뽑아내는 건 엔지니어링 관점에서 꽤 큰 진전이에요. 특히 &#x27;적대적 모션 사전&#x27;을 쓴 건 실무적으로 아주 영리한 접근이네요. 다만, 실제 배포 시 시맨틱 분할 모델의 레이턴시가 튀는 순간 시스템 전체가 락 걸릴 텐데, 그에 대한 fail-safe는 어떻게 처리할지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 반응이 너무 냉소적인 거 아니에요? Unitree G1으로 피구라니, 영상 보면 진짜 사람처럼 피하던데요! 어차피 지금 다들 Foundation Model에만 매몰되어 있는데, 이렇게 제어 이론(Control Theory)이랑 결합해서 로봇 모빌리티 극한까지 끌어올리는 연구가 진짜 로봇 공학의 미래 아닙니까? 저 내일부터 당장 이 논문 구현해 볼 건데, 같이 밤새우실 분?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습 | ArXiv Research Desk</title><meta name="description" content="PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"><meta property="og:type" content="article"><meta property="og:title" content="팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습"><meta property="og:description" content="PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습"><meta name="twitter:description" content="PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습", "description": "PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28623v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Lizhi Yang"}, {"@type": "Person", "name": "Junheng Li"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "컴퓨터 비전", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28623v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28623v1"});gtag('event', 'paper_view', {"paper_id": "2607_28623v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">컴퓨터 비전</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>팩맨: 휴머노이드 피구에서의 전신 안전을 위한 인지 기반 제어 장벽 강화 학습</h1><p class="subtitle">PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다.</p><a class="desk-cta" href="/?p=2607_28623v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball</p>
+<p>- <strong>저자:</strong> Lizhi Yang, Junheng Li, Aaron D. Ames</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28623v1" target="_blank" rel="noopener noreferrer">PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>PAC-MAN은 휴머노이드 로봇이 카메라로 공을 인식해 전신으로 피하는 안전 제어 프레임워크입니다.</li>
+<li>학습 과정에서 &#x27;제어 장벽 함수(CBF)&#x27;를 통해 안전 정보를 내재화하고, 실전에서는 카메라 센서 정보만으로 동작합니다.</li>
+<li>Unitree G1 로봇을 이용한 실제 실험에서 95%의 피구 성공률을 기록했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>휴머노이드 로봇이 날아오는 물체를 피하려면 단순히 제자리에서 숙이는 것만으로는 부족합니다. 팔, 다리, 몸통 등 전신이 공과 부딪히지 않도록 정교하게 움직여야 하죠. PAC-MAN은 이를 위해 로봇을 훈련할 때 &#x27;안전 거리(제어 장벽)&#x27; 개념을 주입합니다. 로봇은 학습을 통해 공이 날아오는 짧은 순간에도 어떤 신체 부위를 어떻게 움직여야 안전할지를 스스로 깨닫습니다. 결과적으로 실제 로봇은 비싼 외부 장비 없이 내장된 카메라만으로도 날아오는 공을 성공적으로 회피할 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>로봇은 빠르게 움직이는 물체에 대응할 때 균형을 잃지 않으면서도 전신을 안전하게 옮겨야 합니다. 기존의 제어 장벽 함수(CBF)는 정확한 상태 정보를 알아야 작동하는데, 실제 현장에서는 카메라의 시야 제한이나 노이즈 때문에 공의 정확한 위치를 실시간으로 파악하기 어렵습니다. 따라서 단순히 안전 규칙을 외부에서 강제하는 것이 아니라, 로봇이 인지 가능한 수준에서 안전한 행동을 스스로 익히게 만드는 것이 핵심 과제입니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>PAC-MAN 프레임워크:</strong> 인지와 제어 안전을 하나로 통합한 학습 방식입니다.</li>
+<li><strong>Link-CBF(경량형):</strong> 학습 시 각 신체 부위별로 충돌 방지 보상을 부여하여 안전을 학습시킵니다.</li>
+<li><strong>Joint-CBF(강력형):</strong> 관절 단위에서 더 정교한 안전 제약을 적용하는 방식입니다.</li>
+<li><strong>인지-제어 연동:</strong> 공의 위치 정보가 완벽할 때는 Joint-CBF가 유리하지만, 제한된 카메라 정보만 있을 때는 Link-CBF가 더 효과적임을 확인했습니다.</li>
+<li><strong>적대적 모션 사전:</strong> 사람의 회피 동작을 참고하여 로봇이 자연스럽고 효율적으로 반응하도록 돕습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>시뮬레이션:</strong> 다양한 환경에서 제어 장벽 구조의 효율성을 검증했습니다.</li>
+<li><strong>실제 로봇 테스트:</strong> Unitree G1 로봇을 대상으로 수행한 20회의 피구 테스트 중 19회 성공(95%)이라는 결과를 얻었습니다.</li>
+<li><strong>관찰:</strong> 내장된 고정 카메라의 깊이 정보만으로도 충분히 회피가 가능하며, 시맨틱 분할(Semantic Segmentation)을 통해 공의 종류가 바뀌어도 대응이 가능함을 증명했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 연구는 복잡한 센서 없이도 로봇이 동적인 환경에서 스스로 안전을 확보할 수 있는 길을 열었습니다. 공장이나 물류 창고 등 사람이 이동하는 공간에서 작업하는 휴머노이드 로봇이 주변 위험 요소와 충돌하지 않고 안정적으로 임무를 수행하는 데 응용될 수 있습니다. 연구진은 향후 더 정확한 공 추적 시스템과 결합하여, 제자리뿐만 아니라 보행 중에도 공을 피할 수 있도록 기술을 고도화할 계획입니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/pdf/2607.28623" target="_blank" rel="noopener noreferrer">PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in...</a></p>
+<p>- <a href="https://deeplearn.org/arxiv/798689/pac-man:-perception-aware-cbf-rl-for-whole-body-safety-in-humanoid-dodgeball" target="_blank" rel="noopener noreferrer">PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in...</a></p>
+<p>- <a href="https://arxiv.org/abs/2607.28623v1" target="_blank" rel="noopener noreferrer">2607.28623v1 PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;CBF를 단순히 제어 레이어에 얹는 것을 넘어, 인지 불확실성까지 고려해 RL 보상 체계에 내재화한 점은 높게 평가합니다. 하지만 20회 실험 중 19회 성공이라는 수치는 통계적으로 유의미한 안전성 보장을 논하기엔 샘플 사이즈가 너무 작군요. 과연 실제 산업 환경의 복잡한 노이즈 상황에서도 이 &#x27;Link-CBF&#x27;가 수학적 안전 경계를 보장할 수 있을지 의문입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 일단 95% 성공률이면 프로덕션 고려해 볼 만합니다. 로봇이 복잡한 외장 센서 없이 내장 카메라만으로 저 정도 반응 속도를 뽑아내는 건 엔지니어링 관점에서 꽤 큰 진전이에요. 특히 &#x27;적대적 모션 사전&#x27;을 쓴 건 실무적으로 아주 영리한 접근이네요. 다만, 실제 배포 시 시맨틱 분할 모델의 레이턴시가 튀는 순간 시스템 전체가 락 걸릴 텐데, 그에 대한 fail-safe는 어떻게 처리할지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 반응이 너무 냉소적인 거 아니에요? Unitree G1으로 피구라니, 영상 보면 진짜 사람처럼 피하던데요! 어차피 지금 다들 Foundation Model에만 매몰되어 있는데, 이렇게 제어 이론(Control Theory)이랑 결합해서 로봇 모빌리티 극한까지 끌어올리는 연구가 진짜 로봇 공학의 미래 아닙니까? 저 내일부터 당장 이 논문 구현해 볼 건데, 같이 밤새우실 분?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(컴퓨터 비전) 추천 해설</h2><ul><li><a href="/papers/2610_05790v1"><strong>FairRSFM: 원격 탐사 파운데이션 모델을 위한 생태계 인식 벤치마크 및 편향 완화 프레임워크</strong><span>원격 탐사 모델(RSFM)의 성능을 평가할 때 사용하는 전체 평균 지표는 특정 생태계(Biome)별 성능 격차를 은폐하는 문제가 있습니다.</span></a></li><li><a href="/papers/2610_05003v1"><strong>고속도로 시나리오 생성을 위한 코너 케이스의 백분위수 제어</strong><span>자율주행 시뮬레이션에서 &#x27;코너 케이스(위험 상황)&#x27;의 위험도를 백분위수로 수치화하여 정밀하게 제어하는 기술을 제안함.</span></a></li><li><a href="/papers/2610_02136v1"><strong>MIRTO: 뇌 MRI 비지도 이상치 분할을 위한 등록 게이트 및 다중 우주 검증 프로토콜</strong><span>평가 방법의 불확실성 해소: 기존 뇌 MRI 이상치 탐지(UAD) 연구들이 평가 과정의 구체적 설정(임계값, 정렬 방식 등)을 생략하여 결과가 왜곡되던…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

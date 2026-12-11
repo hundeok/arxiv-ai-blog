@@ -1,64 +1,60 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크 | ArXiv Research Desk</title><meta name="description" content="생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"><meta property="og:type" content="article"><meta property="og:title" content="정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크"><meta property="og:description" content="생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크"><meta name="twitter:description" content="생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_26682v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크", "description": "생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다.", "datePublished": "2026-09-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_26682v1", "author": [{"@type": "Person", "name": "Nathalie Baracaldo"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_26682v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"});gtag('event', 'paper_view', {"paper_id": "2609_26682v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크</h1><p>생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다.</p><pre>정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** From Alignment to Access Control: A Framework for GenAI Policy Enforcement
-&gt; - **저자:** Nathalie Baracaldo
-&gt; - **발행일:** 2026-09-22
-&gt; - **PDF 링크:** [From Alignment to Access Control: A Framework for GenAI Policy Enforcement](https://arxiv.org/pdf/2609.26682v1)
-
-
-✨ 3줄 핵심 요약
-* 생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다.
-* 단일 모델의 강인함(Alignment)만으로는 부족하며, 다층 방어(Defense in Depth) 구조를 갖춘 체계적인 정책 집행이 필수적입니다.
-* 보안 전문가가 사용하는 접근 제어 원칙과 시스템 후크(Hook)를 생성형 AI 애플리케이션 구조에 통합하는 방법론을 제시합니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-생성형 AI는 매우 빠르게 발전하고 있지만, 보안과 안전 문제는 그 속도를 따라가지 못하고 있습니다. 흔히 &#x27;정책&#x27;이라고 하면 누군가는 프롬프트로 친절하게 부탁하는 것을, 누군가는 모델 자체의 정렬(Alignment)을 생각하는 등 해석이 제각각입니다. 이 논문은 생성형 AI를 &#x27;도넛&#x27;에 비유합니다. 아무리 잘 구워진 도넛(강화된 모델)이라도 가운데 구멍(보안 취약점)은 존재하기 마련입니다. 따라서 단순히 모델 하나에 의존하는 것이 아니라, 전통적인 보안에서 사용하는 접근 제어 시스템과 다층 방어 체계를 결합하여 구멍을 메우고 체계적으로 정책을 관리해야 한다고 강조합니다.
-
-🎯 배경 및 문제점
-생성형 AI 애플리케이션의 확산과 함께 심각한 사고가 발생하고 있습니다. 데이터베이스 삭제 사고나 모델의 환각으로 인한 사용자 피해 등이 대표적입니다. 저자는 이러한 사고들이 적절한 정책이 정의되고 집행되었다면 예방할 수 있었을 것이라고 지적합니다. 현재의 가장 큰 문제점은 &#x27;정책&#x27;에 대한 정의가 커뮤니티마다 너무나 다르다는 점입니다. 보안 전문가는 강제 접근 제어를, 개발자는 에이전트 흐름 제어를, AI 연구자는 행동 규범을 정책으로 간주합니다. 이러한 정의의 모호함이 파편화된 해결책을 낳고, 결과적으로 시스템의 안전성을 떨어뜨리고 있습니다.
-
-💡 핵심 기술 및 아키텍처
-* **도넛 모델(Donut-LLM) 비유:** LLM 자체는 확률적 오류, 프롬프트 주입 등 본질적인 &#x27;구멍&#x27;을 가진 도넛입니다. 이를 완화하기 위한 정렬(Alignment)이나 미세 조정(Fine-tuning)은 도넛에 스프링클을 뿌리는 것과 같지만, 구멍을 완벽히 메울 수는 없습니다.
-* **다층 방어(Defense in Depth):** 단일 모델에만 의존하지 않고, 애플리케이션 계층 전반에 걸쳐 정책 집행 지점(Policy Enforcement Points)을 설정해야 합니다.
-* **정책 집행 후크(Hooks):** 리눅스 보안 모듈(LSM) 개념을 차용하여, 애플리케이션 내 정책 확인이 필요한 곳에 &#x27;후크&#x27;를 배치하고 이를 견고한 강제 집행 메커니즘과 연결할 것을 권장합니다.
-
-📊 실험 결과 분석
-본 논문은 방법론적 분석 프레임워크를 제안하는 성격의 연구로, 특정 실험 수치를 제시하거나 성능 지표를 비교 분석하지 않습니다. 대신 기존에 현장에서 사용되는 다양한 정책 집행 방식을 체계적으로 분류하고, 무엇이 효과적인지(강제 집행 방식 선호 등)와 무엇이 위험한지(단일 계층 방어 등)에 대한 질적 분석을 제공합니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무적 지침:** 개발자들은 단일 모델의 강인함에 의존하는 &#x27;Pretty Please(친절하게 부탁하기)&#x27; 방식에서 벗어나, 시스템 전반에 걸친 보안 메커니즘을 구축해야 합니다.
-* **표준화의 필요성:** 저자는 업계가 공통으로 이해할 수 있는 오류 코드(예: HTTP 404와 같은 정책 위반 코드)와 충돌하는 정책을 해결하기 위한 원칙적 접근법이 필요함을 촉구합니다. 
-* **거버넌스 강화:** 이 프레임워크는 생성형 AI를 활용하는 금융, IT 자동화, 챗봇 등 다양한 분야의 기업들이 준수해야 할 시스템적 보안 기준을 마련하는 데 기여합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [From Alignment to Access Control: A Framework for GenAI Policy Enforcement](https://arxiv.org/abs/2609.26682)
-&gt; - [From Alignment to Access Control: A Framework for GenAI Policy Enforcement](https://arxiv.org/html/2609.26682)
-&gt; - [From Alignment to Access Control: A Framework for GenAI Policy Enforcement](https://www.roboticscenter.ai/research/papers/from-alignment-to-access-control-a-framework-for-genai-policy-enforcement-2609)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;Alignment를 고작 스프링클 정도로 치부하는 저자의 도넛 비유는 다소 도발적이지만, 학계가 그간 &#x27;모델 내부 정렬&#x27;에만 매몰되어 시스템적 보안을 간과했음을 뼈아프게 찌르네요. 다만, LSM(Linux Security Module) 방식의 Hook 도입이 LLM의 추론 지연(Latency) 문제에 어떤 오버헤드를 줄지에 대한 정량적 분석이 빠진 것은 연구자로서 아쉬운 대목입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 이미 &#x27;Pretty Please&#x27; 방식의 프롬프트 엔지니어링이 한계에 다다랐다는 걸 뼈저리게 느끼고 있습니다. 서비스 오픈할 때마다 정책 위반 케이스 잡느라 고생인데, 차라리 애플리케이션 계층에서 강제 집행 가능한 Hook 구조를 표준화해준다면 관리 포인트가 획기적으로 줄어들 것 같네요. 당장 우리 프로덕션 파이프라인에 적용해볼 만한 아키텍처입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 이거 나오자마자 커뮤니티에서 &#x27;GenAI 보안의 춘추전국시대 끝났다&#x27;며 난리났습니다. 사실 모델 성능 경쟁은 이제 지루하잖아요? 이제는 누가 더 안전하게 &#x27;제어&#x27;하느냐가 SOTA의 기준이 될 거예요. 근데 이거 구현하다가 에이전트 간 정책 충돌 나면 누가 책임지죠? 오픈소스 라이브러리로 나오면 바로 뜯어봅니다.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크 | ArXiv Research Desk</title><meta name="description" content="생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"><meta property="og:type" content="article"><meta property="og:title" content="정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크"><meta property="og:description" content="생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크"><meta name="twitter:description" content="생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크", "description": "생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다.", "datePublished": "2026-09-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_26682v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Nathalie Baracaldo"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_26682v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_26682v1"});gtag('event', 'paper_view', {"paper_id": "2609_26682v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-22</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>정렬에서 접근 제어까지: 생성형 AI 정책 집행을 위한 프레임워크</h1><p class="subtitle">생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다.</p><a class="desk-cta" href="/?p=2609_26682v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> From Alignment to Access Control: A Framework for GenAI Policy Enforcement</p>
+<p>- <strong>저자:</strong> Nathalie Baracaldo</p>
+<p>- <strong>발행일:</strong> 2026-09-22</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.26682v1" target="_blank" rel="noopener noreferrer">From Alignment to Access Control: A Framework for GenAI Policy Enforcement</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>생성형 AI의 정책(Policy) 정의는 분야마다 혼재되어 있어 보안 및 규정 준수에 혼란을 초래하고 있습니다.</li>
+<li>단일 모델의 강인함(Alignment)만으로는 부족하며, 다층 방어(Defense in Depth) 구조를 갖춘 체계적인 정책 집행이 필수적입니다.</li>
+<li>보안 전문가가 사용하는 접근 제어 원칙과 시스템 후크(Hook)를 생성형 AI 애플리케이션 구조에 통합하는 방법론을 제시합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>생성형 AI는 매우 빠르게 발전하고 있지만, 보안과 안전 문제는 그 속도를 따라가지 못하고 있습니다. 흔히 &#x27;정책&#x27;이라고 하면 누군가는 프롬프트로 친절하게 부탁하는 것을, 누군가는 모델 자체의 정렬(Alignment)을 생각하는 등 해석이 제각각입니다. 이 논문은 생성형 AI를 &#x27;도넛&#x27;에 비유합니다. 아무리 잘 구워진 도넛(강화된 모델)이라도 가운데 구멍(보안 취약점)은 존재하기 마련입니다. 따라서 단순히 모델 하나에 의존하는 것이 아니라, 전통적인 보안에서 사용하는 접근 제어 시스템과 다층 방어 체계를 결합하여 구멍을 메우고 체계적으로 정책을 관리해야 한다고 강조합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>생성형 AI 애플리케이션의 확산과 함께 심각한 사고가 발생하고 있습니다. 데이터베이스 삭제 사고나 모델의 환각으로 인한 사용자 피해 등이 대표적입니다. 저자는 이러한 사고들이 적절한 정책이 정의되고 집행되었다면 예방할 수 있었을 것이라고 지적합니다. 현재의 가장 큰 문제점은 &#x27;정책&#x27;에 대한 정의가 커뮤니티마다 너무나 다르다는 점입니다. 보안 전문가는 강제 접근 제어를, 개발자는 에이전트 흐름 제어를, AI 연구자는 행동 규범을 정책으로 간주합니다. 이러한 정의의 모호함이 파편화된 해결책을 낳고, 결과적으로 시스템의 안전성을 떨어뜨리고 있습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>도넛 모델(Donut-LLM) 비유:</strong> LLM 자체는 확률적 오류, 프롬프트 주입 등 본질적인 &#x27;구멍&#x27;을 가진 도넛입니다. 이를 완화하기 위한 정렬(Alignment)이나 미세 조정(Fine-tuning)은 도넛에 스프링클을 뿌리는 것과 같지만, 구멍을 완벽히 메울 수는 없습니다.</li>
+<li><strong>다층 방어(Defense in Depth):</strong> 단일 모델에만 의존하지 않고, 애플리케이션 계층 전반에 걸쳐 정책 집행 지점(Policy Enforcement Points)을 설정해야 합니다.</li>
+<li><strong>정책 집행 후크(Hooks):</strong> 리눅스 보안 모듈(LSM) 개념을 차용하여, 애플리케이션 내 정책 확인이 필요한 곳에 &#x27;후크&#x27;를 배치하고 이를 견고한 강제 집행 메커니즘과 연결할 것을 권장합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>본 논문은 방법론적 분석 프레임워크를 제안하는 성격의 연구로, 특정 실험 수치를 제시하거나 성능 지표를 비교 분석하지 않습니다. 대신 기존에 현장에서 사용되는 다양한 정책 집행 방식을 체계적으로 분류하고, 무엇이 효과적인지(강제 집행 방식 선호 등)와 무엇이 위험한지(단일 계층 방어 등)에 대한 질적 분석을 제공합니다.</p>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무적 지침:</strong> 개발자들은 단일 모델의 강인함에 의존하는 &#x27;Pretty Please(친절하게 부탁하기)&#x27; 방식에서 벗어나, 시스템 전반에 걸친 보안 메커니즘을 구축해야 합니다.</li>
+<li><strong>표준화의 필요성:</strong> 저자는 업계가 공통으로 이해할 수 있는 오류 코드(예: HTTP 404와 같은 정책 위반 코드)와 충돌하는 정책을 해결하기 위한 원칙적 접근법이 필요함을 촉구합니다.</li>
+<li><strong>거버넌스 강화:</strong> 이 프레임워크는 생성형 AI를 활용하는 금융, IT 자동화, 챗봇 등 다양한 분야의 기업들이 준수해야 할 시스템적 보안 기준을 마련하는 데 기여합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.26682" target="_blank" rel="noopener noreferrer">From Alignment to Access Control: A Framework for GenAI Policy Enforcement</a></p>
+<p>- <a href="https://arxiv.org/html/2609.26682" target="_blank" rel="noopener noreferrer">From Alignment to Access Control: A Framework for GenAI Policy Enforcement</a></p>
+<p>- <a href="https://www.roboticscenter.ai/research/papers/from-alignment-to-access-control-a-framework-for-genai-policy-enforcement-2609" target="_blank" rel="noopener noreferrer">From Alignment to Access Control: A Framework for GenAI Policy Enforcement</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;Alignment를 고작 스프링클 정도로 치부하는 저자의 도넛 비유는 다소 도발적이지만, 학계가 그간 &#x27;모델 내부 정렬&#x27;에만 매몰되어 시스템적 보안을 간과했음을 뼈아프게 찌르네요. 다만, LSM(Linux Security Module) 방식의 Hook 도입이 LLM의 추론 지연(Latency) 문제에 어떤 오버헤드를 줄지에 대한 정량적 분석이 빠진 것은 연구자로서 아쉬운 대목입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 이미 &#x27;Pretty Please&#x27; 방식의 프롬프트 엔지니어링이 한계에 다다랐다는 걸 뼈저리게 느끼고 있습니다. 서비스 오픈할 때마다 정책 위반 케이스 잡느라 고생인데, 차라리 애플리케이션 계층에서 강제 집행 가능한 Hook 구조를 표준화해준다면 관리 포인트가 획기적으로 줄어들 것 같네요. 당장 우리 프로덕션 파이프라인에 적용해볼 만한 아키텍처입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 이거 나오자마자 커뮤니티에서 &#x27;GenAI 보안의 춘추전국시대 끝났다&#x27;며 난리났습니다. 사실 모델 성능 경쟁은 이제 지루하잖아요? 이제는 누가 더 안전하게 &#x27;제어&#x27;하느냐가 SOTA의 기준이 될 거예요. 근데 이거 구현하다가 에이전트 간 정책 충돌 나면 누가 책임지죠? 오픈소스 라이브러리로 나오면 바로 뜯어봅니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성 | ArXiv Research Desk</title><meta name="description" content="4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"><meta property="og:type" content="article"><meta property="og:title" content="4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성"><meta property="og:description" content="4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성"><meta name="twitter:description" content="4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_20335v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성", "description": "4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다.", "datePublished": "2026-08-20", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_20335v1", "author": [{"@type": "Person", "name": "Yudong Jin"}, {"@type": "Person", "name": "Tao Xie"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_20335v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"});gtag('event', 'paper_view', {"paper_id": "2608_20335v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성</h1><p>4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다.</p><pre>4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** 4DAnyone: Create Anyone in 4D from a Casual Monocular Video
-&gt; - **저자:** Yudong Jin, Tao Xie, Qihang Zhang, Zehong Shen, Zhen Xu, Yujun Shen, Hujun Bao, Xiaowei Zhou, Yinghao Xu
-&gt; - **발행일:** 2026-08-20
-&gt; - **PDF 링크:** [4DAnyone: Create Anyone in 4D from a Casual Monocular Video](https://arxiv.org/pdf/2608.20335v1)
-
-
-✨ 3줄 핵심 요약
-* **4D 재구성:** 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다.
-* **확장성 해결:** &#x27;참조 컨텍스트 패킹(RCP)&#x27;으로 참조 영상 정보를 효율적으로 압축하고, &#x27;타겟 컨텍스트 라우팅(TCR)&#x27;으로 그룹 간 구조적 일관성을 유지합니다.
-* **성능 우위:** 3D 골격 정보를 활용한 정교한 제어를 통해 이전 방식들보다 높은 영상 품질과 재구성 성능을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-보통 4D 인물 영상을 만들려면 여러 대의 카메라로 촬영한 전문 장비가 필요합니다. 하지만 &#x27;4DAnyone&#x27;은 우리가 흔히 스마트폰으로 찍는 단안(카메라 1대) 영상만으로 이를 가능하게 합니다. 핵심은 AI가 부족한 시점의 영상을 상상해낼 때 발생하는 &#x27;부자연스러움&#x27;과 &#x27;그룹 간 어긋남&#x27;을 해결하는 것입니다. 이 기술은 수많은 시점의 영상을 효율적으로 관리하고, 인체의 3D 골격 데이터를 입혀 일관성 있는 4D 결과물을 만들어냅니다.
-
-🎯 배경 및 문제점
-4D 가우시안 스플래팅(4DGS)을 위해서는 수십 개의 시점에서 바라본 영상이 필요합니다. 기존 비디오 확산 모델은 소수의 시점에서는 잘 작동하지만, 4DGS에 필요한 다수의 시점을 한꺼번에 생성하려고 하면 두 가지 문제에 봉착합니다.
-* **참조 컨텍스트 부족:** 생성해야 할 시점이 늘어날수록 이전 정보가 방대해져 효율적인 가이드라인을 제공하기 어렵습니다.
-* **구조적 표류(Drift):** 시점을 그룹으로 나누어 생성하면 그룹 간에 정보 교류가 없어, 영상 전체의 구조가 일관되지 않고 틀어지는 문제가 발생합니다.
-
-💡 핵심 기술 및 아키텍처
-* **참조 컨텍스트 패킹 (RCP):** 늘어나는 참조 시점 정보들을 고정된 크기의 혼합 해상도 토큰으로 압축하여 계산 복잡도를 $O(1)$로 유지합니다.
-* **타겟 컨텍스트 라우팅 (TCR):** 영상을 생성하는 과정에서 시점 그룹을 회전(Sliding) 방식으로 섞어주어, 노이즈가 많은 단계에서 정보를 공유하고 디테일을 안정화합니다.
-* **3D 골격 조건화:** 2D 골격의 모호함(앞뒤 구분이 안 됨)을 해결하기 위해 Z-버퍼를 활용한 3D 골격 렌더링을 적용하여 신체 부위의 가림 현상을 명확히 처리합니다.
-
-📊 실험 결과 분석
-* **성능 지표:** DNA-Rendering 데이터셋을 사용한 실험에서 &#x27;Sliding&#x27; 방식을 적용한 모델이 PSNR 22.63, SSIM 0.796, LPIPS 0.191로 가장 우수한 결과를 보였습니다.
-* **구성 요소 효과:** RCP와 TCR을 모두 제거했을 때(PSNR 21.09)보다, 이를 결합하여 사용했을 때 생성 영상의 품질과 4DGS 재구성 정확도가 일관되게 향상되었습니다.
-* **일반화:** 통제된 데이터셋 외에도 실제 야외에서 촬영된 다양한 인물 영상에서도 강건한(Robust) 성능을 보여주었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **몰입형 콘텐츠:** 실감 나는 3D 아바타 생성이나 VR/AR 콘텐츠 제작 시 비용 효율적인 솔루션을 제공합니다.
-* **AI 연구 발전:** Embodied AI(신체형 AI)를 위한 데이터 확보를 용이하게 하여 가상 환경에서의 인간 행동 이해를 돕습니다.
-* **윤리적 고려:** 본 기술은 사실적인 인물 생성이 가능하므로 딥페이크 악용, 개인정보 침해, 저작권 이슈 등 잠재적 위험이 있습니다. 저자들은 생성된 결과물이 합성물임을 명확히 밝히고 당사자의 동의를 구할 것을 권고합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [CAT4D: Create Anything in 4D with Multi-View Video Diffusion Models](https://cat-4d.github.io/)
-&gt; - [Shape of Motion: 4D Reconstruction from a Single Video](https://shape-of-motion.github.io/)
-&gt; - [CAT4D: Create Anything in 4D with Multi-View Video Diffusion Models](https://arxiv.org/html/2411.18613v2)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;RCP와 TCR을 통한 컨텍스트 제어는 흥미로우나, 3D 골격 조건화 과정에서 Z-버퍼 렌더링에 의존하는 방식이 과연 극심한 가림(Occlusion)이나 복잡한 의상 변형 상황에서도 강건할지 의문입니다. 실험 결과의 PSNR 수치가 22.63 수준이라면, 아직 학술적으로는 &#x27;재구성의 일관성&#x27;을 논하기엔 시각적 아티팩트가 상당할 것으로 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 수치는 평범해 보이지만, 실무 관점에선 &#x27;단안 영상&#x27;이라는 입력 조건이 핵심입니다. 기존에 수천만 원 들여 다각도 촬영하던 것을 스마트폰 영상 하나로 퉁칠 수 있다면, 가성비 측면에서 대박인 거죠. 다만, inference latency가 $O(1)$로 유지된다고 해도 실제 서비스 환경에서 4DGS까지 돌리는 파이프라인 최적화가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 선배님들 벌써 분석 끝나셨나요? 저는 벌써 제 랩실 데이터셋으로 돌려보고 있는데, 확실히 TCR로 Sliding 돌리니까 그룹 간 튀는 문제는 많이 잡혔습니다! 딥페이크 윤리 이슈는 무섭지만, 이거 메타버스 아바타 생성 자동화 툴로 바로 붙이면 대박 날 것 같아요. 교수님, 저 이거 다음 분기 프로젝트로 해도 될까요?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성 | ArXiv Research Desk</title><meta name="description" content="4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"><meta property="og:type" content="article"><meta property="og:title" content="4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성"><meta property="og:description" content="4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성"><meta name="twitter:description" content="4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성", "description": "4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다.", "datePublished": "2026-08-20", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_20335v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yudong Jin"}, {"@type": "Person", "name": "Tao Xie"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "컴퓨터 비전", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_20335v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_20335v1"});gtag('event', 'paper_view', {"paper_id": "2608_20335v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">컴퓨터 비전</span><span>2026-08-20</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>4DAnyone: 일상적인 단안 영상으로부터 4D 인물 생성</h1><p class="subtitle">4D 재구성: 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다.</p><a class="desk-cta" href="/?p=2608_20335v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> 4DAnyone: Create Anyone in 4D from a Casual Monocular Video</p>
+<p>- <strong>저자:</strong> Yudong Jin, Tao Xie, Qihang Zhang, Zehong Shen, Zhen Xu, Yujun Shen, Hujun Bao, Xiaowei Zhou, Yinghao Xu</p>
+<p>- <strong>발행일:</strong> 2026-08-20</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.20335v1" target="_blank" rel="noopener noreferrer">4DAnyone: Create Anyone in 4D from a Casual Monocular Video</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>4D 재구성:</strong> 일상에서 촬영된 단안 영상 하나만으로 4D 가우시안 스플래팅(4DGS)을 위한 다각도 일관성 영상 데이터를 생성합니다.</li>
+<li><strong>확장성 해결:</strong> &#x27;참조 컨텍스트 패킹(RCP)&#x27;으로 참조 영상 정보를 효율적으로 압축하고, &#x27;타겟 컨텍스트 라우팅(TCR)&#x27;으로 그룹 간 구조적 일관성을 유지합니다.</li>
+<li><strong>성능 우위:</strong> 3D 골격 정보를 활용한 정교한 제어를 통해 이전 방식들보다 높은 영상 품질과 재구성 성능을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>보통 4D 인물 영상을 만들려면 여러 대의 카메라로 촬영한 전문 장비가 필요합니다. 하지만 &#x27;4DAnyone&#x27;은 우리가 흔히 스마트폰으로 찍는 단안(카메라 1대) 영상만으로 이를 가능하게 합니다. 핵심은 AI가 부족한 시점의 영상을 상상해낼 때 발생하는 &#x27;부자연스러움&#x27;과 &#x27;그룹 간 어긋남&#x27;을 해결하는 것입니다. 이 기술은 수많은 시점의 영상을 효율적으로 관리하고, 인체의 3D 골격 데이터를 입혀 일관성 있는 4D 결과물을 만들어냅니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>4D 가우시안 스플래팅(4DGS)을 위해서는 수십 개의 시점에서 바라본 영상이 필요합니다. 기존 비디오 확산 모델은 소수의 시점에서는 잘 작동하지만, 4DGS에 필요한 다수의 시점을 한꺼번에 생성하려고 하면 두 가지 문제에 봉착합니다.</p>
+<ul>
+<li><strong>참조 컨텍스트 부족:</strong> 생성해야 할 시점이 늘어날수록 이전 정보가 방대해져 효율적인 가이드라인을 제공하기 어렵습니다.</li>
+<li><strong>구조적 표류(Drift):</strong> 시점을 그룹으로 나누어 생성하면 그룹 간에 정보 교류가 없어, 영상 전체의 구조가 일관되지 않고 틀어지는 문제가 발생합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>참조 컨텍스트 패킹 (RCP):</strong> 늘어나는 참조 시점 정보들을 고정된 크기의 혼합 해상도 토큰으로 압축하여 계산 복잡도를 $O(1)$로 유지합니다.</li>
+<li><strong>타겟 컨텍스트 라우팅 (TCR):</strong> 영상을 생성하는 과정에서 시점 그룹을 회전(Sliding) 방식으로 섞어주어, 노이즈가 많은 단계에서 정보를 공유하고 디테일을 안정화합니다.</li>
+<li><strong>3D 골격 조건화:</strong> 2D 골격의 모호함(앞뒤 구분이 안 됨)을 해결하기 위해 Z-버퍼를 활용한 3D 골격 렌더링을 적용하여 신체 부위의 가림 현상을 명확히 처리합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 지표:</strong> DNA-Rendering 데이터셋을 사용한 실험에서 &#x27;Sliding&#x27; 방식을 적용한 모델이 PSNR 22.63, SSIM 0.796, LPIPS 0.191로 가장 우수한 결과를 보였습니다.</li>
+<li><strong>구성 요소 효과:</strong> RCP와 TCR을 모두 제거했을 때(PSNR 21.09)보다, 이를 결합하여 사용했을 때 생성 영상의 품질과 4DGS 재구성 정확도가 일관되게 향상되었습니다.</li>
+<li><strong>일반화:</strong> 통제된 데이터셋 외에도 실제 야외에서 촬영된 다양한 인물 영상에서도 강건한(Robust) 성능을 보여주었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>몰입형 콘텐츠:</strong> 실감 나는 3D 아바타 생성이나 VR/AR 콘텐츠 제작 시 비용 효율적인 솔루션을 제공합니다.</li>
+<li><strong>AI 연구 발전:</strong> Embodied AI(신체형 AI)를 위한 데이터 확보를 용이하게 하여 가상 환경에서의 인간 행동 이해를 돕습니다.</li>
+<li><strong>윤리적 고려:</strong> 본 기술은 사실적인 인물 생성이 가능하므로 딥페이크 악용, 개인정보 침해, 저작권 이슈 등 잠재적 위험이 있습니다. 저자들은 생성된 결과물이 합성물임을 명확히 밝히고 당사자의 동의를 구할 것을 권고합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://cat-4d.github.io/" target="_blank" rel="noopener noreferrer">CAT4D: Create Anything in 4D with Multi-View Video Diffusion Models</a></p>
+<p>- <a href="https://shape-of-motion.github.io/" target="_blank" rel="noopener noreferrer">Shape of Motion: 4D Reconstruction from a Single Video</a></p>
+<p>- <a href="https://arxiv.org/html/2411.18613v2" target="_blank" rel="noopener noreferrer">CAT4D: Create Anything in 4D with Multi-View Video Diffusion Models</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;RCP와 TCR을 통한 컨텍스트 제어는 흥미로우나, 3D 골격 조건화 과정에서 Z-버퍼 렌더링에 의존하는 방식이 과연 극심한 가림(Occlusion)이나 복잡한 의상 변형 상황에서도 강건할지 의문입니다. 실험 결과의 PSNR 수치가 22.63 수준이라면, 아직 학술적으로는 &#x27;재구성의 일관성&#x27;을 논하기엔 시각적 아티팩트가 상당할 것으로 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 수치는 평범해 보이지만, 실무 관점에선 &#x27;단안 영상&#x27;이라는 입력 조건이 핵심입니다. 기존에 수천만 원 들여 다각도 촬영하던 것을 스마트폰 영상 하나로 퉁칠 수 있다면, 가성비 측면에서 대박인 거죠. 다만, inference latency가 $O(1)$로 유지된다고 해도 실제 서비스 환경에서 4DGS까지 돌리는 파이프라인 최적화가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 선배님들 벌써 분석 끝나셨나요? 저는 벌써 제 랩실 데이터셋으로 돌려보고 있는데, 확실히 TCR로 Sliding 돌리니까 그룹 간 튀는 문제는 많이 잡혔습니다! 딥페이크 윤리 이슈는 무섭지만, 이거 메타버스 아바타 생성 자동화 툴로 바로 붙이면 대박 날 것 같아요. 교수님, 저 이거 다음 분기 프로젝트로 해도 될까요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(컴퓨터 비전) 추천 해설</h2><ul><li><a href="/papers/2610_05790v1"><strong>FairRSFM: 원격 탐사 파운데이션 모델을 위한 생태계 인식 벤치마크 및 편향 완화 프레임워크</strong><span>원격 탐사 모델(RSFM)의 성능을 평가할 때 사용하는 전체 평균 지표는 특정 생태계(Biome)별 성능 격차를 은폐하는 문제가 있습니다.</span></a></li><li><a href="/papers/2610_05003v1"><strong>고속도로 시나리오 생성을 위한 코너 케이스의 백분위수 제어</strong><span>자율주행 시뮬레이션에서 &#x27;코너 케이스(위험 상황)&#x27;의 위험도를 백분위수로 수치화하여 정밀하게 제어하는 기술을 제안함.</span></a></li><li><a href="/papers/2610_02136v1"><strong>MIRTO: 뇌 MRI 비지도 이상치 분할을 위한 등록 게이트 및 다중 우주 검증 프로토콜</strong><span>평가 방법의 불확실성 해소: 기존 뇌 MRI 이상치 탐지(UAD) 연구들이 평가 과정의 구체적 설정(임계값, 정렬 방식 등)을 생략하여 결과가 왜곡되던…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

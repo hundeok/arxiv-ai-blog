@@ -1,67 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산 | ArXiv Research Desk</title><meta name="description" content="동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"><meta property="og:type" content="article"><meta property="og:title" content="탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산"><meta property="og:description" content="동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산"><meta name="twitter:description" content="동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_26621v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산", "description": "동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…", "datePublished": "2026-09-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_26621v1", "author": [{"@type": "Person", "name": "Gaoyuan Du"}, {"@type": "Person", "name": "Anam Nawaz Khan"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_26621v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"});gtag('event', 'paper_view', {"paper_id": "2609_26621v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산</h1><p>동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…</p><pre>탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Greedy Decoding Is Not Precision-Invariant: Cross-Precision Output Divergence in LLM Inference
-&gt; - **저자:** Gaoyuan Du, Anam Nawaz Khan, Rex Zhou, Xiaoyang Liu, Deepayan Chakrabarti, Fnu Suya, Xueping Li
-&gt; - **발행일:** 2026-09-22
-&gt; - **PDF 링크:** [Greedy Decoding Is Not Precision-Invariant: Cross-Precision Output Divergence in LLM Inference](https://arxiv.org/pdf/2609.26621v1)
-
-
-✨ 3줄 핵심 요약
-*   동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이 확인되었습니다.
-*   이러한 발산은 주로 모델 출력층(lm_head)의 로짓 마진(logit margin) 차이에서 기인하며, 토큰 단위에서는 높은 발산율을 보이나 실제 작업 수행 결과(코드 실행 등)의 정합성은 상대적으로 높게 유지됩니다.
-*   발산이 예측되는 특정 구간에서만 선택적으로 FP32 재계산을 수행하는 기법을 통해, 4% 미만의 지연 시간 오버헤드로 높은 정밀도 간 일치율을 확보할 수 있습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-우리는 거대언어모델(LLM)이 같은 질문에 항상 같은 답을 내놓을 것이라 기대하지만, 실제로는 계산할 때 사용하는 데이터 형식(BF16, FP16 등)에 따라 결과가 바뀝니다. 논문은 이 현상이 정밀도 차이에 따른 미세한 오차 때문임을 밝히고, 모델이 다음 토큰을 선택할 때 가장 확률이 높은 두 후보 간의 차이가 작을 때만 해당 단계에서 정밀도를 높여 재계산하는 방식을 제안합니다. 이 방법은 전체 과정을 정밀하게 계산하는 것보다 훨씬 효율적이면서도 모델의 결과물 일치도를 크게 높여줍니다.
-
-🎯 배경 및 문제점
-*   **결정론적 가정의 오류:** 탐욕적 디코딩은 이론상 결정론적이지만, 실제로는 서로 다른 정밀도(Precision) 간 출력이 일치하지 않는 &#x27;정밀도 불변성 미준수&#x27; 문제가 발생합니다.
-*   **실무적 위험:** 정밀도에 따른 출력 드리프트(drift)는 모델 평가의 신뢰성을 떨어뜨리고, 오차 추적(auditing)이나 재현성을 보장하기 어렵게 만듭니다.
-*   **범위:** 1.1B부터 7B 매개변수 모델 및 12B 모델까지 평가한 결과, 49~100%의 프롬프트에서 출력 발산이 확인되었습니다.
-
-💡 핵심 기술 및 아키텍처
-*   **오차 전파 분석:** 출력 발산이 모델의 마지막 출력층(lm_head)에서 상위 두 로짓(logit) 사이의 마진과 관련이 깊다는 것을 발견했습니다.
-*   **선택적 FP32 재계산 (Intervention C):** 모든 단계를 FP32로 계산하지 않고, 로짓 마진이 특정 임계값 이하로 떨어지는 위험 구간에서만 출력층의 연산을 FP32로 수행하여 오차를 보정합니다.
-*   **제약 사항:** 이 방법은 모델 내부 본체(body)에서 발생하는 오차가 지배적인 경우(예: 배치가 8 이상이거나 FP8 환경)에는 효과가 감소하는 부분적인 보완책입니다.
-
-📊 실험 결과 분석
-*   **일치율 향상:** 이 기법 적용 시 A10G 환경에서 22~36%p, L4 및 A100 환경에서 12~21%p의 출력 일치율 상승을 기록했습니다.
-*   **실제 성능:** HumanEval 코드 생성 벤치마크 테스트 결과, 토큰 수준에서는 73.8%의 발산이 발생했으나 실제 코드 실행 결과의 일치율은 97.6%로 나타나, 토큰 발산이 반드시 작업의 정답률 하락으로 직결되지는 않음을 확인했습니다.
-*   **비용 효율성:** 위 조치는 저배치(batch size ≤ 4) 환경에서 4% 미만의 추가 지연 시간만 발생시킵니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **평가 및 디버깅:** 모델 배포 시 하드웨어 라이브러리 설정에 따라 결과가 달라질 수 있음을 인지하고, 재현성이 중요한 감사 업무나 A/B 테스트 환경에서 정밀도 통제를 위한 지침이 필요합니다.
-*   **실무 적용:** 모델 서빙 시 특정 정밀도 조합에 의존하지 않고도 출력의 안정성을 높이고자 할 때, 전체 연산 정밀도를 높이는 대신 &#x27;로짓 마진&#x27;을 기준으로 한 선택적 보정 방식을 도입하여 효율적인 서빙이 가능합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.26621 Greedy Decoding Is Not Precision-Invariant: Cross-Precision Output Divergence in LLM Inference](https://arxiv.org/abs/2609.26621)
-&gt; - [GitHub - Hiramdu/greedy-decoding-cross-precision-divergence: Official code for the TMLR 2026 paper on BF16/FP16 divergence in LLM greedy decoding and selective FP32 lm_head recomputation. · GitHub](https://github.com/Hiramdu/greedy-decoding-cross-precision-divergence)
-&gt; - [📚 ArXiv AI Research Digest 2026-09-23 · Issue #562 · datnguyenquy94/news-radar](https://github.com/datnguyenquy94/news-radar/issues/562)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문 제목을 보고 &#x27;결국 부동소수점 오차 문제인가&#x27; 싶었는데, lm_head의 로짓 마진을 타겟팅한 접근은 꽤 영리하군요. 하지만 재현성이 중요한 과학적 연구나 법적 증거가 필요한 도메인에서 &#x27;실행 결과는 비슷하니 괜찮다&#x27;는 식의 논리는 위험합니다. 토큰 발산이 누적될 경우 장문 추론에서 어떤 나비효과를 낳을지 검증이 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에선 4% 오버헤드로 정밀도 불일치를 잡을 수 있다는 게 핵심입니다. 그동안 하드웨어 갈아탈 때마다 QA 팀에서 &#x27;왜 결과가 달라지냐&#x27;고 난리였는데, 이 기법 도입하면 서빙 인프라 단에서 정합성 이슈를 꽤 방어할 수 있겠네요. 다만, 배치 사이즈가 커질 때 효과가 떨어진다는 건 고밀도 서빙 환경에선 여전히 숙제겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 저도 이 논문 봤는데 진짜 시의적절한 연구네요! 요즘 다들 FP8이나 4-bit 양자화로 넘어가면서 정밀도 이슈가 더 심해질 텐데, 이 &#x27;선택적 재계산&#x27; 아이디어는 다른 하이퍼파라미터 튜닝에도 응용 가능할 것 같아요. 당장 내일 랩 세미나 때 이거 발표하고 파이토치로 구현해볼 생각에 벌써 설렙니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산 | ArXiv Research Desk</title><meta name="description" content="동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"><meta property="og:type" content="article"><meta property="og:title" content="탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산"><meta property="og:description" content="동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산"><meta name="twitter:description" content="동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산", "description": "동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…", "datePublished": "2026-09-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_26621v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Gaoyuan Du"}, {"@type": "Person", "name": "Anam Nawaz Khan"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_26621v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_26621v1"});gtag('event', 'paper_view', {"paper_id": "2609_26621v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-22</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>탐욕적 디코딩은 정밀도 불변이 아니다: 거대언어모델 추론에서의 교차 정밀도 출력 발산</h1><p class="subtitle">동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이…</p><a class="desk-cta" href="/?p=2609_26621v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Greedy Decoding Is Not Precision-Invariant: Cross-Precision Output Divergence in LLM Inference</p>
+<p>- <strong>저자:</strong> Gaoyuan Du, Anam Nawaz Khan, Rex Zhou, Xiaoyang Liu, Deepayan Chakrabarti, Fnu Suya, Xueping Li</p>
+<p>- <strong>발행일:</strong> 2026-09-22</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.26621v1" target="_blank" rel="noopener noreferrer">Greedy Decoding Is Not Precision-Invariant: Cross-Precision Output Divergence in LLM Inference</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>동일한 하드웨어와 모델이라도 BF16과 FP16 등 사용하는 수치 정밀도에 따라 탐욕적 디코딩(Greedy Decoding)의 결과값이 달라지는 현상이 확인되었습니다.</li>
+<li>이러한 발산은 주로 모델 출력층(lm_head)의 로짓 마진(logit margin) 차이에서 기인하며, 토큰 단위에서는 높은 발산율을 보이나 실제 작업 수행 결과(코드 실행 등)의 정합성은 상대적으로 높게 유지됩니다.</li>
+<li>발산이 예측되는 특정 구간에서만 선택적으로 FP32 재계산을 수행하는 기법을 통해, 4% 미만의 지연 시간 오버헤드로 높은 정밀도 간 일치율을 확보할 수 있습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>우리는 거대언어모델(LLM)이 같은 질문에 항상 같은 답을 내놓을 것이라 기대하지만, 실제로는 계산할 때 사용하는 데이터 형식(BF16, FP16 등)에 따라 결과가 바뀝니다. 논문은 이 현상이 정밀도 차이에 따른 미세한 오차 때문임을 밝히고, 모델이 다음 토큰을 선택할 때 가장 확률이 높은 두 후보 간의 차이가 작을 때만 해당 단계에서 정밀도를 높여 재계산하는 방식을 제안합니다. 이 방법은 전체 과정을 정밀하게 계산하는 것보다 훨씬 효율적이면서도 모델의 결과물 일치도를 크게 높여줍니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>결정론적 가정의 오류:</strong> 탐욕적 디코딩은 이론상 결정론적이지만, 실제로는 서로 다른 정밀도(Precision) 간 출력이 일치하지 않는 &#x27;정밀도 불변성 미준수&#x27; 문제가 발생합니다.</li>
+<li><strong>실무적 위험:</strong> 정밀도에 따른 출력 드리프트(drift)는 모델 평가의 신뢰성을 떨어뜨리고, 오차 추적(auditing)이나 재현성을 보장하기 어렵게 만듭니다.</li>
+<li><strong>범위:</strong> 1.1B부터 7B 매개변수 모델 및 12B 모델까지 평가한 결과, 49~100%의 프롬프트에서 출력 발산이 확인되었습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>오차 전파 분석:</strong> 출력 발산이 모델의 마지막 출력층(lm_head)에서 상위 두 로짓(logit) 사이의 마진과 관련이 깊다는 것을 발견했습니다.</li>
+<li><strong>선택적 FP32 재계산 (Intervention C):</strong> 모든 단계를 FP32로 계산하지 않고, 로짓 마진이 특정 임계값 이하로 떨어지는 위험 구간에서만 출력층의 연산을 FP32로 수행하여 오차를 보정합니다.</li>
+<li><strong>제약 사항:</strong> 이 방법은 모델 내부 본체(body)에서 발생하는 오차가 지배적인 경우(예: 배치가 8 이상이거나 FP8 환경)에는 효과가 감소하는 부분적인 보완책입니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>일치율 향상:</strong> 이 기법 적용 시 A10G 환경에서 22~36%p, L4 및 A100 환경에서 12~21%p의 출력 일치율 상승을 기록했습니다.</li>
+<li><strong>실제 성능:</strong> HumanEval 코드 생성 벤치마크 테스트 결과, 토큰 수준에서는 73.8%의 발산이 발생했으나 실제 코드 실행 결과의 일치율은 97.6%로 나타나, 토큰 발산이 반드시 작업의 정답률 하락으로 직결되지는 않음을 확인했습니다.</li>
+<li><strong>비용 효율성:</strong> 위 조치는 저배치(batch size ≤ 4) 환경에서 4% 미만의 추가 지연 시간만 발생시킵니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>평가 및 디버깅:</strong> 모델 배포 시 하드웨어 라이브러리 설정에 따라 결과가 달라질 수 있음을 인지하고, 재현성이 중요한 감사 업무나 A/B 테스트 환경에서 정밀도 통제를 위한 지침이 필요합니다.</li>
+<li><strong>실무 적용:</strong> 모델 서빙 시 특정 정밀도 조합에 의존하지 않고도 출력의 안정성을 높이고자 할 때, 전체 연산 정밀도를 높이는 대신 &#x27;로짓 마진&#x27;을 기준으로 한 선택적 보정 방식을 도입하여 효율적인 서빙이 가능합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.26621" target="_blank" rel="noopener noreferrer">2609.26621 Greedy Decoding Is Not Precision-Invariant: Cross-Precision Output Divergence in LLM Inference</a></p>
+<p>- <a href="https://github.com/Hiramdu/greedy-decoding-cross-precision-divergence" target="_blank" rel="noopener noreferrer">GitHub - Hiramdu/greedy-decoding-cross-precision-divergence: Official code for the TMLR 2026 paper on BF16/FP16 divergence in LLM greedy decoding and selective FP32 lm_head recomputation. · GitHub</a></p>
+<p>- <a href="https://github.com/datnguyenquy94/news-radar/issues/562" target="_blank" rel="noopener noreferrer">📚 ArXiv AI Research Digest 2026-09-23 · Issue #562 · datnguyenquy94/news-radar</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문 제목을 보고 &#x27;결국 부동소수점 오차 문제인가&#x27; 싶었는데, lm_head의 로짓 마진을 타겟팅한 접근은 꽤 영리하군요. 하지만 재현성이 중요한 과학적 연구나 법적 증거가 필요한 도메인에서 &#x27;실행 결과는 비슷하니 괜찮다&#x27;는 식의 논리는 위험합니다. 토큰 발산이 누적될 경우 장문 추론에서 어떤 나비효과를 낳을지 검증이 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에선 4% 오버헤드로 정밀도 불일치를 잡을 수 있다는 게 핵심입니다. 그동안 하드웨어 갈아탈 때마다 QA 팀에서 &#x27;왜 결과가 달라지냐&#x27;고 난리였는데, 이 기법 도입하면 서빙 인프라 단에서 정합성 이슈를 꽤 방어할 수 있겠네요. 다만, 배치 사이즈가 커질 때 효과가 떨어진다는 건 고밀도 서빙 환경에선 여전히 숙제겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 저도 이 논문 봤는데 진짜 시의적절한 연구네요! 요즘 다들 FP8이나 4-bit 양자화로 넘어가면서 정밀도 이슈가 더 심해질 텐데, 이 &#x27;선택적 재계산&#x27; 아이디어는 다른 하이퍼파라미터 튜닝에도 응용 가능할 것 같아요. 당장 내일 랩 세미나 때 이거 발표하고 파이토치로 구현해볼 생각에 벌써 설렙니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

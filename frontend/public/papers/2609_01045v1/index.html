@@ -1,70 +1,74 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여 | ArXiv Research Desk</title><meta name="description" content="AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"><meta property="og:type" content="article"><meta property="og:title" content="에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여"><meta property="og:description" content="AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여"><meta name="twitter:description" content="AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_01045v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여", "description": "AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다.", "datePublished": "2026-09-01", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_01045v1", "author": [{"@type": "Person", "name": "Enci Zhang"}, {"@type": "Person", "name": "Haofeng Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_01045v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"});gtag('event', 'paper_view', {"paper_id": "2609_01045v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여</h1><p>AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다.</p><pre>에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** AgentFactory: Towards Automated Agentic System Design and Optimization
-&gt; - **저자:** Enci Zhang, Haofeng Wang, Yuesheng Zhu, Xiaole Cui, Guibo Luo
-&gt; - **발행일:** 2026-09-01
-&gt; - **PDF 링크:** [AgentFactory: Towards Automated Agentic System Design and Optimization](https://arxiv.org/pdf/2609.01045v1)
-
-
-✨ 3줄 핵심 요약
-- **AgentFactory**는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다.
-- 성능, 비용, 효율성이라는 다중 목표를 고려하며, 3단계(계획-튜닝-워크플로우 설계) 파이프라인을 통해 반복적으로 최적의 설계를 도출합니다.
-- 8개 벤치마크 테스트에서 기존 방식 대비 평균 9.1%의 성능 향상을 기록했으며, 특히 의학 및 금융 분야에서 탁월한 성과를 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 AI 에이전트 시스템은 사람이 직접 모델을 선택하고 역할을 정의하며 워크플로우를 설계해야 했습니다. 이는 매우 번거롭고 전문가의 경험에 의존적입니다. &#x27;AgentFactory&#x27;는 AI(LLM) 자체가 스스로 최적의 에이전트 구조를 설계하게 만듭니다. 모델의 파라미터(미세 조정)와 일하는 방식(워크플로우)을 동시에 조정하며, 성능은 높이고 비용은 낮추는 방향으로 스스로 진화합니다. 마치 스스로를 개량하는 지능형 에이전트 설계 공장과 같습니다.
-
-🎯 배경 및 문제점
-- **수동 설계의 한계:** ChatDev나 MetaGPT와 같은 기존 프레임워크는 사람이 일일이 역할을 정의하고 설계해야 하므로 노동 집약적이며 최적의 조합을 찾기 어렵습니다.
-- **최적화 범위의 제한:** 기존 자동화 시도들은 주로 프롬프트 최적화에만 치중하거나 워크플로우 설계에만 국한되어, 모델의 성능과 실제 배포 환경에서의 비용·효율성을 종합적으로 고려하지 못했습니다.
-
-💡 핵심 기술 및 아키텍처
-- **통합 검색 공간:** 모델 파라미터(Fine-tuning)와 워크플로우 구조를 동시에 최적화 대상으로 삼습니다.
-- **3단계 최적화 파이프라인:**
-    1. **계획(Planning):** LLM 최적화 도구가 이전의 최적화 경로와 성능 데이터를 기반으로 전략적 통찰을 도출합니다.
-    2. **튜닝(Tuning):** 데이터셋 선정, 미세 조정 방식 및 하이퍼파라미터 설정을 자동 생성합니다.
-    3. **워크플로우 설계(Workflow Design):** 체계적인 협업 및 실행 방식을 수립합니다.
-- **다중 목표 최적화:** 성능뿐만 아니라 운영 비용과 효율성 타겟을 충족할 때까지 반복적(iterative)으로 설계를 개선합니다.
-
-📊 실험 결과 분석
-- **전반적 성능:** 5개 도메인(추론, 코딩, 수학, 의학, 금융) 8개 벤치마크에서 기존 방식 대비 평균 9.1% 향상되었습니다.
-- **분야별 성과:** 특히 전문 지식이 필요한 MedQA에서 19.6%, FinEval에서 18.7%라는 유의미한 성능 향상을 보였습니다.
-- **아블레이션 연구:** 모델 미세 조정만 수행하거나 워크플로우 설계만 하는 것보다, AgentFactory의 전체 파이프라인을 활용할 때 성능이 가장 뛰어남을 확인했습니다(Fine-tuning 대비 12.7%, 워크플로우 설계 대비 8.2% 평균 성능 우위).
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **자동화된 개발:** 복잡한 에이전트 시스템을 구축할 때 필요한 시행착오 과정을 대폭 줄여, 개발 생산성을 획기적으로 높일 수 있습니다.
-- **실무 적용:** 비용 최적화 사례(사례 연구 중 비용을 1.14달러에서 0.60달러로 절감)에서 볼 수 있듯, 고성능이 요구되는 금융이나 의료와 같은 도메인에서 비용 효율적인 AI 서비스 배포를 가능하게 합니다.
-- **범용성:** 특정 작업에 국한되지 않고 다양한 도메인에 적용 가능한 설계 방식을 제시함으로써, 보다 능동적이고 효율적인 에이전트 기반 AI 서비스의 표준이 될 가능성을 보여줍니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [AgentFactory: Towards Automated Agentic System Design and Optimization | Springer Nature Link](https://link.springer.com/chapter/10.1007/978-981-95-7078-2_10)
-&gt; - [AgentFactory: Towards Automated Agentic System Design and Optimization](https://dl.acm.org/doi/10.1007/978-981-95-7078-2_10)
-&gt; - [PRICAI 2025: Trends in Artificial Intelligence](https://link.springer.com/book/10.1007/978-981-95-7078-2)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문은 흥미로우나, 9.1%의 성능 향상이 과연 &#x27;일반화 가능한 최적화&#x27;인지 의문이 드네. 에이전트 설계 공간을 탐색하는 과정에서 오버피팅(Overfitting) 위험은 어떻게 제어했나? 특히 의료나 금융 같은 도메인에서 모델 파라미터와 워크플로우를 동시에 튜닝하는 것은 계산 비용이 기하급수적으로 늘어날 텐데, 이에 대한 엄밀한 분석이 부족해 보여.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 비용 문제가 현실적으로 크죠. 1.14달러를 0.60달러로 줄인 건 매력적이지만, 그 최적화 과정을 돌리기 위해 소모된 컴퓨팅 자원을 생각하면 배보다 배꼽이 더 클 수도 있습니다. 다만, 운영 환경에서 프롬프트 엔지니어링이나 워크플로우를 매번 수작업으로 수정하던 &#x27;노가다&#x27;를 자동화했다는 점은 실무에서 확실히 환영받을 포인트네요. 당장 내일 사내 프로젝트에 파이프라인 도입해보고 싶네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;이미 커뮤니티에서는 이거로 나만의 &#x27;에이전트 군단&#x27; 자동 생성해서 벤치마크 돌려보는 챌린지 시작됐습니다! 교수님 지적처럼 오버피팅 이슈가 있긴 하지만, &#x27;에이전트가 스스로 설계하는 에이전트&#x27;라는 컨셉 자체가 이미 학계의 메타 트렌드 아닌가요? 9% 향상이면 웬만한 최신 LLM 아키텍처 하나 바꾸는 것보다 효율적일 것 같은데, 일단 깃허브 오픈소스 뜨면 바로 뜯어볼 예정입니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여 | ArXiv Research Desk</title><meta name="description" content="AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"><meta property="og:type" content="article"><meta property="og:title" content="에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여"><meta property="og:description" content="AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여"><meta name="twitter:description" content="AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여", "description": "AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다.", "datePublished": "2026-09-01", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_01045v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Enci Zhang"}, {"@type": "Person", "name": "Haofeng Wang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_01045v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_01045v1"});gtag('event', 'paper_view', {"paper_id": "2609_01045v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-01</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>에이전트 팩토리: 자동화된 에이전트 시스템 설계 및 최적화를 향하여</h1><p class="subtitle">AgentFactory는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다.</p><a class="desk-cta" href="/?p=2609_01045v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> AgentFactory: Towards Automated Agentic System Design and Optimization</p>
+<p>- <strong>저자:</strong> Enci Zhang, Haofeng Wang, Yuesheng Zhu, Xiaole Cui, Guibo Luo</p>
+<p>- <strong>발행일:</strong> 2026-09-01</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.01045v1" target="_blank" rel="noopener noreferrer">AgentFactory: Towards Automated Agentic System Design and Optimization</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>AgentFactory</strong>는 거대언어모델(LLM)을 활용하여 에이전트 시스템의 기반 모델과 워크플로우를 동시에 자동 최적화하는 프레임워크입니다.</li>
+<li>성능, 비용, 효율성이라는 다중 목표를 고려하며, 3단계(계획-튜닝-워크플로우 설계) 파이프라인을 통해 반복적으로 최적의 설계를 도출합니다.</li>
+<li>8개 벤치마크 테스트에서 기존 방식 대비 평균 9.1%의 성능 향상을 기록했으며, 특히 의학 및 금융 분야에서 탁월한 성과를 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 AI 에이전트 시스템은 사람이 직접 모델을 선택하고 역할을 정의하며 워크플로우를 설계해야 했습니다. 이는 매우 번거롭고 전문가의 경험에 의존적입니다. &#x27;AgentFactory&#x27;는 AI(LLM) 자체가 스스로 최적의 에이전트 구조를 설계하게 만듭니다. 모델의 파라미터(미세 조정)와 일하는 방식(워크플로우)을 동시에 조정하며, 성능은 높이고 비용은 낮추는 방향으로 스스로 진화합니다. 마치 스스로를 개량하는 지능형 에이전트 설계 공장과 같습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>수동 설계의 한계:</strong> ChatDev나 MetaGPT와 같은 기존 프레임워크는 사람이 일일이 역할을 정의하고 설계해야 하므로 노동 집약적이며 최적의 조합을 찾기 어렵습니다.</li>
+<li><strong>최적화 범위의 제한:</strong> 기존 자동화 시도들은 주로 프롬프트 최적화에만 치중하거나 워크플로우 설계에만 국한되어, 모델의 성능과 실제 배포 환경에서의 비용·효율성을 종합적으로 고려하지 못했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>통합 검색 공간:</strong> 모델 파라미터(Fine-tuning)와 워크플로우 구조를 동시에 최적화 대상으로 삼습니다.</li>
+<li><strong>3단계 최적화 파이프라인:</strong></li>
+</ul>
+<ol>
+<li><strong>계획(Planning):</strong> LLM 최적화 도구가 이전의 최적화 경로와 성능 데이터를 기반으로 전략적 통찰을 도출합니다.</li>
+<li><strong>튜닝(Tuning):</strong> 데이터셋 선정, 미세 조정 방식 및 하이퍼파라미터 설정을 자동 생성합니다.</li>
+<li><strong>워크플로우 설계(Workflow Design):</strong> 체계적인 협업 및 실행 방식을 수립합니다.</li>
+</ol>
+<ul>
+<li><strong>다중 목표 최적화:</strong> 성능뿐만 아니라 운영 비용과 효율성 타겟을 충족할 때까지 반복적(iterative)으로 설계를 개선합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>전반적 성능:</strong> 5개 도메인(추론, 코딩, 수학, 의학, 금융) 8개 벤치마크에서 기존 방식 대비 평균 9.1% 향상되었습니다.</li>
+<li><strong>분야별 성과:</strong> 특히 전문 지식이 필요한 MedQA에서 19.6%, FinEval에서 18.7%라는 유의미한 성능 향상을 보였습니다.</li>
+<li><strong>아블레이션 연구:</strong> 모델 미세 조정만 수행하거나 워크플로우 설계만 하는 것보다, AgentFactory의 전체 파이프라인을 활용할 때 성능이 가장 뛰어남을 확인했습니다(Fine-tuning 대비 12.7%, 워크플로우 설계 대비 8.2% 평균 성능 우위).</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>자동화된 개발:</strong> 복잡한 에이전트 시스템을 구축할 때 필요한 시행착오 과정을 대폭 줄여, 개발 생산성을 획기적으로 높일 수 있습니다.</li>
+<li><strong>실무 적용:</strong> 비용 최적화 사례(사례 연구 중 비용을 1.14달러에서 0.60달러로 절감)에서 볼 수 있듯, 고성능이 요구되는 금융이나 의료와 같은 도메인에서 비용 효율적인 AI 서비스 배포를 가능하게 합니다.</li>
+<li><strong>범용성:</strong> 특정 작업에 국한되지 않고 다양한 도메인에 적용 가능한 설계 방식을 제시함으로써, 보다 능동적이고 효율적인 에이전트 기반 AI 서비스의 표준이 될 가능성을 보여줍니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://link.springer.com/chapter/10.1007/978-981-95-7078-2_10" target="_blank" rel="noopener noreferrer">AgentFactory: Towards Automated Agentic System Design and Optimization | Springer Nature Link</a></p>
+<p>- <a href="https://dl.acm.org/doi/10.1007/978-981-95-7078-2_10" target="_blank" rel="noopener noreferrer">AgentFactory: Towards Automated Agentic System Design and Optimization</a></p>
+<p>- <a href="https://link.springer.com/book/10.1007/978-981-95-7078-2" target="_blank" rel="noopener noreferrer">PRICAI 2025: Trends in Artificial Intelligence</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문은 흥미로우나, 9.1%의 성능 향상이 과연 &#x27;일반화 가능한 최적화&#x27;인지 의문이 드네. 에이전트 설계 공간을 탐색하는 과정에서 오버피팅(Overfitting) 위험은 어떻게 제어했나? 특히 의료나 금융 같은 도메인에서 모델 파라미터와 워크플로우를 동시에 튜닝하는 것은 계산 비용이 기하급수적으로 늘어날 텐데, 이에 대한 엄밀한 분석이 부족해 보여.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 비용 문제가 현실적으로 크죠. 1.14달러를 0.60달러로 줄인 건 매력적이지만, 그 최적화 과정을 돌리기 위해 소모된 컴퓨팅 자원을 생각하면 배보다 배꼽이 더 클 수도 있습니다. 다만, 운영 환경에서 프롬프트 엔지니어링이나 워크플로우를 매번 수작업으로 수정하던 &#x27;노가다&#x27;를 자동화했다는 점은 실무에서 확실히 환영받을 포인트네요. 당장 내일 사내 프로젝트에 파이프라인 도입해보고 싶네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;이미 커뮤니티에서는 이거로 나만의 &#x27;에이전트 군단&#x27; 자동 생성해서 벤치마크 돌려보는 챌린지 시작됐습니다! 교수님 지적처럼 오버피팅 이슈가 있긴 하지만, &#x27;에이전트가 스스로 설계하는 에이전트&#x27;라는 컨셉 자체가 이미 학계의 메타 트렌드 아닌가요? 9% 향상이면 웬만한 최신 LLM 아키텍처 하나 바꾸는 것보다 효율적일 것 같은데, 일단 깃허브 오픈소스 뜨면 바로 뜯어볼 예정입니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

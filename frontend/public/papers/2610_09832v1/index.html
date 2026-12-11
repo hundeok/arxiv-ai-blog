@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화 | ArXiv Research Desk</title><meta name="description" content="SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"><meta property="og:type" content="article"><meta property="og:title" content="SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화"><meta property="og:description" content="SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화"><meta name="twitter:description" content="SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_09832v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화", "description": "SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다.", "datePublished": "2026-10-07", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_09832v1", "author": [{"@type": "Person", "name": "Yuyao Ge"}, {"@type": "Person", "name": "Yiwei Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_09832v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"});gtag('event', 'paper_view', {"paper_id": "2610_09832v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화</h1><p>SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다.</p><pre>SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** SkillForge: Co-Evolving Skills and Agents via Dynamic Skill Lifecycles
-&gt; - **저자:** Yuyao Ge, Yiwei Wang, Yuchen He, Baolong Bi, Lingrui Mei, Jiayu Yao, Lizhe Chen, Shenghua Liu
-&gt; - **발행일:** 2026-10-07
-&gt; - **PDF 링크:** [SkillForge: Co-Evolving Skills and Agents via Dynamic Skill Lifecycles](https://arxiv.org/pdf/2610.09832v1)
-
-
-✨ 3줄 핵심 요약
-- **SkillForge**는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다.
-- 기술을 시도, 활성, 안정, 은퇴의 상태로 구분하여 불필요하거나 유해한 기술을 제거하고 고품질 기술만 유지합니다.
-- 여러 에이전트 벤치마크에서 기존 최고 수준 대비 최대 7.8%의 상대적 성능 향상을 기록했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-AI 에이전트가 복잡한 작업을 수행할 때 &#x27;기술(Skill)&#x27;은 일종의 기억 장치 역할을 합니다. 하지만 학습이 진행됨에 따라 쓸모없어진 기술이나 잘못된 정보를 담은 기술이 쌓이면 에이전트의 판단력을 흐리게 만듭니다. **SkillForge**는 마치 생태계처럼 기술에 수명 주기를 부여합니다. 성과가 낮은 기술은 퇴출하고, 우수한 기술은 유지 및 변형시키며 에이전트의 정책과 기술 라이브러리가 함께 진화하도록 설계되었습니다. 이를 통해 라이브러리를 항상 최적의 상태로 유지하여 에이전트의 효율성을 극대화합니다.
-
-🎯 배경 및 문제점
-- **기술 라이브러리 오염**: 기존 강화학습 에이전트는 경험이 쌓일수록 모든 기술을 무차별적으로 저장합니다.
-- **성능 저하**: 라이브러리가 커질수록 검색 과정에서 노이즈가 증가하고, 최신화되지 않은 기술이 고품질 기술의 선택을 방해합니다.
-- **적응의 한계**: 에이전트의 능력이 향상되더라도 과거의 낮은 수준 기술이 라이브러리에 남아 성능 향상을 저해하는 현상이 발생합니다.
-
-💡 핵심 기술 및 아키텍처
-- **기술 수명 주기 관리**: 기술을 &#x27;시도(Trial) → 활성(Active) → 안정(Stable) → 은퇴(Retired)&#x27;의 4단계로 관리합니다.
-- **사전 은퇴(Pre-retirement)**: 강화학습 시작 전, 기본 모델의 수행 결과를 통해 낮은 적합도(fitness)를 가진 기술을 미리 제거합니다.
-- **강화학습 기반 공동 진화**: 강화학습 과정 중 주기적인 은퇴, 안정화, LLM 기반의 기술 변형(Mutation)을 통해 정책과 기술 라이브러리를 동시에 최적화합니다.
-- **SkillFurnace 데이터셋**: 5,000개 이상의 주석이 달린 기록을 포함하여 기술 품질 관리 연구를 지원합니다.
-
-📊 실험 결과 분석
-- **성능 향상**: 여러 대화형 에이전트 벤치마크에서 최고 수준의 기준 모델 대비 최대 7.8%의 상대적 성능 향상을 달성했습니다.
-- **통계적 유의성**: ALFWorld, WebShop, Search-Augmented QA 등 세 가지 환경에서 기존 방식 대비 유의미한 성능 개선을 확인했으며, 이는 샘플링 노이즈로 인한 결과가 아님을 입증했습니다(p &lt; 10⁻³).
-- **라이브러리 효율성**: 학습 기간 동안 기술 라이브러리의 크기를 작고 효율적으로 유지했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **고성능 에이전트 구축**: 복잡한 장기 작업을 수행하는 AI 에이전트의 기억 관리 표준을 제시하여, 더욱 정교하고 신뢰할 수 있는 자동화 에이전트 개발이 가능해집니다.
-- **품질 관리 연구 기여**: 공개된 SkillFurnace 데이터셋을 통해 기술의 품질 예측 및 실패 원인 분석과 같은 후속 연구의 토대를 마련했습니다.
-- **실무 적용**: 변화하는 작업 환경이나 도구 규약에 유연하게 대응해야 하는 기업용 에이전트 서비스에 적용하여, 지속적인 학습과 최적화를 자동화할 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2610.09832 SkillForge: Co-Evolving Skills and Agents via ...](https://arxiv.org/abs/2610.09832)
-&gt; - [SKILLFORGE: Co-Evolving Skills and Agents via Dynamic Skill ...](https://chenlizhe.cn/attaches/papers/skillforge-neurips2026.pdf)
-&gt; - [SkillForge: Co-Evolving Skills and Agents via Dynamic Skill ...](https://geyuyao.com/publication/ge2026skillforge/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;기술 라이브러리의 &#x27;수명 주기&#x27; 개념 자체는 흥미롭습니다만, 과연 이 &#x27;은퇴(Retired)&#x27; 결정의 기준이 얼마나 일반화 가능할지 의문입니다. 강화학습의 탐색-활용 균형을 저해하지 않으면서 최적의 상태를 보존한다는 게 말처럼 쉬운 일인가요? 특히 &#x27;사전 은퇴&#x27; 단계에서 초기 모델의 판단에 의존하는 것은 자칫 초기 편향(Initial bias)을 고착화할 위험이 커 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 초기 편향 리스크는 분명 있습니다. 하지만 실무자 입장에서는 라이브러리 오염으로 인한 추론 속도 저하와 노이즈 문제가 더 뼈아프거든요. 7.8% 성능 향상보다도, 기술 라이브러리의 크기를 지속적으로 최적화해서 서빙 비용(latency)을 줄일 수 있다는 점이 훨씬 매력적입니다. 이거 프로덕션 환경에서 리소스 최적화용으로 바로 붙여볼 만한 아키텍처인데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? 저는 이 &#x27;SkillFurnace&#x27; 데이터셋이 진짜 꿀통이라고 봅니다! 5,000개 주석 데이터면 당장 이번 학기 프로젝트 바로 갈아엎고 이걸로 논문 하나 뚝딱 가능할 것 같은데요? 에이전트가 스스로 기술을 &#x27;폐기 처분&#x27;한다는 개념 자체가 너무 힙하지 않나요? 얼른 깃허브 코드 뜯어보러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화 | ArXiv Research Desk</title><meta name="description" content="SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"><meta property="og:type" content="article"><meta property="og:title" content="SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화"><meta property="og:description" content="SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화"><meta name="twitter:description" content="SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화", "description": "SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다.", "datePublished": "2026-10-07", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_09832v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yuyao Ge"}, {"@type": "Person", "name": "Yiwei Wang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_09832v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_09832v1"});gtag('event', 'paper_view', {"paper_id": "2610_09832v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-07</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>SkillForge: 동적 기술 수명 주기를 통한 기술 및 에이전트의 공동 진화</h1><p class="subtitle">SkillForge는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다.</p><a class="desk-cta" href="/?p=2610_09832v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> SkillForge: Co-Evolving Skills and Agents via Dynamic Skill Lifecycles</p>
+<p>- <strong>저자:</strong> Yuyao Ge, Yiwei Wang, Yuchen He, Baolong Bi, Lingrui Mei, Jiayu Yao, Lizhe Chen, Shenghua Liu</p>
+<p>- <strong>발행일:</strong> 2026-10-07</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.09832v1" target="_blank" rel="noopener noreferrer">SkillForge: Co-Evolving Skills and Agents via Dynamic Skill Lifecycles</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>SkillForge</strong>는 에이전트의 성능 향상에 맞춰 기술(Skill) 라이브러리를 동적으로 관리하는 강화학습 프레임워크입니다.</li>
+<li>기술을 시도, 활성, 안정, 은퇴의 상태로 구분하여 불필요하거나 유해한 기술을 제거하고 고품질 기술만 유지합니다.</li>
+<li>여러 에이전트 벤치마크에서 기존 최고 수준 대비 최대 7.8%의 상대적 성능 향상을 기록했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 에이전트가 복잡한 작업을 수행할 때 &#x27;기술(Skill)&#x27;은 일종의 기억 장치 역할을 합니다. 하지만 학습이 진행됨에 따라 쓸모없어진 기술이나 잘못된 정보를 담은 기술이 쌓이면 에이전트의 판단력을 흐리게 만듭니다. <strong>SkillForge</strong>는 마치 생태계처럼 기술에 수명 주기를 부여합니다. 성과가 낮은 기술은 퇴출하고, 우수한 기술은 유지 및 변형시키며 에이전트의 정책과 기술 라이브러리가 함께 진화하도록 설계되었습니다. 이를 통해 라이브러리를 항상 최적의 상태로 유지하여 에이전트의 효율성을 극대화합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기술 라이브러리 오염</strong>: 기존 강화학습 에이전트는 경험이 쌓일수록 모든 기술을 무차별적으로 저장합니다.</li>
+<li><strong>성능 저하</strong>: 라이브러리가 커질수록 검색 과정에서 노이즈가 증가하고, 최신화되지 않은 기술이 고품질 기술의 선택을 방해합니다.</li>
+<li><strong>적응의 한계</strong>: 에이전트의 능력이 향상되더라도 과거의 낮은 수준 기술이 라이브러리에 남아 성능 향상을 저해하는 현상이 발생합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>기술 수명 주기 관리</strong>: 기술을 &#x27;시도(Trial) → 활성(Active) → 안정(Stable) → 은퇴(Retired)&#x27;의 4단계로 관리합니다.</li>
+<li><strong>사전 은퇴(Pre-retirement)</strong>: 강화학습 시작 전, 기본 모델의 수행 결과를 통해 낮은 적합도(fitness)를 가진 기술을 미리 제거합니다.</li>
+<li><strong>강화학습 기반 공동 진화</strong>: 강화학습 과정 중 주기적인 은퇴, 안정화, LLM 기반의 기술 변형(Mutation)을 통해 정책과 기술 라이브러리를 동시에 최적화합니다.</li>
+<li><strong>SkillFurnace 데이터셋</strong>: 5,000개 이상의 주석이 달린 기록을 포함하여 기술 품질 관리 연구를 지원합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상</strong>: 여러 대화형 에이전트 벤치마크에서 최고 수준의 기준 모델 대비 최대 7.8%의 상대적 성능 향상을 달성했습니다.</li>
+<li><strong>통계적 유의성</strong>: ALFWorld, WebShop, Search-Augmented QA 등 세 가지 환경에서 기존 방식 대비 유의미한 성능 개선을 확인했으며, 이는 샘플링 노이즈로 인한 결과가 아님을 입증했습니다(p &lt; 10⁻³).</li>
+<li><strong>라이브러리 효율성</strong>: 학습 기간 동안 기술 라이브러리의 크기를 작고 효율적으로 유지했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>고성능 에이전트 구축</strong>: 복잡한 장기 작업을 수행하는 AI 에이전트의 기억 관리 표준을 제시하여, 더욱 정교하고 신뢰할 수 있는 자동화 에이전트 개발이 가능해집니다.</li>
+<li><strong>품질 관리 연구 기여</strong>: 공개된 SkillFurnace 데이터셋을 통해 기술의 품질 예측 및 실패 원인 분석과 같은 후속 연구의 토대를 마련했습니다.</li>
+<li><strong>실무 적용</strong>: 변화하는 작업 환경이나 도구 규약에 유연하게 대응해야 하는 기업용 에이전트 서비스에 적용하여, 지속적인 학습과 최적화를 자동화할 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2610.09832" target="_blank" rel="noopener noreferrer">2610.09832 SkillForge: Co-Evolving Skills and Agents via ...</a></p>
+<p>- <a href="https://chenlizhe.cn/attaches/papers/skillforge-neurips2026.pdf" target="_blank" rel="noopener noreferrer">SKILLFORGE: Co-Evolving Skills and Agents via Dynamic Skill ...</a></p>
+<p>- <a href="https://geyuyao.com/publication/ge2026skillforge/" target="_blank" rel="noopener noreferrer">SkillForge: Co-Evolving Skills and Agents via Dynamic Skill ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;기술 라이브러리의 &#x27;수명 주기&#x27; 개념 자체는 흥미롭습니다만, 과연 이 &#x27;은퇴(Retired)&#x27; 결정의 기준이 얼마나 일반화 가능할지 의문입니다. 강화학습의 탐색-활용 균형을 저해하지 않으면서 최적의 상태를 보존한다는 게 말처럼 쉬운 일인가요? 특히 &#x27;사전 은퇴&#x27; 단계에서 초기 모델의 판단에 의존하는 것은 자칫 초기 편향(Initial bias)을 고착화할 위험이 커 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 초기 편향 리스크는 분명 있습니다. 하지만 실무자 입장에서는 라이브러리 오염으로 인한 추론 속도 저하와 노이즈 문제가 더 뼈아프거든요. 7.8% 성능 향상보다도, 기술 라이브러리의 크기를 지속적으로 최적화해서 서빙 비용(latency)을 줄일 수 있다는 점이 훨씬 매력적입니다. 이거 프로덕션 환경에서 리소스 최적화용으로 바로 붙여볼 만한 아키텍처인데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? 저는 이 &#x27;SkillFurnace&#x27; 데이터셋이 진짜 꿀통이라고 봅니다! 5,000개 주석 데이터면 당장 이번 학기 프로젝트 바로 갈아엎고 이걸로 논문 하나 뚝딱 가능할 것 같은데요? 에이전트가 스스로 기술을 &#x27;폐기 처분&#x27;한다는 개념 자체가 너무 힙하지 않나요? 얼른 깃허브 코드 뜯어보러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

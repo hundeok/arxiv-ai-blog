@@ -1,75 +1,75 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트랜스포머 모델을 이용한 분자 기저 상태 준비 학습 | ArXiv Research Desk</title><meta name="description" content="분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"><meta property="og:type" content="article"><meta property="og:title" content="트랜스포머 모델을 이용한 분자 기저 상태 준비 학습"><meta property="og:description" content="분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="트랜스포머 모델을 이용한 분자 기저 상태 준비 학습"><meta name="twitter:description" content="분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_22468v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "트랜스포머 모델을 이용한 분자 기저 상태 준비 학습", "description": "분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 'ADAPT-GQE'를 개발했습니다.", "datePublished": "2026-07-24", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_22468v1", "author": [{"@type": "Person", "name": "Alex Koziell-Pipe"}, {"@type": "Person", "name": "Jasmine Brewer"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_22468v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"});gtag('event', 'paper_view', {"paper_id": "2607_22468v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>트랜스포머 모델을 이용한 분자 기저 상태 준비 학습</h1><p>분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다.</p><pre>트랜스포머 모델을 이용한 분자 기저 상태 준비 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Learning to Prepare Molecular Ground States with Transformer Models
-&gt; - **저자:** Alex Koziell-Pipe, Jasmine Brewer, Jem Guhit, Marwa H. Farag, Kripa Panchagnula, Gabriel Laude, Fabian Finger, Carlo Gaggioli, Ludmila Szulakowska, Oliver J. Backhouse, Christos Papalitsas, Jason G. Mustakis, Thomas Soini, David Munoz Ramo, Stephen Clark, Elica Kyoseva, Enrico Rinaldi
-&gt; - **발행일:** 2026-07-24
-&gt; - **PDF 링크:** [Learning to Prepare Molecular Ground States with Transformer Models](https://arxiv.org/pdf/2607.22468v1)
-
-
-✨ 3줄 핵심 요약
-*   분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다.
-*   기존 ADAPT-VQE 방식 대비 회로 생성 시간을 획기적으로 단축(수십 배 수준의 개선)하면서도 동등하거나 향상된 정확도를 확보했습니다.
-*   학습된 모델이 생성한 회로를 실제 양자 하드웨어(Quantinuum Helios-1)에서 구동하는 데 성공하며 실용적인 가능성을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-양자 컴퓨터로 화학 분자를 연구할 때 가장 중요한 것은 분자의 &#x27;기저 상태(가장 낮은 에너지 상태)&#x27;를 정확히 찾아내는 것입니다. 기존에는 ADAPT-VQE라는 반복적인 알고리즘을 사용했으나, 분자가 커질수록 계산 비용이 매우 많이 드는 한계가 있었습니다. 연구진은 이를 해결하기 위해 트랜스포머 기반의 거대 언어 모델을 활용한 &#x27;ADAPT-GQE&#x27;를 제안했습니다. 이 모델은 사전에 좋은 회로 데이터를 학습한 뒤, 강화학습을 통해 스스로 더 나은 회로를 찾아냅니다. 한 번 학습을 마치면 기존 방식처럼 반복적인 최적화 과정 없이도 빠르게 회로를 생성할 수 있어, 양자 화학 계산의 효율성을 크게 높였습니다.
-
-🎯 배경 및 문제점
-*   **복잡도 문제:** 분자 기저 상태를 계산하는 기존 방식(예: Full Configuration Interaction)은 분자 크기가 커지면 계산량이 기하급수적으로 증가해 한계가 있습니다.
-*   **비효율적인 회로 생성:** ADAPT-VQE와 같은 기존 반복 알고리즘은 분자가 커질수록 회로를 만드는 데 드는 연산 비용이 지나치게 커져 현실적인 활용이 어렵습니다.
-*   **NISQ 환경의 제약:** 현재의 양자 컴퓨터는 노이즈가 많고 하드웨어 자원이 제한적이므로, 효율적이고 짧은 양자 회로 설계가 필수적입니다.
-
-💡 핵심 기술 및 아키텍처
-*   **ADAPT-GQE:** 회로 생성 과정을 언어 모델의 문제로 재정의하여 생성형 AI 프레임워크를 도입했습니다.
-*   **하이브리드 아키텍처:** NVIDIA Nemotron-Nano-12B-v2 모델을 기반으로 Mamba-2와 트랜스포머 레이어를 결합하여 효율적인 추론을 수행합니다.
-*   **학습 전략:** 
-    *   **연속 사전 학습(CPT):** 해밀토니안 구조와 회로 연산자 문법을 먼저 학습합니다.
-    *   **지도 미세 조정(SFT):** 회로 생성 정확도를 높이는 특화 학습을 진행합니다.
-    *   **자기 증류(Self-distillation):** 모델이 스스로 생성한 데이터 중 성능이 좋은 결과를 다시 학습 데이터로 활용하여 성능을 지속적으로 향상합니다.
-*   **강화학습(RL):** 초기 데이터 세트를 넘어 더 높은 정확도의 회로를 생성하도록 유도합니다.
-
-📊 실험 결과 분석
-*   **성능:** ADAPT-VQE 대비 회로 생성 시간을 10배 수준으로 단축했습니다(주: &#x27;order-of-magnitude&#x27;라는 표현 사용).
-*   **정확도:** 기존 방식과 대등하거나 더 나은 정확도를 유지합니다.
-*   **확장성:** 분자 규모가 커질수록 기존 방식보다 계산 비용 측면에서 더 유리한 확장성을 보입니다.
-*   **검증:** 우울증 치료제인 이미프라민(Imipramine)을 대상으로 실험하였으며, 실제 Quantinuum Helios-1 하드웨어에서 회로 구동을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **자동화된 양자 화학:** 제약 및 소재 과학 분야에서 필수적인 복잡한 분자 모델링을 자동화하는 기반을 마련했습니다.
-*   **추론 비용 절감:** 모델 학습 이후에는 즉각적인 회로 생성이 가능하여, 실시간 연구 및 개발 환경에서 양자 컴퓨터 활용도를 높일 수 있습니다.
-*   **범용성 확장:** 현재는 동일 분자의 구조적 변화에 대응하는 수준이나, 향후 서로 다른 분자 구조 간에도 범용적으로 작동하는 모델로 발전한다면 양자 계산 화학의 대중화에 큰 기여를 할 것으로 기대됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Learning to Prepare Molecular Ground States with Transformer...](https://arxiv.org/html/2607.22468)
-&gt; - [Learning to Prepare Molecular Ground States with Transformer...](https://arxiv.org/pdf/2607.22468)
-&gt; - [2607.22468 Learning to Prepare Molecular Ground States with...](https://arxiv.org/abs/2607.22468)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;ADAPT-VQE의 병목 현상을 트랜스포머로 해결하려는 시도 자체는 흥미롭습니다만, &#x27;자기 증류&#x27; 과정에서 발생하는 편향(Bias)이 특정 분자 구조에만 과적합(Overfitting)될 가능성을 배제할 수 없습니다. 특히 일반화 성능에 대한 엄밀한 수학적 검증 없이 &#x27;실제 하드웨어 구동 성공&#x27;이라는 결과만 내세우는 것이 요즘 트렌드인가요? 학계에서는 더 보수적인 접근이 필요합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 &#x27;일반화&#x27;만큼이나 &#x27;Latency&#x27;가 중요합니다. ADAPT-VQE 돌리느라 며칠씩 GPU/QPU 태우던 거 생각하면, 추론 단계에서 회로 생성 속도를 수십 배 줄였다는 건 비즈니스 임팩트가 어마어마한 겁니다. 다만, Nemotron-Nano 기반이라는데 실제 배포 시 하드웨어 호환성과 파이프라인 최적화가 얼마나 깔끔할지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아니에요? ㅋㅋㅋ Mamba-2랑 트랜스포머 레이어 섞어서 양자 회로 설계에 녹여낸 것 자체가 이미 논문 퀄리티 상위 1% 찍었잖아요! Quantinuum Helios-1에서 돌린 거면 사실상 &#x27;양자 AI 시대의 실전 배치&#x27; 시작인데, 우리 랩도 당장 ADAPT-GQE 레포 파서부터 구현해봐야겠는데요? 이거 다음 주 세미나 발표 주제로 바로 잡아야겠습니다.&quot;
-  }
-]
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트랜스포머 모델을 이용한 분자 기저 상태 준비 학습 | ArXiv Research Desk</title><meta name="description" content="분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"><meta property="og:type" content="article"><meta property="og:title" content="트랜스포머 모델을 이용한 분자 기저 상태 준비 학습"><meta property="og:description" content="분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="트랜스포머 모델을 이용한 분자 기저 상태 준비 학습"><meta name="twitter:description" content="분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "트랜스포머 모델을 이용한 분자 기저 상태 준비 학습", "description": "분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 'ADAPT-GQE'를 개발했습니다.", "datePublished": "2026-07-24", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_22468v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Alex Koziell-Pipe"}, {"@type": "Person", "name": "Jasmine Brewer"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "트랜스포머 모델을 이용한 분자 기저 상태 준비 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_22468v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_22468v1"});gtag('event', 'paper_view', {"paper_id": "2607_22468v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-07-24</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>트랜스포머 모델을 이용한 분자 기저 상태 준비 학습</h1><p class="subtitle">분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다.</p><a class="desk-cta" href="/?p=2607_22468v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Learning to Prepare Molecular Ground States with Transformer Models</p>
+<p>- <strong>저자:</strong> Alex Koziell-Pipe, Jasmine Brewer, Jem Guhit, Marwa H. Farag, Kripa Panchagnula, Gabriel Laude, Fabian Finger, Carlo Gaggioli, Ludmila Szulakowska, Oliver J. Backhouse, Christos Papalitsas, Jason G. Mustakis, Thomas Soini, David Munoz Ramo, Stephen Clark, Elica Kyoseva, Enrico Rinaldi</p>
+<p>- <strong>발행일:</strong> 2026-07-24</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.22468v1" target="_blank" rel="noopener noreferrer">Learning to Prepare Molecular Ground States with Transformer Models</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>분자 기저 상태를 준비하는 양자 회로를 생성하는 생성형 AI 프레임워크 &#x27;ADAPT-GQE&#x27;를 개발했습니다.</li>
+<li>기존 ADAPT-VQE 방식 대비 회로 생성 시간을 획기적으로 단축(수십 배 수준의 개선)하면서도 동등하거나 향상된 정확도를 확보했습니다.</li>
+<li>학습된 모델이 생성한 회로를 실제 양자 하드웨어(Quantinuum Helios-1)에서 구동하는 데 성공하며 실용적인 가능성을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>양자 컴퓨터로 화학 분자를 연구할 때 가장 중요한 것은 분자의 &#x27;기저 상태(가장 낮은 에너지 상태)&#x27;를 정확히 찾아내는 것입니다. 기존에는 ADAPT-VQE라는 반복적인 알고리즘을 사용했으나, 분자가 커질수록 계산 비용이 매우 많이 드는 한계가 있었습니다. 연구진은 이를 해결하기 위해 트랜스포머 기반의 거대 언어 모델을 활용한 &#x27;ADAPT-GQE&#x27;를 제안했습니다. 이 모델은 사전에 좋은 회로 데이터를 학습한 뒤, 강화학습을 통해 스스로 더 나은 회로를 찾아냅니다. 한 번 학습을 마치면 기존 방식처럼 반복적인 최적화 과정 없이도 빠르게 회로를 생성할 수 있어, 양자 화학 계산의 효율성을 크게 높였습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>복잡도 문제:</strong> 분자 기저 상태를 계산하는 기존 방식(예: Full Configuration Interaction)은 분자 크기가 커지면 계산량이 기하급수적으로 증가해 한계가 있습니다.</li>
+<li><strong>비효율적인 회로 생성:</strong> ADAPT-VQE와 같은 기존 반복 알고리즘은 분자가 커질수록 회로를 만드는 데 드는 연산 비용이 지나치게 커져 현실적인 활용이 어렵습니다.</li>
+<li><strong>NISQ 환경의 제약:</strong> 현재의 양자 컴퓨터는 노이즈가 많고 하드웨어 자원이 제한적이므로, 효율적이고 짧은 양자 회로 설계가 필수적입니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>ADAPT-GQE:</strong> 회로 생성 과정을 언어 모델의 문제로 재정의하여 생성형 AI 프레임워크를 도입했습니다.</li>
+<li><strong>하이브리드 아키텍처:</strong> NVIDIA Nemotron-Nano-12B-v2 모델을 기반으로 Mamba-2와 트랜스포머 레이어를 결합하여 효율적인 추론을 수행합니다.</li>
+<li><strong>학습 전략:</strong></li>
+<li><strong>연속 사전 학습(CPT):</strong> 해밀토니안 구조와 회로 연산자 문법을 먼저 학습합니다.</li>
+<li><strong>지도 미세 조정(SFT):</strong> 회로 생성 정확도를 높이는 특화 학습을 진행합니다.</li>
+<li><strong>자기 증류(Self-distillation):</strong> 모델이 스스로 생성한 데이터 중 성능이 좋은 결과를 다시 학습 데이터로 활용하여 성능을 지속적으로 향상합니다.</li>
+<li><strong>강화학습(RL):</strong> 초기 데이터 세트를 넘어 더 높은 정확도의 회로를 생성하도록 유도합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능:</strong> ADAPT-VQE 대비 회로 생성 시간을 10배 수준으로 단축했습니다(주: &#x27;order-of-magnitude&#x27;라는 표현 사용).</li>
+<li><strong>정확도:</strong> 기존 방식과 대등하거나 더 나은 정확도를 유지합니다.</li>
+<li><strong>확장성:</strong> 분자 규모가 커질수록 기존 방식보다 계산 비용 측면에서 더 유리한 확장성을 보입니다.</li>
+<li><strong>검증:</strong> 우울증 치료제인 이미프라민(Imipramine)을 대상으로 실험하였으며, 실제 Quantinuum Helios-1 하드웨어에서 회로 구동을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>자동화된 양자 화학:</strong> 제약 및 소재 과학 분야에서 필수적인 복잡한 분자 모델링을 자동화하는 기반을 마련했습니다.</li>
+<li><strong>추론 비용 절감:</strong> 모델 학습 이후에는 즉각적인 회로 생성이 가능하여, 실시간 연구 및 개발 환경에서 양자 컴퓨터 활용도를 높일 수 있습니다.</li>
+<li><strong>범용성 확장:</strong> 현재는 동일 분자의 구조적 변화에 대응하는 수준이나, 향후 서로 다른 분자 구조 간에도 범용적으로 작동하는 모델로 발전한다면 양자 계산 화학의 대중화에 큰 기여를 할 것으로 기대됩니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2607.22468" target="_blank" rel="noopener noreferrer">Learning to Prepare Molecular Ground States with Transformer...</a></p>
+<p>- <a href="https://arxiv.org/pdf/2607.22468" target="_blank" rel="noopener noreferrer">Learning to Prepare Molecular Ground States with Transformer...</a></p>
+<p>- <a href="https://arxiv.org/abs/2607.22468" target="_blank" rel="noopener noreferrer">2607.22468 Learning to Prepare Molecular Ground States with...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;ADAPT-VQE의 병목 현상을 트랜스포머로 해결하려는 시도 자체는 흥미롭습니다만, &#x27;자기 증류&#x27; 과정에서 발생하는 편향(Bias)이 특정 분자 구조에만 과적합(Overfitting)될 가능성을 배제할 수 없습니다. 특히 일반화 성능에 대한 엄밀한 수학적 검증 없이 &#x27;실제 하드웨어 구동 성공&#x27;이라는 결과만 내세우는 것이 요즘 트렌드인가요? 학계에서는 더 보수적인 접근이 필요합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 &#x27;일반화&#x27;만큼이나 &#x27;Latency&#x27;가 중요합니다. ADAPT-VQE 돌리느라 며칠씩 GPU/QPU 태우던 거 생각하면, 추론 단계에서 회로 생성 속도를 수십 배 줄였다는 건 비즈니스 임팩트가 어마어마한 겁니다. 다만, Nemotron-Nano 기반이라는데 실제 배포 시 하드웨어 호환성과 파이프라인 최적화가 얼마나 깔끔할지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아니에요? ㅋㅋㅋ Mamba-2랑 트랜스포머 레이어 섞어서 양자 회로 설계에 녹여낸 것 자체가 이미 논문 퀄리티 상위 1% 찍었잖아요! Quantinuum Helios-1에서 돌린 거면 사실상 &#x27;양자 AI 시대의 실전 배치&#x27; 시작인데, 우리 랩도 당장 ADAPT-GQE 레포 파서부터 구현해봐야겠는데요? 이거 다음 주 세미나 발표 주제로 바로 잡아야겠습니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

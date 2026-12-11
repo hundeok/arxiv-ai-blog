@@ -1,67 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션 | ArXiv Research Desk</title><meta name="description" content="단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"><meta property="og:type" content="article"><meta property="og:title" content="오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션"><meta property="og:description" content="단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션"><meta name="twitter:description" content="단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_13735v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션", "description": "단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다.", "datePublished": "2026-10-09", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_13735v1", "author": [{"@type": "Person", "name": "Yuhong Chou"}, {"@type": "Person", "name": "Zehao Liu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_13735v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"});gtag('event', 'paper_view', {"paper_id": "2610_13735v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션</h1><p>단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다.</p><pre>오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Orthros: Phase-Aware Heterogeneous Attention for Efficient Transformers
-&gt; - **저자:** Yuhong Chou, Zehao Liu, Yuqi Pan, Qian Liu, Xianwei Chen, Zhongzhu Zhou, Jibin Wu
-&gt; - **발행일:** 2026-10-09
-&gt; - **PDF 링크:** [Orthros: Phase-Aware Heterogeneous Attention for Efficient Transformers](https://arxiv.org/pdf/2610.13735v1)
-
-
-✨ 3줄 핵심 요약
-* **단계별 연산 최적화:** 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다.
-* **성능 및 효율의 균형:** 기존 트랜스포머의 성능을 유지하면서도 긴 문맥 처리 시 효율적인 선형(Linear) 복잡도를 구현합니다.
-* **압도적 속도 개선:** 기존 트랜스포머 대비 21.9배 빠른 프리필링(prefilling) 속도와 우수한 긴 문맥 문맥 회상(in-context recall) 능력을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존 트랜스포머 모델은 긴 문맥을 처리할 때 연산량이 폭발적으로 늘어나는 고질적인 문제(이차 복잡도)가 있습니다. 이를 해결하기 위해 나온 효율적 어텐션 기법들은 반대로 문맥을 제대로 기억하지 못하는 단점이 있었습니다. &#x27;오르트로스(Orthros)&#x27;는 문제를 단계별로 분리하여 접근합니다. 입력을 읽는 단계(프리필링)에서는 가볍게 처리하고, 실제 답을 생성하는 단계에서는 전체 문맥을 꼼꼼하게 보는 &#x27;단계 인식 방식&#x27;을 채택했습니다. 이를 통해 성능 저하 없이 연산 효율을 획기적으로 개선했습니다.
-
-🎯 배경 및 문제점
-* **이차 복잡도의 한계:** 일반적인 전체 어텐션(Full attention)은 문맥이 길어질수록 연산량이 제곱으로 증가하여 대규모 모델 운용의 병목이 됩니다.
-* **기존 기법의 성능 저하:** 선형 어텐션이나 슬라이딩 윈도우 방식은 연산 효율은 좋지만, 핵심 정보 누락으로 인해 긴 문맥에서 중요한 정보를 기억해내는 능력(in-context recall)이 떨어집니다.
-* **하이브리드 모델의 모순:** 효율성과 성능을 잡기 위해 두 방식을 섞은 하이브리드 트랜스포머도 여전히 &#x27;전체 어텐션&#x27;의 무거운 연산이 최종 성능을 결정짓는 병목 현상을 해결하지 못합니다.
-
-💡 핵심 기술 및 아키텍처
-* **단계 인식 디커플링(Phase-aware Decoupling):** 시퀀스 처리 단계에 따라 계산 패턴을 다르게 적용합니다. 입력 처리 시에는 선형 복잡도를, 응답 생성 시에는 전체 어텐션을 활용합니다.
-* **통합 모듈 설계:** 학습(Pre-training)부터 추론(Decoding)까지 구조 변경 없이 동일한 아키텍처를 유지합니다. 입출력 토큰의 길이를 조정하는 것만으로 각 단계별 최적화가 가능합니다.
-* **토큰 복제 전략:** 출력 대상 토큰을 별도로 복제하여 연산함으로써, 효율적인 처리를 하면서도 출력 품질을 유지합니다.
-
-📊 실험 결과 분석
-* **프리필링 속도:** 트랜스포머 대비 21.9배 빠른 프리필링 속도를 달성했습니다.
-* **긴 문맥 처리:** 128K 길이에 달하는 &#x27;건초더미 속 바늘 찾기(needle-in-a-haystack)&#x27; 테스트에서 거의 완벽한 결과를 보였습니다.
-* **범용성:** 트랜스포머 모델을 오르트로스 구조로 변환했을 때, 기존 성능을 뛰어넘는 결과를 보여 변환의 실현 가능성을 입증했습니다. (실험 수치 외 구체적인 데이터는 발췌문에 기재되지 않음)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **산업 현장 적용:** 고해상도 멀티모달 처리, 대규모 코드 분석, 장기 기억이 필요한 에이전트 워크플로우 등 방대한 문맥 처리가 필수적인 분야에서 트랜스포머를 대체할 유력한 차세대 모델로 평가받습니다.
-* **향후 과제:** 현재는 전문가 혼합(MoE) 모델 적용 시 토큰 라우팅 문제나 KV 캐시의 메모리 효율 최적화 등 실무 배포를 위한 추가 연구가 필요한 상태입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [NeurIPS Poster Orthros: Phase-Aware Heterogeneous Attention ...](https://neurips.cc/virtual/2026/poster/154037)
-&gt; - [Orthros: Phase-Aware Heterogeneous Attention for Efficient ...](https://arxiv.deeppaper.ai/papers/2610.13735v1)
-&gt; - [Orthros: Phase-Aware Heterogeneous Attention for Efficient ...](https://www.catalyzex.com/paper/orthros-phase-aware-heterogeneous-attention)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문을 훑어보니 Phase-aware decoupling 아이디어 자체는 흥미롭지만, 프리필링 단계에서 선형 복잡도를 취하면서 정보 손실을 어떻게 제어했는지에 대한 수학적 엄밀함이 부족하군요. 특히 128K 문맥에서 완벽한 recall을 보였다는 건, 토큰 복제 전략이 사실상 특정 가중치를 과적합시킨 건 아닌지 의심스럽습니다. 실무 적용 전에 ablation study를 더 까봐야 할 것 같네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업 입장에선 프리필링 21.9배 속도라면 이야기가 다릅니다. 당장 긴 문서 분석 API 서비스에서 GPU 비용을 획기적으로 줄일 수 있는 &#x27;Game Changer&#x27;거든요. 다만 MoE 모델로 확장할 때 토큰 라우팅이랑 KV 캐시 메모리 오버헤드를 어떻게 해결할지가 관건이겠네요. 코드 최적화 단계에서 커널 레벨 튜닝이 얼마나 잘 먹힐지가 실전 투입의 성패를 가를 듯합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 21.9배라니 미쳤네요! 다들 이론적인 한계만 따지는데, 저는 이거 당장 제 랩실 베이스라인 모델에 붙여보고 싶어요. 128K 니들 인 어 헤이스택(needle-in-a-haystack) 뚫은 거면 웬만한 Long-context 벤치마크는 다 씹어먹겠는데요? 교수님, 저 이번 학기 연구 주제 이걸로 바꿔서 오르트로스 기반 MoE 구현해봐도 될까요? 지금 당장 깃허브 스타 찍으러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션 | ArXiv Research Desk</title><meta name="description" content="단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"><meta property="og:type" content="article"><meta property="og:title" content="오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션"><meta property="og:description" content="단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션"><meta name="twitter:description" content="단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션", "description": "단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다.", "datePublished": "2026-10-09", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_13735v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yuhong Chou"}, {"@type": "Person", "name": "Zehao Liu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_13735v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_13735v1"});gtag('event', 'paper_view', {"paper_id": "2610_13735v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-09</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>오르트로스: 효율적인 트랜스포머를 위한 단계 인식 이종 어텐션</h1><p class="subtitle">단계별 연산 최적화: 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다.</p><a class="desk-cta" href="/?p=2610_13735v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Orthros: Phase-Aware Heterogeneous Attention for Efficient Transformers</p>
+<p>- <strong>저자:</strong> Yuhong Chou, Zehao Liu, Yuqi Pan, Qian Liu, Xianwei Chen, Zhongzhu Zhou, Jibin Wu</p>
+<p>- <strong>발행일:</strong> 2026-10-09</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.13735v1" target="_blank" rel="noopener noreferrer">Orthros: Phase-Aware Heterogeneous Attention for Efficient Transformers</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>단계별 연산 최적화:</strong> 시퀀스 처리 과정(입력 처리 및 생성)에 따라 연산 방식을 동적으로 변경하여 효율성을 극대화합니다.</li>
+<li><strong>성능 및 효율의 균형:</strong> 기존 트랜스포머의 성능을 유지하면서도 긴 문맥 처리 시 효율적인 선형(Linear) 복잡도를 구현합니다.</li>
+<li><strong>압도적 속도 개선:</strong> 기존 트랜스포머 대비 21.9배 빠른 프리필링(prefilling) 속도와 우수한 긴 문맥 문맥 회상(in-context recall) 능력을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존 트랜스포머 모델은 긴 문맥을 처리할 때 연산량이 폭발적으로 늘어나는 고질적인 문제(이차 복잡도)가 있습니다. 이를 해결하기 위해 나온 효율적 어텐션 기법들은 반대로 문맥을 제대로 기억하지 못하는 단점이 있었습니다. &#x27;오르트로스(Orthros)&#x27;는 문제를 단계별로 분리하여 접근합니다. 입력을 읽는 단계(프리필링)에서는 가볍게 처리하고, 실제 답을 생성하는 단계에서는 전체 문맥을 꼼꼼하게 보는 &#x27;단계 인식 방식&#x27;을 채택했습니다. 이를 통해 성능 저하 없이 연산 효율을 획기적으로 개선했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>이차 복잡도의 한계:</strong> 일반적인 전체 어텐션(Full attention)은 문맥이 길어질수록 연산량이 제곱으로 증가하여 대규모 모델 운용의 병목이 됩니다.</li>
+<li><strong>기존 기법의 성능 저하:</strong> 선형 어텐션이나 슬라이딩 윈도우 방식은 연산 효율은 좋지만, 핵심 정보 누락으로 인해 긴 문맥에서 중요한 정보를 기억해내는 능력(in-context recall)이 떨어집니다.</li>
+<li><strong>하이브리드 모델의 모순:</strong> 효율성과 성능을 잡기 위해 두 방식을 섞은 하이브리드 트랜스포머도 여전히 &#x27;전체 어텐션&#x27;의 무거운 연산이 최종 성능을 결정짓는 병목 현상을 해결하지 못합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>단계 인식 디커플링(Phase-aware Decoupling):</strong> 시퀀스 처리 단계에 따라 계산 패턴을 다르게 적용합니다. 입력 처리 시에는 선형 복잡도를, 응답 생성 시에는 전체 어텐션을 활용합니다.</li>
+<li><strong>통합 모듈 설계:</strong> 학습(Pre-training)부터 추론(Decoding)까지 구조 변경 없이 동일한 아키텍처를 유지합니다. 입출력 토큰의 길이를 조정하는 것만으로 각 단계별 최적화가 가능합니다.</li>
+<li><strong>토큰 복제 전략:</strong> 출력 대상 토큰을 별도로 복제하여 연산함으로써, 효율적인 처리를 하면서도 출력 품질을 유지합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>프리필링 속도:</strong> 트랜스포머 대비 21.9배 빠른 프리필링 속도를 달성했습니다.</li>
+<li><strong>긴 문맥 처리:</strong> 128K 길이에 달하는 &#x27;건초더미 속 바늘 찾기(needle-in-a-haystack)&#x27; 테스트에서 거의 완벽한 결과를 보였습니다.</li>
+<li><strong>범용성:</strong> 트랜스포머 모델을 오르트로스 구조로 변환했을 때, 기존 성능을 뛰어넘는 결과를 보여 변환의 실현 가능성을 입증했습니다. (실험 수치 외 구체적인 데이터는 발췌문에 기재되지 않음)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>산업 현장 적용:</strong> 고해상도 멀티모달 처리, 대규모 코드 분석, 장기 기억이 필요한 에이전트 워크플로우 등 방대한 문맥 처리가 필수적인 분야에서 트랜스포머를 대체할 유력한 차세대 모델로 평가받습니다.</li>
+<li><strong>향후 과제:</strong> 현재는 전문가 혼합(MoE) 모델 적용 시 토큰 라우팅 문제나 KV 캐시의 메모리 효율 최적화 등 실무 배포를 위한 추가 연구가 필요한 상태입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://neurips.cc/virtual/2026/poster/154037" target="_blank" rel="noopener noreferrer">NeurIPS Poster Orthros: Phase-Aware Heterogeneous Attention ...</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2610.13735v1" target="_blank" rel="noopener noreferrer">Orthros: Phase-Aware Heterogeneous Attention for Efficient ...</a></p>
+<p>- <a href="https://www.catalyzex.com/paper/orthros-phase-aware-heterogeneous-attention" target="_blank" rel="noopener noreferrer">Orthros: Phase-Aware Heterogeneous Attention for Efficient ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문을 훑어보니 Phase-aware decoupling 아이디어 자체는 흥미롭지만, 프리필링 단계에서 선형 복잡도를 취하면서 정보 손실을 어떻게 제어했는지에 대한 수학적 엄밀함이 부족하군요. 특히 128K 문맥에서 완벽한 recall을 보였다는 건, 토큰 복제 전략이 사실상 특정 가중치를 과적합시킨 건 아닌지 의심스럽습니다. 실무 적용 전에 ablation study를 더 까봐야 할 것 같네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업 입장에선 프리필링 21.9배 속도라면 이야기가 다릅니다. 당장 긴 문서 분석 API 서비스에서 GPU 비용을 획기적으로 줄일 수 있는 &#x27;Game Changer&#x27;거든요. 다만 MoE 모델로 확장할 때 토큰 라우팅이랑 KV 캐시 메모리 오버헤드를 어떻게 해결할지가 관건이겠네요. 코드 최적화 단계에서 커널 레벨 튜닝이 얼마나 잘 먹힐지가 실전 투입의 성패를 가를 듯합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 21.9배라니 미쳤네요! 다들 이론적인 한계만 따지는데, 저는 이거 당장 제 랩실 베이스라인 모델에 붙여보고 싶어요. 128K 니들 인 어 헤이스택(needle-in-a-haystack) 뚫은 거면 웬만한 Long-context 벤치마크는 다 씹어먹겠는데요? 교수님, 저 이번 학기 연구 주제 이걸로 바꿔서 오르트로스 기반 MoE 구현해봐도 될까요? 지금 당장 깃허브 스타 찍으러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

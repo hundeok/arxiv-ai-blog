@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이 | ArXiv Research Desk</title><meta name="description" content="사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"><meta property="og:type" content="article"><meta property="og:title" content="지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이"><meta property="og:description" content="사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이"><meta name="twitter:description" content="사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_02738v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이", "description": "사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 '지식'과 '기하학'을 분리하는 KGD 프레임워크를 제안합니다.", "datePublished": "2026-08-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_02738v1", "author": [{"@type": "Person", "name": "Zixuan Wang"}, {"@type": "Person", "name": "Yuhong Chen"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_02738v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"});gtag('event', 'paper_view', {"paper_id": "2608_02738v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이</h1><p>사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다.</p><pre>지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Knowledge-Geometry Decoupling: Refreshable Pretrained Transfer for Streaming Recommendation
-&gt; - **저자:** Zixuan Wang, Yuhong Chen, Yuxuan Zhu, Guidong Lei, Zhiluohan Guo, Yu Zhao, Kun Wang, Bangyang Hong, Kangle Wu, Yabo Ni, Anxiang Zeng, Cong Fu, Hui Li
-&gt; - **발행일:** 2026-08-03
-&gt; - **PDF 링크:** [Knowledge-Geometry Decoupling: Refreshable Pretrained Transfer for Streaming Recommendation](https://arxiv.org/pdf/2608.02738v1)
-
-
-✨ 3줄 핵심 요약
-* 사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다.
-* 불필요한 노이즈를 제거하는 학습 방식과, 사전학습 모델의 변경에도 하위 작업이 영향을 받지 않는 구조로 지속적인 모델 갱신을 가능하게 합니다.
-* 쇼피(Shopee) 실제 서비스 환경에서 GMV(총 거래액)를 1.75%, 광고 수익을 1.53% 향상시키는 실무적 성과를 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-추천 시스템은 최신 데이터를 반영하기 위해 모델을 주기적으로 새로 학습(갱신)해야 합니다. 하지만 기존 방식은 사전학습된 지식과 각 작업별 특성(기하학)이 같은 파라미터를 공유하여, 모델을 갱신할 때마다 기존 학습 결과가 엉망이 되는 문제가 있었습니다. KGD(Knowledge-Geometry Decoupling)는 이를 해결하기 위해 **&#x27;지식 학습용 인코더&#x27;**와 **&#x27;작업 수행용 학습기&#x27;**를 분리했습니다. 지식은 깨끗하게 유지하고, 작업별 특성은 별도 공간에 저장함으로써, 사전학습 모델이 매일 갱신되어도 하위 작업은 안정적으로 유지되도록 설계되었습니다.
-
-🎯 배경 및 문제점
-* **기존 방식의 한계:** 기존의 &#x27;다음 토큰 예측(next-token prediction)&#x27; 방식은 관련 없는 세션 간의 노이즈까지 학습하여 오염된 지식을 생성합니다.
-* **최적화 충돌:** 사전학습된 지식과 작업별 특성(데이터의 기하학적 구조)이 동일한 파라미터를 공유하면, 하위 작업 최적화 시 사전학습된 지식이 손상되거나 그 반대의 현상이 발생합니다.
-* **스트리밍 문제:** 실제 서비스 환경에서 데이터는 계속 흐르며 분포가 변하지만, 기존 모델 구조는 이러한 지속적인 갱신 과정을 효율적으로 처리하지 못합니다.
-
-💡 핵심 기술 및 아키텍처
-* **BMTP (Behavioral Multi-Token Prediction):** 협업적·의미론적으로 연관된 미래 항목만 선별적으로 학습하여 노이즈 없는 고품질 지식을 추출합니다.
-* **ACR (Anchored Calibration Residual):** 사전학습된 임베딩 방향을 유지하면서도, 하위 작업에 필요한 변별력 있는 기하학적 구조를 직교 보정 방식으로 추가합니다.
-* **읽기 전용 교차 주의(Read-only Cross-Attention):** 작업용 학습기가 사전학습 인코더의 상태를 읽기만 할 수 있도록 제한하여, 작업 최적화 과정이 인코더의 지식을 오염시키지 않도록 차단합니다.
-
-📊 실험 결과 분석
-* **공공 벤치마크:** 8개의 공개 데이터셋에서 기존 최상위 사전학습-전이 모델 대비 4~12% 성능 향상을 보였습니다.
-* **지속성 테스트:** 90일간의 실제 스트리밍 데이터 환경에서 기존 모델들은 성과 정체(gain 없음)를 보인 반면, KGD는 지속적인 우위를 유지했습니다.
-* **Shopee 실제 서비스:** 쇼피 홈페이지 검색 결과, 10%의 트래픽을 대상으로 한 A/B 테스트에서 GMV 1.75%, 광고 수익 1.53%, CTR 0.95%, CVR 0.72%의 유의미한 상승을 기록했습니다(p &lt; 0.01).
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무 적용:** 쇼피 검색 시스템에 KGD가 완전히 배포되어 운영 중입니다.
-* **운영 효율성:** 일일 단위의 모델 갱신이 가능하며, 대규모 사용자를 대상으로 하는 서비스에서 시스템 안정성과 추천 정밀도를 동시에 확보했습니다.
-* **확장성:** 데이터 변화가 잦은 이커머스 추천 시스템 등에서 사전학습 모델을 효율적으로 재사용하고 갱신하는 새로운 표준을 제시합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2510.22208 Simplifying Knowledge Transfer in Pretrained Models](https://arxiv.org/abs/2510.22208)
-&gt; - [Efficient Multimodal Streaming Recommendation via Expandable Side Mixture-of-Experts](https://arxiv.org/html/2508.05993)
-&gt; - [Simplifying Knowledge Transfer in Pretrained Models Siddharth Jain](https://arxiv.org/pdf/2510.22208)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;KGD의 핵심은 결국 &#x27;지식&#x27;과 &#x27;기하학&#x27;의 분리인데, ACR을 통한 직교 보정 방식은 이론적으로 매우 깔끔하군요. 다만, Read-only Cross-Attention이 인코더의 지식 오염을 완벽히 차단하더라도, 하위 작업이 너무 특수할 경우 사전학습 모델의 표현력 자체가 병목이 될 텐데 그 부분에 대한 ablation study가 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업 입장에서는 &#x27;갱신 가능성&#x27; 자체가 깡패입니다. 매번 전체 파인튜닝 돌리느라 드는 리소스와, 학습할 때마다 지식이 붕괴해서 파이프라인 터지던 경험 생각하면 눈물이 나네요. 쇼피에서 GMV 1.75% 올린 건 실무적으로 엄청난 수치인데, 이거 인프라단에 바로 태워볼 만한 가치가 있겠는데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 쇼피 대규모 A/B 테스트까지 통과했다니 이건 진짜 &#x27;논문 박제용&#x27;이 아니라 &#x27;실전용&#x27;이네요! BMTP로 노이즈까지 잡았다면 LLM 기반 추천 시스템에도 바로 이식 가능할 것 같은데... 내일 랩 세미나 때 이거 발표하면 교수님한테 칭찬받을 수 있을까요? 폼 미쳤다 진짜.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이 | ArXiv Research Desk</title><meta name="description" content="사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"><meta property="og:type" content="article"><meta property="og:title" content="지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이"><meta property="og:description" content="사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이"><meta name="twitter:description" content="사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이", "description": "사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 '지식'과 '기하학'을 분리하는 KGD 프레임워크를 제안합니다.", "datePublished": "2026-08-03", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_02738v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zixuan Wang"}, {"@type": "Person", "name": "Yuhong Chen"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_02738v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_02738v1"});gtag('event', 'paper_view', {"paper_id": "2608_02738v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-08-03</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이</h1><p class="subtitle">사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다.</p><a class="desk-cta" href="/?p=2608_02738v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Knowledge-Geometry Decoupling: Refreshable Pretrained Transfer for Streaming Recommendation</p>
+<p>- <strong>저자:</strong> Zixuan Wang, Yuhong Chen, Yuxuan Zhu, Guidong Lei, Zhiluohan Guo, Yu Zhao, Kun Wang, Bangyang Hong, Kangle Wu, Yabo Ni, Anxiang Zeng, Cong Fu, Hui Li</p>
+<p>- <strong>발행일:</strong> 2026-08-03</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.02738v1" target="_blank" rel="noopener noreferrer">Knowledge-Geometry Decoupling: Refreshable Pretrained Transfer for Streaming Recommendation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다.</li>
+<li>불필요한 노이즈를 제거하는 학습 방식과, 사전학습 모델의 변경에도 하위 작업이 영향을 받지 않는 구조로 지속적인 모델 갱신을 가능하게 합니다.</li>
+<li>쇼피(Shopee) 실제 서비스 환경에서 GMV(총 거래액)를 1.75%, 광고 수익을 1.53% 향상시키는 실무적 성과를 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>추천 시스템은 최신 데이터를 반영하기 위해 모델을 주기적으로 새로 학습(갱신)해야 합니다. 하지만 기존 방식은 사전학습된 지식과 각 작업별 특성(기하학)이 같은 파라미터를 공유하여, 모델을 갱신할 때마다 기존 학습 결과가 엉망이 되는 문제가 있었습니다. KGD(Knowledge-Geometry Decoupling)는 이를 해결하기 위해 <strong>&#x27;지식 학습용 인코더&#x27;</strong>와 <strong>&#x27;작업 수행용 학습기&#x27;</strong>를 분리했습니다. 지식은 깨끗하게 유지하고, 작업별 특성은 별도 공간에 저장함으로써, 사전학습 모델이 매일 갱신되어도 하위 작업은 안정적으로 유지되도록 설계되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 방식의 한계:</strong> 기존의 &#x27;다음 토큰 예측(next-token prediction)&#x27; 방식은 관련 없는 세션 간의 노이즈까지 학습하여 오염된 지식을 생성합니다.</li>
+<li><strong>최적화 충돌:</strong> 사전학습된 지식과 작업별 특성(데이터의 기하학적 구조)이 동일한 파라미터를 공유하면, 하위 작업 최적화 시 사전학습된 지식이 손상되거나 그 반대의 현상이 발생합니다.</li>
+<li><strong>스트리밍 문제:</strong> 실제 서비스 환경에서 데이터는 계속 흐르며 분포가 변하지만, 기존 모델 구조는 이러한 지속적인 갱신 과정을 효율적으로 처리하지 못합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>BMTP (Behavioral Multi-Token Prediction):</strong> 협업적·의미론적으로 연관된 미래 항목만 선별적으로 학습하여 노이즈 없는 고품질 지식을 추출합니다.</li>
+<li><strong>ACR (Anchored Calibration Residual):</strong> 사전학습된 임베딩 방향을 유지하면서도, 하위 작업에 필요한 변별력 있는 기하학적 구조를 직교 보정 방식으로 추가합니다.</li>
+<li><strong>읽기 전용 교차 주의(Read-only Cross-Attention):</strong> 작업용 학습기가 사전학습 인코더의 상태를 읽기만 할 수 있도록 제한하여, 작업 최적화 과정이 인코더의 지식을 오염시키지 않도록 차단합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>공공 벤치마크:</strong> 8개의 공개 데이터셋에서 기존 최상위 사전학습-전이 모델 대비 4~12% 성능 향상을 보였습니다.</li>
+<li><strong>지속성 테스트:</strong> 90일간의 실제 스트리밍 데이터 환경에서 기존 모델들은 성과 정체(gain 없음)를 보인 반면, KGD는 지속적인 우위를 유지했습니다.</li>
+<li><strong>Shopee 실제 서비스:</strong> 쇼피 홈페이지 검색 결과, 10%의 트래픽을 대상으로 한 A/B 테스트에서 GMV 1.75%, 광고 수익 1.53%, CTR 0.95%, CVR 0.72%의 유의미한 상승을 기록했습니다(p &lt; 0.01).</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용:</strong> 쇼피 검색 시스템에 KGD가 완전히 배포되어 운영 중입니다.</li>
+<li><strong>운영 효율성:</strong> 일일 단위의 모델 갱신이 가능하며, 대규모 사용자를 대상으로 하는 서비스에서 시스템 안정성과 추천 정밀도를 동시에 확보했습니다.</li>
+<li><strong>확장성:</strong> 데이터 변화가 잦은 이커머스 추천 시스템 등에서 사전학습 모델을 효율적으로 재사용하고 갱신하는 새로운 표준을 제시합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2510.22208" target="_blank" rel="noopener noreferrer">2510.22208 Simplifying Knowledge Transfer in Pretrained Models</a></p>
+<p>- <a href="https://arxiv.org/html/2508.05993" target="_blank" rel="noopener noreferrer">Efficient Multimodal Streaming Recommendation via Expandable Side Mixture-of-Experts</a></p>
+<p>- <a href="https://arxiv.org/pdf/2510.22208" target="_blank" rel="noopener noreferrer">Simplifying Knowledge Transfer in Pretrained Models Siddharth Jain</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;KGD의 핵심은 결국 &#x27;지식&#x27;과 &#x27;기하학&#x27;의 분리인데, ACR을 통한 직교 보정 방식은 이론적으로 매우 깔끔하군요. 다만, Read-only Cross-Attention이 인코더의 지식 오염을 완벽히 차단하더라도, 하위 작업이 너무 특수할 경우 사전학습 모델의 표현력 자체가 병목이 될 텐데 그 부분에 대한 ablation study가 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업 입장에서는 &#x27;갱신 가능성&#x27; 자체가 깡패입니다. 매번 전체 파인튜닝 돌리느라 드는 리소스와, 학습할 때마다 지식이 붕괴해서 파이프라인 터지던 경험 생각하면 눈물이 나네요. 쇼피에서 GMV 1.75% 올린 건 실무적으로 엄청난 수치인데, 이거 인프라단에 바로 태워볼 만한 가치가 있겠는데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 쇼피 대규모 A/B 테스트까지 통과했다니 이건 진짜 &#x27;논문 박제용&#x27;이 아니라 &#x27;실전용&#x27;이네요! BMTP로 노이즈까지 잡았다면 LLM 기반 추천 시스템에도 바로 이식 가능할 것 같은데... 내일 랩 세미나 때 이거 발표하면 교수님한테 칭찬받을 수 있을까요? 폼 미쳤다 진짜.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

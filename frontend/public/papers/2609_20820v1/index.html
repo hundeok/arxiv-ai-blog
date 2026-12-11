@@ -1,69 +1,73 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리 | ArXiv Research Desk</title><meta name="description" content="로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"><meta property="og:type" content="article"><meta property="og:title" content="워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리"><meta property="og:description" content="로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리"><meta name="twitter:description" content="로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_20820v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리", "description": "로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20820v1", "author": [{"@type": "Person", "name": "Nitish Dashora"}, {"@type": "Person", "name": "Douglas Chen"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20820v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"});gtag('event', 'paper_view', {"paper_id": "2609_20820v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리</h1><p>로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…</p><pre>워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Workspace Models: Lightweight Robotic Memory via Saliency-Driven Supervision
-&gt; - **저자:** Nitish Dashora, Douglas Chen, Idan Shenfeld, John Marangola, Pulkit Agrawal, Max Simchowitz
-&gt; - **발행일:** 2026-09-17
-&gt; - **PDF 링크:** [Workspace Models: Lightweight Robotic Memory via Saliency-Driven Supervision](https://arxiv.org/pdf/2609.20820v1)
-
-
-✨ 3줄 핵심 요약
-* 로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운 기억 구조를 제안했습니다.
-* 학습 단계에서 VLM을 활용해 과업에 중요한 핵심 정보(saliency)를 추출하고, 이를 &#x27;워크스페이스 토큰&#x27;이라는 경량 잠재 표현으로 증류(distillation)합니다.
-* 실제 로봇 및 시뮬레이션 환경 실험 결과, 기존의 VLM 기반 방식보다 훨씬 적은 연산량으로 메모리 집약적인 과업을 더 높은 성능으로 해결함을 확인했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-로봇이 복잡한 작업을 수행하려면 과거의 행동과 관측 정보를 기억해야 합니다. 기존에는 이를 위해 로봇 옆에 고성능 VLM을 붙여 실시간으로 질문하고 답을 얻는 방식을 썼는데, 이는 로봇의 반응 속도를 느리게 하고 비용을 높이는 문제가 있었습니다. 이 논문은 이 과정을 &#x27;공부(학습)&#x27; 단계로 옮겼습니다. 로봇이 연습할 때 VLM에게 &quot;지금 무엇이 중요해?&quot;라고 물어보고 그 핵심만 요약한 &#x27;워크스페이스 토큰&#x27;을 만드는 법을 배우게 한 것입니다. 이렇게 학습된 로봇은 실전에서 VLM의 도움 없이도 스스로 중요 정보를 기억해 내어 훨씬 빠르고 똑똑하게 작업을 수행합니다.
-
-🎯 배경 및 문제점
-* **기억과 일반화의 상충:** 전체 과거 기록을 모두 입력하면 불필요한 정보가 섞여 로봇이 엉뚱한 상관관계를 학습하거나 일반화 성능이 떨어지는 문제가 발생합니다.
-* **실시간 연산 비용:** VLM을 실시간으로 활용해 과거를 요약하는 방식은 추론 시 지연 시간(latency)을 유발하여 실시간 제어가 필요한 로봇 환경에 부적합합니다.
-* **분포 변화:** 모방 학습에서 나타나는 온라인 오류 누적 현상이 과거 데이터를 활용할 때 더욱 심화되어 성능 저하를 일으킵니다.
-
-💡 핵심 기술 및 아키텍처
-* **워크스페이스 토큰(Workspace Token):** 과거 전체 정보 중 과업 완수에 필요한 핵심 정보(salient information)만을 압축한 경량화된 잠재 표현입니다.
-* **학습 메커니즘:**
-    1. 학습 단계에서 VLM을 활용해 작업 수행에 필수적인 과거 정보를 식별합니다.
-    2. 세트 재구성 디코더(set-reconstruction decoder) 손실 함수를 사용하여 해당 정보를 워크스페이스 토큰으로 증류합니다.
-* **추론 방식:** 실제 배포 시에는 VLM을 제거하고 학습된 워크스페이스 토큰을 관측 데이터 대신 입력하여 사용합니다.
-
-📊 실험 결과 분석
-* **성능 지표:** 제시된 모델(Ours)은 시뮬레이션 및 실제 로봇 과업에서 비교 대상인 DP(Diffusion Policy), Naive, VLM 방식 대비 우수한 평균 성공률을 보였습니다. (제시된 Figure 1 차트에 따르면, 시뮬레이션 및 실 환경 통합 평균 성공률이 91.5%로, 비교군인 Naive(66.8%), VLM(53.8%), DP(25.5%)를 상회함)
-* **강건성:** 오프라인에서 중요도를 라벨링하는 과정에서 나타나는 VLM의 노이즈를 증류 과정을 통해 평탄화(smoothing)함으로써, 추론 시 더욱 일관되고 신뢰성 있는 성능을 유지합니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **로봇 지능의 효율화:** 고비용의 클라우드 기반 VLM 호출 없이도 복잡한 장기 기억이 필요한 작업을 수행할 수 있게 하여 로봇의 자율성 확대에 기여합니다.
-* **실시간 제어 최적화:** 연산량이 적은 경량 토큰을 사용하므로 저사양 하드웨어에서도 고급 AI 로봇 제어 모델을 운용할 수 있는 길을 열었습니다.
-* **범용성:** 특정 환경에 국한되지 않고 다양한 조작 과업에서 과거 정보를 효과적으로 압축하여 적용할 수 있어, 향후 제조 및 서비스 로봇의 지능 고도화에 활용 가능합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Workspace Models: Lightweight Robotic Memory via Saliency ...](https://arxiv.org/html/2609.20820v1)
-&gt; - [Workspace Models: Lightweight Robotic Memory via Saliency ...](https://arxivsignals.io/papers/2609.20820)
-&gt; - [Workspace Models: Lightweight Robotic Memory via Saliency ...](https://arxiv.deeppaper.ai/papers/2609.20820v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;Saliency-driven distillation은 고전적인 아이디어지만, 이걸 로봇 제어 루프에 &#x27;워크스페이스 토큰&#x27; 형태로 녹여낸 건 꽤 영리하군. 다만, VLM의 의존성을 학습 단계로 옮겼을 때 발생하는 &#x27;Teacher bias&#x27;가 보이지 않는다는 게 의심스러워. 증류 과정에서 VLM이 놓친 미세한 도메인 특이적 중요 정보가 누락될 리스크를 어떻게 정량화했는지 궁금하군.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에서는 추론 시 VLM을 걷어낼 수 있다는 것만으로도 게임 체인저입니다. 엣지 디바이스에서 실시간성 확보하려고 VLM 콜 할 때마다 네트워크 지연 때문에 머리 아팠는데, 이걸 토큰으로 경량화하면 온디바이스 배포가 훨씬 현실적이겠네요. 다만 이 &#x27;워크스페이스 토큰&#x27;이 얼마나 다양한 환경에서 범용적으로 동작할지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 91.5% 성공률 실화인가요? 특히 DP(Diffusion Policy)를 압도한 게 충격적이네요. 최근 다들 멀티모달 모델 사이즈 키우느라 혈안인데, 이렇게 &#x27;압축&#x27;의 미학으로 접근하는 게 진짜 연구 방향 같아서 짜릿합니다. 저도 바로 깃허브 레포 찾아서 파인튜닝 데이터셋 어떻게 짰는지 뜯어봐야겠어요! 누가 먼저 재현 실험 성공해서 트윗 올리려나?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리 | ArXiv Research Desk</title><meta name="description" content="로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"><meta property="og:type" content="article"><meta property="og:title" content="워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리"><meta property="og:description" content="로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리"><meta name="twitter:description" content="로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리", "description": "로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20820v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Nitish Dashora"}, {"@type": "Person", "name": "Douglas Chen"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20820v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20820v1"});gtag('event', 'paper_view', {"paper_id": "2609_20820v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>워크스페이스 모델: 중요도 기반 감독 학습을 통한 경량 로봇 메모리</h1><p class="subtitle">로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운…</p><a class="desk-cta" href="/?p=2609_20820v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Workspace Models: Lightweight Robotic Memory via Saliency-Driven Supervision</p>
+<p>- <strong>저자:</strong> Nitish Dashora, Douglas Chen, Idan Shenfeld, John Marangola, Pulkit Agrawal, Max Simchowitz</p>
+<p>- <strong>발행일:</strong> 2026-09-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.20820v1" target="_blank" rel="noopener noreferrer">Workspace Models: Lightweight Robotic Memory via Saliency-Driven Supervision</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>로봇 조작 과업 수행 시 과거 정보를 기억하기 위해, 연산 비용이 높은 VLM(비전-언어 모델)을 추론 과정(deployment)에서 배제하는 새로운 기억 구조를 제안했습니다.</li>
+<li>학습 단계에서 VLM을 활용해 과업에 중요한 핵심 정보(saliency)를 추출하고, 이를 &#x27;워크스페이스 토큰&#x27;이라는 경량 잠재 표현으로 증류(distillation)합니다.</li>
+<li>실제 로봇 및 시뮬레이션 환경 실험 결과, 기존의 VLM 기반 방식보다 훨씬 적은 연산량으로 메모리 집약적인 과업을 더 높은 성능으로 해결함을 확인했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>로봇이 복잡한 작업을 수행하려면 과거의 행동과 관측 정보를 기억해야 합니다. 기존에는 이를 위해 로봇 옆에 고성능 VLM을 붙여 실시간으로 질문하고 답을 얻는 방식을 썼는데, 이는 로봇의 반응 속도를 느리게 하고 비용을 높이는 문제가 있었습니다. 이 논문은 이 과정을 &#x27;공부(학습)&#x27; 단계로 옮겼습니다. 로봇이 연습할 때 VLM에게 &quot;지금 무엇이 중요해?&quot;라고 물어보고 그 핵심만 요약한 &#x27;워크스페이스 토큰&#x27;을 만드는 법을 배우게 한 것입니다. 이렇게 학습된 로봇은 실전에서 VLM의 도움 없이도 스스로 중요 정보를 기억해 내어 훨씬 빠르고 똑똑하게 작업을 수행합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기억과 일반화의 상충:</strong> 전체 과거 기록을 모두 입력하면 불필요한 정보가 섞여 로봇이 엉뚱한 상관관계를 학습하거나 일반화 성능이 떨어지는 문제가 발생합니다.</li>
+<li><strong>실시간 연산 비용:</strong> VLM을 실시간으로 활용해 과거를 요약하는 방식은 추론 시 지연 시간(latency)을 유발하여 실시간 제어가 필요한 로봇 환경에 부적합합니다.</li>
+<li><strong>분포 변화:</strong> 모방 학습에서 나타나는 온라인 오류 누적 현상이 과거 데이터를 활용할 때 더욱 심화되어 성능 저하를 일으킵니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>워크스페이스 토큰(Workspace Token):</strong> 과거 전체 정보 중 과업 완수에 필요한 핵심 정보(salient information)만을 압축한 경량화된 잠재 표현입니다.</li>
+<li><strong>학습 메커니즘:</strong></li>
+</ul>
+<ol>
+<li>학습 단계에서 VLM을 활용해 작업 수행에 필수적인 과거 정보를 식별합니다.</li>
+<li>세트 재구성 디코더(set-reconstruction decoder) 손실 함수를 사용하여 해당 정보를 워크스페이스 토큰으로 증류합니다.</li>
+</ol>
+<ul>
+<li><strong>추론 방식:</strong> 실제 배포 시에는 VLM을 제거하고 학습된 워크스페이스 토큰을 관측 데이터 대신 입력하여 사용합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 지표:</strong> 제시된 모델(Ours)은 시뮬레이션 및 실제 로봇 과업에서 비교 대상인 DP(Diffusion Policy), Naive, VLM 방식 대비 우수한 평균 성공률을 보였습니다. (제시된 Figure 1 차트에 따르면, 시뮬레이션 및 실 환경 통합 평균 성공률이 91.5%로, 비교군인 Naive(66.8%), VLM(53.8%), DP(25.5%)를 상회함)</li>
+<li><strong>강건성:</strong> 오프라인에서 중요도를 라벨링하는 과정에서 나타나는 VLM의 노이즈를 증류 과정을 통해 평탄화(smoothing)함으로써, 추론 시 더욱 일관되고 신뢰성 있는 성능을 유지합니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>로봇 지능의 효율화:</strong> 고비용의 클라우드 기반 VLM 호출 없이도 복잡한 장기 기억이 필요한 작업을 수행할 수 있게 하여 로봇의 자율성 확대에 기여합니다.</li>
+<li><strong>실시간 제어 최적화:</strong> 연산량이 적은 경량 토큰을 사용하므로 저사양 하드웨어에서도 고급 AI 로봇 제어 모델을 운용할 수 있는 길을 열었습니다.</li>
+<li><strong>범용성:</strong> 특정 환경에 국한되지 않고 다양한 조작 과업에서 과거 정보를 효과적으로 압축하여 적용할 수 있어, 향후 제조 및 서비스 로봇의 지능 고도화에 활용 가능합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2609.20820v1" target="_blank" rel="noopener noreferrer">Workspace Models: Lightweight Robotic Memory via Saliency ...</a></p>
+<p>- <a href="https://arxivsignals.io/papers/2609.20820" target="_blank" rel="noopener noreferrer">Workspace Models: Lightweight Robotic Memory via Saliency ...</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2609.20820v1" target="_blank" rel="noopener noreferrer">Workspace Models: Lightweight Robotic Memory via Saliency ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;Saliency-driven distillation은 고전적인 아이디어지만, 이걸 로봇 제어 루프에 &#x27;워크스페이스 토큰&#x27; 형태로 녹여낸 건 꽤 영리하군. 다만, VLM의 의존성을 학습 단계로 옮겼을 때 발생하는 &#x27;Teacher bias&#x27;가 보이지 않는다는 게 의심스러워. 증류 과정에서 VLM이 놓친 미세한 도메인 특이적 중요 정보가 누락될 리스크를 어떻게 정량화했는지 궁금하군.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에서는 추론 시 VLM을 걷어낼 수 있다는 것만으로도 게임 체인저입니다. 엣지 디바이스에서 실시간성 확보하려고 VLM 콜 할 때마다 네트워크 지연 때문에 머리 아팠는데, 이걸 토큰으로 경량화하면 온디바이스 배포가 훨씬 현실적이겠네요. 다만 이 &#x27;워크스페이스 토큰&#x27;이 얼마나 다양한 환경에서 범용적으로 동작할지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 91.5% 성공률 실화인가요? 특히 DP(Diffusion Policy)를 압도한 게 충격적이네요. 최근 다들 멀티모달 모델 사이즈 키우느라 혈안인데, 이렇게 &#x27;압축&#x27;의 미학으로 접근하는 게 진짜 연구 방향 같아서 짜릿합니다. 저도 바로 깃허브 레포 찾아서 파인튜닝 데이터셋 어떻게 짰는지 뜯어봐야겠어요! 누가 먼저 재현 실험 성공해서 트윗 올리려나?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

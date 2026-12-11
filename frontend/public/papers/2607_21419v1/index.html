@@ -1,72 +1,72 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법 | ArXiv Research Desk</title><meta name="description" content="PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"><meta property="og:type" content="article"><meta property="og:title" content="정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법"><meta property="og:description" content="PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법"><meta name="twitter:description" content="PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_21419v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법", "description": "PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 '훈련…", "datePublished": "2026-07-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_21419v1", "author": [{"@type": "Person", "name": "Yipeng Shi"}, {"@type": "Person", "name": "Zhipeng Ma"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_21419v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"});gtag('event', 'paper_view', {"paper_id": "2607_21419v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법</h1><p>PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…</p><pre>정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** PATS: Policy-Aware Training Scaffolding for Agentic Reinforcement Learning
-&gt; - **저자:** Yipeng Shi, Zhipeng Ma, Yue Wang, Qitai Tan, Yang Li, Peng Chen, Zhengzhou Zhu
-&gt; - **발행일:** 2026-07-23
-&gt; - **PDF 링크:** [PATS: Policy-Aware Training Scaffolding for Agentic Reinforcement Learning](https://arxiv.org/pdf/2607.21419v1)
-
-
-✨ 3줄 핵심 요약
-* **PATS**는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련 비계(scaffolding)&#x27;로 활용하는 새로운 패러다임입니다.
-* 학습 초기에는 성공을 돕기 위해 외부 지침을 제공하고, 정책이 발전함에 따라 불필요한 맥락을 제거하여 모델의 자립적인 성능 향상을 유도합니다.
-* ALFWorld 및 WebShop 환경에서 기존 기법 대비 최대 18.6% 성능 향상을 보였으며, 검색 증강 QA 벤치마크에서는 프롬프트 토큰 사용량을 32.1% 절감했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-강화학습을 통해 에이전트를 훈련할 때, 초기 단계의 모델은 반복적으로 실패하는 경향이 있어 유용한 학습 데이터를 얻기 어렵습니다. 기존에는 외부 스킬이나 힌트를 고정된 지침으로 제공했으나, 이는 때로 학습에 방해가 되기도 합니다. **PATS**는 마치 건축물의 비계(발판)처럼, 에이전트가 성장함에 따라 힌트의 양과 내용을 동적으로 조절합니다. 실력이 부족할 땐 상세한 가이드를 제공하고, 실력이 쌓이면 스스로 판단하도록 가이드를 줄여나가며 학습의 효율을 극대화합니다.
-
-🎯 배경 및 문제점
-* **반복적 실패:** 장기적인 과제(long-horizon tasks)에서 학습 초기 정책은 유사한 실패를 반복하여 학습에 필요한 충분한 데이터 대비(성공/실패 사례)를 확보하지 못합니다.
-* **비효율적 스킬 활용:** 기존 연구들은 스킬을 검색, 필터링 또는 내재화하는 데 집중하여, 학습 과정에서 정책이 실제로 필요로 하는 적응형 지원이라는 관점이 부족했습니다.
-* **과도한 지침의 부작용:** 지나치게 상세한 지침은 에이전트의 행동 다양성을 억제하여, 스스로 개선할 기회를 빼앗는 &#x27;행동 붕괴&#x27;를 초래할 수 있습니다.
-
-💡 핵심 기술 및 아키텍처
-* **정책 중심 패러다임:** 스킬을 영구적인 자산이 아닌 &#x27;일회용 훈련 도구&#x27;로 간주하여 학습 종료 시 제거합니다.
-* **증거 카드(Evidence Cards):** 최신 정책의 롤아웃 그룹을 성공과 실패를 대비시키는 데이터로 변환합니다.
-* **동적 비계 조절:** 
-    * **EXPAND:** 초기엔 성공 확률을 높이기 위해 구체적인 지침 추가.
-    * **REVISE:** 정책이 중간 수준의 숙련도를 보일 때 가이드 내용을 최적화.
-    * **COMPRESS:** 정책이 성숙해지면 의존도를 줄이기 위해 불필요한 맥락을 삭제.
-* **학습 최적화:** RLVR(Reinforcement Learning from Verifiable Rewards)을 사용하여 환경 보상을 최적화합니다.
-
-📊 실험 결과 분석
-* **성능 개선:** ALFWorld 및 WebShop 벤치마크에서 기존의 강력한 기준 모델 대비 최대 18.6% 높은 성공률을 달성했습니다.
-* **효율성:** 7개의 검색 증강 QA 벤치마크에서 기존 대비 32.1% 적은 프롬프트 토큰을 사용하면서도 경쟁력 있는 성능을 유지했습니다.
-* **학습 동역학:** 초기 학습 단계에서는 훈련 문맥(prompt tokens)을 확장하다가, 검증 성공률이 높아짐에 따라 점진적으로 문맥을 축소하는 패턴을 보였습니다(관련 수치는 발췌된 그림 1의 시각적 데이터에 기반함).
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **데이터 효율성 향상:** 제한된 컴퓨팅 자원과 프롬프트 비용 내에서 에이전트의 학습 속도와 성능을 동시에 잡을 수 있습니다.
-* **적응형 에이전트 개발:** 웹 검색, 로봇 제어 등 복잡한 다단계 상호작용이 필요한 분야에서 에이전트가 외부 지침에 지나치게 의존하지 않고도 스스로 학습하게 함으로써, 실제 배포 환경에서의 범용성을 높일 수 있습니다.
-* **방법론적 전환:** 스킬 기반 학습 연구의 패러다임을 &#x27;지식의 저장&#x27;에서 &#x27;성장을 돕는 지원 구조&#x27;로 전환하여 향후 에이전트 자가 진화 기술 발전에 기여할 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Science Cast](https://www.sciencecast.org/casts/ygj0v8xr2zwp)
-&gt; - [Artificial Intelligence - arXiv.org](https://arxiv.org/list/cs.AI/recent)
-&gt; - [Artificial Intelligence](https://arxiv.org/list/cs.AI/recent?skip=0&amp;show=50)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;PATS에서 제안한 동적 비계(scaffolding) 개념 자체는 교육학의 &#x27;근접 발달 영역(ZPD)&#x27; 이론을 강화학습에 우아하게 이식했군요. 다만, &#x27;COMPRESS&#x27; 단계에서 정보가 손실될 때 정책이 로컬 미니마(local minima)에 빠질 위험은 없는지 검증 데이터가 더 필요해 보입니다. 성능 향상 수치만 보고 환호하기엔 훈련 동역학의 안정성이 다소 의심스럽네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 안정성 이슈는 있겠지만, 실무 입장에서는 토큰 32.1% 절감이라는 지표가 훨씬 매력적이네요. 에이전트 서비스 배포할 때 프롬프트 비용이 진짜 골치 아프거든요. 특히 &#x27;일회용 훈련 도구&#x27;로 스킬을 처리해서 배포 시점엔 모델 무게를 줄일 수 있다는 점은 프로덕션 레벨에서 아주 고무적인 설계입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋ 이거 완전 &#x27;에이전트판 성장형 육성 게임&#x27; 아니에요? 초기엔 튜토리얼 빵빵하게 넣어주고, 고인물 되면 가이드 싹 빼버리는 게 핵심인데, 이거 잘 다듬으면 범용 에이전트 파이프라인 표준 될 것 같아요. 제가 지금 당장 실험 돌려보겠습니다. 18.6% 성능 펌핑이면 이건 바로 SOTA 갱신 각입니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법 | ArXiv Research Desk</title><meta name="description" content="PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"><meta property="og:type" content="article"><meta property="og:title" content="정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법"><meta property="og:description" content="PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법"><meta name="twitter:description" content="PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법", "description": "PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 '훈련…", "datePublished": "2026-07-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_21419v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yipeng Shi"}, {"@type": "Person", "name": "Zhipeng Ma"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_21419v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_21419v1"});gtag('event', 'paper_view', {"paper_id": "2607_21419v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-23</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>정책 인지형 훈련 비계: 에이전트 강화학습을 위한 학습 지원 방법</h1><p class="subtitle">PATS는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련…</p><a class="desk-cta" href="/?p=2607_21419v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> PATS: Policy-Aware Training Scaffolding for Agentic Reinforcement Learning</p>
+<p>- <strong>저자:</strong> Yipeng Shi, Zhipeng Ma, Yue Wang, Qitai Tan, Yang Li, Peng Chen, Zhengzhou Zhu</p>
+<p>- <strong>발행일:</strong> 2026-07-23</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.21419v1" target="_blank" rel="noopener noreferrer">PATS: Policy-Aware Training Scaffolding for Agentic Reinforcement Learning</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>PATS</strong>는 LLM 에이전트의 강화학습 과정에서 스킬을 고정된 자산이 아닌, 정책의 성숙도에 따라 실시간으로 변화하는 &#x27;훈련 비계(scaffolding)&#x27;로 활용하는 새로운 패러다임입니다.</li>
+<li>학습 초기에는 성공을 돕기 위해 외부 지침을 제공하고, 정책이 발전함에 따라 불필요한 맥락을 제거하여 모델의 자립적인 성능 향상을 유도합니다.</li>
+<li>ALFWorld 및 WebShop 환경에서 기존 기법 대비 최대 18.6% 성능 향상을 보였으며, 검색 증강 QA 벤치마크에서는 프롬프트 토큰 사용량을 32.1% 절감했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>강화학습을 통해 에이전트를 훈련할 때, 초기 단계의 모델은 반복적으로 실패하는 경향이 있어 유용한 학습 데이터를 얻기 어렵습니다. 기존에는 외부 스킬이나 힌트를 고정된 지침으로 제공했으나, 이는 때로 학습에 방해가 되기도 합니다. <strong>PATS</strong>는 마치 건축물의 비계(발판)처럼, 에이전트가 성장함에 따라 힌트의 양과 내용을 동적으로 조절합니다. 실력이 부족할 땐 상세한 가이드를 제공하고, 실력이 쌓이면 스스로 판단하도록 가이드를 줄여나가며 학습의 효율을 극대화합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>반복적 실패:</strong> 장기적인 과제(long-horizon tasks)에서 학습 초기 정책은 유사한 실패를 반복하여 학습에 필요한 충분한 데이터 대비(성공/실패 사례)를 확보하지 못합니다.</li>
+<li><strong>비효율적 스킬 활용:</strong> 기존 연구들은 스킬을 검색, 필터링 또는 내재화하는 데 집중하여, 학습 과정에서 정책이 실제로 필요로 하는 적응형 지원이라는 관점이 부족했습니다.</li>
+<li><strong>과도한 지침의 부작용:</strong> 지나치게 상세한 지침은 에이전트의 행동 다양성을 억제하여, 스스로 개선할 기회를 빼앗는 &#x27;행동 붕괴&#x27;를 초래할 수 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>정책 중심 패러다임:</strong> 스킬을 영구적인 자산이 아닌 &#x27;일회용 훈련 도구&#x27;로 간주하여 학습 종료 시 제거합니다.</li>
+<li><strong>증거 카드(Evidence Cards):</strong> 최신 정책의 롤아웃 그룹을 성공과 실패를 대비시키는 데이터로 변환합니다.</li>
+<li><strong>동적 비계 조절:</strong></li>
+<li><strong>EXPAND:</strong> 초기엔 성공 확률을 높이기 위해 구체적인 지침 추가.</li>
+<li><strong>REVISE:</strong> 정책이 중간 수준의 숙련도를 보일 때 가이드 내용을 최적화.</li>
+<li><strong>COMPRESS:</strong> 정책이 성숙해지면 의존도를 줄이기 위해 불필요한 맥락을 삭제.</li>
+<li><strong>학습 최적화:</strong> RLVR(Reinforcement Learning from Verifiable Rewards)을 사용하여 환경 보상을 최적화합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 개선:</strong> ALFWorld 및 WebShop 벤치마크에서 기존의 강력한 기준 모델 대비 최대 18.6% 높은 성공률을 달성했습니다.</li>
+<li><strong>효율성:</strong> 7개의 검색 증강 QA 벤치마크에서 기존 대비 32.1% 적은 프롬프트 토큰을 사용하면서도 경쟁력 있는 성능을 유지했습니다.</li>
+<li><strong>학습 동역학:</strong> 초기 학습 단계에서는 훈련 문맥(prompt tokens)을 확장하다가, 검증 성공률이 높아짐에 따라 점진적으로 문맥을 축소하는 패턴을 보였습니다(관련 수치는 발췌된 그림 1의 시각적 데이터에 기반함).</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>데이터 효율성 향상:</strong> 제한된 컴퓨팅 자원과 프롬프트 비용 내에서 에이전트의 학습 속도와 성능을 동시에 잡을 수 있습니다.</li>
+<li><strong>적응형 에이전트 개발:</strong> 웹 검색, 로봇 제어 등 복잡한 다단계 상호작용이 필요한 분야에서 에이전트가 외부 지침에 지나치게 의존하지 않고도 스스로 학습하게 함으로써, 실제 배포 환경에서의 범용성을 높일 수 있습니다.</li>
+<li><strong>방법론적 전환:</strong> 스킬 기반 학습 연구의 패러다임을 &#x27;지식의 저장&#x27;에서 &#x27;성장을 돕는 지원 구조&#x27;로 전환하여 향후 에이전트 자가 진화 기술 발전에 기여할 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://www.sciencecast.org/casts/ygj0v8xr2zwp" target="_blank" rel="noopener noreferrer">Science Cast</a></p>
+<p>- <a href="https://arxiv.org/list/cs.AI/recent" target="_blank" rel="noopener noreferrer">Artificial Intelligence - arXiv.org</a></p>
+<p>- <a href="https://arxiv.org/list/cs.AI/recent?skip=0&amp;show=50" target="_blank" rel="noopener noreferrer">Artificial Intelligence</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;PATS에서 제안한 동적 비계(scaffolding) 개념 자체는 교육학의 &#x27;근접 발달 영역(ZPD)&#x27; 이론을 강화학습에 우아하게 이식했군요. 다만, &#x27;COMPRESS&#x27; 단계에서 정보가 손실될 때 정책이 로컬 미니마(local minima)에 빠질 위험은 없는지 검증 데이터가 더 필요해 보입니다. 성능 향상 수치만 보고 환호하기엔 훈련 동역학의 안정성이 다소 의심스럽네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 안정성 이슈는 있겠지만, 실무 입장에서는 토큰 32.1% 절감이라는 지표가 훨씬 매력적이네요. 에이전트 서비스 배포할 때 프롬프트 비용이 진짜 골치 아프거든요. 특히 &#x27;일회용 훈련 도구&#x27;로 스킬을 처리해서 배포 시점엔 모델 무게를 줄일 수 있다는 점은 프로덕션 레벨에서 아주 고무적인 설계입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋ 이거 완전 &#x27;에이전트판 성장형 육성 게임&#x27; 아니에요? 초기엔 튜토리얼 빵빵하게 넣어주고, 고인물 되면 가이드 싹 빼버리는 게 핵심인데, 이거 잘 다듬으면 범용 에이전트 파이프라인 표준 될 것 같아요. 제가 지금 당장 실험 돌려보겠습니다. 18.6% 성능 펌핑이면 이건 바로 SOTA 갱신 각입니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>최적 분류 및 회귀 트리를 위한 탐색 전략 | ArXiv Research Desk</title><meta name="description" content="최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"><meta property="og:type" content="article"><meta property="og:title" content="최적 분류 및 회귀 트리를 위한 탐색 전략"><meta property="og:description" content="최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="최적 분류 및 회귀 트리를 위한 탐색 전략"><meta name="twitter:description" content="최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28170v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "최적 분류 및 회귀 트리를 위한 탐색 전략", "description": "최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28170v1", "author": [{"@type": "Person", "name": "Jacobus G. M. van der Linden"}, {"@type": "Person", "name": "Mim van den Bos"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28170v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"});gtag('event', 'paper_view', {"paper_id": "2607_28170v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>최적 분류 및 회귀 트리를 위한 탐색 전략</h1><p>최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다.</p><pre>최적 분류 및 회귀 트리를 위한 탐색 전략
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Search Strategies for Optimal Classification and Regression Trees
-&gt; - **저자:** Jacobus G. M. van der Linden, Mim van den Bos, Emir Demirović
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [Search Strategies for Optimal Classification and Regression Trees](https://arxiv.org/pdf/2607.28170v1)
-
-
-✨ 3줄 핵심 요약
-* 최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다.
-* 18가지 탐색 전략을 실증적으로 비교 분석하여, 각 알고리즘 간의 차이와 성능 개선 요인을 명확히 했습니다.
-* 실험 결과, 분류 작업에서는 우수한 시간 대비 성능(anytime performance)을, 회귀 작업에서는 10배 이상의 실행 시간 단축을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-머신러닝에서 결정 트리(Decision Tree)는 결과가 명확하고 이해하기 쉬운 모델이지만, 데이터를 완벽하게 최적화하는 &#x27;최적 결정 트리(ODT)&#x27;를 만드는 것은 매우 어려운(NP-hard) 문제입니다. 그동안 이를 해결하려는 수많은 알고리즘이 쏟아져 나왔지만, 서로 다른 방식들이 실제 성능 향상에 어떻게 기여하는지 비교하기가 어려웠습니다. 이 연구는 이 복잡한 알고리즘들을 하나의 공통된 틀(프레임워크) 안에 담아내어 체계적으로 비교 분석했습니다. 그 결과, 최적의 조합을 찾아내어 분류와 회귀 문제 모두에서 기존 기술들보다 훨씬 빠르게 더 나은 모델을 찾아낼 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-* **해석 가능성의 중요성:** 의료와 같은 고위험 분야에서는 모델의 정확도뿐만 아니라 &#x27;왜 그런 결과가 나왔는지&#x27; 설명 가능한 모델이 필수적입니다.
-* **학습의 난제:** 최적 결정 트리(ODT)를 학습하는 것은 NP-hard 문제로, 기존의 정수 계획법(Integer Programming)이나 불만족성(SAT) 접근법은 작은 데이터셋과 얕은 깊이의 트리에만 적용 가능했습니다.
-* **파편화된 연구:** 지난 몇 년간 다양한 탐색 전략들이 개발되었으나, 각각 서로 다른 가정과 기술을 기반으로 하여 알고리즘 간의 공정한 비교나 통합적인 이해가 불가능했습니다.
-
-💡 핵심 기술 및 아키텍처
-* **통합 프레임워크:** 이전 연구들의 핵심 탐색 전략을 인스턴스화하고, 새로운 전략도 정의할 수 있는 범용적인 알고리즘 프레임워크를 구축했습니다.
-* **단계별 탐색:** 하위 문제의 비용을 계산하고, 이를 기반으로 트리를 확장하며, 상위 경로로 결과를 역전파(Back-propagation)하는 체계적인 구조를 도입했습니다.
-* **하한선(Lower Bound) 계산:** &#x27;1단계 앞서 보기(One-step lookahead)&#x27;, &#x27;클러스터링&#x27;, &#x27;남은 분할(Remaining splits)&#x27; 등을 활용해 탐색 과정에서 최적해의 가능성이 없는 경로를 효율적으로 가지치기합니다.
-
-📊 실험 결과 분석
-* **분류 작업:** 제안된 방법론(CODT)은 기존의 대표적 알고리즘들(Quant-BnB, ConTree 등)과 비교했을 때, 제한된 시간 내에 더 나은 해를 찾는 &#x27;시간 대비 성능&#x27;에서 월등한 결과를 보였습니다. 
-* **회귀 작업:** 회귀 문제에서는 기존 기술 대비 실행 시간을 10배(한 자릿수) 이상 단축하는 성과를 거두었습니다.
-* **표 기반 비교:** Table 5에 따르면, 다양한 데이터셋에서 기존 방법들이 시간 초과(15분)로 실패하는 상황에서도 CODT는 유의미한 시간 내에 최적 트리를 도출해냈습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **신뢰할 수 있는 AI:** 모델이 단순하고 명확한 의사결정 과정을 보여주어야 하는 금융, 의료, 법률 분야에서 고성능 ODT를 더 쉽고 빠르게 활용할 수 있게 합니다.
-* **실무적 효율성:** 복잡한 데이터 분석 과정에서 최적의 트리 모델을 찾아내는 시간을 획기적으로 줄임으로써, 데이터 과학자들이 복잡한 블랙박스 모델 대신 더 투명하고 정확한 모델을 선택할 수 있는 환경을 제공합니다.
-* **학계에의 기여:** 파편화된 ODT 연구 분야에 표준화된 비교 잣대를 제공함으로써, 향후 관련 알고리즘 개발과 연구의 속도를 높일 것으로 기대됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Search Strategies for Optimal Classification and Regression Trees](https://arxiv.org/abs/2607.28170)
-&gt; - [Search Strategies for Optimal Classification and Regression Trees](https://arxiv.org/html/2607.28170v1)
-&gt; - [Search Strategies for Optimal Classification and Regression Trees](https://arxiv.org/html/2607.28170)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;ODT 연구가 드디어 파편화를 벗어나 체계화되는군요. 다만, 18가지 전략을 통합했다는 점은 훌륭하나, 각 탐색 전략의 하이퍼파라미터가 데이터셋의 특성에 따라 얼마나 민감하게 반응하는지 검증이 더 필요해 보입니다. 이론적으로는 우아하지만, 실제 적용 시 &#x27;No Free Lunch&#x27; 정리를 어떻게 극복할지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 이론도 좋지만 실무에선 10배 속도 향상이면 일단 박수칩니다. 의료나 금융 쪽에서 블랙박스 모델 쓰다가 감사 팀한테 깨지는 게 일상인데, 이 프레임워크가 진짜 프로덕션 레벨에서도 스케일링이 잘 된다면 당장 도입해보고 싶네요. 다만, 가지치기 로직이 엣지 케이스에서 터지지 않는지가 중요할 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 10배 단축이면 논문 쓴 저자들은 이번 학회 베스트 페이퍼 확정이겠는데요? 교수님 말씀처럼 하이퍼파라미터 튜닝이 문제라면, 차라리 강화학습으로 탐색 전략을 학습시키는 메타 러닝 쪽을 붙여보면 어떨까요? 지금 바로 깃헙 레포 가서 구현체 있는지 확인해봐야겠네요! 퇴근은 글렀습니다.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>최적 분류 및 회귀 트리를 위한 탐색 전략 | ArXiv Research Desk</title><meta name="description" content="최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"><meta property="og:type" content="article"><meta property="og:title" content="최적 분류 및 회귀 트리를 위한 탐색 전략"><meta property="og:description" content="최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="최적 분류 및 회귀 트리를 위한 탐색 전략"><meta name="twitter:description" content="최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "최적 분류 및 회귀 트리를 위한 탐색 전략", "description": "최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다.", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28170v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jacobus G. M. van der Linden"}, {"@type": "Person", "name": "Mim van den Bos"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "강화학습", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "최적 분류 및 회귀 트리를 위한 탐색 전략", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28170v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28170v1"});gtag('event', 'paper_view', {"paper_id": "2607_28170v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">강화학습</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>최적 분류 및 회귀 트리를 위한 탐색 전략</h1><p class="subtitle">최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다.</p><a class="desk-cta" href="/?p=2607_28170v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Search Strategies for Optimal Classification and Regression Trees</p>
+<p>- <strong>저자:</strong> Jacobus G. M. van der Linden, Mim van den Bos, Emir Demirović</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28170v1" target="_blank" rel="noopener noreferrer">Search Strategies for Optimal Classification and Regression Trees</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>최적 결정 트리(ODT) 학습을 위해 기존의 다양한 탐색 알고리즘을 통합한 범용적 프레임워크를 제안했습니다.</li>
+<li>18가지 탐색 전략을 실증적으로 비교 분석하여, 각 알고리즘 간의 차이와 성능 개선 요인을 명확히 했습니다.</li>
+<li>실험 결과, 분류 작업에서는 우수한 시간 대비 성능(anytime performance)을, 회귀 작업에서는 10배 이상의 실행 시간 단축을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>머신러닝에서 결정 트리(Decision Tree)는 결과가 명확하고 이해하기 쉬운 모델이지만, 데이터를 완벽하게 최적화하는 &#x27;최적 결정 트리(ODT)&#x27;를 만드는 것은 매우 어려운(NP-hard) 문제입니다. 그동안 이를 해결하려는 수많은 알고리즘이 쏟아져 나왔지만, 서로 다른 방식들이 실제 성능 향상에 어떻게 기여하는지 비교하기가 어려웠습니다. 이 연구는 이 복잡한 알고리즘들을 하나의 공통된 틀(프레임워크) 안에 담아내어 체계적으로 비교 분석했습니다. 그 결과, 최적의 조합을 찾아내어 분류와 회귀 문제 모두에서 기존 기술들보다 훨씬 빠르게 더 나은 모델을 찾아낼 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>해석 가능성의 중요성:</strong> 의료와 같은 고위험 분야에서는 모델의 정확도뿐만 아니라 &#x27;왜 그런 결과가 나왔는지&#x27; 설명 가능한 모델이 필수적입니다.</li>
+<li><strong>학습의 난제:</strong> 최적 결정 트리(ODT)를 학습하는 것은 NP-hard 문제로, 기존의 정수 계획법(Integer Programming)이나 불만족성(SAT) 접근법은 작은 데이터셋과 얕은 깊이의 트리에만 적용 가능했습니다.</li>
+<li><strong>파편화된 연구:</strong> 지난 몇 년간 다양한 탐색 전략들이 개발되었으나, 각각 서로 다른 가정과 기술을 기반으로 하여 알고리즘 간의 공정한 비교나 통합적인 이해가 불가능했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>통합 프레임워크:</strong> 이전 연구들의 핵심 탐색 전략을 인스턴스화하고, 새로운 전략도 정의할 수 있는 범용적인 알고리즘 프레임워크를 구축했습니다.</li>
+<li><strong>단계별 탐색:</strong> 하위 문제의 비용을 계산하고, 이를 기반으로 트리를 확장하며, 상위 경로로 결과를 역전파(Back-propagation)하는 체계적인 구조를 도입했습니다.</li>
+<li><strong>하한선(Lower Bound) 계산:</strong> &#x27;1단계 앞서 보기(One-step lookahead)&#x27;, &#x27;클러스터링&#x27;, &#x27;남은 분할(Remaining splits)&#x27; 등을 활용해 탐색 과정에서 최적해의 가능성이 없는 경로를 효율적으로 가지치기합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>분류 작업:</strong> 제안된 방법론(CODT)은 기존의 대표적 알고리즘들(Quant-BnB, ConTree 등)과 비교했을 때, 제한된 시간 내에 더 나은 해를 찾는 &#x27;시간 대비 성능&#x27;에서 월등한 결과를 보였습니다.</li>
+<li><strong>회귀 작업:</strong> 회귀 문제에서는 기존 기술 대비 실행 시간을 10배(한 자릿수) 이상 단축하는 성과를 거두었습니다.</li>
+<li><strong>표 기반 비교:</strong> Table 5에 따르면, 다양한 데이터셋에서 기존 방법들이 시간 초과(15분)로 실패하는 상황에서도 CODT는 유의미한 시간 내에 최적 트리를 도출해냈습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>신뢰할 수 있는 AI:</strong> 모델이 단순하고 명확한 의사결정 과정을 보여주어야 하는 금융, 의료, 법률 분야에서 고성능 ODT를 더 쉽고 빠르게 활용할 수 있게 합니다.</li>
+<li><strong>실무적 효율성:</strong> 복잡한 데이터 분석 과정에서 최적의 트리 모델을 찾아내는 시간을 획기적으로 줄임으로써, 데이터 과학자들이 복잡한 블랙박스 모델 대신 더 투명하고 정확한 모델을 선택할 수 있는 환경을 제공합니다.</li>
+<li><strong>학계에의 기여:</strong> 파편화된 ODT 연구 분야에 표준화된 비교 잣대를 제공함으로써, 향후 관련 알고리즘 개발과 연구의 속도를 높일 것으로 기대됩니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2607.28170" target="_blank" rel="noopener noreferrer">Search Strategies for Optimal Classification and Regression Trees</a></p>
+<p>- <a href="https://arxiv.org/html/2607.28170v1" target="_blank" rel="noopener noreferrer">Search Strategies for Optimal Classification and Regression Trees</a></p>
+<p>- <a href="https://arxiv.org/html/2607.28170" target="_blank" rel="noopener noreferrer">Search Strategies for Optimal Classification and Regression Trees</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;ODT 연구가 드디어 파편화를 벗어나 체계화되는군요. 다만, 18가지 전략을 통합했다는 점은 훌륭하나, 각 탐색 전략의 하이퍼파라미터가 데이터셋의 특성에 따라 얼마나 민감하게 반응하는지 검증이 더 필요해 보입니다. 이론적으로는 우아하지만, 실제 적용 시 &#x27;No Free Lunch&#x27; 정리를 어떻게 극복할지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 이론도 좋지만 실무에선 10배 속도 향상이면 일단 박수칩니다. 의료나 금융 쪽에서 블랙박스 모델 쓰다가 감사 팀한테 깨지는 게 일상인데, 이 프레임워크가 진짜 프로덕션 레벨에서도 스케일링이 잘 된다면 당장 도입해보고 싶네요. 다만, 가지치기 로직이 엣지 케이스에서 터지지 않는지가 중요할 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 10배 단축이면 논문 쓴 저자들은 이번 학회 베스트 페이퍼 확정이겠는데요? 교수님 말씀처럼 하이퍼파라미터 튜닝이 문제라면, 차라리 강화학습으로 탐색 전략을 학습시키는 메타 러닝 쪽을 붙여보면 어떨까요? 지금 바로 깃헙 레포 가서 구현체 있는지 확인해봐야겠네요! 퇴근은 글렀습니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(강화학습) 추천 해설</h2><ul><li><a href="/papers/2610_13909v1"><strong>정형 데이터 심층 회귀 재검토: 목적 함수와 전역 조기 종료의 한계</strong><span>정형 데이터 회귀 작업에서 기존의 평균 제곱 오차(MSE)를 대체할 만한 더 나은 목적 함수들을 41개 데이터셋으로 체계적으로 재평가했습니다.</span></a></li><li><a href="/papers/2609_28085v1"><strong>작업 현장 스케줄링을 위한 그래프 신경망 기반 강화학습과 커리큘럼 학습</strong><span>작업 현장 스케줄링(JSSP) 문제에서 강화학습의 학습 효율을 높이기 위해, 작은 문제에서 큰 문제로 점진적으로 학습하는 &#x27;커리큘럼 학습(CL)&#x27;…</span></a></li><li><a href="/papers/2609_26556v1"><strong>NOMA 네트워크의 자원 할당을 위한 중성 원자 기반 양자 최적화</strong><span>6G 환경에서 복잡도가 높은 NOMA 네트워크의 자원 할당 문제를 최대 독립 집합(MIS) 문제로 재구성했습니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

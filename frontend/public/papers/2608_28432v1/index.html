@@ -1,66 +1,66 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석 | ArXiv Research Desk</title><meta name="description" content="Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"><meta property="og:type" content="article"><meta property="og:title" content="이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석"><meta property="og:description" content="Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석"><meta name="twitter:description" content="Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_28432v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석", "description": "Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…", "datePublished": "2026-08-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_28432v1", "author": [{"@type": "Person", "name": "Jiayan Lin"}, {"@type": "Person", "name": "Yujia Liu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_28432v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"});gtag('event', 'paper_view', {"paper_id": "2608_28432v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석</h1><p>Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…</p><pre>이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL
-&gt; - **저자:** Jiayan Lin, Yujia Liu, Zijin Hong, Zheng Yuan, Yilin Xiao, Hao Chen, Qinggang Zhang, Xiao Huang, Feiran Huang
-&gt; - **발행일:** 2026-08-28
-&gt; - **PDF 링크:** [Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL](https://arxiv.org/pdf/2608.28432v1)
-
-
-✨ 3줄 핵심 요약
-* Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을 정량화했습니다.
-* &#x27;실행 피드백 기반 개선(Execution-feedback refinement)&#x27;만이 모든 모델에서 저비용으로 높은 정확도 향상을 보인 유일한 범용 모듈입니다.
-* 한정된 예산이라면 최상위 모델을 사용하는 것보다, 중급 모델에 정교한 파이프라인을 설계하는 것이 더 효과적이라는 가이드라인을 제시했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-최근 AI가 질문을 SQL 코드로 바꾸는 Text-to-SQL 기술이 발전하며, 정확도를 높이기 위해 복잡한 파이프라인(여러 단계의 처리 과정)을 덧붙이는 경우가 많습니다. 하지만 이런 복잡한 구조가 실제 정확도 향상만큼의 비용 가치를 하는지는 잘 알려져 있지 않았습니다. 본 연구는 다양한 모듈을 조합해 본 결과, &#x27;실행 피드백(코드 실행 후 오류를 고치는 것)&#x27;은 무조건 이득이지만, 다른 모듈들은 사용하는 모델의 성능에 따라 효율이 크게 달라진다는 사실을 밝혀냈습니다. 결론적으로 무작정 비싼 모델을 쓰기보다, 상황에 맞는 모듈을 선택적으로 배치하는 것이 경제적이고 똑똑한 전략입니다.
-
-🎯 배경 및 문제점
-* **문제 인식:** Text-to-SQL 연구들은 전체적인 정확도 향상에만 집중할 뿐, 개별 설계 요소가 정확도를 얼마나 올리고 비용을 얼마나 소모하는지에 대한 정량적 분석이 부족했습니다.
-* **복잡성 증가:** ICL(상황 내 학습) 파이프라인이 점점 복잡해지면서, 정확도 상승을 위해 어떤 모듈을 조합해야 할지 결정하는 &#x27;디자인 공간&#x27;이 과도하게 커졌습니다.
-
-💡 핵심 기술 및 아키텍처
-* **분석 방법론:** 5가지 주요 모듈(예제 검색, 스키마 연결, SQL 생성, 후보 선택, 개선)을 기준으로 17가지 파이프라인 구성을 통제된 환경에서 실험했습니다.
-* **지표:** 비용 대비 정확도 향상 정도(CPP, Cost per percentage point)를 핵심 지표로 삼아 모듈별 효율을 측정했습니다.
-* **분석 대상:** 4가지의 서로 다른 능력치와 추론 스타일을 가진 백본 모델(기반 모델)을 활용했습니다.
-
-📊 실험 결과 분석
-* **실행 피드백의 범용성:** &#x27;실행 피드백을 통한 개선&#x27;은 모든 모델에서 일관되게 높은 효율(낮은 CPP)을 보였습니다. 이는 실패 시에만 수정하도록 설계된 &#x27;실패 게이팅(failure-gated)&#x27; 방식 덕분에 오버헤드가 적기 때문입니다.
-* **모델 의존성:** 스키마 연결 모듈 등은 성능이 낮은 모델에서는 큰 효과를 보지만, 이미 똑똑한 최상위 모델에서는 그 효용성이 급격히 떨어졌습니다.
-* **예산의 활용:** 연구 결과, 고성능 모델에 단순한 파이프라인을 얹는 것보다, 중급 모델에 정교한 파이프라인을 설계하여 사용하는 것이 예산 대비 더 나은 정확도 성과를 냈습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무적 가이드라인:** 이 연구는 개발자들이 비용을 고려하여 Text-to-SQL 시스템을 설계할 수 있는 단계적 가이드라인을 제공합니다. 이는 추가적인 모델 탐색 없이도 즉시 적용 가능합니다.
-* **윤리적 주의사항:** 실무 적용 시 데이터베이스 내용이 유출되거나 위험한 쿼리가 실행될 수 있으므로, 최소 권한 원칙 준수, 읽기 전용 실행, 샌드박스 환경 운영, 인간의 검토 등 보안 조치가 필수적입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.28432 Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL](https://arxiv.org/abs/2608.28432)
-&gt; - [Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL](https://arxiv.org/html/2608.28432)
-&gt; - [Are These Modules Worth Their Cost? A Paradigm-Level Accuracy ...](https://chatpaper.com/de/paper/338761)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문은 그간 학계에서 &#x27;정확도&#x27;라는 마약에 취해 간과했던 &#x27;비용 효율성&#x27;이라는 본질을 짚었군요. 17가지 파이프라인을 뜯어본 건 훌륭하지만, 실행 피드백 모듈이 과연 실무의 복잡한 스키마에서도 동일하게 낮은 CPP를 유지할지 검증이 더 필요합니다. 이론적 엄밀함이 조금 아쉽네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 이게 핵심입니다. 벤치마크 1% 올리겠다고 최상위 모델 API 비용 태우는 것보다, 중급 모델로 샌드박스 환경에서 실행 피드백 루프 돌리는 게 훨씬 안정적이죠. &#x27;실패 게이팅&#x27; 설계는 당장 우리 프로덕션 파이프라인에 이식해도 되겠는데요? 비용 절감 성과로 연봉 협상 각입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 진지하시네! 저는 이 논문 보고 바로 파이프라인 최적화 툴킷 오픈소스화할 준비 중입니다. 모델 규모 상관없이 범용적으로 먹히는 &#x27;실행 피드백&#x27;이라니, 이거야말로 LLM 에이전트 설계의 표준이 될 것 같아요. 낼 모레 학회 발표 때 이 논문 인용해서 &#x27;비용 대비 성능(CPP)&#x27; 관점 도입하면 심사위원들 눈 돌아갈 듯요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석 | ArXiv Research Desk</title><meta name="description" content="Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"><meta property="og:type" content="article"><meta property="og:title" content="이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석"><meta property="og:description" content="Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석"><meta name="twitter:description" content="Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석", "description": "Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…", "datePublished": "2026-08-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_28432v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jiayan Lin"}, {"@type": "Person", "name": "Yujia Liu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_28432v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_28432v1"});gtag('event', 'paper_view', {"paper_id": "2608_28432v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석</h1><p class="subtitle">Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…</p><a class="desk-cta" href="/?p=2608_28432v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL</p>
+<p>- <strong>저자:</strong> Jiayan Lin, Yujia Liu, Zijin Hong, Zheng Yuan, Yilin Xiao, Hao Chen, Qinggang Zhang, Xiao Huang, Feiran Huang</p>
+<p>- <strong>발행일:</strong> 2026-08-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.28432v1" target="_blank" rel="noopener noreferrer">Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을 정량화했습니다.</li>
+<li>&#x27;실행 피드백 기반 개선(Execution-feedback refinement)&#x27;만이 모든 모델에서 저비용으로 높은 정확도 향상을 보인 유일한 범용 모듈입니다.</li>
+<li>한정된 예산이라면 최상위 모델을 사용하는 것보다, 중급 모델에 정교한 파이프라인을 설계하는 것이 더 효과적이라는 가이드라인을 제시했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 AI가 질문을 SQL 코드로 바꾸는 Text-to-SQL 기술이 발전하며, 정확도를 높이기 위해 복잡한 파이프라인(여러 단계의 처리 과정)을 덧붙이는 경우가 많습니다. 하지만 이런 복잡한 구조가 실제 정확도 향상만큼의 비용 가치를 하는지는 잘 알려져 있지 않았습니다. 본 연구는 다양한 모듈을 조합해 본 결과, &#x27;실행 피드백(코드 실행 후 오류를 고치는 것)&#x27;은 무조건 이득이지만, 다른 모듈들은 사용하는 모델의 성능에 따라 효율이 크게 달라진다는 사실을 밝혀냈습니다. 결론적으로 무작정 비싼 모델을 쓰기보다, 상황에 맞는 모듈을 선택적으로 배치하는 것이 경제적이고 똑똑한 전략입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>문제 인식:</strong> Text-to-SQL 연구들은 전체적인 정확도 향상에만 집중할 뿐, 개별 설계 요소가 정확도를 얼마나 올리고 비용을 얼마나 소모하는지에 대한 정량적 분석이 부족했습니다.</li>
+<li><strong>복잡성 증가:</strong> ICL(상황 내 학습) 파이프라인이 점점 복잡해지면서, 정확도 상승을 위해 어떤 모듈을 조합해야 할지 결정하는 &#x27;디자인 공간&#x27;이 과도하게 커졌습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>분석 방법론:</strong> 5가지 주요 모듈(예제 검색, 스키마 연결, SQL 생성, 후보 선택, 개선)을 기준으로 17가지 파이프라인 구성을 통제된 환경에서 실험했습니다.</li>
+<li><strong>지표:</strong> 비용 대비 정확도 향상 정도(CPP, Cost per percentage point)를 핵심 지표로 삼아 모듈별 효율을 측정했습니다.</li>
+<li><strong>분석 대상:</strong> 4가지의 서로 다른 능력치와 추론 스타일을 가진 백본 모델(기반 모델)을 활용했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>실행 피드백의 범용성:</strong> &#x27;실행 피드백을 통한 개선&#x27;은 모든 모델에서 일관되게 높은 효율(낮은 CPP)을 보였습니다. 이는 실패 시에만 수정하도록 설계된 &#x27;실패 게이팅(failure-gated)&#x27; 방식 덕분에 오버헤드가 적기 때문입니다.</li>
+<li><strong>모델 의존성:</strong> 스키마 연결 모듈 등은 성능이 낮은 모델에서는 큰 효과를 보지만, 이미 똑똑한 최상위 모델에서는 그 효용성이 급격히 떨어졌습니다.</li>
+<li><strong>예산의 활용:</strong> 연구 결과, 고성능 모델에 단순한 파이프라인을 얹는 것보다, 중급 모델에 정교한 파이프라인을 설계하여 사용하는 것이 예산 대비 더 나은 정확도 성과를 냈습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무적 가이드라인:</strong> 이 연구는 개발자들이 비용을 고려하여 Text-to-SQL 시스템을 설계할 수 있는 단계적 가이드라인을 제공합니다. 이는 추가적인 모델 탐색 없이도 즉시 적용 가능합니다.</li>
+<li><strong>윤리적 주의사항:</strong> 실무 적용 시 데이터베이스 내용이 유출되거나 위험한 쿼리가 실행될 수 있으므로, 최소 권한 원칙 준수, 읽기 전용 실행, 샌드박스 환경 운영, 인간의 검토 등 보안 조치가 필수적입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.28432" target="_blank" rel="noopener noreferrer">2608.28432 Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL</a></p>
+<p>- <a href="https://arxiv.org/html/2608.28432" target="_blank" rel="noopener noreferrer">Are These Modules Worth Their Cost? A Paradigm-Level Accuracy-Cost Analysis of In-context Learning Text-to-SQL</a></p>
+<p>- <a href="https://chatpaper.com/de/paper/338761" target="_blank" rel="noopener noreferrer">Are These Modules Worth Their Cost? A Paradigm-Level Accuracy ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문은 그간 학계에서 &#x27;정확도&#x27;라는 마약에 취해 간과했던 &#x27;비용 효율성&#x27;이라는 본질을 짚었군요. 17가지 파이프라인을 뜯어본 건 훌륭하지만, 실행 피드백 모듈이 과연 실무의 복잡한 스키마에서도 동일하게 낮은 CPP를 유지할지 검증이 더 필요합니다. 이론적 엄밀함이 조금 아쉽네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 이게 핵심입니다. 벤치마크 1% 올리겠다고 최상위 모델 API 비용 태우는 것보다, 중급 모델로 샌드박스 환경에서 실행 피드백 루프 돌리는 게 훨씬 안정적이죠. &#x27;실패 게이팅&#x27; 설계는 당장 우리 프로덕션 파이프라인에 이식해도 되겠는데요? 비용 절감 성과로 연봉 협상 각입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 진지하시네! 저는 이 논문 보고 바로 파이프라인 최적화 툴킷 오픈소스화할 준비 중입니다. 모델 규모 상관없이 범용적으로 먹히는 &#x27;실행 피드백&#x27;이라니, 이거야말로 LLM 에이전트 설계의 표준이 될 것 같아요. 낼 모레 학회 발표 때 이 논문 인용해서 &#x27;비용 대비 성능(CPP)&#x27; 관점 도입하면 심사위원들 눈 돌아갈 듯요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

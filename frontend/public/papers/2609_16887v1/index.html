@@ -1,67 +1,63 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색 | ArXiv Research Desk</title><meta name="description" content="QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"><meta property="og:type" content="article"><meta property="og:title" content="QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색"><meta property="og:description" content="QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색"><meta name="twitter:description" content="QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_16887v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색", "description": "QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다.", "datePublished": "2026-09-15", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_16887v1", "author": [{"@type": "Person", "name": "Lehao Lin"}, {"@type": "Person", "name": "Yuheng Cheng"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_16887v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"});gtag('event', 'paper_view', {"paper_id": "2609_16887v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색</h1><p>QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다.</p><pre>QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** QART: A Quantum-Classical Hybrid Architecture for Long-Horizon Reasoning -- Exploring a Conditional Path toward Quantum Scaling
-&gt; - **저자:** Lehao Lin, Yuheng Cheng, Guolong Liu, Yao Li, Xuning Tan, Xiyuan Zhou, Ruixi Zou, Shi Wang, Huan Zhao, Wenxuan Liu, Haifeng Wu, Junhua Zhao
-&gt; - **발행일:** 2026-09-15
-&gt; - **PDF 링크:** [QART: A Quantum-Classical Hybrid Architecture for Long-Horizon Reasoning -- Exploring a Conditional Path toward Quantum Scaling](https://arxiv.org/pdf/2609.16887v1)
-
-
-✨ 3줄 핵심 요약
-*   **QART 아키텍처:** 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다.
-*   **이론적 신뢰성:** 특정 조건 하에서, QART는 기존의 단일 궤적 자동 회귀 방식보다 장기 추론 오류를 극복하고 최적 경로를 복원할 확률이 더 높다는 점을 이론적으로 정립했습니다.
-*   **실증 결과:** 6개의 장기 추론 벤치마크 중 14개 평가 조합에서 기존 모델 대비 성능 향상을 보였으며, 특히 SciCode에서 84.0%의 상대적 개선율을 기록했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-대규모 언어 모델은 긴 단계의 추론이 필요한 작업에서 초기에 작은 실수를 하면 그 오류가 누적되어 전체 결과가 무너지는 &#x27;취약성&#x27;을 가집니다. 이를 해결하기 위해 제안된 **QART**는 언어 모델이 추론을 수행하되, 양자 기반의 최적화 레이어를 보조로 두어 중요한 고비마다 최적의 경로를 찾도록 돕습니다. 마치 등산 중 갈림길마다 정확한 지도를 참고하여 길을 잃지 않게 하는 것과 같습니다. 비록 모든 상황에서 완벽한 성능을 내는 것은 아니지만, 복잡하고 긴 추론이 요구되는 작업에서 기존 방식보다 훨씬 신뢰성 있는 결과를 도출합니다.
-
-🎯 배경 및 문제점
-기존의 Transformer 기반 대형 언어 모델은 복잡한 다단계 의사결정이 필요한 작업에서 매우 취약합니다. 초기 단계에서 발생한 미세한 오류가 후속 결정에 영향을 주어 전체 추론 궤적의 신뢰성을 떨어뜨리기 때문입니다. 논문은 이러한 &#x27;비가역적 추론 오류&#x27;의 누적 문제를 해결하는 것을 핵심 목표로 삼았습니다.
-
-💡 핵심 기술 및 아키텍처
-QART는 다음과 같은 구성 요소로 이루어진 양자-고전 하이브리드 아키텍처입니다.
-*   **언어 모델 백본:** 작업 이해와 일반적인 추론 및 생성을 담당합니다.
-*   **양자 계층(Functional Layers):** 양자 인코딩, CIM(Coherent Ising Machine) 기반의 QUBO(Quadratic Unconstrained Binary Optimization) 최적화, 그리고 양자 디코딩 과정을 포함합니다.
-*   **의미론적 인터페이스:** 모델의 숨겨진 상태(hidden representations)나 생성된 텍스트에서 정보를 추출하여 최적화 과정에 활용합니다.
-*   **조건부 이론:** 최적 경로 복원을 위한 확률적 하한선을 도출하여, 특정 조건이 만족될 때 추론 오류가 확산하지 않고 최적 경로를 유지할 수 있음을 증명했습니다.
-
-📊 실험 결과 분석
-다양한 벤치마크(τ 2-Bench, τ 3-Bench, SciCode, LHTB, DeepSWE, Terminal-Bench 4.0 등)에서 DeepSeek V4 Flash, GLM-5.3, GPT-5.5 xhigh 모델을 사용하여 평가했습니다.
-*   **성능 향상:** 15개 평가 조합 중 14개에서 QART가 일반 모델보다 우수한 성능을 보였습니다. 
-*   **주요 수치:** SciCode에서 약 84.0%, τ 3-Bench에서 47.6%, Terminal-Bench 4.0에서 44.4%의 성능 향상을 기록했습니다.
-*   **예외 사항:** DeepSeek V4 Flash를 백본으로 사용했을 때 DeepSWE 벤치마크에서는 성능이 7.8% 하락하는 현상이 관찰되어, 모델 설정에 따른 성능 차이가 존재함을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-QART는 AI 에이전트가 복잡한 프로그래밍이나 긴 단계의 논리적 추론을 수행할 때 발생할 수 있는 오류를 획기적으로 줄일 수 있는 가능성을 제시합니다. 특히 장기 계획이 필요한 자동화 에이전트 설계에 중요한 이론적 토대를 제공합니다. 다만, 내부 최적화 구현 방식이 공개되지 않았고, 모든 모델 환경에서 성능 향상을 보장하지는 않는다는 한계가 있어 실무 적용 시에는 특정 작업 환경에 맞는 세밀한 튜닝이 요구됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [4.1 1.9 A Hybrid Quantum–Classical Architecture with Data Re-](https://inspirehep.net/files/cd0f6178a8572e512dff196f78b6135f)
-&gt; - [Reference Architecture of a Quantum-Centric Supercomputer](https://arxiv.org/html/2603.10970v1)
-&gt; - [Hybrid Quantum-Classical Supercomputers Architecture](https://www.quantum-machines.co/blog/the-architecture-blueprint-for-hybrid-quantum-classical-supercomputers/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이론적 정립은 흥미롭지만, CIM 기반의 QUBO 최적화가 실제 하드웨어 가속 없이 시뮬레이션 환경에서 돌아가는 것이라면 성능 향상의 실체가 모호합니다. &#x27;조건부 경로 탐색&#x27;이라는 미명 하에 최적화 계층이 모델의 추론 속도를 얼마나 갉아먹는지, 그리고 SciCode에서의 84% 개선이 과연 통계적으로 유의미한 일반화가 가능한지 의문이 드네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;Latency&#x27;가 깡패입니다. DeepSWE 벤치마크에서 7.8% 하락한 걸 보면, 특정 도메인에서는 오히려 최적화 계층이 노이즈로 작용한다는 건데... 이거 서비스 단에 올리면 SRE 팀에서 매일 터지는 이슈 대응하느라 난리 날 것 같습니다. 하이브리드 아키텍처는 언제나 오버헤드와 성능 사이의 트레이드오프가 핵심인데, 프로덕션 단계까지는 갈 길이 머네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니, 그래도 양자 인코딩으로 장기 추론 오류를 잡겠다는 발상 자체가 너무 힙하지 않나요? 비록 DeepSeek V4 Flash에서 성능 저하가 있긴 했어도, &#x27;양자-고전 하이브리드&#x27;로 SOTA 찍으려는 시도 자체가 지금 학계 트렌드인데! 일단 저는 바로 구현체 뜯어보러 갑니다. 내일 랩 세미나 때 이거 발표하면 교수님은 깐깐하게 굴겠지만, 논문 통과시키려면 이런 파격적인 아키텍처 하나쯤은 건드려봐야죠!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색 | ArXiv Research Desk</title><meta name="description" content="QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"><meta property="og:type" content="article"><meta property="og:title" content="QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색"><meta property="og:description" content="QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색"><meta name="twitter:description" content="QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색", "description": "QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다.", "datePublished": "2026-09-15", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_16887v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Lehao Lin"}, {"@type": "Person", "name": "Yuheng Cheng"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_16887v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_16887v1"});gtag('event', 'paper_view', {"paper_id": "2609_16887v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-15</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>QART: 장기 추론을 위한 양자-고전 하이브리드 아키텍처 — 양자 확장을 향한 조건부 경로 탐색</h1><p class="subtitle">QART 아키텍처: 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다.</p><a class="desk-cta" href="/?p=2609_16887v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> QART: A Quantum-Classical Hybrid Architecture for Long-Horizon Reasoning -- Exploring a Conditional Path toward Quantum Scaling</p>
+<p>- <strong>저자:</strong> Lehao Lin, Yuheng Cheng, Guolong Liu, Yao Li, Xuning Tan, Xiyuan Zhou, Ruixi Zou, Shi Wang, Huan Zhao, Wenxuan Liu, Haifeng Wu, Junhua Zhao</p>
+<p>- <strong>발행일:</strong> 2026-09-15</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.16887v1" target="_blank" rel="noopener noreferrer">QART: A Quantum-Classical Hybrid Architecture for Long-Horizon Reasoning -- Exploring a Conditional Path toward Quantum Scaling</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>QART 아키텍처:</strong> 언어 모델(LLM)의 추론 능력과 양자 인코딩, CIM 기반 QUBO 최적화를 결합한 하이브리드 구조를 도입했습니다.</li>
+<li><strong>이론적 신뢰성:</strong> 특정 조건 하에서, QART는 기존의 단일 궤적 자동 회귀 방식보다 장기 추론 오류를 극복하고 최적 경로를 복원할 확률이 더 높다는 점을 이론적으로 정립했습니다.</li>
+<li><strong>실증 결과:</strong> 6개의 장기 추론 벤치마크 중 14개 평가 조합에서 기존 모델 대비 성능 향상을 보였으며, 특히 SciCode에서 84.0%의 상대적 개선율을 기록했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>대규모 언어 모델은 긴 단계의 추론이 필요한 작업에서 초기에 작은 실수를 하면 그 오류가 누적되어 전체 결과가 무너지는 &#x27;취약성&#x27;을 가집니다. 이를 해결하기 위해 제안된 <strong>QART</strong>는 언어 모델이 추론을 수행하되, 양자 기반의 최적화 레이어를 보조로 두어 중요한 고비마다 최적의 경로를 찾도록 돕습니다. 마치 등산 중 갈림길마다 정확한 지도를 참고하여 길을 잃지 않게 하는 것과 같습니다. 비록 모든 상황에서 완벽한 성능을 내는 것은 아니지만, 복잡하고 긴 추론이 요구되는 작업에서 기존 방식보다 훨씬 신뢰성 있는 결과를 도출합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존의 Transformer 기반 대형 언어 모델은 복잡한 다단계 의사결정이 필요한 작업에서 매우 취약합니다. 초기 단계에서 발생한 미세한 오류가 후속 결정에 영향을 주어 전체 추론 궤적의 신뢰성을 떨어뜨리기 때문입니다. 논문은 이러한 &#x27;비가역적 추론 오류&#x27;의 누적 문제를 해결하는 것을 핵심 목표로 삼았습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>QART는 다음과 같은 구성 요소로 이루어진 양자-고전 하이브리드 아키텍처입니다.</p>
+<ul>
+<li><strong>언어 모델 백본:</strong> 작업 이해와 일반적인 추론 및 생성을 담당합니다.</li>
+<li><strong>양자 계층(Functional Layers):</strong> 양자 인코딩, CIM(Coherent Ising Machine) 기반의 QUBO(Quadratic Unconstrained Binary Optimization) 최적화, 그리고 양자 디코딩 과정을 포함합니다.</li>
+<li><strong>의미론적 인터페이스:</strong> 모델의 숨겨진 상태(hidden representations)나 생성된 텍스트에서 정보를 추출하여 최적화 과정에 활용합니다.</li>
+<li><strong>조건부 이론:</strong> 최적 경로 복원을 위한 확률적 하한선을 도출하여, 특정 조건이 만족될 때 추론 오류가 확산하지 않고 최적 경로를 유지할 수 있음을 증명했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>다양한 벤치마크(τ 2-Bench, τ 3-Bench, SciCode, LHTB, DeepSWE, Terminal-Bench 4.0 등)에서 DeepSeek V4 Flash, GLM-5.3, GPT-5.5 xhigh 모델을 사용하여 평가했습니다.</p>
+<ul>
+<li><strong>성능 향상:</strong> 15개 평가 조합 중 14개에서 QART가 일반 모델보다 우수한 성능을 보였습니다.</li>
+<li><strong>주요 수치:</strong> SciCode에서 약 84.0%, τ 3-Bench에서 47.6%, Terminal-Bench 4.0에서 44.4%의 성능 향상을 기록했습니다.</li>
+<li><strong>예외 사항:</strong> DeepSeek V4 Flash를 백본으로 사용했을 때 DeepSWE 벤치마크에서는 성능이 7.8% 하락하는 현상이 관찰되어, 모델 설정에 따른 성능 차이가 존재함을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>QART는 AI 에이전트가 복잡한 프로그래밍이나 긴 단계의 논리적 추론을 수행할 때 발생할 수 있는 오류를 획기적으로 줄일 수 있는 가능성을 제시합니다. 특히 장기 계획이 필요한 자동화 에이전트 설계에 중요한 이론적 토대를 제공합니다. 다만, 내부 최적화 구현 방식이 공개되지 않았고, 모든 모델 환경에서 성능 향상을 보장하지는 않는다는 한계가 있어 실무 적용 시에는 특정 작업 환경에 맞는 세밀한 튜닝이 요구됩니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://inspirehep.net/files/cd0f6178a8572e512dff196f78b6135f" target="_blank" rel="noopener noreferrer">4.1 1.9 A Hybrid Quantum–Classical Architecture with Data Re-</a></p>
+<p>- <a href="https://arxiv.org/html/2603.10970v1" target="_blank" rel="noopener noreferrer">Reference Architecture of a Quantum-Centric Supercomputer</a></p>
+<p>- <a href="https://www.quantum-machines.co/blog/the-architecture-blueprint-for-hybrid-quantum-classical-supercomputers/" target="_blank" rel="noopener noreferrer">Hybrid Quantum-Classical Supercomputers Architecture</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이론적 정립은 흥미롭지만, CIM 기반의 QUBO 최적화가 실제 하드웨어 가속 없이 시뮬레이션 환경에서 돌아가는 것이라면 성능 향상의 실체가 모호합니다. &#x27;조건부 경로 탐색&#x27;이라는 미명 하에 최적화 계층이 모델의 추론 속도를 얼마나 갉아먹는지, 그리고 SciCode에서의 84% 개선이 과연 통계적으로 유의미한 일반화가 가능한지 의문이 드네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;Latency&#x27;가 깡패입니다. DeepSWE 벤치마크에서 7.8% 하락한 걸 보면, 특정 도메인에서는 오히려 최적화 계층이 노이즈로 작용한다는 건데... 이거 서비스 단에 올리면 SRE 팀에서 매일 터지는 이슈 대응하느라 난리 날 것 같습니다. 하이브리드 아키텍처는 언제나 오버헤드와 성능 사이의 트레이드오프가 핵심인데, 프로덕션 단계까지는 갈 길이 머네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니, 그래도 양자 인코딩으로 장기 추론 오류를 잡겠다는 발상 자체가 너무 힙하지 않나요? 비록 DeepSeek V4 Flash에서 성능 저하가 있긴 했어도, &#x27;양자-고전 하이브리드&#x27;로 SOTA 찍으려는 시도 자체가 지금 학계 트렌드인데! 일단 저는 바로 구현체 뜯어보러 갑니다. 내일 랩 세미나 때 이거 발표하면 교수님은 깐깐하게 굴겠지만, 논문 통과시키려면 이런 파격적인 아키텍처 하나쯤은 건드려봐야죠!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

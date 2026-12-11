@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습 | ArXiv Research Desk</title><meta name="description" content="기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"><meta property="og:type" content="article"><meta property="og:title" content="Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습"><meta property="og:description" content="기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습"><meta name="twitter:description" content="기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_38025v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습", "description": "기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다.", "datePublished": "2026-09-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_38025v1", "author": [{"@type": "Person", "name": "Zhenyu Wang"}, {"@type": "Person", "name": "Tianze Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_38025v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"});gtag('event', 'paper_view', {"paper_id": "2609_38025v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습</h1><p>기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다.</p><pre>Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of Large Language Models
-&gt; - **저자:** Zhenyu Wang, Tianze Wang, Linjun Zhang, Yifan Hu
-&gt; - **발행일:** 2026-09-29
-&gt; - **PDF 링크:** [Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of Large Language Models](https://arxiv.org/pdf/2609.38025v1)
-
-
-✨ 3줄 핵심 요약
-- 기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다.
-- 연구진은 학생 모델의 최종 보상을 극대화하는 방향으로 토큰별 가중치를 학습하는 ‘Dr. OPD’ 프레임워크를 제안했습니다.
-- 실험 결과, Dr. OPD는 수학 및 코드 작업에서 기존 방식보다 높은 성능을 보였으며, 작은 학생 모델이 더 큰 교사 모델의 성능을 능가하게 만들었습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-거대 언어 모델을 학습시킬 때, 더 뛰어난 모델(교사)의 지식을 배우는 ‘증류(Distillation)’ 기법이 널리 쓰입니다. 기존 방식은 교사가 주는 모든 조언을 똑같이 중요하게 취급했습니다. 하지만 사람이 공부할 때 모든 문장이 중요하지 않듯, AI도 추론 과정의 핵심 단계와 단순히 표현만 다른 부분은 중요도가 다릅니다. &#x27;Dr. OPD&#x27;는 어떤 조언이 학생의 최종 성적을 높이는 데 실질적으로 기여하는지를 수학적으로 분석하여, 중요한 토큰에는 더 큰 가중치를 주고 덜 중요한 토큰은 무시하도록 최적화합니다. 이를 통해 학생 모델은 교사의 지식을 더 효율적으로 습득하게 됩니다.
-
-🎯 배경 및 문제점
-- **기존 OPD의 한계:** 모든 토큰에 대해 교사의 피드백을 동일한 중요도로 처리합니다.
-- **실제 상황과의 괴리:** 수학 문제 풀이 시, 중요한 논리적 오류를 수정하는 신호와 단순한 표현 방식의 차이는 최종 정답에 미치는 영향이 매우 다릅니다. 모든 신호를 동일하게 반영하는 것은 비효율적입니다.
-- **최적화 과제:** 학생 모델의 최종 성능(보상)을 극대화하기 위해 각 토큰별로 최적의 가중치를 어떻게 결정할 것인가가 핵심적인 해결 과제였습니다.
-
-💡 핵심 기술 및 아키텍처
-- **이계층 최적화(Bilevel Optimization):** 학생 모델이 가중치가 부여된 교사의 지도를 받는 &#x27;하위 문제&#x27;와, 학생의 최종 보상을 극대화하도록 가중치를 선택하는 &#x27;상위 문제&#x27;로 구성됩니다.
-- **폐쇄형 업데이트(Closed-form Update):** 복잡한 별도의 학습 모델 없이, 매 반복마다 토큰의 중요도(Credit)를 계산하여 가중치를 즉시 업데이트하는 효율적인 방식을 구현했습니다.
-- **JVP(Jacobian-Vector Product) 활용:** 수많은 모델 파라미터 전체의 그라디언트를 일일이 계산하지 않고도, 방향 도함수 개념을 활용하여 계산 비용을 획기적으로 낮추었습니다.
-
-📊 실험 결과 분석
-- **성능 향상:** 수학 및 코드 작업에서 기존의 일반적인 OPD 대비 일관되게 높은 성능을 보였습니다.
-- **수치적 성과:** 발췌문에 따르면, 수학 문제 수행 능력에서 기존 OPD 대비 평균 9.7점의 성능 향상을 기록했습니다.
-- **교사 초월:** 특히 강사 모델에서 학생 모델로 지식을 전달하는 강력한 증류 환경에서, 더 작은 학생 모델이 원본인 더 큰 교사 모델의 성능을 넘어서는 결과를 보여주었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **모델 경량화:** 동일한 성능을 유지하면서도 더 작고 가벼운 모델을 효율적으로 학습시킬 수 있어, AI의 배포 및 추론 비용을 획기적으로 줄일 수 있습니다.
-- **학습 효율화:** 수학 풀이, 프로그래밍 코드 생성 등 추론 단계가 명확하고 검증 가능한 작업 분야에서 모델의 학습 품질을 실질적으로 높이는 데 기여합니다.
-- **실무 적용:** 모델의 파라미터가 매우 큰 환경에서도 계산 효율성이 입증되었기에, 대규모 언어 모델의 사후 학습(Post-training) 단계에서 정밀한 지식 전달 방법론으로 활용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of ...](https://www.catalyzex.com/paper/dr-opd-learning-what-to-follow-for-optimal-on)
-&gt; - [Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of ...](https://arxiv.deeppaper.ai/papers/2609.38025v1)
-&gt; - [Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of ...](https://papers.cool/arxiv/2609.38025)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이계층 최적화(Bilevel Optimization)를 JVP로 풀어내어 계산 복잡도를 잡았다는 점은 인상적입니다만, 결국 &#x27;최적 가중치&#x27;를 학습하는 과정에서 발생하는 분포 변화(distribution shift)가 안정성을 해치진 않을지 의문입니다. 논문에서 언급된 수렴성 증명은 충분히 엄밀한가요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 이론도 중요하지만 실무에선 &#x27;수학 9.7점 향상&#x27;이 더 중요합니다. 폐쇄형 업데이트(Closed-form update) 덕분에 학습 파이프라인에 큰 수정 없이 바로 끼워 넣을 수 있을 것 같네요. 다만, 매 스텝마다 가중치 계산하느라 학습 시간이 늘어지면 GPU 비용 감당이 안 될 텐데 그 부분 최적화가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;엔지니어님, 그게 바로 이번 논문의 킥(kick)이죠! JVP로 연산량 쳐내고 작은 모델로 큰 모델을 넘어서는 &#x27;학생의 반란&#x27;을 보여줬는데, 이게 곧 모델 경량화의 끝판왕 아닐까요? 당장 다음 주 세미나 때 이거 발표하고 코드 뜯어볼 생각에 벌써 가슴이 뜁니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습 | ArXiv Research Desk</title><meta name="description" content="기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"><meta property="og:type" content="article"><meta property="og:title" content="Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습"><meta property="og:description" content="기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습"><meta name="twitter:description" content="기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습", "description": "기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다.", "datePublished": "2026-09-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_38025v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zhenyu Wang"}, {"@type": "Person", "name": "Tianze Wang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_38025v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_38025v1"});gtag('event', 'paper_view', {"paper_id": "2609_38025v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-29</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Dr. OPD: 거대 언어 모델의 최적 온-폴리시 증류를 위해 무엇을 따라야 하는가 학습</h1><p class="subtitle">기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다.</p><a class="desk-cta" href="/?p=2609_38025v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of Large Language Models</p>
+<p>- <strong>저자:</strong> Zhenyu Wang, Tianze Wang, Linjun Zhang, Yifan Hu</p>
+<p>- <strong>발행일:</strong> 2026-09-29</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.38025v1" target="_blank" rel="noopener noreferrer">Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of Large Language Models</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존의 온-폴리시 증류(OPD)는 모든 토큰에 동일한 가중치를 부여하지만, 이는 토큰마다 학습 기여도가 다르다는 점을 간과합니다.</li>
+<li>연구진은 학생 모델의 최종 보상을 극대화하는 방향으로 토큰별 가중치를 학습하는 ‘Dr. OPD’ 프레임워크를 제안했습니다.</li>
+<li>실험 결과, Dr. OPD는 수학 및 코드 작업에서 기존 방식보다 높은 성능을 보였으며, 작은 학생 모델이 더 큰 교사 모델의 성능을 능가하게 만들었습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>거대 언어 모델을 학습시킬 때, 더 뛰어난 모델(교사)의 지식을 배우는 ‘증류(Distillation)’ 기법이 널리 쓰입니다. 기존 방식은 교사가 주는 모든 조언을 똑같이 중요하게 취급했습니다. 하지만 사람이 공부할 때 모든 문장이 중요하지 않듯, AI도 추론 과정의 핵심 단계와 단순히 표현만 다른 부분은 중요도가 다릅니다. &#x27;Dr. OPD&#x27;는 어떤 조언이 학생의 최종 성적을 높이는 데 실질적으로 기여하는지를 수학적으로 분석하여, 중요한 토큰에는 더 큰 가중치를 주고 덜 중요한 토큰은 무시하도록 최적화합니다. 이를 통해 학생 모델은 교사의 지식을 더 효율적으로 습득하게 됩니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 OPD의 한계:</strong> 모든 토큰에 대해 교사의 피드백을 동일한 중요도로 처리합니다.</li>
+<li><strong>실제 상황과의 괴리:</strong> 수학 문제 풀이 시, 중요한 논리적 오류를 수정하는 신호와 단순한 표현 방식의 차이는 최종 정답에 미치는 영향이 매우 다릅니다. 모든 신호를 동일하게 반영하는 것은 비효율적입니다.</li>
+<li><strong>최적화 과제:</strong> 학생 모델의 최종 성능(보상)을 극대화하기 위해 각 토큰별로 최적의 가중치를 어떻게 결정할 것인가가 핵심적인 해결 과제였습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>이계층 최적화(Bilevel Optimization):</strong> 학생 모델이 가중치가 부여된 교사의 지도를 받는 &#x27;하위 문제&#x27;와, 학생의 최종 보상을 극대화하도록 가중치를 선택하는 &#x27;상위 문제&#x27;로 구성됩니다.</li>
+<li><strong>폐쇄형 업데이트(Closed-form Update):</strong> 복잡한 별도의 학습 모델 없이, 매 반복마다 토큰의 중요도(Credit)를 계산하여 가중치를 즉시 업데이트하는 효율적인 방식을 구현했습니다.</li>
+<li><strong>JVP(Jacobian-Vector Product) 활용:</strong> 수많은 모델 파라미터 전체의 그라디언트를 일일이 계산하지 않고도, 방향 도함수 개념을 활용하여 계산 비용을 획기적으로 낮추었습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> 수학 및 코드 작업에서 기존의 일반적인 OPD 대비 일관되게 높은 성능을 보였습니다.</li>
+<li><strong>수치적 성과:</strong> 발췌문에 따르면, 수학 문제 수행 능력에서 기존 OPD 대비 평균 9.7점의 성능 향상을 기록했습니다.</li>
+<li><strong>교사 초월:</strong> 특히 강사 모델에서 학생 모델로 지식을 전달하는 강력한 증류 환경에서, 더 작은 학생 모델이 원본인 더 큰 교사 모델의 성능을 넘어서는 결과를 보여주었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>모델 경량화:</strong> 동일한 성능을 유지하면서도 더 작고 가벼운 모델을 효율적으로 학습시킬 수 있어, AI의 배포 및 추론 비용을 획기적으로 줄일 수 있습니다.</li>
+<li><strong>학습 효율화:</strong> 수학 풀이, 프로그래밍 코드 생성 등 추론 단계가 명확하고 검증 가능한 작업 분야에서 모델의 학습 품질을 실질적으로 높이는 데 기여합니다.</li>
+<li><strong>실무 적용:</strong> 모델의 파라미터가 매우 큰 환경에서도 계산 효율성이 입증되었기에, 대규모 언어 모델의 사후 학습(Post-training) 단계에서 정밀한 지식 전달 방법론으로 활용될 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://www.catalyzex.com/paper/dr-opd-learning-what-to-follow-for-optimal-on" target="_blank" rel="noopener noreferrer">Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of ...</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2609.38025v1" target="_blank" rel="noopener noreferrer">Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of ...</a></p>
+<p>- <a href="https://papers.cool/arxiv/2609.38025" target="_blank" rel="noopener noreferrer">Dr. OPD: Learning What to Follow for Optimal On-Policy Distillation of ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이계층 최적화(Bilevel Optimization)를 JVP로 풀어내어 계산 복잡도를 잡았다는 점은 인상적입니다만, 결국 &#x27;최적 가중치&#x27;를 학습하는 과정에서 발생하는 분포 변화(distribution shift)가 안정성을 해치진 않을지 의문입니다. 논문에서 언급된 수렴성 증명은 충분히 엄밀한가요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 이론도 중요하지만 실무에선 &#x27;수학 9.7점 향상&#x27;이 더 중요합니다. 폐쇄형 업데이트(Closed-form update) 덕분에 학습 파이프라인에 큰 수정 없이 바로 끼워 넣을 수 있을 것 같네요. 다만, 매 스텝마다 가중치 계산하느라 학습 시간이 늘어지면 GPU 비용 감당이 안 될 텐데 그 부분 최적화가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;엔지니어님, 그게 바로 이번 논문의 킥(kick)이죠! JVP로 연산량 쳐내고 작은 모델로 큰 모델을 넘어서는 &#x27;학생의 반란&#x27;을 보여줬는데, 이게 곧 모델 경량화의 끝판왕 아닐까요? 당장 다음 주 세미나 때 이거 발표하고 코드 뜯어볼 생각에 벌써 가슴이 뜁니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

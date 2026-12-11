@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역 | ArXiv Research Desk</title><meta name="description" content="Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"><meta property="og:type" content="article"><meta property="og:title" content="Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역"><meta property="og:description" content="Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역"><meta name="twitter:description" content="Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_31397v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역", "description": "Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…", "datePublished": "2026-09-25", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_31397v1", "author": [{"@type": "Person", "name": "Andrea Masini"}, {"@type": "Person", "name": "Sudipta Acharya"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_31397v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"});gtag('event', 'paper_view', {"paper_id": "2609_31397v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역</h1><p>Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…</p><pre>Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Intent2Tc: Automated Intent-to-Traffic Control Translation with Language Models
-&gt; - **저자:** Andrea Masini, Sudipta Acharya, Paolo Bellavista, Luca Foschini, Burak Kantarci
-&gt; - **발행일:** 2026-09-25
-&gt; - **PDF 링크:** [Intent2Tc: Automated Intent-to-Traffic Control Translation with Language Models](https://arxiv.org/pdf/2609.31397v1)
-
-
-✨ 3줄 핵심 요약
-* **Intent2Tc**는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop) 프레임워크입니다.
-* 디지털 트윈 기반 의미론적 모델링, 비판 기반 교정 모듈, RAG(검색 증강 생성)를 결합하여 설정의 신뢰성과 정확도를 높였습니다.
-* 소형 모델(SLM)도 RAG를 통해 대형 모델에 준하는 성능을 낼 수 있으며, 추론 비용과 지연 시간을 효과적으로 절감했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-네트워크 관리자가 &quot;특정 서비스의 지연 시간을 줄여라&quot;와 같은 자연어로 된 의도를 입력하면, **Intent2Tc**가 이를 기계가 이해할 수 있는 복잡한 리눅스 네트워크 설정값으로 자동 번역합니다. 단순히 번역만 하는 것이 아니라, 번역 과정에서 발생할 수 있는 오류를 시스템 스스로 검사하고 교정(Critique)하며, 과거의 성공 사례를 RAG 기술로 다시 활용합니다. 이를 통해 네트워크 설정의 복잡성과 수동 작업의 오류를 해결하고, 더 작고 효율적인 AI 모델로도 안정적인 네트워크 운영이 가능해집니다.
-
-🎯 배경 및 문제점
-* 기존의 의도 기반 네트워킹(IBN)은 인프라 수준의 설정에 집중되어 있어, 사람이 작성한 서비스 의도를 실행 가능한 규칙으로 변환하는 과정은 여전히 수동적이고 오류가 잦습니다.
-* 기존의 언어 모델 기반 방식은 단일 단계의 수정에 의존하여 잘못된 출력으로부터 학습하거나 복구하는 능력이 제한적이었습니다.
-* 복잡한 네트워크 설정 규칙은 사소한 실수로도 전체 시스템 장애를 유발할 수 있어 높은 정밀도가 요구됩니다.
-
-💡 핵심 기술 및 아키텍처
-* **폐쇄형 프레임워크:** 메타데이터 추출, 의도 생성, 설정 생성 등 각 단계마다 비판 모듈(Critique Module)을 두어 환각(hallucination)과 논리적 오류를 검증합니다.
-* **디지털 트윈(DT) 연동:** AQM(Active Queue Management) 기반의 시뮬레이션 모델을 사용하여 네트워크의 의미론적 일관성을 유지합니다.
-* **RAG 기반 지식 재사용:** 검증된 의도-설정 쌍을 데이터베이스화하여 추론 시 유사 사례를 참조함으로써 생성 품질을 높이고 비용을 절감합니다.
-
-📊 실험 결과 분석
-* Claude Sonnet-4.6 모델 기준, 0.98의 의미론적 유사도, 1.0의 의미론적 단위 커버리지, 0.045의 정규화된 편집 거리(NED)를 기록했습니다.
-* RAG 도입을 통해 Claude Sonnet-4.6 모델은 의도당 약 375개의 토큰 사용량과 1.25초의 지연 시간을 감소시켰습니다.
-* Phi-4-mini와 같은 소형 모델(SLM)도 RAG를 통해 대형 모델과 유사한 수준의 성능을 보이면서, RAM/VRAM 사용량을 줄이고 추론 시간을 33% 단축했습니다.
-* 이전 연구 대비 토큰 사용량은 23,500개 감소, 지연 시간은 2.2초 개선되는 성과를 보였습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* 네트워크 관리의 자동화 수준을 높여 수동 설정에 따른 장애 가능성을 대폭 낮춥니다.
-* 고가의 대형 언어 모델 없이도 소형 모델을 통해 고성능 네트워크 설정 환경을 구축할 수 있어 기업의 운영 비용 최적화에 기여합니다.
-* 리눅스 기반 트래픽 제어(tc) 환경을 사용하는 데이터 센터나 엔터프라이즈 네트워크 운영 현장에 즉각적인 실무 적용이 가능합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.31397 Intent2Tc: Automated Intent-to-Traffic Control ...](https://arxiv.org/abs/2609.31397)
-&gt; - [Intent2Tc: Automated Intent-to-Traffic Control Translation ...](https://arxiv.deeppaper.ai/papers/2609.31397v1)
-&gt; - [Intent2Tc: Automated Intent-to-Traffic Control Translation ...](https://www.catalyzex.com/paper/intent2tc-automated-intent-to-traffic-control)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문에서 제안한 &#x27;비판 기반 교정 모듈&#x27;은 흥미롭지만, 디지털 트윈의 시뮬레이션 정확도가 실제 운영 환경의 복잡한 패킷 드롭 상황을 100% 반영할 수 있을지 의문이군요. 결정론적 네트워크 제어에 LLM의 확률적 추론을 섞는 것은 언제나 &#x27;환각&#x27;이라는 시한폭탄을 안고 가는 것과 다름없습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;환각&#x27; 한 번에 서비스 전체가 터지니까요. 그런데 이 논문은 SLM에 RAG를 붙여서 지연 시간을 33% 줄였다는 점이 포인트네요. 트래픽 제어는 1ms가 중요한데, 1.25초 지연 감소면 운영 환경에서 충분히 프로덕션 레디(Production-ready) 검토 대상이 될 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 님들 이거 대박인데요? Phi-4-mini 돌려서 성능 확보한 거 보니까 이제 로컬 장비에서도 네트워크 자동화 구현이 가능하겠는데요? 다들 비판적이지만 결국엔 내년 KubeCon이나 학회에서 핫한 주제로 바로 올라갈 각인데, 빨리 구현체 뜯어보러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역 | ArXiv Research Desk</title><meta name="description" content="Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"><meta property="og:type" content="article"><meta property="og:title" content="Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역"><meta property="og:description" content="Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역"><meta name="twitter:description" content="Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역", "description": "Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…", "datePublished": "2026-09-25", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_31397v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Andrea Masini"}, {"@type": "Person", "name": "Sudipta Acharya"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_31397v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_31397v1"});gtag('event', 'paper_view', {"paper_id": "2609_31397v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-25</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Intent2Tc: 언어 모델을 활용한 의도 기반 트래픽 제어 자동 번역</h1><p class="subtitle">Intent2Tc는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop)…</p><a class="desk-cta" href="/?p=2609_31397v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Intent2Tc: Automated Intent-to-Traffic Control Translation with Language Models</p>
+<p>- <strong>저자:</strong> Andrea Masini, Sudipta Acharya, Paolo Bellavista, Luca Foschini, Burak Kantarci</p>
+<p>- <strong>발행일:</strong> 2026-09-25</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.31397v1" target="_blank" rel="noopener noreferrer">Intent2Tc: Automated Intent-to-Traffic Control Translation with Language Models</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>Intent2Tc</strong>는 비즈니스 수준의 트래픽 관리 의도를 실행 가능한 리눅스 트래픽 제어(tc) 설정으로 자동 변환하는 폐쇄형(closed-loop) 프레임워크입니다.</li>
+<li>디지털 트윈 기반 의미론적 모델링, 비판 기반 교정 모듈, RAG(검색 증강 생성)를 결합하여 설정의 신뢰성과 정확도를 높였습니다.</li>
+<li>소형 모델(SLM)도 RAG를 통해 대형 모델에 준하는 성능을 낼 수 있으며, 추론 비용과 지연 시간을 효과적으로 절감했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>네트워크 관리자가 &quot;특정 서비스의 지연 시간을 줄여라&quot;와 같은 자연어로 된 의도를 입력하면, <strong>Intent2Tc</strong>가 이를 기계가 이해할 수 있는 복잡한 리눅스 네트워크 설정값으로 자동 번역합니다. 단순히 번역만 하는 것이 아니라, 번역 과정에서 발생할 수 있는 오류를 시스템 스스로 검사하고 교정(Critique)하며, 과거의 성공 사례를 RAG 기술로 다시 활용합니다. 이를 통해 네트워크 설정의 복잡성과 수동 작업의 오류를 해결하고, 더 작고 효율적인 AI 모델로도 안정적인 네트워크 운영이 가능해집니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li>기존의 의도 기반 네트워킹(IBN)은 인프라 수준의 설정에 집중되어 있어, 사람이 작성한 서비스 의도를 실행 가능한 규칙으로 변환하는 과정은 여전히 수동적이고 오류가 잦습니다.</li>
+<li>기존의 언어 모델 기반 방식은 단일 단계의 수정에 의존하여 잘못된 출력으로부터 학습하거나 복구하는 능력이 제한적이었습니다.</li>
+<li>복잡한 네트워크 설정 규칙은 사소한 실수로도 전체 시스템 장애를 유발할 수 있어 높은 정밀도가 요구됩니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>폐쇄형 프레임워크:</strong> 메타데이터 추출, 의도 생성, 설정 생성 등 각 단계마다 비판 모듈(Critique Module)을 두어 환각(hallucination)과 논리적 오류를 검증합니다.</li>
+<li><strong>디지털 트윈(DT) 연동:</strong> AQM(Active Queue Management) 기반의 시뮬레이션 모델을 사용하여 네트워크의 의미론적 일관성을 유지합니다.</li>
+<li><strong>RAG 기반 지식 재사용:</strong> 검증된 의도-설정 쌍을 데이터베이스화하여 추론 시 유사 사례를 참조함으로써 생성 품질을 높이고 비용을 절감합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li>Claude Sonnet-4.6 모델 기준, 0.98의 의미론적 유사도, 1.0의 의미론적 단위 커버리지, 0.045의 정규화된 편집 거리(NED)를 기록했습니다.</li>
+<li>RAG 도입을 통해 Claude Sonnet-4.6 모델은 의도당 약 375개의 토큰 사용량과 1.25초의 지연 시간을 감소시켰습니다.</li>
+<li>Phi-4-mini와 같은 소형 모델(SLM)도 RAG를 통해 대형 모델과 유사한 수준의 성능을 보이면서, RAM/VRAM 사용량을 줄이고 추론 시간을 33% 단축했습니다.</li>
+<li>이전 연구 대비 토큰 사용량은 23,500개 감소, 지연 시간은 2.2초 개선되는 성과를 보였습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li>네트워크 관리의 자동화 수준을 높여 수동 설정에 따른 장애 가능성을 대폭 낮춥니다.</li>
+<li>고가의 대형 언어 모델 없이도 소형 모델을 통해 고성능 네트워크 설정 환경을 구축할 수 있어 기업의 운영 비용 최적화에 기여합니다.</li>
+<li>리눅스 기반 트래픽 제어(tc) 환경을 사용하는 데이터 센터나 엔터프라이즈 네트워크 운영 현장에 즉각적인 실무 적용이 가능합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.31397" target="_blank" rel="noopener noreferrer">2609.31397 Intent2Tc: Automated Intent-to-Traffic Control ...</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2609.31397v1" target="_blank" rel="noopener noreferrer">Intent2Tc: Automated Intent-to-Traffic Control Translation ...</a></p>
+<p>- <a href="https://www.catalyzex.com/paper/intent2tc-automated-intent-to-traffic-control" target="_blank" rel="noopener noreferrer">Intent2Tc: Automated Intent-to-Traffic Control Translation ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문에서 제안한 &#x27;비판 기반 교정 모듈&#x27;은 흥미롭지만, 디지털 트윈의 시뮬레이션 정확도가 실제 운영 환경의 복잡한 패킷 드롭 상황을 100% 반영할 수 있을지 의문이군요. 결정론적 네트워크 제어에 LLM의 확률적 추론을 섞는 것은 언제나 &#x27;환각&#x27;이라는 시한폭탄을 안고 가는 것과 다름없습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;환각&#x27; 한 번에 서비스 전체가 터지니까요. 그런데 이 논문은 SLM에 RAG를 붙여서 지연 시간을 33% 줄였다는 점이 포인트네요. 트래픽 제어는 1ms가 중요한데, 1.25초 지연 감소면 운영 환경에서 충분히 프로덕션 레디(Production-ready) 검토 대상이 될 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 님들 이거 대박인데요? Phi-4-mini 돌려서 성능 확보한 거 보니까 이제 로컬 장비에서도 네트워크 자동화 구현이 가능하겠는데요? 다들 비판적이지만 결국엔 내년 KubeCon이나 학회에서 핫한 주제로 바로 올라갈 각인데, 빨리 구현체 뜯어보러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

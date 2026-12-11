@@ -1,70 +1,66 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가? | ArXiv Research Desk</title><meta name="description" content="도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"><meta property="og:type" content="article"><meta property="og:title" content="도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?"><meta property="og:description" content="도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?"><meta name="twitter:description" content="도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_36138v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?", "description": "도구 활용 LLM은 외부 도구 사용 전 '실행, 정보 요청, 거부, 직접 답변' 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…", "datePublished": "2026-09-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_36138v1", "author": [{"@type": "Person", "name": "Jiayi Li"}, {"@type": "Person", "name": "Ruizhe Li"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_36138v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"});gtag('event', 'paper_view', {"paper_id": "2609_36138v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?</h1><p>도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…</p><pre>도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** When Does Correction Become Repair? Mechanistic Auditing of Internal Interventions in Tool-Using LLMs
-&gt; - **저자:** Jiayi Li, Ruizhe Li
-&gt; - **발행일:** 2026-09-28
-&gt; - **PDF 링크:** [When Does Correction Become Repair? Mechanistic Auditing of Internal Interventions in Tool-Using LLMs](https://arxiv.org/pdf/2609.36138v1)
-
-
-✨ 3줄 핵심 요약
-*   도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은 행동의 변화만을 일으킬 뿐 근본적인 &#x27;수리&#x27;를 보장하지 못합니다.
-*   연구진은 내부 개입이 실제 의도한 올바른 결과로 이어지는지, 기존의 올바른 결정까지 망가뜨리지는 않는지 검증하는 감사 프레임워크 &#x27;SAKIKO&#x27;를 제안했습니다.
-*   실험 결과, 높은 수치적 이득을 보이는 개입이라도 절반 이상의 기존 올바른 결정을 훼손할 수 있으며, 일부 모델의 성과는 통계적 불확실성으로 인해 공식적으로 기각되었습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-AI 모델이 도구를 쓸지 말지 고민하는 단계(실행 전 단계)에서 내리는 결정은 매우 중요합니다. 기존 방식은 잘못된 결정을 내리는 AI의 내부 상태를 강제로 수정하여 올바른 쪽으로 유도하려고 시도했습니다. 하지만 연구진은 이러한 수정이 단순히 다른 잘못된 행동으로 튀는 것은 아닌지, 혹은 원래 잘하고 있던 답변까지 망치고 있는 것은 아닌지 의문을 제기했습니다. SAKIKO는 AI 내부 상태를 바꿀 때, 그 결과가 정말 &#x27;수리&#x27;인지 아니면 그저 &#x27;행동의 이동&#x27;일 뿐인지 엄격하게 검증하는 틀입니다. 연구 결과, 겉보기에 성적이 좋아 보여도 실제로는 모델의 판단력을 훼손하는 경우가 많아, 단순한 수치 개선보다는 정밀한 결과 검증이 필수적임을 강조합니다.
-
-🎯 배경 및 문제점
-LLM은 도구 사용 전 단계에서 도구 호출 여부, 정보 부족, 답변 불가능 등 다중 선택 상황(K-way action space)에 놓입니다. 기존의 내부 활성화 조작 연구(ASA, CAST 등)는 주로 이진법적인 결정 공간을 가정하거나, 단순히 특정 상태에서 벗어나면 자동으로 올바른 상태가 될 것이라고 낙관했습니다. 그러나 실제로는 수정된 정보가 의도치 않은 제3의 오류 경로로 흐를 위험이 있으며, 결과적으로 &#x27;행동의 변화&#x27;가 곧 &#x27;수리&#x27;를 의미하지 않는다는 구조적 한계가 존재합니다.
-
-💡 핵심 기술 및 아키텍처
-연구진이 개발한 **SAKIKO** 프레임워크는 다음 4단계 검증 과정을 거칩니다:
-1.  **방향성 오류 발견(Directional Error Discovery):** 모델 내부 표현에서 오류가 발생하는 경로를 특정합니다.
-2.  **라우터 조건부 개입(Router-conditioned Intervention):** 모델 내부 상태를 수정하여 특정 결정 경로를 유도합니다.
-3.  **목적지 해결 검증(Destination-resolved Verification):** 조작된 상태가 실제로 어떤 결과(도구 호출, 직접 답변 등)로 이어지는지 추적합니다.
-4.  **통계적 라이선스(Statistical Licensing):** 무작위 방향성 개입 대비 통계적 유의성을 검증하여 성과의 신뢰도를 판별합니다.
-
-📊 실험 결과 분석
-*   **성과:** 7개의 LLM을 대상으로 테스트한 결과, 채널 기반 개입이 5개 모델에서 방향성 이득을 유도했습니다.
-*   **위험성:** +55의 순이익을 기록한 개입조차 원래 올바르게 처리하던 결정의 절반 이상을 훼손하는 등, &#x27;행동 이동&#x27;에 따른 부작용이 큼을 확인했습니다.
-*   **신뢰도:** Qwen3-4B와 Gemma-2-9B 모델에서 나타난 긍정적 추정치들은 유한 표본 불확실성(finite-sample uncertainty)으로 인해 공식적으로 기각되었습니다.
-*   **무결성:** 어떤 개입 방식도 &#x27;기존 올바른 결정의 보존&#x27;에 대한 인증을 통과하지 못했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-본 연구는 AI의 내부 상태를 건드려 성능을 올리려는 기술적 시도들에 대해 &#x27;사후적 검증의 중요성&#x27;을 일깨워줍니다. 실무적으로는 단순한 벤치마크 점수 향상에 매몰되지 않고, AI 에이전트가 도구 활용 결정을 내릴 때 발생하는 의도치 않은 부작용을 감시할 수 있는 &#x27;기계론적 감사 체계&#x27;를 구축해야 한다는 교훈을 줍니다. 이는 특히 정밀한 판단이 필요한 에이전트 시스템에서 오류를 줄이고 신뢰성을 확보하는 설계 원칙으로 활용될 수 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.36138 When Does Correction Become Repair? Mechanistic ...](https://arxiv.org/abs/2609.36138)
-&gt; - [When Does Correction Become Repair? Mechanistic Auditing of ...](https://arxiv.org/pdf/2609.36138)
-&gt; - [GitHub - ruizheliUOA/mechanistic-tool-use-llm: When Does ...](https://github.com/ruizheliUOA/mechanistic-tool-use-llm)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문은 그간 &#x27;해석 가능성&#x27;이라는 명목으로 행해지던 기계적인 활성화 조작이 얼마나 위험한 환상이었는지 잘 짚어냈군요. 특히 SAKIKO 프레임워크를 통해 기존의 &#x27;수치적 개선&#x27;이 사실상 모델의 무결성을 해치는 &#x27;파괴적 간섭&#x27;임을 입증한 점은 학계가 깊이 반성해야 할 대목입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에선 당장 벤치마크 점수 올리는 게 급급해서 특정 레이어 가중치나 액티베이션 튜닝으로 &#x27;행동 유도&#x27;를 하곤 하는데, 결국 프로덕션 환경에서 엣지 케이스 터지면 원인 파악도 안 되는 블랙박스가 되거든요. 55% 이상의 올바른 판단을 망가뜨린다는 통계는 정말 소름 돋네요. 당장 우리 팀 로드맵에서 내부 개입형 최적화 방식은 전면 재검토해야겠습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋㅋ 그래도 SAKIKO 덕분에 이제 &#x27;내 모델 튜닝 좀 했다&#x27;고 우기는 논문들은 다 걸러지겠네요. Qwen3랑 Gemma-2 결과 기각된 거 보고 완전 빵 터졌습니다. 결국 &#x27;수리&#x27;인 척하는 &#x27;행동 이동&#x27; 메타는 이제 끝물인 듯? 다음엔 이 프레임워크를 아예 학습 루프에 넣어서 정규화하는 연구가 나오지 않을까요?&quot;
-  }
-]
-  }
-]
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가? | ArXiv Research Desk</title><meta name="description" content="도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"><meta property="og:type" content="article"><meta property="og:title" content="도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?"><meta property="og:description" content="도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?"><meta name="twitter:description" content="도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?", "description": "도구 활용 LLM은 외부 도구 사용 전 '실행, 정보 요청, 거부, 직접 답변' 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…", "datePublished": "2026-09-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_36138v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jiayi Li"}, {"@type": "Person", "name": "Ruizhe Li"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_36138v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_36138v1"});gtag('event', 'paper_view', {"paper_id": "2609_36138v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>도구 활용 LLM의 내부 개입에 대한 기계론적 감사: 교정은 언제 수리가 되는가?</h1><p class="subtitle">도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은…</p><a class="desk-cta" href="/?p=2609_36138v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> When Does Correction Become Repair? Mechanistic Auditing of Internal Interventions in Tool-Using LLMs</p>
+<p>- <strong>저자:</strong> Jiayi Li, Ruizhe Li</p>
+<p>- <strong>발행일:</strong> 2026-09-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.36138v1" target="_blank" rel="noopener noreferrer">When Does Correction Become Repair? Mechanistic Auditing of Internal Interventions in Tool-Using LLMs</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>도구 활용 LLM은 외부 도구 사용 전 &#x27;실행, 정보 요청, 거부, 직접 답변&#x27; 등 다중 선택지 상황에 직면하는데, 기존의 내부 활성화 조작 방식은 행동의 변화만을 일으킬 뿐 근본적인 &#x27;수리&#x27;를 보장하지 못합니다.</li>
+<li>연구진은 내부 개입이 실제 의도한 올바른 결과로 이어지는지, 기존의 올바른 결정까지 망가뜨리지는 않는지 검증하는 감사 프레임워크 &#x27;SAKIKO&#x27;를 제안했습니다.</li>
+<li>실험 결과, 높은 수치적 이득을 보이는 개입이라도 절반 이상의 기존 올바른 결정을 훼손할 수 있으며, 일부 모델의 성과는 통계적 불확실성으로 인해 공식적으로 기각되었습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 모델이 도구를 쓸지 말지 고민하는 단계(실행 전 단계)에서 내리는 결정은 매우 중요합니다. 기존 방식은 잘못된 결정을 내리는 AI의 내부 상태를 강제로 수정하여 올바른 쪽으로 유도하려고 시도했습니다. 하지만 연구진은 이러한 수정이 단순히 다른 잘못된 행동으로 튀는 것은 아닌지, 혹은 원래 잘하고 있던 답변까지 망치고 있는 것은 아닌지 의문을 제기했습니다. SAKIKO는 AI 내부 상태를 바꿀 때, 그 결과가 정말 &#x27;수리&#x27;인지 아니면 그저 &#x27;행동의 이동&#x27;일 뿐인지 엄격하게 검증하는 틀입니다. 연구 결과, 겉보기에 성적이 좋아 보여도 실제로는 모델의 판단력을 훼손하는 경우가 많아, 단순한 수치 개선보다는 정밀한 결과 검증이 필수적임을 강조합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>LLM은 도구 사용 전 단계에서 도구 호출 여부, 정보 부족, 답변 불가능 등 다중 선택 상황(K-way action space)에 놓입니다. 기존의 내부 활성화 조작 연구(ASA, CAST 등)는 주로 이진법적인 결정 공간을 가정하거나, 단순히 특정 상태에서 벗어나면 자동으로 올바른 상태가 될 것이라고 낙관했습니다. 그러나 실제로는 수정된 정보가 의도치 않은 제3의 오류 경로로 흐를 위험이 있으며, 결과적으로 &#x27;행동의 변화&#x27;가 곧 &#x27;수리&#x27;를 의미하지 않는다는 구조적 한계가 존재합니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>연구진이 개발한 <strong>SAKIKO</strong> 프레임워크는 다음 4단계 검증 과정을 거칩니다:</p>
+<ol>
+<li><strong>방향성 오류 발견(Directional Error Discovery):</strong> 모델 내부 표현에서 오류가 발생하는 경로를 특정합니다.</li>
+<li><strong>라우터 조건부 개입(Router-conditioned Intervention):</strong> 모델 내부 상태를 수정하여 특정 결정 경로를 유도합니다.</li>
+<li><strong>목적지 해결 검증(Destination-resolved Verification):</strong> 조작된 상태가 실제로 어떤 결과(도구 호출, 직접 답변 등)로 이어지는지 추적합니다.</li>
+<li><strong>통계적 라이선스(Statistical Licensing):</strong> 무작위 방향성 개입 대비 통계적 유의성을 검증하여 성과의 신뢰도를 판별합니다.</li>
+</ol>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성과:</strong> 7개의 LLM을 대상으로 테스트한 결과, 채널 기반 개입이 5개 모델에서 방향성 이득을 유도했습니다.</li>
+<li><strong>위험성:</strong> +55의 순이익을 기록한 개입조차 원래 올바르게 처리하던 결정의 절반 이상을 훼손하는 등, &#x27;행동 이동&#x27;에 따른 부작용이 큼을 확인했습니다.</li>
+<li><strong>신뢰도:</strong> Qwen3-4B와 Gemma-2-9B 모델에서 나타난 긍정적 추정치들은 유한 표본 불확실성(finite-sample uncertainty)으로 인해 공식적으로 기각되었습니다.</li>
+<li><strong>무결성:</strong> 어떤 개입 방식도 &#x27;기존 올바른 결정의 보존&#x27;에 대한 인증을 통과하지 못했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>본 연구는 AI의 내부 상태를 건드려 성능을 올리려는 기술적 시도들에 대해 &#x27;사후적 검증의 중요성&#x27;을 일깨워줍니다. 실무적으로는 단순한 벤치마크 점수 향상에 매몰되지 않고, AI 에이전트가 도구 활용 결정을 내릴 때 발생하는 의도치 않은 부작용을 감시할 수 있는 &#x27;기계론적 감사 체계&#x27;를 구축해야 한다는 교훈을 줍니다. 이는 특히 정밀한 판단이 필요한 에이전트 시스템에서 오류를 줄이고 신뢰성을 확보하는 설계 원칙으로 활용될 수 있습니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.36138" target="_blank" rel="noopener noreferrer">2609.36138 When Does Correction Become Repair? Mechanistic ...</a></p>
+<p>- <a href="https://arxiv.org/pdf/2609.36138" target="_blank" rel="noopener noreferrer">When Does Correction Become Repair? Mechanistic Auditing of ...</a></p>
+<p>- <a href="https://github.com/ruizheliUOA/mechanistic-tool-use-llm" target="_blank" rel="noopener noreferrer">GitHub - ruizheliUOA/mechanistic-tool-use-llm: When Does ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문은 그간 &#x27;해석 가능성&#x27;이라는 명목으로 행해지던 기계적인 활성화 조작이 얼마나 위험한 환상이었는지 잘 짚어냈군요. 특히 SAKIKO 프레임워크를 통해 기존의 &#x27;수치적 개선&#x27;이 사실상 모델의 무결성을 해치는 &#x27;파괴적 간섭&#x27;임을 입증한 점은 학계가 깊이 반성해야 할 대목입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에선 당장 벤치마크 점수 올리는 게 급급해서 특정 레이어 가중치나 액티베이션 튜닝으로 &#x27;행동 유도&#x27;를 하곤 하는데, 결국 프로덕션 환경에서 엣지 케이스 터지면 원인 파악도 안 되는 블랙박스가 되거든요. 55% 이상의 올바른 판단을 망가뜨린다는 통계는 정말 소름 돋네요. 당장 우리 팀 로드맵에서 내부 개입형 최적화 방식은 전면 재검토해야겠습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? ㅋㅋㅋ 그래도 SAKIKO 덕분에 이제 &#x27;내 모델 튜닝 좀 했다&#x27;고 우기는 논문들은 다 걸러지겠네요. Qwen3랑 Gemma-2 결과 기각된 거 보고 완전 빵 터졌습니다. 결국 &#x27;수리&#x27;인 척하는 &#x27;행동 이동&#x27; 메타는 이제 끝물인 듯? 다음엔 이 프레임워크를 아예 학습 루프에 넣어서 정규화하는 연구가 나오지 않을까요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>}</p>
+<p>]</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

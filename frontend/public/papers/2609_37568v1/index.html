@@ -1,65 +1,61 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화 | ArXiv Research Desk</title><meta name="description" content="시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"><meta property="og:type" content="article"><meta property="og:title" content="소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화"><meta property="og:description" content="시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화"><meta name="twitter:description" content="시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_37568v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화", "description": "시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 '출처 혼동 기반 환각' 문제를…", "datePublished": "2026-09-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_37568v1", "author": [{"@type": "Person", "name": "Yu Zhang"}, {"@type": "Person", "name": "Pingrui Zhang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_37568v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"});gtag('event', 'paper_view', {"paper_id": "2609_37568v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화</h1><p>시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…</p><pre>소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Devils in Question Relay: Source-Conditioned Relay Steering to Mitigate Hallucinations in Audio-visual Large Language Models
-&gt; - **저자:** Yu Zhang, Pingrui Zhang, Xuefeng Bai, Pengfei Zhang, Yang Xiang, Kehai Chen
-&gt; - **발행일:** 2026-09-29
-&gt; - **PDF 링크:** [Devils in Question Relay: Source-Conditioned Relay Steering to Mitigate Hallucinations in Audio-visual Large Language Models](https://arxiv.org/pdf/2609.37568v1)
-
-
-✨ 3줄 핵심 요약
-* 시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를 확인했습니다.
-* 질문 토큰이 필요한 증거와 불필요한 간섭 정보를 동시에 전달하는 &#x27;질문 릴레이(question-relay)&#x27; 메커니즘을 발견했습니다.
-* 모델 학습 없이 질문 상태를 필요한 출처 정보로 유도하는 &#x27;SECRET&#x27; 기법을 제안하여 환각을 효과적으로 완화했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-시청각 대규모 언어 모델은 영상과 소리를 동시에 처리하지만, 때때로 엉뚱한 정보에 기반해 답하는 &#x27;환각&#x27; 현상을 보입니다. 예를 들어, 소리 정보가 필요한 질문에 영상 속 사물(피아노)이 보인다는 이유만으로 피아노 소리가 들린다고 잘못 답하는 식입니다. 연구진은 모델 내부에서 질문을 처리하는 과정(질문 릴레이)이 불필요한 정보까지 함께 실어 나르는 통로가 됨을 밝혀냈습니다. 이를 해결하기 위해 필요한 정보와 불필요한 정보를 구분하고, 질문 단계에서 필요한 증거 쪽으로만 정보의 흐름을 조절하는 SECRET 기법을 개발했습니다.
-
-🎯 배경 및 문제점
-AVLLM은 복합적인 시청각 정보를 이해하고 추론하는 데 뛰어나지만, 특정 모달리티의 정보가 모델의 판단을 오염시키는 &#x27;출처 혼동 기반 접지 환각(source-confused grounding hallucination)&#x27; 문제가 존재합니다. 기존의 사후 보정 방식이나 학습 기반 정렬 방법들은 이러한 현상이 내부적으로 어떻게 발생하는지에 대한 심층적인 이해가 부족했습니다.
-
-💡 핵심 기술 및 아키텍처
-제안된 **SECRET(SourcE-Conditioned RElay sTeering)**은 학습이 필요 없는 추론 시간 기법입니다.
-* **경로 개입(Path-intervention):** 질문 토큰에 도달하는 주의 집중(Attention) 경로를 제어하여, 필요한 모달리티의 정보만 담은 상태와 불필요한 정보만 담은 상태를 각각 도출합니다.
-* **질문 릴레이 조정:** 세 개의 병렬 브랜치(원본, 긍정적, 부정적 정보)를 통해 질문의 표현을 생성하고, 이를 활용해 원본 질문 상태를 필요한 증거 방향으로 이동(Steering)시킵니다.
-* 이를 통해 모델이 생성 시점에 불필요한 모달리티의 간섭을 받지 않도록 유도합니다.
-
-📊 실험 결과 분석
-* **성능 향상:** CMM 및 AVHBench 벤치마크에서 기존의 학습이 필요 없는 기법들보다 일관되게 우수한 성능을 보였습니다.
-* **환각 완화:** 기반 모델 대비 출처 혼동 환각을 크게 감소시켰으며, 특정 환경에서 최대 18.0%p 및 7.1%p의 성능 향상을 기록했습니다.
-* **일반화:** 개방형 생성(Open-ended generation) 작업에서도 모달리티별 캡셔닝을 통해 모델의 일반화 능력을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-본 연구는 모델의 내적 작동 원리를 분석하여 신뢰성을 높이는 구조적 토대를 마련했습니다. 자율주행이나 인간-컴퓨터 상호작용과 같이 시청각 정보의 정확한 근거가 필수적인 실무 분야에서 모델의 판단 오류를 줄이고 신뢰도를 높이는 데 크게 기여할 것으로 기대됩니다. 또한, 모델의 안전성을 강화하고 인공지능의 투명성을 확보하는 데 중요한 기술적 단서를 제공합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.37568 Devils in Question Relay: Source-Conditioned ...](https://arxiv.org/abs/2609.37568)
-&gt; - [Paper page - Devils in Question Relay: Source-Conditioned ...](https://huggingface.co/papers/2609.37568)
-&gt; - [Devils in Question Relay: Source-Conditioned Relay Steering ...](https://paperreading.club/page?id=449181)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문의 핵심인 &#x27;질문 릴레이(question-relay)&#x27; 메커니즘을 시각화한 부분은 훌륭하군요. 단순히 블랙박스를 건드리는 게 아니라, 모델 내부의 모달리티 간 간섭을 구조적으로 해석하려 시도했다는 점은 높이 평가합니다. 하지만 소위 &#x27;추론 시간 개입(inference-time intervention)&#x27;이 매번 안정적인 성능을 보장할지는 의문이네요. 특히 복잡한 멀티모달 컨텍스트에서 오버헤드 없이 일반화가 가능할지 엄격한 검증이 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;추론 속도&#x27;가 생명이죠. SECRET 기법이 학습 없이 적용 가능하다는 건 환영할 일이지만, 실시간 처리가 필요한 자율주행이나 로봇 공학 현장에서 3개의 브랜치를 돌리는 구조가 레이턴시를 얼마나 잡아먹을지가 관건이겠네요. 그래도 파인튜닝 없이 기존 모델의 환각을 18%p나 잡을 수 있다면, 프로덕션 환경에서 긴급 패치용으로 충분히 고려해볼 만한 기술입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? 지금 학계는 LLM 환각 잡는 데 사활을 걸고 있는데, &#x27;학습 없이&#x27; 이런 성능을 뽑아내는 기법이 나왔다는 것 자체가 핫한 이슈거든요! SECRET 기법은 사실상 인터프리터블 AI(XAI) 쪽에도 큰 기여를 하는 건데, 저라면 이걸 바로 제 다음 논문 베이스라인으로 잡겠습니다. 릴레이 스테어링이라는 개념 자체가 너무 힙하지 않나요? 당장 내일 학회 발표 때 이 논문 인용해서 발표하려고요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화 | ArXiv Research Desk</title><meta name="description" content="시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"><meta property="og:type" content="article"><meta property="og:title" content="소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화"><meta property="og:description" content="시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화"><meta name="twitter:description" content="시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화", "description": "시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 '출처 혼동 기반 환각' 문제를…", "datePublished": "2026-09-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_37568v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yu Zhang"}, {"@type": "Person", "name": "Pingrui Zhang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_37568v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_37568v1"});gtag('event', 'paper_view', {"paper_id": "2609_37568v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-29</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>소스 조건부 릴레이 조정을 통한 시청각 대규모 언어 모델의 환각 완화</h1><p class="subtitle">시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를…</p><a class="desk-cta" href="/?p=2609_37568v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Devils in Question Relay: Source-Conditioned Relay Steering to Mitigate Hallucinations in Audio-visual Large Language Models</p>
+<p>- <strong>저자:</strong> Yu Zhang, Pingrui Zhang, Xuefeng Bai, Pengfei Zhang, Yang Xiang, Kehai Chen</p>
+<p>- <strong>발행일:</strong> 2026-09-29</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.37568v1" target="_blank" rel="noopener noreferrer">Devils in Question Relay: Source-Conditioned Relay Steering to Mitigate Hallucinations in Audio-visual Large Language Models</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>시청각 대규모 언어 모델(AVLLM)에서 요구되지 않은 양식(Modality)의 정보가 응답에 간섭하여 발생하는 &#x27;출처 혼동 기반 환각&#x27; 문제를 확인했습니다.</li>
+<li>질문 토큰이 필요한 증거와 불필요한 간섭 정보를 동시에 전달하는 &#x27;질문 릴레이(question-relay)&#x27; 메커니즘을 발견했습니다.</li>
+<li>모델 학습 없이 질문 상태를 필요한 출처 정보로 유도하는 &#x27;SECRET&#x27; 기법을 제안하여 환각을 효과적으로 완화했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>시청각 대규모 언어 모델은 영상과 소리를 동시에 처리하지만, 때때로 엉뚱한 정보에 기반해 답하는 &#x27;환각&#x27; 현상을 보입니다. 예를 들어, 소리 정보가 필요한 질문에 영상 속 사물(피아노)이 보인다는 이유만으로 피아노 소리가 들린다고 잘못 답하는 식입니다. 연구진은 모델 내부에서 질문을 처리하는 과정(질문 릴레이)이 불필요한 정보까지 함께 실어 나르는 통로가 됨을 밝혀냈습니다. 이를 해결하기 위해 필요한 정보와 불필요한 정보를 구분하고, 질문 단계에서 필요한 증거 쪽으로만 정보의 흐름을 조절하는 SECRET 기법을 개발했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>AVLLM은 복합적인 시청각 정보를 이해하고 추론하는 데 뛰어나지만, 특정 모달리티의 정보가 모델의 판단을 오염시키는 &#x27;출처 혼동 기반 접지 환각(source-confused grounding hallucination)&#x27; 문제가 존재합니다. 기존의 사후 보정 방식이나 학습 기반 정렬 방법들은 이러한 현상이 내부적으로 어떻게 발생하는지에 대한 심층적인 이해가 부족했습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>제안된 <strong>SECRET(SourcE-Conditioned RElay sTeering)</strong>은 학습이 필요 없는 추론 시간 기법입니다.</p>
+<ul>
+<li><strong>경로 개입(Path-intervention):</strong> 질문 토큰에 도달하는 주의 집중(Attention) 경로를 제어하여, 필요한 모달리티의 정보만 담은 상태와 불필요한 정보만 담은 상태를 각각 도출합니다.</li>
+<li><strong>질문 릴레이 조정:</strong> 세 개의 병렬 브랜치(원본, 긍정적, 부정적 정보)를 통해 질문의 표현을 생성하고, 이를 활용해 원본 질문 상태를 필요한 증거 방향으로 이동(Steering)시킵니다.</li>
+<li>이를 통해 모델이 생성 시점에 불필요한 모달리티의 간섭을 받지 않도록 유도합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> CMM 및 AVHBench 벤치마크에서 기존의 학습이 필요 없는 기법들보다 일관되게 우수한 성능을 보였습니다.</li>
+<li><strong>환각 완화:</strong> 기반 모델 대비 출처 혼동 환각을 크게 감소시켰으며, 특정 환경에서 최대 18.0%p 및 7.1%p의 성능 향상을 기록했습니다.</li>
+<li><strong>일반화:</strong> 개방형 생성(Open-ended generation) 작업에서도 모달리티별 캡셔닝을 통해 모델의 일반화 능력을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>본 연구는 모델의 내적 작동 원리를 분석하여 신뢰성을 높이는 구조적 토대를 마련했습니다. 자율주행이나 인간-컴퓨터 상호작용과 같이 시청각 정보의 정확한 근거가 필수적인 실무 분야에서 모델의 판단 오류를 줄이고 신뢰도를 높이는 데 크게 기여할 것으로 기대됩니다. 또한, 모델의 안전성을 강화하고 인공지능의 투명성을 확보하는 데 중요한 기술적 단서를 제공합니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.37568" target="_blank" rel="noopener noreferrer">2609.37568 Devils in Question Relay: Source-Conditioned ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.37568" target="_blank" rel="noopener noreferrer">Paper page - Devils in Question Relay: Source-Conditioned ...</a></p>
+<p>- <a href="https://paperreading.club/page?id=449181" target="_blank" rel="noopener noreferrer">Devils in Question Relay: Source-Conditioned Relay Steering ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문의 핵심인 &#x27;질문 릴레이(question-relay)&#x27; 메커니즘을 시각화한 부분은 훌륭하군요. 단순히 블랙박스를 건드리는 게 아니라, 모델 내부의 모달리티 간 간섭을 구조적으로 해석하려 시도했다는 점은 높이 평가합니다. 하지만 소위 &#x27;추론 시간 개입(inference-time intervention)&#x27;이 매번 안정적인 성능을 보장할지는 의문이네요. 특히 복잡한 멀티모달 컨텍스트에서 오버헤드 없이 일반화가 가능할지 엄격한 검증이 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;추론 속도&#x27;가 생명이죠. SECRET 기법이 학습 없이 적용 가능하다는 건 환영할 일이지만, 실시간 처리가 필요한 자율주행이나 로봇 공학 현장에서 3개의 브랜치를 돌리는 구조가 레이턴시를 얼마나 잡아먹을지가 관건이겠네요. 그래도 파인튜닝 없이 기존 모델의 환각을 18%p나 잡을 수 있다면, 프로덕션 환경에서 긴급 패치용으로 충분히 고려해볼 만한 기술입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? 지금 학계는 LLM 환각 잡는 데 사활을 걸고 있는데, &#x27;학습 없이&#x27; 이런 성능을 뽑아내는 기법이 나왔다는 것 자체가 핫한 이슈거든요! SECRET 기법은 사실상 인터프리터블 AI(XAI) 쪽에도 큰 기여를 하는 건데, 저라면 이걸 바로 제 다음 논문 베이스라인으로 잡겠습니다. 릴레이 스테어링이라는 개념 자체가 너무 힙하지 않나요? 당장 내일 학회 발표 때 이 논문 인용해서 발표하려고요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

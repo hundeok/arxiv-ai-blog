@@ -1,71 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션 | ArXiv Research Desk</title><meta name="description" content="비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"><meta property="og:type" content="article"><meta property="og:title" content="FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션"><meta property="og:description" content="비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션"><meta name="twitter:description" content="비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_16190v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션", "description": "비디오 생성 모델에서 발생하는 '희소 어텐션의 부하 불균형' 문제를 해결하는 시스템입니다.", "datePublished": "2026-07-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_16190v1", "author": [{"@type": "Person", "name": "Hao Liu"}, {"@type": "Person", "name": "Chenghuan Huang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_16190v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"});gtag('event', 'paper_view', {"paper_id": "2607_16190v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션</h1><p>비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다.</p><pre>FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** FVAttn: Adaptive Sparse Attention with Runtime Load Balancing for Video Generation
-&gt; - **저자:** Hao Liu, Chenghuan Huang, Ye Huang, Zhiying Wen, Hao Liu, Mohan Zhang, Chen Li, Ziyang Ma, Jing Lyu, Jiangsu Du
-&gt; - **발행일:** 2026-07-17
-&gt; - **PDF 링크:** [FVAttn: Adaptive Sparse Attention with Runtime Load Balancing for Video Generation](https://arxiv.org/pdf/2607.16190v1)
-
-
-✨ 3줄 핵심 요약
-*   비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다.
-*   런타임에 GPU 간 부하를 실시간으로 재분배하고, 남는 자원을 활용해 추가 연산을 수행하여 효율을 극대화합니다.
-*   FlashAttention 대비 4.41배의 어텐션 속도 향상과 2.02~2.11배의 전체 추론 속도 개선을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-비디오 생성 모델(Video DiT)은 긴 영상을 처리할 때 &#x27;어텐션&#x27;이라는 연산에 매우 많은 시간이 소요됩니다. 이를 해결하기 위해 필요한 부분만 골라내는 &#x27;희소 어텐션(Sparse Attention)&#x27; 기법이 쓰이지만, 각 GPU에 할당된 연산량이 제각각이라 특정 GPU가 끝날 때까지 모두가 기다려야 하는 병목 현상이 발생합니다. 
-
-FVAttn은 이 문제를 &#x27;런타임 부하 분산(RLB)&#x27;으로 해결합니다. 작업이 한쪽으로 쏠리면 즉시 연산 일부를 다른 GPU로 옮기고, 여유가 생긴 GPU에는 추가 연산을 시켜 자원을 알뜰하게 씁니다. 결과적으로 전체적인 기다림 시간을 획기적으로 줄여 비디오 생성 속도를 높였습니다.
-
-🎯 배경 및 문제점
-*   **병목 현상:** 고해상도 비디오 생성 시 어텐션 연산이 전체 추론 시간의 74.1%(Wan2.2-14B 기준)를 차지합니다.
-*   **부하 불균형:** 기존의 &#x27;Top-p 라우팅&#x27; 방식은 각 헤드별로 연산량을 유동적으로 조절하는데, 이 과정에서 GPU별로 작업 부하가 불균등해집니다.
-*   **연산 지연:** 여러 GPU가 병렬로 작동할 때 가장 느린 GPU(Straggler)가 전체 시스템의 속도를 늦추는 문제가 발생합니다.
-
-💡 핵심 기술 및 아키텍처
-*   **런타임 부하 분산 (RLB):** 어텐션 헤드들 중 연산량이 많은 무거운 헤드를 P2P 통신을 통해 다른 GPU로 옮겨 최장 연산 경로(Critical Path)를 단축합니다.
-*   **슬랙 기반 희소 증강 (SASA):** 부하 분산 후에도 여유가 있는(비임계) GPU에 고가치의 블록 연산을 추가로 할당하여, 대기 시간을 유효한 연산 시간으로 전환합니다.
-*   **중첩 최적화 (Overlap/Opt.):** 스케줄링, 데이터 이동, 연산 과정을 겹쳐서 처리함으로써 오버헤드를 숨기고 성능을 높입니다.
-
-📊 실험 결과 분석
-*   **부하 균형:** Wan2.2 I2V 모델에서 평균 부하 불균형 지수를 1.34에서 1.08로 개선했습니다.
-*   **속도 향상:** FlashAttention 대비 어텐션 연산 속도를 4.41배 높였으며, 전체 DiT 추론 속도는 2.02~2.11배 빨라졌습니다.
-*   **품질 유지:** 속도 개선에도 불구하고 경쟁력 있는 비디오 생성 품질을 유지했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **실무적 의의:** 고비용의 비디오 생성 서비스를 운영하는 기업이 동일한 하드웨어 환경에서 훨씬 빠르게 더 많은 영상을 생성할 수 있게 합니다.
-*   **한계점:** 희소성이 적은 짧은 시퀀스나 일반 이미지 생성 작업에서는 효과가 감소합니다.
-*   **확장성:** 현재 Ulysses-style 병렬 처리에 최적화되어 있으나, 향후 Ring Attention 등 다양한 분산 처리 환경으로의 확장이 가능할 것으로 예상됩니다.
-*   **하드웨어 의존성:** GPU 간 통신 대역폭이 충분한 환경에서 더 뛰어난 성능을 발휘합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Deep Learning Monitor - Find new Arxiv papers, tweets and Reddit posts for you](https://deeplearn.org/)
-&gt; - [FVAttn: Adaptive Sparse Attention with Runtime Load Balancing...](https://arxiv.org/html/2607.16190)
-&gt; - [Paper page - FVAttn: Adaptive Sparse Attention with Runtime Load...](https://huggingface.co/papers/2607.16190)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문은 흥미롭지만, 런타임 부하 분산(RLB) 과정에서 발생하는 P2P 통신 오버헤드가 과연 얼마나 엄밀하게 제어되었는지 의문이군요. 특히 데이터 이동 비용이 연산 이득을 상쇄하는 임계점을 명확히 제시하지 않으면, 대규모 클러스터 환경에서는 오히려 노이즈가 될 수 있습니다. 이론적 우아함은 인정하나 실질적인 프로덕션 환경에서의 강건성 검증이 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 통신 오버헤드가 관건이죠. 하지만 현업 입장에서 &#x27;가장 느린 녀석(Straggler)&#x27; 때문에 전체 인프라 효율이 박살 나는 걸 보고 있으면, 이 정도의 trade-off는 감지덕지입니다. 당장 Wan2.2 모델 추론 속도 2배 향상이면 GPU 인스턴스 비용 절감액이 어마어마할 텐데, 인프라 팀 입장에선 당장 도입 테스트해 볼 가치가 충분합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 4.41배 속도 향상이라니 미쳤네요! FlashAttention도 한계가 올 때가 됐다고 생각했는데, 결국 &#x27;동적 스케줄링&#x27;이 답이었군요. 교수님은 오버헤드 걱정하시지만, 지금 이 속도면 모델 사이즈 키워서 더 고퀄리티 비디오 뽑아낼 생각에 벌써 가슴이 뜁니다. 내일 바로 코드 뜯어보고 우리 랩 서버에 올려봐야겠어요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션 | ArXiv Research Desk</title><meta name="description" content="비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"><meta property="og:type" content="article"><meta property="og:title" content="FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션"><meta property="og:description" content="비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션"><meta name="twitter:description" content="비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션", "description": "비디오 생성 모델에서 발생하는 '희소 어텐션의 부하 불균형' 문제를 해결하는 시스템입니다.", "datePublished": "2026-07-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_16190v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Hao Liu"}, {"@type": "Person", "name": "Chenghuan Huang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "검색 증강", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_16190v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_16190v1"});gtag('event', 'paper_view', {"paper_id": "2607_16190v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">검색 증강</span><span>2026-07-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>FVAttn: 비디오 생성을 위한 런타임 부하 분산을 갖춘 적응형 희소 어텐션</h1><p class="subtitle">비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다.</p><a class="desk-cta" href="/?p=2607_16190v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> FVAttn: Adaptive Sparse Attention with Runtime Load Balancing for Video Generation</p>
+<p>- <strong>저자:</strong> Hao Liu, Chenghuan Huang, Ye Huang, Zhiying Wen, Hao Liu, Mohan Zhang, Chen Li, Ziyang Ma, Jing Lyu, Jiangsu Du</p>
+<p>- <strong>발행일:</strong> 2026-07-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.16190v1" target="_blank" rel="noopener noreferrer">FVAttn: Adaptive Sparse Attention with Runtime Load Balancing for Video Generation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>비디오 생성 모델에서 발생하는 &#x27;희소 어텐션의 부하 불균형&#x27; 문제를 해결하는 시스템입니다.</li>
+<li>런타임에 GPU 간 부하를 실시간으로 재분배하고, 남는 자원을 활용해 추가 연산을 수행하여 효율을 극대화합니다.</li>
+<li>FlashAttention 대비 4.41배의 어텐션 속도 향상과 2.02~2.11배의 전체 추론 속도 개선을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>비디오 생성 모델(Video DiT)은 긴 영상을 처리할 때 &#x27;어텐션&#x27;이라는 연산에 매우 많은 시간이 소요됩니다. 이를 해결하기 위해 필요한 부분만 골라내는 &#x27;희소 어텐션(Sparse Attention)&#x27; 기법이 쓰이지만, 각 GPU에 할당된 연산량이 제각각이라 특정 GPU가 끝날 때까지 모두가 기다려야 하는 병목 현상이 발생합니다.</p>
+<p>FVAttn은 이 문제를 &#x27;런타임 부하 분산(RLB)&#x27;으로 해결합니다. 작업이 한쪽으로 쏠리면 즉시 연산 일부를 다른 GPU로 옮기고, 여유가 생긴 GPU에는 추가 연산을 시켜 자원을 알뜰하게 씁니다. 결과적으로 전체적인 기다림 시간을 획기적으로 줄여 비디오 생성 속도를 높였습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>병목 현상:</strong> 고해상도 비디오 생성 시 어텐션 연산이 전체 추론 시간의 74.1%(Wan2.2-14B 기준)를 차지합니다.</li>
+<li><strong>부하 불균형:</strong> 기존의 &#x27;Top-p 라우팅&#x27; 방식은 각 헤드별로 연산량을 유동적으로 조절하는데, 이 과정에서 GPU별로 작업 부하가 불균등해집니다.</li>
+<li><strong>연산 지연:</strong> 여러 GPU가 병렬로 작동할 때 가장 느린 GPU(Straggler)가 전체 시스템의 속도를 늦추는 문제가 발생합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>런타임 부하 분산 (RLB):</strong> 어텐션 헤드들 중 연산량이 많은 무거운 헤드를 P2P 통신을 통해 다른 GPU로 옮겨 최장 연산 경로(Critical Path)를 단축합니다.</li>
+<li><strong>슬랙 기반 희소 증강 (SASA):</strong> 부하 분산 후에도 여유가 있는(비임계) GPU에 고가치의 블록 연산을 추가로 할당하여, 대기 시간을 유효한 연산 시간으로 전환합니다.</li>
+<li><strong>중첩 최적화 (Overlap/Opt.):</strong> 스케줄링, 데이터 이동, 연산 과정을 겹쳐서 처리함으로써 오버헤드를 숨기고 성능을 높입니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>부하 균형:</strong> Wan2.2 I2V 모델에서 평균 부하 불균형 지수를 1.34에서 1.08로 개선했습니다.</li>
+<li><strong>속도 향상:</strong> FlashAttention 대비 어텐션 연산 속도를 4.41배 높였으며, 전체 DiT 추론 속도는 2.02~2.11배 빨라졌습니다.</li>
+<li><strong>품질 유지:</strong> 속도 개선에도 불구하고 경쟁력 있는 비디오 생성 품질을 유지했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무적 의의:</strong> 고비용의 비디오 생성 서비스를 운영하는 기업이 동일한 하드웨어 환경에서 훨씬 빠르게 더 많은 영상을 생성할 수 있게 합니다.</li>
+<li><strong>한계점:</strong> 희소성이 적은 짧은 시퀀스나 일반 이미지 생성 작업에서는 효과가 감소합니다.</li>
+<li><strong>확장성:</strong> 현재 Ulysses-style 병렬 처리에 최적화되어 있으나, 향후 Ring Attention 등 다양한 분산 처리 환경으로의 확장이 가능할 것으로 예상됩니다.</li>
+<li><strong>하드웨어 의존성:</strong> GPU 간 통신 대역폭이 충분한 환경에서 더 뛰어난 성능을 발휘합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://deeplearn.org/" target="_blank" rel="noopener noreferrer">Deep Learning Monitor - Find new Arxiv papers, tweets and Reddit posts for you</a></p>
+<p>- <a href="https://arxiv.org/html/2607.16190" target="_blank" rel="noopener noreferrer">FVAttn: Adaptive Sparse Attention with Runtime Load Balancing...</a></p>
+<p>- <a href="https://huggingface.co/papers/2607.16190" target="_blank" rel="noopener noreferrer">Paper page - FVAttn: Adaptive Sparse Attention with Runtime Load...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문은 흥미롭지만, 런타임 부하 분산(RLB) 과정에서 발생하는 P2P 통신 오버헤드가 과연 얼마나 엄밀하게 제어되었는지 의문이군요. 특히 데이터 이동 비용이 연산 이득을 상쇄하는 임계점을 명확히 제시하지 않으면, 대규모 클러스터 환경에서는 오히려 노이즈가 될 수 있습니다. 이론적 우아함은 인정하나 실질적인 프로덕션 환경에서의 강건성 검증이 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 통신 오버헤드가 관건이죠. 하지만 현업 입장에서 &#x27;가장 느린 녀석(Straggler)&#x27; 때문에 전체 인프라 효율이 박살 나는 걸 보고 있으면, 이 정도의 trade-off는 감지덕지입니다. 당장 Wan2.2 모델 추론 속도 2배 향상이면 GPU 인스턴스 비용 절감액이 어마어마할 텐데, 인프라 팀 입장에선 당장 도입 테스트해 볼 가치가 충분합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 4.41배 속도 향상이라니 미쳤네요! FlashAttention도 한계가 올 때가 됐다고 생각했는데, 결국 &#x27;동적 스케줄링&#x27;이 답이었군요. 교수님은 오버헤드 걱정하시지만, 지금 이 속도면 모델 사이즈 키워서 더 고퀄리티 비디오 뽑아낼 생각에 벌써 가슴이 뜁니다. 내일 바로 코드 뜯어보고 우리 랩 서버에 올려봐야겠어요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(검색 증강) 추천 해설</h2><ul><li><a href="/papers/2610_13316v1"><strong>ThinkDrag: 시각적 추론을 통한 의미론적 드래그 기반 이미지 편집</strong><span>기존 방식의 단순 기하학적 이동 한계를 넘어, 시각적 추론을 통해 드래그 명령의 의미를 파악하는 통합 멀티모달 프레임워크 &#x27;ThinkDrag&#x27;를…</span></a></li><li><a href="/papers/2609_34895v2"><strong>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머</strong><span>장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.</span></a></li><li><a href="/papers/2609_24322v1"><strong>양자화가 정보 검색 성능에 미치는 보이지 않는 피해와 그 해결책</strong><span>양자화 모델은 분류 정확도를 유지하더라도 정보 검색(retrieval) 작업에서는 검색 결과의 1446%를 변화시키는 심각한 성능 저하를 보입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

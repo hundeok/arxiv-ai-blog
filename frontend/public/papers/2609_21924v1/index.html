@@ -1,72 +1,72 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습 | ArXiv Research Desk</title><meta name="description" content="기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"><meta property="og:type" content="article"><meta property="og:title" content="다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습"><meta property="og:description" content="기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습"><meta name="twitter:description" content="기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_21924v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습", "description": "기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.", "datePublished": "2026-09-18", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_21924v1", "author": [{"@type": "Person", "name": "Lyucheng Qian"}, {"@type": "Person", "name": "John Yuehan Zhang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_21924v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"});gtag('event', 'paper_view', {"paper_id": "2609_21924v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습</h1><p>기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.</p><pre>다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence
-&gt; - **저자:** Lyucheng Qian, John Yuehan Zhang, Pingyu Wang
-&gt; - **발행일:** 2026-09-18
-&gt; - **PDF 링크:** [What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence](https://arxiv.org/pdf/2609.21924v1)
-
-
-✨ 3줄 핵심 요약
-* 기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.
-* 새로운 프레임워크인 RAVEL은 검색 결과에 대한 랭킹 피드백을 직접 활용하는 온라인 강화 학습을 도입했습니다.
-* 실험 결과, RAVEL은 개방형 속성에 질문 예산을 효율적으로 배분하여 검색 성능을 점진적으로 향상시켰습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-검색 시스템이 완벽하지 않을 때, 시스템이 사용자에게 &quot;어떤 옷을 입었나요?&quot;와 같은 질문을 던져 정보를 보충하는 과정을 &#x27;인터랙티브 검색&#x27;이라고 합니다. 기존 방식은 미리 정해진 질문 순서를 흉내 내는 방식이라 질문이 실제 검색 결과(랭킹)를 개선하는지 실시간으로 알 수 없었습니다. 본 논문이 제안하는 **RAVEL**은 질문-답변-검색이라는 전체 루프를 직접 학습합니다. 즉, 질문을 던졌을 때 검색 랭킹이 어떻게 변하는지를 즉각 피드백으로 받아, 가장 검색에 도움이 되는 질문을 스스로 찾아내는 똑똑한 학습 방법입니다.
-
-🎯 배경 및 문제점
-인터랙티브 검색에서 질문의 가치는 독립적이지 않으며, 답변 내용과 검색 엔진의 반응에 따라 매번 달라집니다. 기존의 행동 복제(Behavior Cloning) 기반 시스템은 다음과 같은 문제를 안고 있습니다.
-* **오프라인 학습의 한계:** 고정된 상태에서 사전 정의된 질문 순서를 학습하므로, 대화가 진행됨에 따라 변하는 상황에 유연하게 대처하지 못합니다.
-* **직접적인 평가 부재:** 질문의 변별력이나 사람이 느끼는 유용성이 실제 검색 랭킹 향상과는 큰 상관관계가 없음이 확인되었습니다.
-* **피드백 부족:** 기존 모델은 자신이 만든 질문이 검색기에 어떤 영향을 주는지 관찰하지 못합니다.
-
-💡 핵심 기술 및 아키텍처
-RAVEL(Retrieval-Aware Online Reinforcement Learning) 프레임워크는 다음과 같은 특징을 가집니다.
-* **초기화:** 지도 학습 기반의 질문 생성을 통해 초기 상태를 구성합니다.
-* **관찰:** 현재 상위 4개의 검색 후보 데이터를 직접 관찰합니다.
-* **온라인 강화 학습:** 질문-답변-검색으로 이어지는 전체 루프에서의 랭킹 피드백을 활용하여 질문 정책을 최적화합니다. 이를 통해 검색 결과 개선에 기여도가 높은 질문을 선택하도록 모델을 학습시킵니다.
-
-📊 실험 결과 분석
-Interactive-PEDES 데이터셋을 이용한 실험 결과는 다음과 같습니다.
-* **성능 향상:** 5단계의 상호작용 라운드를 거치면서 검색 성능이 점진적으로 강화되었습니다.
-* **질문 전략 변화:** RAVEL은 질문 예산을 &#x27;국소적 개방형 속성(localized open-ended attributes)&#x27;에 재배분하는 경향을 보였습니다.
-* **어려운 쿼리 해결:** 초기 검색 랭킹이 낮았던 어려운 쿼리에서 가장 큰 성능 개선 효과를 나타냈습니다.
-* *(참고: 구체적인 성능 향상 수치(%)나 정확도 수치는 본 발췌문에서 제공되지 않았습니다.)*
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **대화형 검색 서비스:** 챗봇 기반 검색이나 영상 검색 시스템에서 더 정교한 정보 수집이 가능해져 사용자 만족도를 높일 수 있습니다.
-* **시각적 정보 검색:** 사용자의 모호한 초기 설명을 보완하여 정확한 타겟을 찾아내는 시각적 검색 도구의 성능을 극대화합니다.
-* **실무 적용:** 모델이 질문의 유용성을 직접 평가하고 학습하게 함으로써, 단순히 정해진 대본을 따르는 것이 아니라 실제 검색 효율을 높이는 능동적인 질의응답 시스템 구축이 가능해집니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.21924 What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence](https://arxiv.org/abs/2609.21924)
-&gt; - [What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence · Pith](https://pith.science/paper/2609.21924)
-&gt; - [What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence](https://arxiv.org/html/2609.21924)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;RAVEL이 제안한 온라인 RL 접근법은 고무적이지만, &#x27;검색 랭킹 피드백&#x27;을 보상 함수로 사용할 때 발생하는 신뢰 할당 문제(Credit Assignment Problem)를 어떻게 다루었는지 의문이군요. 단순히 랭킹 상승에만 과적합되면 대화의 맥락이나 답변의 자연스러움이 희생될 텐데, 이에 대한 견고성 검증이 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 바로 적용하기가 좀 무섭네요. 매 턴마다 검색 엔진을 돌리면서 온라인 학습을 돌리는 건 Latency 측면에서 비용이 너무 큽니다. 특히 쿼리마다 성능 편차가 큰데, 프로덕션 환경에서 이 모델이 실시간으로 안정적인 추론을 보장할 수 있을지 의문입니다. 일단 인프라 팀이랑 상담부터 해야겠는데요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니, 다들 너무 보수적이신 거 아니에요? ㅋㅋㅋ 기존의 정적인 BC 방식 탈피해서 &#x27;검색 랭킹&#x27;을 직접 루프에 태운 것 자체가 엄청난 시도잖아요! 어려운 쿼리에서 성능 개선 폭이 크다는 건, 롱테일 데이터 처리에 고민 많은 우리한테는 가뭄의 단비 같은 논문이라고요. 당장 다음 세미나 때 이 논문으로 발표하겠습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습 | ArXiv Research Desk</title><meta name="description" content="기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"><meta property="og:type" content="article"><meta property="og:title" content="다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습"><meta property="og:description" content="기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습"><meta name="twitter:description" content="기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습", "description": "기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.", "datePublished": "2026-09-18", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_21924v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Lyucheng Qian"}, {"@type": "Person", "name": "John Yuehan Zhang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "검색 증강", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_21924v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_21924v1"});gtag('event', 'paper_view', {"paper_id": "2609_21924v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">검색 증강</span><span>2026-09-18</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습</h1><p class="subtitle">기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.</p><a class="desk-cta" href="/?p=2609_21924v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence</p>
+<p>- <strong>저자:</strong> Lyucheng Qian, John Yuehan Zhang, Pingyu Wang</p>
+<p>- <strong>발행일:</strong> 2026-09-18</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.21924v1" target="_blank" rel="noopener noreferrer">What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.</li>
+<li>새로운 프레임워크인 RAVEL은 검색 결과에 대한 랭킹 피드백을 직접 활용하는 온라인 강화 학습을 도입했습니다.</li>
+<li>실험 결과, RAVEL은 개방형 속성에 질문 예산을 효율적으로 배분하여 검색 성능을 점진적으로 향상시켰습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>검색 시스템이 완벽하지 않을 때, 시스템이 사용자에게 &quot;어떤 옷을 입었나요?&quot;와 같은 질문을 던져 정보를 보충하는 과정을 &#x27;인터랙티브 검색&#x27;이라고 합니다. 기존 방식은 미리 정해진 질문 순서를 흉내 내는 방식이라 질문이 실제 검색 결과(랭킹)를 개선하는지 실시간으로 알 수 없었습니다. 본 논문이 제안하는 <strong>RAVEL</strong>은 질문-답변-검색이라는 전체 루프를 직접 학습합니다. 즉, 질문을 던졌을 때 검색 랭킹이 어떻게 변하는지를 즉각 피드백으로 받아, 가장 검색에 도움이 되는 질문을 스스로 찾아내는 똑똑한 학습 방법입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>인터랙티브 검색에서 질문의 가치는 독립적이지 않으며, 답변 내용과 검색 엔진의 반응에 따라 매번 달라집니다. 기존의 행동 복제(Behavior Cloning) 기반 시스템은 다음과 같은 문제를 안고 있습니다.</p>
+<ul>
+<li><strong>오프라인 학습의 한계:</strong> 고정된 상태에서 사전 정의된 질문 순서를 학습하므로, 대화가 진행됨에 따라 변하는 상황에 유연하게 대처하지 못합니다.</li>
+<li><strong>직접적인 평가 부재:</strong> 질문의 변별력이나 사람이 느끼는 유용성이 실제 검색 랭킹 향상과는 큰 상관관계가 없음이 확인되었습니다.</li>
+<li><strong>피드백 부족:</strong> 기존 모델은 자신이 만든 질문이 검색기에 어떤 영향을 주는지 관찰하지 못합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>RAVEL(Retrieval-Aware Online Reinforcement Learning) 프레임워크는 다음과 같은 특징을 가집니다.</p>
+<ul>
+<li><strong>초기화:</strong> 지도 학습 기반의 질문 생성을 통해 초기 상태를 구성합니다.</li>
+<li><strong>관찰:</strong> 현재 상위 4개의 검색 후보 데이터를 직접 관찰합니다.</li>
+<li><strong>온라인 강화 학습:</strong> 질문-답변-검색으로 이어지는 전체 루프에서의 랭킹 피드백을 활용하여 질문 정책을 최적화합니다. 이를 통해 검색 결과 개선에 기여도가 높은 질문을 선택하도록 모델을 학습시킵니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>Interactive-PEDES 데이터셋을 이용한 실험 결과는 다음과 같습니다.</p>
+<ul>
+<li><strong>성능 향상:</strong> 5단계의 상호작용 라운드를 거치면서 검색 성능이 점진적으로 강화되었습니다.</li>
+<li><strong>질문 전략 변화:</strong> RAVEL은 질문 예산을 &#x27;국소적 개방형 속성(localized open-ended attributes)&#x27;에 재배분하는 경향을 보였습니다.</li>
+<li><strong>어려운 쿼리 해결:</strong> 초기 검색 랭킹이 낮았던 어려운 쿼리에서 가장 큰 성능 개선 효과를 나타냈습니다.</li>
+<li>*(참고: 구체적인 성능 향상 수치(%)나 정확도 수치는 본 발췌문에서 제공되지 않았습니다.)*</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>대화형 검색 서비스:</strong> 챗봇 기반 검색이나 영상 검색 시스템에서 더 정교한 정보 수집이 가능해져 사용자 만족도를 높일 수 있습니다.</li>
+<li><strong>시각적 정보 검색:</strong> 사용자의 모호한 초기 설명을 보완하여 정확한 타겟을 찾아내는 시각적 검색 도구의 성능을 극대화합니다.</li>
+<li><strong>실무 적용:</strong> 모델이 질문의 유용성을 직접 평가하고 학습하게 함으로써, 단순히 정해진 대본을 따르는 것이 아니라 실제 검색 효율을 높이는 능동적인 질의응답 시스템 구축이 가능해집니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.21924" target="_blank" rel="noopener noreferrer">2609.21924 What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence</a></p>
+<p>- <a href="https://pith.science/paper/2609.21924" target="_blank" rel="noopener noreferrer">What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence · Pith</a></p>
+<p>- <a href="https://arxiv.org/html/2609.21924" target="_blank" rel="noopener noreferrer">What Should We Ask Next? Retrieval-Aware Question Learning under Partial Evidence</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;RAVEL이 제안한 온라인 RL 접근법은 고무적이지만, &#x27;검색 랭킹 피드백&#x27;을 보상 함수로 사용할 때 발생하는 신뢰 할당 문제(Credit Assignment Problem)를 어떻게 다루었는지 의문이군요. 단순히 랭킹 상승에만 과적합되면 대화의 맥락이나 답변의 자연스러움이 희생될 텐데, 이에 대한 견고성 검증이 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 바로 적용하기가 좀 무섭네요. 매 턴마다 검색 엔진을 돌리면서 온라인 학습을 돌리는 건 Latency 측면에서 비용이 너무 큽니다. 특히 쿼리마다 성능 편차가 큰데, 프로덕션 환경에서 이 모델이 실시간으로 안정적인 추론을 보장할 수 있을지 의문입니다. 일단 인프라 팀이랑 상담부터 해야겠는데요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니, 다들 너무 보수적이신 거 아니에요? ㅋㅋㅋ 기존의 정적인 BC 방식 탈피해서 &#x27;검색 랭킹&#x27;을 직접 루프에 태운 것 자체가 엄청난 시도잖아요! 어려운 쿼리에서 성능 개선 폭이 크다는 건, 롱테일 데이터 처리에 고민 많은 우리한테는 가뭄의 단비 같은 논문이라고요. 당장 다음 세미나 때 이 논문으로 발표하겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(검색 증강) 추천 해설</h2><ul><li><a href="/papers/2610_13316v1"><strong>ThinkDrag: 시각적 추론을 통한 의미론적 드래그 기반 이미지 편집</strong><span>기존 방식의 단순 기하학적 이동 한계를 넘어, 시각적 추론을 통해 드래그 명령의 의미를 파악하는 통합 멀티모달 프레임워크 &#x27;ThinkDrag&#x27;를…</span></a></li><li><a href="/papers/2609_34895v2"><strong>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머</strong><span>장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.</span></a></li><li><a href="/papers/2609_24322v1"><strong>양자화가 정보 검색 성능에 미치는 보이지 않는 피해와 그 해결책</strong><span>양자화 모델은 분류 정확도를 유지하더라도 정보 검색(retrieval) 작업에서는 검색 결과의 1446%를 변화시키는 심각한 성능 저하를 보입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

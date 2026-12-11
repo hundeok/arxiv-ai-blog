@@ -1,65 +1,61 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델 | ArXiv Research Desk</title><meta name="description" content="행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"><meta property="og:type" content="article"><meta property="og:title" content="드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델"><meta property="og:description" content="행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델"><meta name="twitter:description" content="행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_13489v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델", "description": "행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다.", "datePublished": "2026-08-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_13489v1", "author": [{"@type": "Person", "name": " DreamX Team"}, {"@type": "Person", "name": "Rui Chen"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_13489v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"});gtag('event', 'paper_view', {"paper_id": "2608_13489v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델</h1><p>행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다.</p><pre>드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** DreamX-Phi 1.0: Action-Conditioned Video World Model for Robotic Manipulation
-&gt; - **저자:**  DreamX Team, Rui Chen, Xiangxiang Chu, Geng Li, Jifan Li, Qingfeng Shi, Datao Tang, Jing Tang, Jun Wang, Pengfei Zhang
-&gt; - **발행일:** 2026-08-13
-&gt; - **PDF 링크:** [DreamX-Phi 1.0: Action-Conditioned Video World Model for Robotic Manipulation](https://arxiv.org/pdf/2608.13489v1)
-
-
-✨ 3줄 핵심 요약
-* **행동 제어 정밀도**: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다.
-* **기하학적 일관성**: 보조 깊이(Depth) 예측 분기와 객체 중심의 SAM3 마스크를 활용해 조작 대상과 장면의 공간적 일관성을 유지합니다.
-* **성능 및 배포**: WorldArena 2.0 챌린지에서 우수한 성적을 거두었으며, 증류(Distillation)를 통해 효율적인 실전 배포가 가능합니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-로봇이 작업을 수행하기 전, 그 결과가 어떻게 나타날지 미리 예측하는 &#x27;월드 모델&#x27;은 매우 중요합니다. 하지만 기존 기술은 로봇의 동작을 단순히 이미지에 끼워 맞추는 수준이라, 영상은 그럴듯해도 실제 로봇 팔이 엉뚱한 곳을 움직이거나 물체를 놓치는 문제가 있었습니다. **DreamX-Phi 1.0**은 로봇 팔의 물리적 움직임(SE(3) 변환)을 모델의 학습 과정에 직접 반영하고, 깊이 정보와 객체 마스크를 추가해 로봇이 물체를 정확히 잡고 움직이는 과정을 정교하게 시뮬레이션합니다. 이를 통해 실제 환경에서 로봇을 조작하기 전, 신뢰할 수 있는 가상 결과물을 예측할 수 있습니다.
-
-🎯 배경 및 문제점
-기존 비디오 생성 모델은 배경은 잘 만들지만, 행동 명령에 따라 움직여야 하는 로봇 팔의 물리적 경로를 정확히 반영하지 못하는 한계가 있었습니다. 특히, 단순히 영상을 생성하는 것만으로는 로봇이 물체를 조작할 때 발생하는 기하학적 변화나 접촉 상태를 정밀하게 표현하기 어려웠습니다. 이에 따라 명령된 행동과 시각적 예측 결과 사이의 일관성을 확보하는 것이 로봇 공학적 월드 모델의 핵심 과제로 대두되었습니다.
-
-💡 핵심 기술 및 아키텍처
-* **PRoPE 기반 기하학적 인코딩**: 로봇 팔별 SE(3) 변환을 어텐션 메커니즘에 주입하여, 각 팔의 정체성과 견고한 동작 구조를 보존합니다.
-* **보조 깊이(Depth) 분기**: RGB 비디오 학습과 별도로 깊이 지도를 예측하는 보조 경로를 구축하여 장면의 3D 공간 정보를 강화합니다. 이 과정은 추론 단계에서 선택적으로 적용 가능합니다.
-* **객체 중심 학습**: SAM3 마스크를 통해 조작 대상 객체에 집중하고, V-JEPA 티처 모델을 이용해 조작 과정에서의 객체 상태 일관성을 유지합니다.
-* **효율적 배포**: 다단계 생성기(multi-step generator)를 few-step 학생 모델로 증류하여 계산 효율성을 높였습니다.
-
-📊 실험 결과 분석
-* **WorldArena 2.0 챌린지**: 작성 시점 기준으로 Track 1에서 31개 참여팀 중 1위(EWMScore-P 60.65)를 기록했습니다.
-* **Track 2 성과**: 본 모델을 롤아웃 환경으로 사용하여 학습한 정책이 &#x27;병 조정(Adjust Bottle)&#x27; 작업에서 67.19%의 성공률을 달성하며 2위를 기록했습니다.
-* **기타 비교**: WorldArena 1.0 벤치마크 데이터에서 기존 선두 모델(UNIS)의 73.64점 대비 높은 76.88점을 기록했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이 모델은 로봇이 복잡한 조작 작업을 수행하기 전, 안전하고 신뢰할 수 있는 가상 환경에서 경로를 미리 계획하고 검증하는 &#x27;사전 평가 도구&#x27;로 활용될 수 있습니다. 또한, 물리적 로봇을 직접 테스트하기 전 환경의 변화를 미리 예측함으로써 로봇 학습의 효율성을 크게 높일 수 있습니다. 다만, 본 모델은 현재 외부에서 주어진 행동을 바탕으로 영상을 예측하는 모델이며, 스스로 행동을 생성하는 루프 제어기로서의 성능은 추가적인 연구가 필요하다고 논문은 밝히고 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.13489 DreamX-Phi 1.0: Action-Conditioned Video World ...](https://arxiv.org/abs/2608.13489)
-&gt; - [GitHub - AMAP-ML/DreamX-Phi: DreamX-Phi 1.0: Action ...](https://github.com/AMAP-ML/DreamX-Phi)
-&gt; - [Paper page - DreamX-Phi 1.0: Action-Conditioned Video World ...](https://huggingface.co/papers/2608.13489)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;SE(3) 궤적을 어텐션에 직접 주입했다는 점은 기특하나, 과연 이게 실시간 제어 루프에서 얼마나 견고할지 의문이군요. 보조 깊이 분기를 썼다고는 하지만, 결국 생성 모델의 환각(hallucination) 문제로부터 자유로울 수 있을까요? 정적인 벤치마크 점수보다 실제 비정형 환경에서의 도메인 적응력을 먼저 입증해야 할 겁니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실시간성은 숙제죠. 그래도 증류(Distillation)를 통한 few-step 추론 시도는 현업 입장에서 매우 반갑네요. 매번 무거운 모델 돌릴 순 없으니까요. 다만, SAM3 마스크 의존도가 높은데, 실환경에서 객체 분할이 조금만 튀어도 모델 전체가 꼬일 것 같은데 현장에서 검증된 건지 궁금합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님들, 너무 부정적으로만 보지 마세요! WorldArena 2.0에서 1위 찍은 건 사실이고, 일단 비디오 생성 퀄리티 자체가 기존 모델이랑 결이 달라요. &#x27;병 조정(Adjust Bottle)&#x27; 성공률 67%면 이 정도 아키텍처에선 거의 SOTA급 아닌가요? 저는 이거 당장 제 연구에 파인튜닝해서 적용해볼 생각입니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델 | ArXiv Research Desk</title><meta name="description" content="행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"><meta property="og:type" content="article"><meta property="og:title" content="드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델"><meta property="og:description" content="행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델"><meta name="twitter:description" content="행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델", "description": "행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다.", "datePublished": "2026-08-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_13489v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": " DreamX Team"}, {"@type": "Person", "name": "Rui Chen"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_13489v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_13489v1"});gtag('event', 'paper_view', {"paper_id": "2608_13489v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-08-13</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>드림엑스-파이 1.0: 로봇 조작을 위한 행동 조건부 비디오 월드 모델</h1><p class="subtitle">행동 제어 정밀도: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다.</p><a class="desk-cta" href="/?p=2608_13489v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> DreamX-Phi 1.0: Action-Conditioned Video World Model for Robotic Manipulation</p>
+<p>- <strong>저자:</strong>  DreamX Team, Rui Chen, Xiangxiang Chu, Geng Li, Jifan Li, Qingfeng Shi, Datao Tang, Jing Tang, Jun Wang, Pengfei Zhang</p>
+<p>- <strong>발행일:</strong> 2026-08-13</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.13489v1" target="_blank" rel="noopener noreferrer">DreamX-Phi 1.0: Action-Conditioned Video World Model for Robotic Manipulation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>행동 제어 정밀도</strong>: 로봇 팔의 SE(3) 궤적을 어텐션 메커니즘에 직접 주입하여 명령된 동작과 일치하는 시각적 결과를 생성합니다.</li>
+<li><strong>기하학적 일관성</strong>: 보조 깊이(Depth) 예측 분기와 객체 중심의 SAM3 마스크를 활용해 조작 대상과 장면의 공간적 일관성을 유지합니다.</li>
+<li><strong>성능 및 배포</strong>: WorldArena 2.0 챌린지에서 우수한 성적을 거두었으며, 증류(Distillation)를 통해 효율적인 실전 배포가 가능합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>로봇이 작업을 수행하기 전, 그 결과가 어떻게 나타날지 미리 예측하는 &#x27;월드 모델&#x27;은 매우 중요합니다. 하지만 기존 기술은 로봇의 동작을 단순히 이미지에 끼워 맞추는 수준이라, 영상은 그럴듯해도 실제 로봇 팔이 엉뚱한 곳을 움직이거나 물체를 놓치는 문제가 있었습니다. <strong>DreamX-Phi 1.0</strong>은 로봇 팔의 물리적 움직임(SE(3) 변환)을 모델의 학습 과정에 직접 반영하고, 깊이 정보와 객체 마스크를 추가해 로봇이 물체를 정확히 잡고 움직이는 과정을 정교하게 시뮬레이션합니다. 이를 통해 실제 환경에서 로봇을 조작하기 전, 신뢰할 수 있는 가상 결과물을 예측할 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존 비디오 생성 모델은 배경은 잘 만들지만, 행동 명령에 따라 움직여야 하는 로봇 팔의 물리적 경로를 정확히 반영하지 못하는 한계가 있었습니다. 특히, 단순히 영상을 생성하는 것만으로는 로봇이 물체를 조작할 때 발생하는 기하학적 변화나 접촉 상태를 정밀하게 표현하기 어려웠습니다. 이에 따라 명령된 행동과 시각적 예측 결과 사이의 일관성을 확보하는 것이 로봇 공학적 월드 모델의 핵심 과제로 대두되었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>PRoPE 기반 기하학적 인코딩</strong>: 로봇 팔별 SE(3) 변환을 어텐션 메커니즘에 주입하여, 각 팔의 정체성과 견고한 동작 구조를 보존합니다.</li>
+<li><strong>보조 깊이(Depth) 분기</strong>: RGB 비디오 학습과 별도로 깊이 지도를 예측하는 보조 경로를 구축하여 장면의 3D 공간 정보를 강화합니다. 이 과정은 추론 단계에서 선택적으로 적용 가능합니다.</li>
+<li><strong>객체 중심 학습</strong>: SAM3 마스크를 통해 조작 대상 객체에 집중하고, V-JEPA 티처 모델을 이용해 조작 과정에서의 객체 상태 일관성을 유지합니다.</li>
+<li><strong>효율적 배포</strong>: 다단계 생성기(multi-step generator)를 few-step 학생 모델로 증류하여 계산 효율성을 높였습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>WorldArena 2.0 챌린지</strong>: 작성 시점 기준으로 Track 1에서 31개 참여팀 중 1위(EWMScore-P 60.65)를 기록했습니다.</li>
+<li><strong>Track 2 성과</strong>: 본 모델을 롤아웃 환경으로 사용하여 학습한 정책이 &#x27;병 조정(Adjust Bottle)&#x27; 작업에서 67.19%의 성공률을 달성하며 2위를 기록했습니다.</li>
+<li><strong>기타 비교</strong>: WorldArena 1.0 벤치마크 데이터에서 기존 선두 모델(UNIS)의 73.64점 대비 높은 76.88점을 기록했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 모델은 로봇이 복잡한 조작 작업을 수행하기 전, 안전하고 신뢰할 수 있는 가상 환경에서 경로를 미리 계획하고 검증하는 &#x27;사전 평가 도구&#x27;로 활용될 수 있습니다. 또한, 물리적 로봇을 직접 테스트하기 전 환경의 변화를 미리 예측함으로써 로봇 학습의 효율성을 크게 높일 수 있습니다. 다만, 본 모델은 현재 외부에서 주어진 행동을 바탕으로 영상을 예측하는 모델이며, 스스로 행동을 생성하는 루프 제어기로서의 성능은 추가적인 연구가 필요하다고 논문은 밝히고 있습니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.13489" target="_blank" rel="noopener noreferrer">2608.13489 DreamX-Phi 1.0: Action-Conditioned Video World ...</a></p>
+<p>- <a href="https://github.com/AMAP-ML/DreamX-Phi" target="_blank" rel="noopener noreferrer">GitHub - AMAP-ML/DreamX-Phi: DreamX-Phi 1.0: Action ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2608.13489" target="_blank" rel="noopener noreferrer">Paper page - DreamX-Phi 1.0: Action-Conditioned Video World ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;SE(3) 궤적을 어텐션에 직접 주입했다는 점은 기특하나, 과연 이게 실시간 제어 루프에서 얼마나 견고할지 의문이군요. 보조 깊이 분기를 썼다고는 하지만, 결국 생성 모델의 환각(hallucination) 문제로부터 자유로울 수 있을까요? 정적인 벤치마크 점수보다 실제 비정형 환경에서의 도메인 적응력을 먼저 입증해야 할 겁니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실시간성은 숙제죠. 그래도 증류(Distillation)를 통한 few-step 추론 시도는 현업 입장에서 매우 반갑네요. 매번 무거운 모델 돌릴 순 없으니까요. 다만, SAM3 마스크 의존도가 높은데, 실환경에서 객체 분할이 조금만 튀어도 모델 전체가 꼬일 것 같은데 현장에서 검증된 건지 궁금합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님들, 너무 부정적으로만 보지 마세요! WorldArena 2.0에서 1위 찍은 건 사실이고, 일단 비디오 생성 퀄리티 자체가 기존 모델이랑 결이 달라요. &#x27;병 조정(Adjust Bottle)&#x27; 성공률 67%면 이 정도 아키텍처에선 거의 SOTA급 아닌가요? 저는 이거 당장 제 연구에 파인튜닝해서 적용해볼 생각입니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

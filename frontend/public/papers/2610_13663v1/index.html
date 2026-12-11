@@ -1,68 +1,64 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템 | ArXiv Research Desk</title><meta name="description" content="신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"><meta property="og:type" content="article"><meta property="og:title" content="특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템"><meta property="og:description" content="신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템"><meta name="twitter:description" content="신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_13663v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템", "description": "신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함.", "datePublished": "2026-10-09", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_13663v1", "author": [{"@type": "Person", "name": "Ivan Moloshnikov"}, {"@type": "Person", "name": "Dmitry Kunitsyn"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_13663v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"});gtag('event', 'paper_view', {"paper_id": "2610_13663v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템</h1><p>신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함.</p><pre>특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** A Multi-Agent LLM System for Automated Tuning of Specialized Neural Network Models
-&gt; - **저자:** Ivan Moloshnikov, Dmitry Kunitsyn, Alexander Sboev, Maksim Skorokhodov, Roman Rybka, Yuanchao Liu
-&gt; - **발행일:** 2026-10-09
-&gt; - **PDF 링크:** [A Multi-Agent LLM System for Automated Tuning of Specialized Neural Network Models](https://arxiv.org/pdf/2610.13663v1)
-
-
-✨ 3줄 핵심 요약
-* 신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함.
-* 분석가, 코더, 기록자 역할을 수행하는 에이전트가 실험 로그와 샌드박스 환경을 활용해 성능을 개선함.
-* MNIST 분류 정확도 향상, GNLSE 오류 최대 2500배 감소 등 다양한 물리 및 분류 태스크에서 성능 입증.
-
-📖 쉽게 풀어쓴 1분 핵심
-복잡한 신경망을 설계할 때, 입력 처리 방식이나 손실 함수 설정 같은 세부 구성 요소는 여전히 전문가가 수동으로 조정해야 하는 영역입니다. 이 논문은 이러한 과정을 자동화하기 위해 세 가지 역할을 하는 에이전트 시스템을 도입했습니다. 이들은 신경망의 전체 틀을 바꾸지 않으면서도, 주어진 태스크에 맞게 내부의 핵심 블록들만 정교하게 튜닝합니다. 특히 상세한 프롬프트를 사용하면 모델의 성능이 크게 향상되며, 다양한 과학적 문제 해결에 공통적으로 적용 가능하다는 장점이 있습니다.
-
-🎯 배경 및 문제점
-신경망 성능은 태스크마다 입력/출력 처리, 내부 활동 해석, 손실 함수 항의 균형 등 다양한 요소에 크게 좌우됩니다. 현재는 이러한 요소들을 선택하는 보편적인 규칙이 없어 전문가의 수작업에 의존하고 있으며, 이는 노동 집약적일 뿐만 아니라 재현성을 확보하기 어렵다는 한계가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-제안된 프레임워크는 다음과 같이 구성됩니다:
-* **다중 에이전트 역할:** 분석가(문제 파악), 코더(코드 작성), 기록자(실험 결과 정리) 3단계 에이전트로 나뉩니다.
-* **샌드박스 실행 환경:** 생성된 코드를 안전하게 실행하고 실험 기록을 남기는 격리된 환경을 제공합니다.
-* **전략적 튜닝:** 전체 아키텍처를 새로 검색하는 대신, 신경망 내의 특정 기능 블록만을 대상으로 최적화를 수행하여 효율성을 극대화합니다.
-* **상세 프롬프트 설계:** 모델의 추론 성능을 끌어올리기 위해 체계적인 지침과 구조화된 생각(Chain-of-Thought)을 활용합니다.
-
-📊 실험 결과 분석
-다섯 가지 태스크에서 베이스라인 대비 성능 개선이 확인되었습니다:
-* **분류 문제:** MNIST 정확도는 13%p, Digits는 6%p 향상되었습니다.
-* **물리 문제(GNLSE):** 단일 솔리톤 해 대비 오류가 약 2,491배 감소했습니다. 가우스 섭동이 포함된 실험에서 불변량 보존 오류는 평균 100배 이상, 특정 실행에서는 약 325배 감소했습니다.
-* **물리 문제(KS):** 가우스 섭동 조건에서 질량 드리프트(mass drift)가 14배 감소했습니다.
-* **프롬프트 효과:** 정교한 프롬프트는 특히 능력이 낮은 LLM에서도 성능을 크게 높였으며, MNIST 분류 정확도를 91.13%에서 92.15%로 개선하는 통계적 유의미함을 보였습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이 시스템은 복잡한 물리 방정식(GNLSE, Kuramoto–Sivashinsky 등)을 푸는 PINN(Physics-Informed Neural Networks) 모델과 스파이킹 신경망(SNN)의 성능을 수동 조정 없이 자동화할 수 있음을 보여주었습니다. 이는 인공지능 엔지니어링이나 과학적 연구 분야에서 매번 새로운 태스크에 맞춰 신경망의 세부 설정을 변경해야 하는 번거로움을 크게 줄여줄 것으로 기대됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [A Multi-Agent LLM System for Automated Tuning of Specialized ...](https://arxiv.org/abs/2610.13663)
-&gt; - [A Multi-Agent LLM System for Automated Tuning of Specialized ...](https://the-digital-twin.com/news/a-multi-agent-llm-system-for-automated-tuning-of-12dd63)
-&gt; - [Multiagent Systems - arXiv.org用于专用神经网络模型自动调优的多智能体大语言模型系统｜arXiv 2610....论文评述 A Multi-Agent LLM System for Automated Tuning of ...A Multi-Agent LLM System for Automated Tuning of Specialized ...Artificial Intelligence | Cool Papers - Immersive Paper Discovery](https://arxiv.org/list/cs.MA/recent)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;물리 기반 신경망(PINN)의 하이퍼파라미터 튜닝은 늘 고통스러운 영역이지. 그런데 에이전트 시스템 하나로 GNLSE 오차를 2500배 줄였다고? 수치 해석적 관점에서 보면 놀라운 수치지만, 과연 이 &#x27;자동 튜닝&#x27;이 일반화 가능한 과학적 발견을 도출하는 건지, 아니면 단순한 overfitting의 결과인지 검증이 필요해 보여.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;재현성&#x27;과 &#x27;비용&#x27;이 핵심이죠. 샌드박스 돌리면서 LLM API 비용 엄청 깨질 텐데, 튜닝 시간 대비 성능 이득이 얼마나 될지 의문입니다. 특히 데이터셋이 조금만 커져도 에이전트가 생성한 코드 디버깅하느라 사람이 더 고생할 거 같은데요? 그냥 하이퍼파라미터 최적화 라이브러리(Optuna 등) 쓰는 게 정신건강에 좋을 듯합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니 선배님들, 너무 보수적인 거 아니에요? ㅋㅋㅋ 요즘 다들 Agentic Workflow로 넘어가는데, 이 논문은 단순히 &#x27;자동화&#x27;를 넘어 물리 법칙까지 신경망에 녹여내려고 시도했다는 점이 대박인 거죠. 코딩까지 에이전트가 다 해주면 우리는 커피 마시면서 결과만 확인하면 되는데, 이거 당장 제 연구에 적용해서 &#x27;오토 튜닝 연구원&#x27;으로 논문 하나 뚝딱 뽑아보겠습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템 | ArXiv Research Desk</title><meta name="description" content="신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"><meta property="og:type" content="article"><meta property="og:title" content="특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템"><meta property="og:description" content="신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템"><meta name="twitter:description" content="신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템", "description": "신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함.", "datePublished": "2026-10-09", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_13663v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Ivan Moloshnikov"}, {"@type": "Person", "name": "Dmitry Kunitsyn"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_13663v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_13663v1"});gtag('event', 'paper_view', {"paper_id": "2610_13663v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-09</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>특수 신경망 모델의 자동 튜닝을 위한 다중 에이전트 LLM 시스템</h1><p class="subtitle">신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함.</p><a class="desk-cta" href="/?p=2610_13663v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> A Multi-Agent LLM System for Automated Tuning of Specialized Neural Network Models</p>
+<p>- <strong>저자:</strong> Ivan Moloshnikov, Dmitry Kunitsyn, Alexander Sboev, Maksim Skorokhodov, Roman Rybka, Yuanchao Liu</p>
+<p>- <strong>발행일:</strong> 2026-10-09</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.13663v1" target="_blank" rel="noopener noreferrer">A Multi-Agent LLM System for Automated Tuning of Specialized Neural Network Models</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>신경망의 전체 구조는 유지하되, 특정 기능 블록만 자동으로 최적화하는 다중 에이전트 LLM 프레임워크를 제안함.</li>
+<li>분석가, 코더, 기록자 역할을 수행하는 에이전트가 실험 로그와 샌드박스 환경을 활용해 성능을 개선함.</li>
+<li>MNIST 분류 정확도 향상, GNLSE 오류 최대 2500배 감소 등 다양한 물리 및 분류 태스크에서 성능 입증.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>복잡한 신경망을 설계할 때, 입력 처리 방식이나 손실 함수 설정 같은 세부 구성 요소는 여전히 전문가가 수동으로 조정해야 하는 영역입니다. 이 논문은 이러한 과정을 자동화하기 위해 세 가지 역할을 하는 에이전트 시스템을 도입했습니다. 이들은 신경망의 전체 틀을 바꾸지 않으면서도, 주어진 태스크에 맞게 내부의 핵심 블록들만 정교하게 튜닝합니다. 특히 상세한 프롬프트를 사용하면 모델의 성능이 크게 향상되며, 다양한 과학적 문제 해결에 공통적으로 적용 가능하다는 장점이 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>신경망 성능은 태스크마다 입력/출력 처리, 내부 활동 해석, 손실 함수 항의 균형 등 다양한 요소에 크게 좌우됩니다. 현재는 이러한 요소들을 선택하는 보편적인 규칙이 없어 전문가의 수작업에 의존하고 있으며, 이는 노동 집약적일 뿐만 아니라 재현성을 확보하기 어렵다는 한계가 있었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>제안된 프레임워크는 다음과 같이 구성됩니다:</p>
+<ul>
+<li><strong>다중 에이전트 역할:</strong> 분석가(문제 파악), 코더(코드 작성), 기록자(실험 결과 정리) 3단계 에이전트로 나뉩니다.</li>
+<li><strong>샌드박스 실행 환경:</strong> 생성된 코드를 안전하게 실행하고 실험 기록을 남기는 격리된 환경을 제공합니다.</li>
+<li><strong>전략적 튜닝:</strong> 전체 아키텍처를 새로 검색하는 대신, 신경망 내의 특정 기능 블록만을 대상으로 최적화를 수행하여 효율성을 극대화합니다.</li>
+<li><strong>상세 프롬프트 설계:</strong> 모델의 추론 성능을 끌어올리기 위해 체계적인 지침과 구조화된 생각(Chain-of-Thought)을 활용합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>다섯 가지 태스크에서 베이스라인 대비 성능 개선이 확인되었습니다:</p>
+<ul>
+<li><strong>분류 문제:</strong> MNIST 정확도는 13%p, Digits는 6%p 향상되었습니다.</li>
+<li><strong>물리 문제(GNLSE):</strong> 단일 솔리톤 해 대비 오류가 약 2,491배 감소했습니다. 가우스 섭동이 포함된 실험에서 불변량 보존 오류는 평균 100배 이상, 특정 실행에서는 약 325배 감소했습니다.</li>
+<li><strong>물리 문제(KS):</strong> 가우스 섭동 조건에서 질량 드리프트(mass drift)가 14배 감소했습니다.</li>
+<li><strong>프롬프트 효과:</strong> 정교한 프롬프트는 특히 능력이 낮은 LLM에서도 성능을 크게 높였으며, MNIST 분류 정확도를 91.13%에서 92.15%로 개선하는 통계적 유의미함을 보였습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 시스템은 복잡한 물리 방정식(GNLSE, Kuramoto–Sivashinsky 등)을 푸는 PINN(Physics-Informed Neural Networks) 모델과 스파이킹 신경망(SNN)의 성능을 수동 조정 없이 자동화할 수 있음을 보여주었습니다. 이는 인공지능 엔지니어링이나 과학적 연구 분야에서 매번 새로운 태스크에 맞춰 신경망의 세부 설정을 변경해야 하는 번거로움을 크게 줄여줄 것으로 기대됩니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2610.13663" target="_blank" rel="noopener noreferrer">A Multi-Agent LLM System for Automated Tuning of Specialized ...</a></p>
+<p>- <a href="https://the-digital-twin.com/news/a-multi-agent-llm-system-for-automated-tuning-of-12dd63" target="_blank" rel="noopener noreferrer">A Multi-Agent LLM System for Automated Tuning of Specialized ...</a></p>
+<p>- <a href="https://arxiv.org/list/cs.MA/recent" target="_blank" rel="noopener noreferrer">Multiagent Systems - arXiv.org用于专用神经网络模型自动调优的多智能体大语言模型系统｜arXiv 2610....论文评述 A Multi-Agent LLM System for Automated Tuning of ...A Multi-Agent LLM System for Automated Tuning of Specialized ...Artificial Intelligence | Cool Papers - Immersive Paper Discovery</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;물리 기반 신경망(PINN)의 하이퍼파라미터 튜닝은 늘 고통스러운 영역이지. 그런데 에이전트 시스템 하나로 GNLSE 오차를 2500배 줄였다고? 수치 해석적 관점에서 보면 놀라운 수치지만, 과연 이 &#x27;자동 튜닝&#x27;이 일반화 가능한 과학적 발견을 도출하는 건지, 아니면 단순한 overfitting의 결과인지 검증이 필요해 보여.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;재현성&#x27;과 &#x27;비용&#x27;이 핵심이죠. 샌드박스 돌리면서 LLM API 비용 엄청 깨질 텐데, 튜닝 시간 대비 성능 이득이 얼마나 될지 의문입니다. 특히 데이터셋이 조금만 커져도 에이전트가 생성한 코드 디버깅하느라 사람이 더 고생할 거 같은데요? 그냥 하이퍼파라미터 최적화 라이브러리(Optuna 등) 쓰는 게 정신건강에 좋을 듯합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니 선배님들, 너무 보수적인 거 아니에요? ㅋㅋㅋ 요즘 다들 Agentic Workflow로 넘어가는데, 이 논문은 단순히 &#x27;자동화&#x27;를 넘어 물리 법칙까지 신경망에 녹여내려고 시도했다는 점이 대박인 거죠. 코딩까지 에이전트가 다 해주면 우리는 커피 마시면서 결과만 확인하면 되는데, 이거 당장 제 연구에 적용해서 &#x27;오토 튜닝 연구원&#x27;으로 논문 하나 뚝딱 뽑아보겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

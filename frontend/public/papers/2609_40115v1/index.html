@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여 | ArXiv Research Desk</title><meta name="description" content="RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"><meta property="og:type" content="article"><meta property="og:title" content="학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여"><meta property="og:description" content="RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여"><meta name="twitter:description" content="RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_40115v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여", "description": "RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 '비학습성(unlearnability)' 현상은 과장되었을 가능성이…", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_40115v1", "author": [{"@type": "Person", "name": "Chandak Chakma"}, {"@type": "Person", "name": "Syed Nazmus Sakib"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_40115v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"});gtag('event', 'paper_view', {"paper_id": "2609_40115v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여</h1><p>RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…</p><pre>학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Unlearnable, or Unmeasured? On the Reliability of Difficulty Labels in RLVR
-&gt; - **저자:** Chandak Chakma, Syed Nazmus Sakib, Nafiul Haque, Shifat E. Arman
-&gt; - **발행일:** 2026-09-30
-&gt; - **PDF 링크:** [Unlearnable, or Unmeasured? On the Reliability of Difficulty Labels in RLVR](https://arxiv.org/pdf/2609.40115v1)
-
-
-✨ 3줄 핵심 요약
-* RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이 큼.
-* 프롬프트 난이도 라벨은 표본 응답 수에 따라 불안정하게 변하며, 이를 측정하는 평가 방식 자체가 재현성이 낮음.
-* 비학습성으로 간주되던 프롬프트들도 실제로는 학습 가능한 프롬프트의 약 1/3 속도로 개선되고 있음을 확인.
-
-📖 쉽게 풀어쓴 1분 핵심
-강화학습 기반의 AI 학습(RLVR) 과정에서, 모델이 아무리 해도 실력이 늘지 않는 일명 &#x27;학습 불가능한 프롬프트&#x27;들이 존재한다는 주장이 있었습니다. 하지만 이 논문은 그 주장의 근거가 되는 &#x27;난이도 측정 방식&#x27;에 의문을 제기합니다. 연구진이 재검증해 본 결과, 해당 프롬프트들은 완전히 학습이 불가능한 것이 아니라 단지 학습 속도가 매우 느릴 뿐이었습니다. 또한, 특정 프롬프트를 &#x27;어렵다&#x27;고 분류하는 기준 자체가 무작위 샘플링 과정에서 발생하는 측정 노이즈에 매우 취약하다는 점을 밝혀냈습니다. 결론적으로, AI가 특정 문제를 풀지 못하는 것이 모델의 구조적 한계인지, 아니면 잘못된 측정 방식 때문인지를 더 정밀하게 구분해야 합니다.
-
-🎯 배경 및 문제점
-* **RLVR의 한계:** 최근 추론 능력을 높이기 위해 RLVR을 활용하지만, 일부 프롬프트는 정답을 내놓는 빈도가 낮거나 학습이 전혀 되지 않는 현상이 보고됨.
-* **비학습성 논란:** 일부 연구자들은 이를 &#x27;비학습성(unlearnability)&#x27;으로 정의하고, 모델 내부의 표현 오류 때문이라고 주장함.
-* **측정의 불확실성:** 난이도 라벨은 제한된 수의 샘플 응답을 통해 추정되므로, 평가를 반복할 때마다 같은 프롬프트라도 난이도가 바뀌는 등 측정값의 재현성이 매우 낮음.
-
-💡 핵심 기술 및 아키텍처
-* **샘플링 기반 프레임워크:** 난이도 라벨의 불안정성을 정량화하기 위해 새로운 샘플링 기반 평가 프레임워크를 개발.
-* **비교 분석:** 기존의 &#x27;비학습성&#x27; 주장이 근거로 삼았던 &#x27;기울기 유사도(gradient similarity)&#x27; 분석을 재검토함. 난이도가 높을수록 성공적인 응답 샘플 수가 적어 기울기 추정 오차가 커지는 현상을 확인.
-* **통제된 실험:** 동일한 샘플링 횟수를 적용했을 때, 비학습성 프롬프트와 일반 프롬프트 간의 기울기 차이가 줄어듦을 증명.
-
-📊 실험 결과 분석
-* **재현성 부족:** 두 번의 독립적인 평가를 비교했을 때 난이도 라벨이 일치할 확률(Jaccard similarity)은 약 0.88 수준임.
-* **속도의 차이:** 비학습성으로 분류되었던 프롬프트들은 실제로는 학습 가능한 그룹의 약 1/3 속도로 성능이 향상됨.
-* **측정 편향:** 프롬프트 난이도 설정 시 토큰 예산(token budget)을 늘려 응답 길이를 확보해도, 난이도 분류 결과는 기존의 재현성 변동 범위 내에서만 변할 뿐 근본적인 분류 체계가 뒤바뀌지는 않음. (단, 본 실험에 사용된 구체적인 수치는 원문 발췌에 명시된 설정을 따름)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **데이터 필터링의 재고:** AI 학습 시 특정 데이터를 &#x27;학습 불가능&#x27;으로 간주하여 제외하거나 가중치를 두는 전략이 오히려 측정 오류에 기반했을 가능성을 시사함.
-* **평가 방법론 개선:** AI 모델의 성능을 평가할 때, 단기적인 성공률에 의존하기보다 더 많은 샘플링을 통해 난이도 라벨의 신뢰성을 확보하는 표준화된 절차가 필요함.
-* **연구 방향성:** 앞으로의 연구는 모델의 근본적인 학습 능력 한계와 단순한 평가 노이즈를 명확히 구분하는 방향으로 나아가야 함.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.40115 Unlearnable, or Unmeasured? On the Reliability ...](https://arxiv.org/abs/2609.40115)
-&gt; - [Unlearnable, or Unmeasured? On the Reliability of Difficulty ...](https://arxiv.deeppaper.ai/papers/2609.40115v1)
-&gt; - [Unlearnable, or Unmeasured? On the Reliability of Difficulty ...](https://papers.cool/arxiv/2609.40115)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문은 RLVR의 방법론적 허점을 정확히 찔렀군요. 비학습성(unlearnability)이라는 용어를 남발하며 데이터의 질을 탓하던 그간의 관행이 사실은 불충분한 샘플링에 따른 노이즈였다는 점은 학계가 뼈아프게 받아들여야 합니다. 통계적 유의성조차 확보하지 못한 채 &#x27;학습 불가&#x27; 딱지를 붙이는 게 과학인가요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에서는 &#x27;이 데이터는 안 먹히네&#x27; 하고 그냥 버리는 경우가 부지기수거든요. 1/3 속도라도 학습이 진행된다면 그건 데이터 문제가 아니라 비용과 시간의 문제인 건데, 이걸 모델 탓으로 돌려 시간 낭비한 팀들이 한둘이 아닐 겁니다. 당장 데이터 필터링 파이프라인부터 재검토해야겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;역시 킹갓 논문! 그럼 이제 기존 SOTA 논문들 중에 &#x27;어려운 프롬프트는 버리고 학습했다&#x27;는 곳들은 다 재현성 논란 생기는 건가요? 이거 당장 다음 세미나 발제 자료로 들고 갑니다. 다들 &#x27;비학습성&#x27; 프레임 씌우느라 고생했는데, 사실은 우리가 그냥 성격 급한 거였다는 게 킬포네요.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여 | ArXiv Research Desk</title><meta name="description" content="RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"><meta property="og:type" content="article"><meta property="og:title" content="학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여"><meta property="og:description" content="RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여"><meta name="twitter:description" content="RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여", "description": "RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 '비학습성(unlearnability)' 현상은 과장되었을 가능성이…", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_40115v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Chandak Chakma"}, {"@type": "Person", "name": "Syed Nazmus Sakib"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_40115v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_40115v1"});gtag('event', 'paper_view', {"paper_id": "2609_40115v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-09-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>학습 불가능인가, 측정되지 않은 것인가? RLVR에서의 난이도 라벨 신뢰성에 관하여</h1><p class="subtitle">RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이…</p><a class="desk-cta" href="/?p=2609_40115v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Unlearnable, or Unmeasured? On the Reliability of Difficulty Labels in RLVR</p>
+<p>- <strong>저자:</strong> Chandak Chakma, Syed Nazmus Sakib, Nafiul Haque, Shifat E. Arman</p>
+<p>- <strong>발행일:</strong> 2026-09-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.40115v1" target="_blank" rel="noopener noreferrer">Unlearnable, or Unmeasured? On the Reliability of Difficulty Labels in RLVR</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>RLVR(검증 가능한 보상을 활용한 강화학습)에서 특정 프롬프트가 학습되지 않는다는 &#x27;비학습성(unlearnability)&#x27; 현상은 과장되었을 가능성이 큼.</li>
+<li>프롬프트 난이도 라벨은 표본 응답 수에 따라 불안정하게 변하며, 이를 측정하는 평가 방식 자체가 재현성이 낮음.</li>
+<li>비학습성으로 간주되던 프롬프트들도 실제로는 학습 가능한 프롬프트의 약 1/3 속도로 개선되고 있음을 확인.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>강화학습 기반의 AI 학습(RLVR) 과정에서, 모델이 아무리 해도 실력이 늘지 않는 일명 &#x27;학습 불가능한 프롬프트&#x27;들이 존재한다는 주장이 있었습니다. 하지만 이 논문은 그 주장의 근거가 되는 &#x27;난이도 측정 방식&#x27;에 의문을 제기합니다. 연구진이 재검증해 본 결과, 해당 프롬프트들은 완전히 학습이 불가능한 것이 아니라 단지 학습 속도가 매우 느릴 뿐이었습니다. 또한, 특정 프롬프트를 &#x27;어렵다&#x27;고 분류하는 기준 자체가 무작위 샘플링 과정에서 발생하는 측정 노이즈에 매우 취약하다는 점을 밝혀냈습니다. 결론적으로, AI가 특정 문제를 풀지 못하는 것이 모델의 구조적 한계인지, 아니면 잘못된 측정 방식 때문인지를 더 정밀하게 구분해야 합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>RLVR의 한계:</strong> 최근 추론 능력을 높이기 위해 RLVR을 활용하지만, 일부 프롬프트는 정답을 내놓는 빈도가 낮거나 학습이 전혀 되지 않는 현상이 보고됨.</li>
+<li><strong>비학습성 논란:</strong> 일부 연구자들은 이를 &#x27;비학습성(unlearnability)&#x27;으로 정의하고, 모델 내부의 표현 오류 때문이라고 주장함.</li>
+<li><strong>측정의 불확실성:</strong> 난이도 라벨은 제한된 수의 샘플 응답을 통해 추정되므로, 평가를 반복할 때마다 같은 프롬프트라도 난이도가 바뀌는 등 측정값의 재현성이 매우 낮음.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>샘플링 기반 프레임워크:</strong> 난이도 라벨의 불안정성을 정량화하기 위해 새로운 샘플링 기반 평가 프레임워크를 개발.</li>
+<li><strong>비교 분석:</strong> 기존의 &#x27;비학습성&#x27; 주장이 근거로 삼았던 &#x27;기울기 유사도(gradient similarity)&#x27; 분석을 재검토함. 난이도가 높을수록 성공적인 응답 샘플 수가 적어 기울기 추정 오차가 커지는 현상을 확인.</li>
+<li><strong>통제된 실험:</strong> 동일한 샘플링 횟수를 적용했을 때, 비학습성 프롬프트와 일반 프롬프트 간의 기울기 차이가 줄어듦을 증명.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>재현성 부족:</strong> 두 번의 독립적인 평가를 비교했을 때 난이도 라벨이 일치할 확률(Jaccard similarity)은 약 0.88 수준임.</li>
+<li><strong>속도의 차이:</strong> 비학습성으로 분류되었던 프롬프트들은 실제로는 학습 가능한 그룹의 약 1/3 속도로 성능이 향상됨.</li>
+<li><strong>측정 편향:</strong> 프롬프트 난이도 설정 시 토큰 예산(token budget)을 늘려 응답 길이를 확보해도, 난이도 분류 결과는 기존의 재현성 변동 범위 내에서만 변할 뿐 근본적인 분류 체계가 뒤바뀌지는 않음. (단, 본 실험에 사용된 구체적인 수치는 원문 발췌에 명시된 설정을 따름)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>데이터 필터링의 재고:</strong> AI 학습 시 특정 데이터를 &#x27;학습 불가능&#x27;으로 간주하여 제외하거나 가중치를 두는 전략이 오히려 측정 오류에 기반했을 가능성을 시사함.</li>
+<li><strong>평가 방법론 개선:</strong> AI 모델의 성능을 평가할 때, 단기적인 성공률에 의존하기보다 더 많은 샘플링을 통해 난이도 라벨의 신뢰성을 확보하는 표준화된 절차가 필요함.</li>
+<li><strong>연구 방향성:</strong> 앞으로의 연구는 모델의 근본적인 학습 능력 한계와 단순한 평가 노이즈를 명확히 구분하는 방향으로 나아가야 함.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.40115" target="_blank" rel="noopener noreferrer">2609.40115 Unlearnable, or Unmeasured? On the Reliability ...</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2609.40115v1" target="_blank" rel="noopener noreferrer">Unlearnable, or Unmeasured? On the Reliability of Difficulty ...</a></p>
+<p>- <a href="https://papers.cool/arxiv/2609.40115" target="_blank" rel="noopener noreferrer">Unlearnable, or Unmeasured? On the Reliability of Difficulty ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문은 RLVR의 방법론적 허점을 정확히 찔렀군요. 비학습성(unlearnability)이라는 용어를 남발하며 데이터의 질을 탓하던 그간의 관행이 사실은 불충분한 샘플링에 따른 노이즈였다는 점은 학계가 뼈아프게 받아들여야 합니다. 통계적 유의성조차 확보하지 못한 채 &#x27;학습 불가&#x27; 딱지를 붙이는 게 과학인가요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에서는 &#x27;이 데이터는 안 먹히네&#x27; 하고 그냥 버리는 경우가 부지기수거든요. 1/3 속도라도 학습이 진행된다면 그건 데이터 문제가 아니라 비용과 시간의 문제인 건데, 이걸 모델 탓으로 돌려 시간 낭비한 팀들이 한둘이 아닐 겁니다. 당장 데이터 필터링 파이프라인부터 재검토해야겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;역시 킹갓 논문! 그럼 이제 기존 SOTA 논문들 중에 &#x27;어려운 프롬프트는 버리고 학습했다&#x27;는 곳들은 다 재현성 논란 생기는 건가요? 이거 당장 다음 세미나 발제 자료로 들고 갑니다. 다들 &#x27;비학습성&#x27; 프레임 씌우느라 고생했는데, 사실은 우리가 그냥 성격 급한 거였다는 게 킬포네요.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

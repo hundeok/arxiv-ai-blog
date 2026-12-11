@@ -1,67 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다 | ArXiv Research Desk</title><meta name="description" content="기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"><meta property="og:type" content="article"><meta property="og:title" content="거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다"><meta property="og:description" content="기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다"><meta name="twitter:description" content="기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_20734v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다", "description": "기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함.", "datePublished": "2026-07-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_20734v1", "author": [{"@type": "Person", "name": "Jihoon Tack"}, {"@type": "Person", "name": "Philippe Laban"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_20734v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"});gtag('event', 'paper_view', {"paper_id": "2607_20734v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다</h1><p>기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함.</p><pre>거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** LLMs Get Lost in Evolving User Intent
-&gt; - **저자:** Jihoon Tack, Philippe Laban, Jennifer Neville
-&gt; - **발행일:** 2026-07-22
-&gt; - **PDF 링크:** [LLMs Get Lost in Evolving User Intent](https://arxiv.org/pdf/2607.20734v1)
-
-
-✨ 3줄 핵심 요약
-* 기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함.
-* 정적 태스크를 다중 턴의 동적 대화로 변환하는 프레임워크를 개발한 결과, 고성능 모델이라도 의도 변화가 잦을수록 성능이 급격히 저하됨.
-* 의도가 변화하는 환경에서 학습(RL)을 수행하면 정적 태스크 성능을 유지하면서도 의도 추적 능력을 크게 향상할 수 있음.
-
-📖 쉽게 풀어쓴 1분 핵심
-현대의 거대언어모델(LLM)은 사용자가 처음부터 모든 지시 사항을 명확히 전달하는 상황(단일 턴)에서는 매우 뛰어나지만, 실제 대화처럼 사용자의 요구사항이 중간에 바뀌거나 점진적으로 드러나는 상황에서는 고전합니다. 연구진은 기존의 정적 테스트 데이터를 동적인 대화형 테스트로 자동 변환하는 프레임워크를 제안했습니다. 실험 결과, 모델들은 단순히 대화가 길어지는 것보다 사용자의 의도가 바뀔 때 더 큰 혼란을 겪는 것으로 나타났습니다. 이는 향후 에이전트 서비스의 핵심인 &#x27;사용자의 의도 변화를 끝까지 추적하는 능력&#x27;이 현재의 평가지표로는 측정되지 않고 있음을 시사합니다.
-
-🎯 배경 및 문제점
-* **기존 평가의 한계:** 대부분의 모델은 단일 턴, 고정된 환경에서 평가되어 실제 협업 환경(롱 호라이즌 태스크)에서의 성능을 담보하지 못함.
-* **사용자 의도의 역동성:** 실제 협업에서 사용자는 처음부터 목표를 명확히 제시하지 않으며, 대화가 진행됨에 따라 목표를 수정하거나 추가 조건을 부여함.
-* **평가 데이터 부족:** 기존 다중 턴 벤치마크는 평가의 신뢰성(판단 기준)이 낮거나, 사용자 행동의 변동성을 충분히 모사하지 못하는 제약이 있음.
-
-💡 핵심 기술 및 아키텍처
-* **프레임워크:** 검증 가능한 단일 턴 데이터셋을 다중 턴 환경으로 변환. 기존의 정답(ground-truth) 평가 방식을 유지하면서도 대화의 역동성을 구현.
-* **POMDP 모델링:** 사용자-에이전트 협업을 &#x27;부분 관측 마르코프 결정 과정(POMDP)&#x27;으로 정의. 에이전트는 사용자의 드러나지 않은(latent) 의도를 대화 히스토리로부터 추론해야 함.
-* **자동 생성:** 의도 변경(reveal, revise, redirect)을 포함하는 대화를 생성하여 기존 벤치마크를 별도의 주석 작업 없이 제어 가능한 테스트베드로 전환.
-
-📊 실험 결과 분석
-* **의도 변화의 충격:** GPT-5.1 등 최신 모델을 실험한 결과, 4회에서 7회로 대화 턴을 늘리는 것 자체는 성능 저하를 일으키지 않았으나, 그 턴 안에서 의도 변경을 포함시키자 성능이 하락함(예: GSM8K 벤치마크에서 7턴 기준 의도 변경 포함 시 82.0% 기록).
-* **모델 용량과 성능:** GPT-5.4 Nano 모델은 Mini나 기본 모델보다 의도 변화 대응력이 낮아, 의도 추적에는 일정 수준 이상의 모델 용량이 필수적임을 시사.
-* **강화학습 효과:** Qwen3-4B 모델을 본 프레임워크로 학습(GRPO)한 결과, 의도 변화 대응 성능이 64.0%에서 76.0%로 크게 개선되었으며, 기존 단일 턴 성능은 그대로 유지됨.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **에이전트 개발 표준:** 단순한 질의응답을 넘어 사용자와 협업하는 &#x27;AI 에이전트&#x27;의 평가 기준을 실제적인 역동성 중심으로 재정립할 필요성을 제기.
-* **효율적 학습 방법:** 기존의 정적 데이터셋만으로도 의도 추적형 에이전트 학습 데이터를 구축할 수 있어, 추가적인 고비용 주석 작업 없이 실무 에이전트의 견고함을 강화할 수 있는 실용적 경로를 제시.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation](https://arxiv.org/html/2602.07338v1)
-&gt; - [2602.07338 Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation](https://arxiv.org/abs/2602.07338)
-&gt; - [(PDF) Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation](https://www.researchgate.net/publication/400604289_Intent_Mismatch_Causes_LLMs_to_Get_Lost_in_Multi-Turn_Conversation)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문을 훑어보니 POMDP 기반의 의도 추적 프레임워크는 이론적으로 매우 견고하군. 다만, 단순히 데이터를 동적으로 변환한다고 해서 모델이 &#x27;의도&#x27;를 이해하는지, 아니면 그저 컨텍스트 윈도우 내의 최신 토큰에 과도하게 반응하는 &#x27;Recency Bias&#x27;를 학습하는 것인지 명확히 구분해야 해. 평가 지표의 신뢰성은 의심할 여지가 없으나, 과연 이 방법론이 실제 복잡한 멀티모달 환경에서도 일반화될 수 있을지 의문이 드는군.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에서는 GRPO를 통한 학습 효율성에 더 눈이 갑니다. 기존 데이터셋으로 의도 추적 능력을 12%p나 올렸다는 건, 프로덕션 환경에서 에이전트가 삽질하는 빈도를 획기적으로 줄일 수 있다는 뜻이거든요. 다만 의도 변경 시 발생하는 Latency와 토큰 비용을 고려하면, 튜닝된 모델이 정적 태스크 대비 추론 효율이 얼마나 떨어질지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 진지하시네! ㅋㅋㅋ 저는 이 논문 보고 바로 파이프라인 돌려봤는데, GPT-5.4 Nano에서 성능 박살 나는 거 보고 충격받았습니다. 의도 변화 대응이 안 되면 결국 우리 에이전트는 &#x27;말귀 못 알아듣는 똑똑한 바보&#x27;가 되는 거잖아요. 이번 주 랩 미팅 때 이 프레임워크 베이스로 우리 서비스 벤치마크 싹 다 갈아엎자고 교수님께 제안해볼 생각입니다. 이거 학회 억셉 확실할 듯?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다 | ArXiv Research Desk</title><meta name="description" content="기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"><meta property="og:type" content="article"><meta property="og:title" content="거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다"><meta property="og:description" content="기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다"><meta name="twitter:description" content="기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다", "description": "기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함.", "datePublished": "2026-07-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_20734v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jihoon Tack"}, {"@type": "Person", "name": "Philippe Laban"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_20734v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_20734v1"});gtag('event', 'paper_view', {"paper_id": "2607_20734v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-22</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>거대언어모델은 진화하는 사용자 의도 속에서 길을 잃는다</h1><p class="subtitle">기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함.</p><a class="desk-cta" href="/?p=2607_20734v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> LLMs Get Lost in Evolving User Intent</p>
+<p>- <strong>저자:</strong> Jihoon Tack, Philippe Laban, Jennifer Neville</p>
+<p>- <strong>발행일:</strong> 2026-07-22</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.20734v1" target="_blank" rel="noopener noreferrer">LLMs Get Lost in Evolving User Intent</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 LLM 평가는 단일 턴에 고정되어 있어, 실제 협업 과정에서 사용자 의도가 수정되거나 변화하는 역동성을 반영하지 못함.</li>
+<li>정적 태스크를 다중 턴의 동적 대화로 변환하는 프레임워크를 개발한 결과, 고성능 모델이라도 의도 변화가 잦을수록 성능이 급격히 저하됨.</li>
+<li>의도가 변화하는 환경에서 학습(RL)을 수행하면 정적 태스크 성능을 유지하면서도 의도 추적 능력을 크게 향상할 수 있음.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>현대의 거대언어모델(LLM)은 사용자가 처음부터 모든 지시 사항을 명확히 전달하는 상황(단일 턴)에서는 매우 뛰어나지만, 실제 대화처럼 사용자의 요구사항이 중간에 바뀌거나 점진적으로 드러나는 상황에서는 고전합니다. 연구진은 기존의 정적 테스트 데이터를 동적인 대화형 테스트로 자동 변환하는 프레임워크를 제안했습니다. 실험 결과, 모델들은 단순히 대화가 길어지는 것보다 사용자의 의도가 바뀔 때 더 큰 혼란을 겪는 것으로 나타났습니다. 이는 향후 에이전트 서비스의 핵심인 &#x27;사용자의 의도 변화를 끝까지 추적하는 능력&#x27;이 현재의 평가지표로는 측정되지 않고 있음을 시사합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 평가의 한계:</strong> 대부분의 모델은 단일 턴, 고정된 환경에서 평가되어 실제 협업 환경(롱 호라이즌 태스크)에서의 성능을 담보하지 못함.</li>
+<li><strong>사용자 의도의 역동성:</strong> 실제 협업에서 사용자는 처음부터 목표를 명확히 제시하지 않으며, 대화가 진행됨에 따라 목표를 수정하거나 추가 조건을 부여함.</li>
+<li><strong>평가 데이터 부족:</strong> 기존 다중 턴 벤치마크는 평가의 신뢰성(판단 기준)이 낮거나, 사용자 행동의 변동성을 충분히 모사하지 못하는 제약이 있음.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>프레임워크:</strong> 검증 가능한 단일 턴 데이터셋을 다중 턴 환경으로 변환. 기존의 정답(ground-truth) 평가 방식을 유지하면서도 대화의 역동성을 구현.</li>
+<li><strong>POMDP 모델링:</strong> 사용자-에이전트 협업을 &#x27;부분 관측 마르코프 결정 과정(POMDP)&#x27;으로 정의. 에이전트는 사용자의 드러나지 않은(latent) 의도를 대화 히스토리로부터 추론해야 함.</li>
+<li><strong>자동 생성:</strong> 의도 변경(reveal, revise, redirect)을 포함하는 대화를 생성하여 기존 벤치마크를 별도의 주석 작업 없이 제어 가능한 테스트베드로 전환.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>의도 변화의 충격:</strong> GPT-5.1 등 최신 모델을 실험한 결과, 4회에서 7회로 대화 턴을 늘리는 것 자체는 성능 저하를 일으키지 않았으나, 그 턴 안에서 의도 변경을 포함시키자 성능이 하락함(예: GSM8K 벤치마크에서 7턴 기준 의도 변경 포함 시 82.0% 기록).</li>
+<li><strong>모델 용량과 성능:</strong> GPT-5.4 Nano 모델은 Mini나 기본 모델보다 의도 변화 대응력이 낮아, 의도 추적에는 일정 수준 이상의 모델 용량이 필수적임을 시사.</li>
+<li><strong>강화학습 효과:</strong> Qwen3-4B 모델을 본 프레임워크로 학습(GRPO)한 결과, 의도 변화 대응 성능이 64.0%에서 76.0%로 크게 개선되었으며, 기존 단일 턴 성능은 그대로 유지됨.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>에이전트 개발 표준:</strong> 단순한 질의응답을 넘어 사용자와 협업하는 &#x27;AI 에이전트&#x27;의 평가 기준을 실제적인 역동성 중심으로 재정립할 필요성을 제기.</li>
+<li><strong>효율적 학습 방법:</strong> 기존의 정적 데이터셋만으로도 의도 추적형 에이전트 학습 데이터를 구축할 수 있어, 추가적인 고비용 주석 작업 없이 실무 에이전트의 견고함을 강화할 수 있는 실용적 경로를 제시.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2602.07338v1" target="_blank" rel="noopener noreferrer">Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation</a></p>
+<p>- <a href="https://arxiv.org/abs/2602.07338" target="_blank" rel="noopener noreferrer">2602.07338 Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation</a></p>
+<p>- <a href="https://www.researchgate.net/publication/400604289_Intent_Mismatch_Causes_LLMs_to_Get_Lost_in_Multi-Turn_Conversation" target="_blank" rel="noopener noreferrer">(PDF) Intent Mismatch Causes LLMs to Get Lost in Multi-Turn Conversation</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문을 훑어보니 POMDP 기반의 의도 추적 프레임워크는 이론적으로 매우 견고하군. 다만, 단순히 데이터를 동적으로 변환한다고 해서 모델이 &#x27;의도&#x27;를 이해하는지, 아니면 그저 컨텍스트 윈도우 내의 최신 토큰에 과도하게 반응하는 &#x27;Recency Bias&#x27;를 학습하는 것인지 명확히 구분해야 해. 평가 지표의 신뢰성은 의심할 여지가 없으나, 과연 이 방법론이 실제 복잡한 멀티모달 환경에서도 일반화될 수 있을지 의문이 드는군.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 실무자 입장에서는 GRPO를 통한 학습 효율성에 더 눈이 갑니다. 기존 데이터셋으로 의도 추적 능력을 12%p나 올렸다는 건, 프로덕션 환경에서 에이전트가 삽질하는 빈도를 획기적으로 줄일 수 있다는 뜻이거든요. 다만 의도 변경 시 발생하는 Latency와 토큰 비용을 고려하면, 튜닝된 모델이 정적 태스크 대비 추론 효율이 얼마나 떨어질지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 진지하시네! ㅋㅋㅋ 저는 이 논문 보고 바로 파이프라인 돌려봤는데, GPT-5.4 Nano에서 성능 박살 나는 거 보고 충격받았습니다. 의도 변화 대응이 안 되면 결국 우리 에이전트는 &#x27;말귀 못 알아듣는 똑똑한 바보&#x27;가 되는 거잖아요. 이번 주 랩 미팅 때 이 프레임워크 베이스로 우리 서비스 벤치마크 싹 다 갈아엎자고 교수님께 제안해볼 생각입니다. 이거 학회 억셉 확실할 듯?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

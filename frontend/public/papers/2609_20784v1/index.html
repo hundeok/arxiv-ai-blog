@@ -1,70 +1,72 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법 | ArXiv Research Desk</title><meta name="description" content="기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"><meta property="og:type" content="article"><meta property="og:title" content="RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법"><meta property="og:description" content="기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법"><meta name="twitter:description" content="기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_20784v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법", "description": "기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다.", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20784v1", "author": [{"@type": "Person", "name": "Yan Yu"}, {"@type": "Person", "name": "Zhengxi Lu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20784v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"});gtag('event', 'paper_view', {"paper_id": "2609_20784v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법</h1><p>기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다.</p><pre>RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning
-&gt; - **저자:** Yan Yu, Zhengxi Lu, Yizhou Liu, Yichen Pan, Aozhe Wang, Qipeng Chen, Hua Yang, Wenqi Zhang, Weiming Lu, Qianglong Chen, Yongliang Shen
-&gt; - **발행일:** 2026-09-17
-&gt; - **PDF 링크:** [RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning](https://arxiv.org/pdf/2609.20784v1)
-
-
-✨ 3줄 핵심 요약
-*   기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다.
-*   **RetireOPD**는 학생의 학습 상태와 교사와의 격차를 실시간으로 분석하여, 특정 시점에 교사의 지도를 스스로 중단하는 &#x27;적응형 은퇴(Adaptive Retirement)&#x27; 기법을 도입했습니다.
-*   ALFWorld와 WebShop 벤치마크에서 기존 강화학습 대비 큰 폭의 성능 향상을 기록했으며, 고정된 학습 스케줄을 사용하는 방식보다 우수한 결과를 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-강화학습 기반의 AI 에이전트를 학습시킬 때, 흔히 &#x27;교사 모델&#x27;이 학생에게 정답지 역할을 하며 학습을 돕습니다. 하지만 학습이 어느 정도 진행된 후에도 계속 교사의 방식만 따르려 하면, 학생은 독자적인 문제 해결 능력을 키우지 못하고 정체됩니다. **RetireOPD**는 학생이 충분히 똑똑해졌다고 판단되는 시점에 &quot;이제 교사는 필요 없다&quot;고 스스로 결정하고 지도를 중단합니다. 이를 통해 학생은 교사의 도움을 받아 빠르게 기초를 다진 뒤, 최종적으로는 스스로 환경과 상호작용하며 성능을 극대화하게 됩니다.
-
-🎯 배경 및 문제점
-*   **기존 방식의 한계:** 온-폴리시 증류(OPD)는 교사의 정보를 활용해 학습 효율을 높이지만, &#x27;교사가 항상 학생보다 우월하다&#x27;는 가정과 &#x27;학습 끝까지 교사의 지도가 유효하다&#x27;는 가정에 기반합니다.
-*   **학습 정체:** 연구 결과, 특권 정보(privileged information)를 가진 교사라 하더라도 항상 학생에게 올바른 지침을 주는 것은 아니며, 학습 후반부에는 교사의 지도가 오히려 학생의 발전을 가로막는 &#x27;제한적 요소&#x27;로 작용한다는 사실이 확인되었습니다.
-
-💡 핵심 기술 및 아키텍처
-1.  **숙련된 교사 준비:** 특권 정보를 활용해 환경 보상(Environment rewards)을 극대화하도록 교사 모델을 먼저 최적화합니다.
-2.  **GRPO와 OPD의 결합:** 학생 모델은 환경 보상을 얻는 GRPO(Group Relative Policy Optimization)와 교사의 지도를 받는 OPD를 동시에 학습합니다.
-3.  **적응형 은퇴(Adaptive Retirement):** 고정된 일정 대신 다음 두 조건을 분석하여 교사 지도를 중단합니다.
-    *   **정체 신호(Discrepancy):** 교사와 학생 간의 행동 격차가 더 이상 줄어들지 않을 때.
-    *   **역량 신호(Competence):** 학생이 교사의 성공률 대비 목표치에 도달했을 때.
-
-📊 실험 결과 분석
-*   **성능 향상:** Qwen2.5(1.5B~7B) 모델을 사용했을 때, ALFWorld에서 기존 강화학습(RL) 대비 성공률이 **14.1%~18.8%** 상승했습니다.
-*   **정확도:** WebShop 벤치마크에서는 정확도가 **11.8%~19.0%** 향상되었습니다.
-*   **비교 우위:** 모든 설정에서 교사 모델 자체의 성능을 뛰어넘는 성과를 보였습니다.
-*   **강건성:** 특정 임계값(Threshold)에 크게 의존하지 않고 넓은 범위의 매개변수 설정에서 안정적인 학습 은퇴 시점을 포착했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **효율적 AI 학습:** 복잡한 에이전트 태스크 수행 시, 추가적인 특권 정보 없이도 학습된 지식을 모델 내부에 온전히 내재화(Internalization)할 수 있습니다.
-*   **실무적 유용성:** 추론 단계에서는 더 이상 교사 모델이나 특권 컨텍스트가 필요 없으므로, 경량화된 에이전트 구현이 가능해집니다.
-*   **범용성:** 특정 스케줄링 없이 학습 상황에 맞춰 스스로 학습법을 조정하므로, 다양한 강화학습 환경에 즉각적으로 적용할 수 있는 유연한 프레임워크를 제공합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.20784 RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning](https://arxiv.org/abs/2609.20784)
-&gt; - [RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning · Pith](https://pith.science/paper/2609.20784)
-&gt; - [RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning](https://arxiv.org/html/2609.20784)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;학습 후반부에 교사의 편향이 학생의 탐색을 저해한다는 점은 고전적이지만 중요한 지적입니다. 다만, &#x27;적응형 은퇴&#x27; 조건으로 제시된 정체 신호와 역량 신호가 복잡한 에이전트 환경에서 얼마나 강건하게 동작할지 의문이군요. 하이퍼파라미터 민감도가 낮다고 주장하지만, 실제 비정형 환경에서도 이 메커니즘이 일반화될지 엄밀한 검증이 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 불안한 구석이 있죠. 하지만 추론 시점에 교사 모델 없이 학생 모델만 서빙할 수 있다는 건 엄청난 메리트입니다. 특히 온디바이스 에이전트 올릴 때 리소스 아끼는 게 핵심인데, distillation 효율이 10% 이상 개선된다면 당장 다음 스프린트에 테스트해 볼 가치가 충분합니다. 다만, 은퇴 시점 잡을 때 오버헤드가 얼마나 걸릴지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 이거 그냥 &#x27;AI가 사춘기 와서 독립 선언하는 논문&#x27;이잖아요! 교사 모델이 계속 참견하면 학습 정체 오는 걸 스스로 깨닫고 &#x27;이제 그만 좀 하세요&#x27;라고 하는 메커니즘이라니, 진짜 에이전트다운 발상 아닌가요? ALFWorld에서 18% 펌핑이면 이건 당장 다음 학회 휩쓸겠는데요? 바로 구현 코드 뜯으러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법 | ArXiv Research Desk</title><meta name="description" content="기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"><meta property="og:type" content="article"><meta property="og:title" content="RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법"><meta property="og:description" content="기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법"><meta name="twitter:description" content="기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법", "description": "기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다.", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20784v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yan Yu"}, {"@type": "Person", "name": "Zhengxi Lu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20784v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20784v1"});gtag('event', 'paper_view', {"paper_id": "2609_20784v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>RetireOPD: 에이전트 강화학습을 위한 자기 주도형 온-폴리시 증류 기법</h1><p class="subtitle">기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다.</p><a class="desk-cta" href="/?p=2609_20784v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning</p>
+<p>- <strong>저자:</strong> Yan Yu, Zhengxi Lu, Yizhou Liu, Yichen Pan, Aozhe Wang, Qipeng Chen, Hua Yang, Wenqi Zhang, Weiming Lu, Qianglong Chen, Yongliang Shen</p>
+<p>- <strong>발행일:</strong> 2026-09-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.20784v1" target="_blank" rel="noopener noreferrer">RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존의 온-폴리시 증류(OPD)는 학습 후반부에 교사의 지도가 오히려 학생의 성능 향상을 저해하는 문제가 있습니다.</li>
+<li><strong>RetireOPD</strong>는 학생의 학습 상태와 교사와의 격차를 실시간으로 분석하여, 특정 시점에 교사의 지도를 스스로 중단하는 &#x27;적응형 은퇴(Adaptive Retirement)&#x27; 기법을 도입했습니다.</li>
+<li>ALFWorld와 WebShop 벤치마크에서 기존 강화학습 대비 큰 폭의 성능 향상을 기록했으며, 고정된 학습 스케줄을 사용하는 방식보다 우수한 결과를 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>강화학습 기반의 AI 에이전트를 학습시킬 때, 흔히 &#x27;교사 모델&#x27;이 학생에게 정답지 역할을 하며 학습을 돕습니다. 하지만 학습이 어느 정도 진행된 후에도 계속 교사의 방식만 따르려 하면, 학생은 독자적인 문제 해결 능력을 키우지 못하고 정체됩니다. <strong>RetireOPD</strong>는 학생이 충분히 똑똑해졌다고 판단되는 시점에 &quot;이제 교사는 필요 없다&quot;고 스스로 결정하고 지도를 중단합니다. 이를 통해 학생은 교사의 도움을 받아 빠르게 기초를 다진 뒤, 최종적으로는 스스로 환경과 상호작용하며 성능을 극대화하게 됩니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 방식의 한계:</strong> 온-폴리시 증류(OPD)는 교사의 정보를 활용해 학습 효율을 높이지만, &#x27;교사가 항상 학생보다 우월하다&#x27;는 가정과 &#x27;학습 끝까지 교사의 지도가 유효하다&#x27;는 가정에 기반합니다.</li>
+<li><strong>학습 정체:</strong> 연구 결과, 특권 정보(privileged information)를 가진 교사라 하더라도 항상 학생에게 올바른 지침을 주는 것은 아니며, 학습 후반부에는 교사의 지도가 오히려 학생의 발전을 가로막는 &#x27;제한적 요소&#x27;로 작용한다는 사실이 확인되었습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ol>
+<li><strong>숙련된 교사 준비:</strong> 특권 정보를 활용해 환경 보상(Environment rewards)을 극대화하도록 교사 모델을 먼저 최적화합니다.</li>
+<li><strong>GRPO와 OPD의 결합:</strong> 학생 모델은 환경 보상을 얻는 GRPO(Group Relative Policy Optimization)와 교사의 지도를 받는 OPD를 동시에 학습합니다.</li>
+<li><strong>적응형 은퇴(Adaptive Retirement):</strong> 고정된 일정 대신 다음 두 조건을 분석하여 교사 지도를 중단합니다.</li>
+</ol>
+<ul>
+<li><strong>정체 신호(Discrepancy):</strong> 교사와 학생 간의 행동 격차가 더 이상 줄어들지 않을 때.</li>
+<li><strong>역량 신호(Competence):</strong> 학생이 교사의 성공률 대비 목표치에 도달했을 때.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> Qwen2.5(1.5B~7B) 모델을 사용했을 때, ALFWorld에서 기존 강화학습(RL) 대비 성공률이 <strong>14.1%~18.8%</strong> 상승했습니다.</li>
+<li><strong>정확도:</strong> WebShop 벤치마크에서는 정확도가 <strong>11.8%~19.0%</strong> 향상되었습니다.</li>
+<li><strong>비교 우위:</strong> 모든 설정에서 교사 모델 자체의 성능을 뛰어넘는 성과를 보였습니다.</li>
+<li><strong>강건성:</strong> 특정 임계값(Threshold)에 크게 의존하지 않고 넓은 범위의 매개변수 설정에서 안정적인 학습 은퇴 시점을 포착했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>효율적 AI 학습:</strong> 복잡한 에이전트 태스크 수행 시, 추가적인 특권 정보 없이도 학습된 지식을 모델 내부에 온전히 내재화(Internalization)할 수 있습니다.</li>
+<li><strong>실무적 유용성:</strong> 추론 단계에서는 더 이상 교사 모델이나 특권 컨텍스트가 필요 없으므로, 경량화된 에이전트 구현이 가능해집니다.</li>
+<li><strong>범용성:</strong> 특정 스케줄링 없이 학습 상황에 맞춰 스스로 학습법을 조정하므로, 다양한 강화학습 환경에 즉각적으로 적용할 수 있는 유연한 프레임워크를 제공합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.20784" target="_blank" rel="noopener noreferrer">2609.20784 RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning</a></p>
+<p>- <a href="https://pith.science/paper/2609.20784" target="_blank" rel="noopener noreferrer">RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning · Pith</a></p>
+<p>- <a href="https://arxiv.org/html/2609.20784" target="_blank" rel="noopener noreferrer">RetireOPD: Self-Retiring On-Policy Distillation for Agentic Reinforcement Learning</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;학습 후반부에 교사의 편향이 학생의 탐색을 저해한다는 점은 고전적이지만 중요한 지적입니다. 다만, &#x27;적응형 은퇴&#x27; 조건으로 제시된 정체 신호와 역량 신호가 복잡한 에이전트 환경에서 얼마나 강건하게 동작할지 의문이군요. 하이퍼파라미터 민감도가 낮다고 주장하지만, 실제 비정형 환경에서도 이 메커니즘이 일반화될지 엄밀한 검증이 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 불안한 구석이 있죠. 하지만 추론 시점에 교사 모델 없이 학생 모델만 서빙할 수 있다는 건 엄청난 메리트입니다. 특히 온디바이스 에이전트 올릴 때 리소스 아끼는 게 핵심인데, distillation 효율이 10% 이상 개선된다면 당장 다음 스프린트에 테스트해 볼 가치가 충분합니다. 다만, 은퇴 시점 잡을 때 오버헤드가 얼마나 걸릴지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 이거 그냥 &#x27;AI가 사춘기 와서 독립 선언하는 논문&#x27;이잖아요! 교사 모델이 계속 참견하면 학습 정체 오는 걸 스스로 깨닫고 &#x27;이제 그만 좀 하세요&#x27;라고 하는 메커니즘이라니, 진짜 에이전트다운 발상 아닌가요? ALFWorld에서 18% 펌핑이면 이건 당장 다음 학회 휩쓸겠는데요? 바로 구현 코드 뜯으러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

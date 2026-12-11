@@ -1,68 +1,66 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>분해는 무결성을 살 뿐, 수확량을 늘리지 않는다 | ArXiv Research Desk</title><meta name="description" content="다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"><meta property="og:type" content="article"><meta property="og:title" content="분해는 무결성을 살 뿐, 수확량을 늘리지 않는다"><meta property="og:description" content="다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="분해는 무결성을 살 뿐, 수확량을 늘리지 않는다"><meta name="twitter:description" content="다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_17464v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "분해는 무결성을 살 뿐, 수확량을 늘리지 않는다", "description": "다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…", "datePublished": "2026-09-15", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_17464v1", "author": [{"@type": "Person", "name": "Rong He"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_17464v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"});gtag('event', 'paper_view', {"paper_id": "2609_17464v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>분해는 무결성을 살 뿐, 수확량을 늘리지 않는다</h1><p>다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…</p><pre>분해는 무결성을 살 뿐, 수확량을 늘리지 않는다
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Decomposition Buys Integrity, Not Yield
-&gt; - **저자:** Rong He
-&gt; - **발행일:** 2026-09-15
-&gt; - **PDF 링크:** [Decomposition Buys Integrity, Not Yield](https://arxiv.org/pdf/2609.17464v1)
-
-
-✨ 3줄 핵심 요약
-* 다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을 발생시킵니다.
-* 계층화의 진정한 가치는 정보량 확대가 아니라, 최상위 에이전트의 문맥 노출을 줄여 영구적인 오류를 방지하는 &#x27;무결성(Integrity)&#x27; 확보에 있습니다.
-* 실무적으로는 요약 손실이 적은 범위 내에서 넓게(flat) 분산하고, 비용 제약이 발생하는 대규모 작업에서만 제한적으로 계층을 추가하는 것이 최적입니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-많은 인공지능 연구가 복잡한 문제를 해결하기 위해 에이전트를 여러 계층으로 나누는 방식을 사용합니다. 하지만 이 논문은 이러한 &#x27;분해(Decomposition)&#x27;가 더 많은 정보를 처리하게 해준다는 통념을 정면으로 반박합니다. 연구 결과, 에이전트가 단계를 거칠수록 정보는 기하급수적으로 줄어들며, 오히려 계층이 깊어질수록 전체적인 작업의 결과물(수확량)은 감소합니다. 대신 계층화는 데이터가 최상위 에이전트의 문맥에 직접 쌓이는 것을 막아주어, 시스템 전체의 고장 위험을 줄이는 역할을 합니다. 즉, 계층 구조는 정보를 늘리는 도구가 아니라, 정보를 안전하게 관리하기 위한 &#x27;비용-효율적 보험&#x27;으로 보아야 합니다.
-
-🎯 배경 및 문제점
-기존 다중 에이전트 시스템은 &#x27;컨텍스트 창의 한계&#x27;라는 명분하에 작업을 분해하는 것을 당연하게 여겨왔습니다. 그러나 저자는 이러한 방식이 최종 단계까지 도달하는 정보의 양(yield)에 어떤 영향을 미치는지 체계적으로 검증되지 않았다고 지적합니다. 특히 분해를 통한 정보 처리가 실제로 효율적인지에 대한 근거가 부족하다는 점이 이 연구의 출발점입니다.
-
-💡 핵심 기술 및 아키텍처
-* **수확량(Yield) 모델링:** 에이전트가 $b$개의 아이템을 받았을 때 $r(b)$ 확률로 하나를 유지한다고 가정하고, 전체 계층 구조에서 최종 루트로 전달되는 정보량을 계산했습니다.
-* **성능 지표:** 
-    * 계층 추가 시 발생하는 정보 손실 값($C$)과 태스크 크기에 따른 영향($\delta$)을 정의했습니다.
-    * 계층당 약 45%의 정보 손실이 발생함을 확인했습니다.
-* **무결성(Integrity) 지표:** 최상위 에이전트의 컨텍스트를 보호하기 위해 정보를 $N$에서 $N^{1/k}$ 규모로 줄이는 계층적 구조의 이점을 산출했습니다.
-
-📊 실험 결과 분석
-* **정보 손실률:** 600개의 실제 연구 트레이스를 분석한 결과, $\delta = 0.34$로 측정되었으며, 한 계층을 추가할 때마다 정보 수확량이 약 46.4% 감소하는 결과를 보였습니다.
-* **최적 계층:** 작업 크기에 따라 다르지만, 일반적인 운영 환경에서는 2~3단계의 계층이 가장 효율적임을 발견했습니다.
-* **배포 사례:** 743,819건의 실제 도구 호출 데이터를 분석한 결과, 현재의 시스템들은 로드(부하) 상황을 고려하지 않고 무조건적으로 작업을 분해하고 있으며, 이는 최적의 전략과 거리가 있음을 시사했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무 지침:** 대규모 작업을 처리할 때 무조건적인 계층 분해를 지양해야 합니다. 정보 요약이 충분히 잘 되는 수준까지는 최대한 넓게(Flat) 구조를 유지하고, 비용 문제가 발생할 때만 계층을 추가해야 합니다.
-* **설계 철학:** 다중 에이전트 시스템 설계 시 &#x27;정보 처리량&#x27;을 목적으로 계층을 나누기보다는, 시스템의 안정성과 오류 방지를 위한 최소한의 계층만을 확보하는 전략이 필요합니다.
-* **미래 연구 방향:** 시스템이 현재의 고정된 토폴로지에서 벗어나, 작업 부하에 반응하여 동적으로 구조를 변경하도록 설계하는 것이 개선의 핵심임을 제안합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.17464 Decomposition Buys Integrity, Not Yield - arXiv.org](https://arxiv.org/abs/2609.17464)
-&gt; - [Decomposition Buys Integrity, Not Yield - arXiv.org](https://arxiv.org/pdf/2609.17464)
-&gt; - [Decomposition Buys Integrity, Not Yield · ArXivSignals](https://arxivsignals.io/papers/2609.17464)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;결국 정보 이론의 본질로 회귀하는군요. 그간 다중 에이전트 시스템에서 계층적 분해를 마치 &#x27;마법의 지팡이&#x27;처럼 여기던 관행에 경종을 울리는 논문입니다. 46.4%의 정보 손실률이라니, 설계자들이 그동안 얼마나 많은 &#x27;엔트로피적 쓰레기&#x27;를 계층 사이에 쌓아두고 있었는지 방증하는 수치네요. &#x27;무결성&#x27;이라는 명목하에 효율을 희생하는 것이 과연 타당한 거래인지, 학계는 이제 아키텍처의 복잡도를 다시 정의해야 합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에서는 컨텍스트 윈도우 채우기 바빠서 무지성으로 체인 분해(Chain-of-Thought Decomposition) 때려 박는 경우가 태반이거든요. 2~3단계 넘어가면 사실상 최종 에이전트는 맥락을 다 놓치고 할루시네이션 파티를 여는데, 이걸 &#x27;안정성&#x27;이라는 이름으로 포장하고 있었던 거죠. 당장 다음 스프린트부터 우리 팀 아키텍처, 무조건 Flat하게 펴는 쪽으로 리팩토링 검토 들어갑니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 이 논문 진짜 대박이네요! 그럼 &#x27;동적 토폴로지&#x27;가 차세대 SOTA가 되겠네요? 고정된 계층 구조가 아니라, 태스크 크기에 따라 실시간으로 구조를 폈다 접었다 하는 에이전트 오케스트레이터 모델... 이거 바로 다음 주에 논문으로 뽑아낼 수 있을 것 같은데요? 무결성 챙기면서 정보 손실 최소화하는 다이내믹 라우팅 메커니즘, 누가 먼저 구현하나 내기하실 분?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>분해는 무결성을 살 뿐, 수확량을 늘리지 않는다 | ArXiv Research Desk</title><meta name="description" content="다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"><meta property="og:type" content="article"><meta property="og:title" content="분해는 무결성을 살 뿐, 수확량을 늘리지 않는다"><meta property="og:description" content="다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="분해는 무결성을 살 뿐, 수확량을 늘리지 않는다"><meta name="twitter:description" content="다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "분해는 무결성을 살 뿐, 수확량을 늘리지 않는다", "description": "다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…", "datePublished": "2026-09-15", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_17464v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Rong He"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "분해는 무결성을 살 뿐, 수확량을 늘리지 않는다", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_17464v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_17464v1"});gtag('event', 'paper_view', {"paper_id": "2609_17464v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-15</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>분해는 무결성을 살 뿐, 수확량을 늘리지 않는다</h1><p class="subtitle">다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을…</p><a class="desk-cta" href="/?p=2609_17464v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Decomposition Buys Integrity, Not Yield</p>
+<p>- <strong>저자:</strong> Rong He</p>
+<p>- <strong>발행일:</strong> 2026-09-15</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.17464v1" target="_blank" rel="noopener noreferrer">Decomposition Buys Integrity, Not Yield</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>다중 에이전트 시스템에서 작업을 계층적으로 분해하는 것은 정보의 총량(수확량)을 증가시키지 않으며, 오히려 계층을 더할 때마다 상당한 정보 손실을 발생시킵니다.</li>
+<li>계층화의 진정한 가치는 정보량 확대가 아니라, 최상위 에이전트의 문맥 노출을 줄여 영구적인 오류를 방지하는 &#x27;무결성(Integrity)&#x27; 확보에 있습니다.</li>
+<li>실무적으로는 요약 손실이 적은 범위 내에서 넓게(flat) 분산하고, 비용 제약이 발생하는 대규모 작업에서만 제한적으로 계층을 추가하는 것이 최적입니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>많은 인공지능 연구가 복잡한 문제를 해결하기 위해 에이전트를 여러 계층으로 나누는 방식을 사용합니다. 하지만 이 논문은 이러한 &#x27;분해(Decomposition)&#x27;가 더 많은 정보를 처리하게 해준다는 통념을 정면으로 반박합니다. 연구 결과, 에이전트가 단계를 거칠수록 정보는 기하급수적으로 줄어들며, 오히려 계층이 깊어질수록 전체적인 작업의 결과물(수확량)은 감소합니다. 대신 계층화는 데이터가 최상위 에이전트의 문맥에 직접 쌓이는 것을 막아주어, 시스템 전체의 고장 위험을 줄이는 역할을 합니다. 즉, 계층 구조는 정보를 늘리는 도구가 아니라, 정보를 안전하게 관리하기 위한 &#x27;비용-효율적 보험&#x27;으로 보아야 합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존 다중 에이전트 시스템은 &#x27;컨텍스트 창의 한계&#x27;라는 명분하에 작업을 분해하는 것을 당연하게 여겨왔습니다. 그러나 저자는 이러한 방식이 최종 단계까지 도달하는 정보의 양(yield)에 어떤 영향을 미치는지 체계적으로 검증되지 않았다고 지적합니다. 특히 분해를 통한 정보 처리가 실제로 효율적인지에 대한 근거가 부족하다는 점이 이 연구의 출발점입니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>수확량(Yield) 모델링:</strong> 에이전트가 $b$개의 아이템을 받았을 때 $r(b)$ 확률로 하나를 유지한다고 가정하고, 전체 계층 구조에서 최종 루트로 전달되는 정보량을 계산했습니다.</li>
+<li><strong>성능 지표:</strong></li>
+<li>계층 추가 시 발생하는 정보 손실 값($C$)과 태스크 크기에 따른 영향($\delta$)을 정의했습니다.</li>
+<li>계층당 약 45%의 정보 손실이 발생함을 확인했습니다.</li>
+<li><strong>무결성(Integrity) 지표:</strong> 최상위 에이전트의 컨텍스트를 보호하기 위해 정보를 $N$에서 $N^{1/k}$ 규모로 줄이는 계층적 구조의 이점을 산출했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>정보 손실률:</strong> 600개의 실제 연구 트레이스를 분석한 결과, $\delta = 0.34$로 측정되었으며, 한 계층을 추가할 때마다 정보 수확량이 약 46.4% 감소하는 결과를 보였습니다.</li>
+<li><strong>최적 계층:</strong> 작업 크기에 따라 다르지만, 일반적인 운영 환경에서는 2~3단계의 계층이 가장 효율적임을 발견했습니다.</li>
+<li><strong>배포 사례:</strong> 743,819건의 실제 도구 호출 데이터를 분석한 결과, 현재의 시스템들은 로드(부하) 상황을 고려하지 않고 무조건적으로 작업을 분해하고 있으며, 이는 최적의 전략과 거리가 있음을 시사했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 지침:</strong> 대규모 작업을 처리할 때 무조건적인 계층 분해를 지양해야 합니다. 정보 요약이 충분히 잘 되는 수준까지는 최대한 넓게(Flat) 구조를 유지하고, 비용 문제가 발생할 때만 계층을 추가해야 합니다.</li>
+<li><strong>설계 철학:</strong> 다중 에이전트 시스템 설계 시 &#x27;정보 처리량&#x27;을 목적으로 계층을 나누기보다는, 시스템의 안정성과 오류 방지를 위한 최소한의 계층만을 확보하는 전략이 필요합니다.</li>
+<li><strong>미래 연구 방향:</strong> 시스템이 현재의 고정된 토폴로지에서 벗어나, 작업 부하에 반응하여 동적으로 구조를 변경하도록 설계하는 것이 개선의 핵심임을 제안합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.17464" target="_blank" rel="noopener noreferrer">2609.17464 Decomposition Buys Integrity, Not Yield - arXiv.org</a></p>
+<p>- <a href="https://arxiv.org/pdf/2609.17464" target="_blank" rel="noopener noreferrer">Decomposition Buys Integrity, Not Yield - arXiv.org</a></p>
+<p>- <a href="https://arxivsignals.io/papers/2609.17464" target="_blank" rel="noopener noreferrer">Decomposition Buys Integrity, Not Yield · ArXivSignals</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;결국 정보 이론의 본질로 회귀하는군요. 그간 다중 에이전트 시스템에서 계층적 분해를 마치 &#x27;마법의 지팡이&#x27;처럼 여기던 관행에 경종을 울리는 논문입니다. 46.4%의 정보 손실률이라니, 설계자들이 그동안 얼마나 많은 &#x27;엔트로피적 쓰레기&#x27;를 계층 사이에 쌓아두고 있었는지 방증하는 수치네요. &#x27;무결성&#x27;이라는 명목하에 효율을 희생하는 것이 과연 타당한 거래인지, 학계는 이제 아키텍처의 복잡도를 다시 정의해야 합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에서는 컨텍스트 윈도우 채우기 바빠서 무지성으로 체인 분해(Chain-of-Thought Decomposition) 때려 박는 경우가 태반이거든요. 2~3단계 넘어가면 사실상 최종 에이전트는 맥락을 다 놓치고 할루시네이션 파티를 여는데, 이걸 &#x27;안정성&#x27;이라는 이름으로 포장하고 있었던 거죠. 당장 다음 스프린트부터 우리 팀 아키텍처, 무조건 Flat하게 펴는 쪽으로 리팩토링 검토 들어갑니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 이 논문 진짜 대박이네요! 그럼 &#x27;동적 토폴로지&#x27;가 차세대 SOTA가 되겠네요? 고정된 계층 구조가 아니라, 태스크 크기에 따라 실시간으로 구조를 폈다 접었다 하는 에이전트 오케스트레이터 모델... 이거 바로 다음 주에 논문으로 뽑아낼 수 있을 것 같은데요? 무결성 챙기면서 정보 손실 최소화하는 다이내믹 라우팅 메커니즘, 누가 먼저 구현하나 내기하실 분?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,59 +1,58 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법 | ArXiv Research Desk</title><meta name="description" content="ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"><meta property="og:type" content="article"><meta property="og:title" content="트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법"><meta property="og:description" content="ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법"><meta name="twitter:description" content="ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_20214v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법", "description": "ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다.", "datePublished": "2026-07-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_20214v1", "author": [{"@type": "Person", "name": "Mahdi Heidari"}, {"@type": "Person", "name": "Mohammad Mahdi Rahimi"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_20214v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"});gtag('event', 'paper_view', {"paper_id": "2607_20214v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법</h1><p>ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다.</p><pre>트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** ELSAA: Efficient Low-Rank and Sparse Attention Approximation for Training Transformers
-&gt; - **저자:** Mahdi Heidari, Mohammad Mahdi Rahimi, Jaekyun Moon
-&gt; - **발행일:** 2026-07-22
-&gt; - **PDF 링크:** [ELSAA: Efficient Low-Rank and Sparse Attention Approximation for Training Transformers](https://arxiv.org/pdf/2607.20214v1)
-
-
-✨ 3줄 핵심 요약
-*   ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다.
-*   핵심 정보(희소 브랜치)와 광범위한 문맥(저랭크 브랜치)을 결합하되, 정규화 문제를 해결하기 위한 ‘분모 인지 융합(denominator-aware fusion)’ 기법을 도입했습니다.
-*   입력 길이 확장에 따른 메모리 병목을 선형적 복잡도로 해결하며, 대규모 문맥 처리에서 기존 기법들보다 뛰어난 성능을 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-트랜스포머 모델이 문장을 길게 이해할수록 계산량이 제곱으로 늘어나는 고질적인 문제(N² 복잡도)가 있습니다. ELSAA는 이를 해결하기 위해 두 가지 전략을 동시에 사용합니다. 첫째, 중요한 단어 간의 관계는 &#x27;희소 브랜치&#x27;로 정확하게 포착하고, 둘째, 전체적인 문맥 흐름은 &#x27;저랭크 브랜치&#x27;로 요약합니다. 이 두 결과물은 서로 계산 기준(분모)이 다르기 때문에, 이를 적절히 조정하여 합쳐주는 새로운 융합 기술을 통해 메모리 효율을 극대화하면서도 정보의 질을 유지합니다.
-
-🎯 배경 및 문제점
-트랜스포머의 표준 어텐션은 모든 토큰 쌍의 상호작용을 계산해야 하므로, 입력 길이(N)가 길어질수록 메모리 요구량과 계산 비용이 제곱으로 증가합니다. 기존의 효율적인 어텐션 방법들은 희소성(Sparsity)만 강조하거나 저랭크 근사(Low-rank approximation) 방식에만 의존하여 정보 손실이나 구조적 한계가 발생했습니다. ELSAA는 전체 어텐션 행렬을 구체화하지 않으면서도 긴 문맥을 처리할 수 있는 대안을 제시합니다.
-
-💡 핵심 기술 및 아키텍처
-*   **하이브리드 브랜치 구조**: 희소 브랜치는 선별된 높은 유사도의 상호작용을 담당하고, 저랭크 브랜치는 분산된 전역적 상호작용을 요약합니다.
-*   **분모 인지 융합(Denominator-aware Fusion)**: 희소 브랜치와 저랭크 브랜치의 정규화 척도 불일치를 해결하기 위해, 각 브랜치의 예상 어텐션 가중치(분모 질량)를 기반으로 스케일링하는 가중치 융합 항을 적용했습니다.
-*   **선형적 복잡도**: 전체 행렬을 구성하지 않는 방식으로 설계되어 시퀀스 길이에 대해 선형적인 메모리 및 계산 효율을 가집니다.
-
-📊 실험 결과 분석
-*   **NIAH(Needle In A Haystack) 테스트**: 64K 토큰까지 성능을 측정했으며, 정확한 어텐션 방식이 메모리 부족(OOM)을 겪는 32K 이상의 구간에서도 ELSAA는 높은 정확도를 유지했습니다.
-*   **장문맥 분류 작업**: ArXiv(64K) 및 Tiny ImageNet(1K) 데이터셋에서 기존 기법인 RACE나 Exact Flash보다 우수하거나 대등한 성과를 거두었습니다.
-*   **비교 데이터**: IMDB 및 Fashion-MNIST 데이터셋 등에서 타 기법 대비 높은 평균 정확도를 기록했습니다. (단, 실험 수치에 대한 구체적인 통계적 유의성 검정 수치는 논문 발췌본에 없습니다.)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **긴 문맥 학습**: 메모리 제한 없이 긴 문서를 처리해야 하는 언어 모델 및 멀티모달 모델의 사전 학습(Pretraining) 효율을 크게 높일 수 있습니다.
-*   **범용성**: 특정 가중치 압축 기법(LoRA 등)과 독립적으로 사용 가능하여, 파라미터 최적화와 시퀀스 길이 확장을 동시에 달성하는 결합 전략으로 활용될 수 있습니다.
-*   **실무적 강점**: 연산 비용이 중요한 현업 환경에서 긴 문맥을 다루는 모델을 실용적으로 배포하고 학습시키는 데 기여할 것으로 기대됩니다.
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;분모 인지 융합(Denominator-aware Fusion)이라는 아이디어 자체는 수학적으로 타당해 보이나, 실험 데이터의 통계적 유의성이 부족한 점이 아쉽군요. 희소 브랜치와 저랭크 브랜치를 결합할 때 발생하는 근사 오차(Approximation Error)가 실제 학습의 수렴 속도에 어떤 영향을 미치는지에 대한 이론적 분석이 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 일단 현업에서는 OOM 안 뜨고 64K 토큰 돌아가는 것만으로도 감지덕지입니다. &#x27;분모 인지&#x27; 로직이 구현 단계에서 커널 최적화가 얼마나 잘 될지가 관건이겠네요. FlashAttention이랑 붙였을 때 오버헤드 없이 잘 붙을지, 파이토치 단에서 얼마나 깔끔하게 떨어질지가 실무 도입의 핵심일 듯합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님, 이미 GitHub에 관련 커뮤니티에서 벌써 벤치마크 돌려보고 난리 났어요! LoRA랑 독립적으로 쓸 수 있다는 게 진짜 사기 옵션이라, 내일 랩 미팅 때 이거 가져가서 우리 모델에도 당장 붙여보자고 교수님 설득할 예정입니다. 이론적 증명은 논문 저자들이 다음 버전에서 해주겠죠, 일단 돌아가는 게 중요하잖아요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법 | ArXiv Research Desk</title><meta name="description" content="ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"><meta property="og:type" content="article"><meta property="og:title" content="트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법"><meta property="og:description" content="ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법"><meta name="twitter:description" content="ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법", "description": "ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다.", "datePublished": "2026-07-22", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_20214v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Mahdi Heidari"}, {"@type": "Person", "name": "Mohammad Mahdi Rahimi"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_20214v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_20214v1"});gtag('event', 'paper_view', {"paper_id": "2607_20214v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-07-22</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>트랜스포머 학습을 위한 효율적인 저랭크 및 희소 어텐션 근사 기법</h1><p class="subtitle">ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다.</p><a class="desk-cta" href="/?p=2607_20214v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> ELSAA: Efficient Low-Rank and Sparse Attention Approximation for Training Transformers</p>
+<p>- <strong>저자:</strong> Mahdi Heidari, Mohammad Mahdi Rahimi, Jaekyun Moon</p>
+<p>- <strong>발행일:</strong> 2026-07-22</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.20214v1" target="_blank" rel="noopener noreferrer">ELSAA: Efficient Low-Rank and Sparse Attention Approximation for Training Transformers</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>ELSAA는 트랜스포머의 어텐션 행렬을 전체 연산 없이도 효율적으로 근사하여 긴 문맥 학습을 가능하게 합니다.</li>
+<li>핵심 정보(희소 브랜치)와 광범위한 문맥(저랭크 브랜치)을 결합하되, 정규화 문제를 해결하기 위한 ‘분모 인지 융합(denominator-aware fusion)’ 기법을 도입했습니다.</li>
+<li>입력 길이 확장에 따른 메모리 병목을 선형적 복잡도로 해결하며, 대규모 문맥 처리에서 기존 기법들보다 뛰어난 성능을 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>트랜스포머 모델이 문장을 길게 이해할수록 계산량이 제곱으로 늘어나는 고질적인 문제(N² 복잡도)가 있습니다. ELSAA는 이를 해결하기 위해 두 가지 전략을 동시에 사용합니다. 첫째, 중요한 단어 간의 관계는 &#x27;희소 브랜치&#x27;로 정확하게 포착하고, 둘째, 전체적인 문맥 흐름은 &#x27;저랭크 브랜치&#x27;로 요약합니다. 이 두 결과물은 서로 계산 기준(분모)이 다르기 때문에, 이를 적절히 조정하여 합쳐주는 새로운 융합 기술을 통해 메모리 효율을 극대화하면서도 정보의 질을 유지합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>트랜스포머의 표준 어텐션은 모든 토큰 쌍의 상호작용을 계산해야 하므로, 입력 길이(N)가 길어질수록 메모리 요구량과 계산 비용이 제곱으로 증가합니다. 기존의 효율적인 어텐션 방법들은 희소성(Sparsity)만 강조하거나 저랭크 근사(Low-rank approximation) 방식에만 의존하여 정보 손실이나 구조적 한계가 발생했습니다. ELSAA는 전체 어텐션 행렬을 구체화하지 않으면서도 긴 문맥을 처리할 수 있는 대안을 제시합니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>하이브리드 브랜치 구조</strong>: 희소 브랜치는 선별된 높은 유사도의 상호작용을 담당하고, 저랭크 브랜치는 분산된 전역적 상호작용을 요약합니다.</li>
+<li><strong>분모 인지 융합(Denominator-aware Fusion)</strong>: 희소 브랜치와 저랭크 브랜치의 정규화 척도 불일치를 해결하기 위해, 각 브랜치의 예상 어텐션 가중치(분모 질량)를 기반으로 스케일링하는 가중치 융합 항을 적용했습니다.</li>
+<li><strong>선형적 복잡도</strong>: 전체 행렬을 구성하지 않는 방식으로 설계되어 시퀀스 길이에 대해 선형적인 메모리 및 계산 효율을 가집니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>NIAH(Needle In A Haystack) 테스트</strong>: 64K 토큰까지 성능을 측정했으며, 정확한 어텐션 방식이 메모리 부족(OOM)을 겪는 32K 이상의 구간에서도 ELSAA는 높은 정확도를 유지했습니다.</li>
+<li><strong>장문맥 분류 작업</strong>: ArXiv(64K) 및 Tiny ImageNet(1K) 데이터셋에서 기존 기법인 RACE나 Exact Flash보다 우수하거나 대등한 성과를 거두었습니다.</li>
+<li><strong>비교 데이터</strong>: IMDB 및 Fashion-MNIST 데이터셋 등에서 타 기법 대비 높은 평균 정확도를 기록했습니다. (단, 실험 수치에 대한 구체적인 통계적 유의성 검정 수치는 논문 발췌본에 없습니다.)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>긴 문맥 학습</strong>: 메모리 제한 없이 긴 문서를 처리해야 하는 언어 모델 및 멀티모달 모델의 사전 학습(Pretraining) 효율을 크게 높일 수 있습니다.</li>
+<li><strong>범용성</strong>: 특정 가중치 압축 기법(LoRA 등)과 독립적으로 사용 가능하여, 파라미터 최적화와 시퀀스 길이 확장을 동시에 달성하는 결합 전략으로 활용될 수 있습니다.</li>
+<li><strong>실무적 강점</strong>: 연산 비용이 중요한 현업 환경에서 긴 문맥을 다루는 모델을 실용적으로 배포하고 학습시키는 데 기여할 것으로 기대됩니다.</li>
+</ul>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;분모 인지 융합(Denominator-aware Fusion)이라는 아이디어 자체는 수학적으로 타당해 보이나, 실험 데이터의 통계적 유의성이 부족한 점이 아쉽군요. 희소 브랜치와 저랭크 브랜치를 결합할 때 발생하는 근사 오차(Approximation Error)가 실제 학습의 수렴 속도에 어떤 영향을 미치는지에 대한 이론적 분석이 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 일단 현업에서는 OOM 안 뜨고 64K 토큰 돌아가는 것만으로도 감지덕지입니다. &#x27;분모 인지&#x27; 로직이 구현 단계에서 커널 최적화가 얼마나 잘 될지가 관건이겠네요. FlashAttention이랑 붙였을 때 오버헤드 없이 잘 붙을지, 파이토치 단에서 얼마나 깔끔하게 떨어질지가 실무 도입의 핵심일 듯합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 이미 GitHub에 관련 커뮤니티에서 벌써 벤치마크 돌려보고 난리 났어요! LoRA랑 독립적으로 쓸 수 있다는 게 진짜 사기 옵션이라, 내일 랩 미팅 때 이거 가져가서 우리 모델에도 당장 붙여보자고 교수님 설득할 예정입니다. 이론적 증명은 논문 저자들이 다음 버전에서 해주겠죠, 일단 돌아가는 게 중요하잖아요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

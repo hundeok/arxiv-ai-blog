@@ -1,65 +1,61 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>부정 정책 롤아웃을 활용한 온-폴리시 증류 | ArXiv Research Desk</title><meta name="description" content="기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"><meta property="og:type" content="article"><meta property="og:title" content="부정 정책 롤아웃을 활용한 온-폴리시 증류"><meta property="og:description" content="기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="부정 정책 롤아웃을 활용한 온-폴리시 증류"><meta name="twitter:description" content="기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_07874v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "부정 정책 롤아웃을 활용한 온-폴리시 증류", "description": "기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다.", "datePublished": "2026-10-06", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_07874v1", "author": [{"@type": "Person", "name": "Jaehui Hwang"}, {"@type": "Person", "name": "Dongyoon Han"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_07874v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"});gtag('event', 'paper_view', {"paper_id": "2610_07874v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>부정 정책 롤아웃을 활용한 온-폴리시 증류</h1><p>기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다.</p><pre>부정 정책 롤아웃을 활용한 온-폴리시 증류
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** On-Policy Distillation with Negative-Policy Rollouts
-&gt; - **저자:** Jaehui Hwang, Dongyoon Han, Sangdoo Yun, Byeongho Heo
-&gt; - **발행일:** 2026-10-06
-&gt; - **PDF 링크:** [On-Policy Distillation with Negative-Policy Rollouts](https://arxiv.org/pdf/2610.07874v1)
-
-
-✨ 3줄 핵심 요약
-- 기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다.
-- 본 논문은 성능이 낮은 &#x27;부정 정책(negative policy)&#x27;을 롤아웃 단계에 도입하여, 학생 모델이 교사 모델의 지도는 따르되 부정 정책이 선호하는 토큰은 억제하도록 유도하는 NP-OPD 기법을 제안합니다.
-- 다양한 모델 규모, 생성 방식, 추론 영역에서 실험한 결과, NP-OPD가 기존 방식 대비 학습 효율과 일반화 성능을 개선함을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-인공지능을 학습시킬 때, 흔히 &#x27;똑똑한 선생님 모델&#x27;을 따라 하도록 가르칩니다. 하지만 선생님의 지식 수준이 너무 높으면 학생 모델이 선생님의 사고방식을 완전히 이해하지 못해 학습이 더뎌질 수 있습니다. 이를 보완하기 위해 연구진은 &#x27;실력이 부족한 부정적 모델&#x27;을 함께 등장시켰습니다. 학생에게 선생님의 정답을 배우게 하는 동시에, &quot;저 실력 없는 모델이 선택하는 방식은 피해야 해&quot;라는 부정적 신호를 함께 줌으로써, 학생 모델이 더 빠르고 정확하게 학습하도록 설계한 방식이 바로 NP-OPD입니다.
-
-🎯 배경 및 문제점
-대규모 언어 모델(LLM)의 후학습(post-training) 기법으로 온-폴리시 증류(OPD)가 널리 활용되고 있습니다. 그러나 OPD는 교사 모델의 지식을 모방하는 &#x27;긍정적 유도&#x27;에는 능하지만, 무엇을 피해야 하는지에 대한 &#x27;부정적 신호&#x27;가 부족합니다. 특히 교사와 학생 간의 지식 분포 차이가 클 경우, 기존의 긍정적 안내만으로는 학생 모델의 학습 신호가 충분하지 않다는 한계가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-제안된 **NP-OPD(Negative-Policy On-policy Distillation)**는 다음과 같은 특징을 가집니다.
-- **부정 정책 롤아웃:** 교사보다 성능이 낮은 별도의 부정 정책 모델을 사용하여 롤아웃 데이터를 생성합니다.
-- **명시적 부정 신호:** 교사 모델이 선호하는 토큰과 부정 정책이 선호하는 토큰을 구분하여, 학생 모델이 교사의 지도를 따르면서 동시에 부정 정책의 선택지는 억제하도록 학습합니다.
-- **구조적 단순성:** 증류 보상 함수를 복잡하게 수정하는 대신, 롤아웃 단계에 부정 정책을 추가하는 방식으로 기존 OPD 파이프라인에 쉽게 결합할 수 있습니다.
-
-📊 실험 결과 분석
-- **성능 향상:** 모델의 규모, 생성 모드, 추론 도메인, 그리고 OPD의 다양한 변형 모델들에서 NP-OPD는 기존 방식보다 우수한 성능을 보였습니다.
-- **데이터 분포 분석:** 실제 분석 결과, NP-OPD는 부정 정책이 선호하는 토큰을 효과적으로 억제하며, 학생 모델이 부정 정책의 사고방식으로부터 멀어지게 유도하는 것이 확인되었습니다.
-- **일반화 성능:** 학습에 사용되지 않은 수학, 과학, 코드 분야의 300개 테스트 프롬프트에서도 동일한 성능 향상 경향이 관찰되어, 모델의 일반화 능력이 우수함을 입증했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-NP-OPD는 특수한 학습 데이터를 구하기 어렵거나, 교사 모델의 지식 수준이 너무 높아 학습 효율이 떨어지는 문제에 직면한 실무자들에게 새로운 해결책을 제시합니다. 특히 특정 페르소나를 모방하게 하거나(초등학생처럼 생각하기 등), 특정 영역의 지식 증류를 고도화해야 하는 LLM 응용 분야에서 효과적인 튜닝 기법으로 활용될 수 있습니다. 연구진은 구현 코드를 공개하여 실무 적용을 지원할 예정입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [On-Policy Distillation with Negative-Policy Rollouts - arXiv.org](https://arxiv.org/pdf/2610.07874)
-&gt; - [On-Policy Distillation with Negative-Policy Rollouts - OpenReview](https://openreview.net/forum?id=5SHxvjy15I)
-&gt; - [Paper page - On-Policy Distillation with Negative-Policy Rollouts](https://huggingface.co/papers/2610.07874)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문의 논리는 간결하지만, &#x27;부정 정책&#x27;을 정의하는 기준이 지나치게 휴리스틱해 보입니다. 성능이 낮은 모델이 단순히 오답을 낸다고 해서 그것이 모든 상황에서 &#x27;피해야 할 학습 방향&#x27;이라고 단정할 수 있을까요? 자칫 잘못하면 모델의 탐색 공간을 지나치게 좁혀 일반화 성능을 저해할 위험이 다분해 보이는데, 이에 대한 충분한 ablation study가 선행되었는지 의문입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 현업 입장에서는 &#x27;구조적 단순성&#x27;이 깡패입니다. 기존 파이프라인 거의 안 건드리고 롤아웃 단계에서 모델 하나 더 돌리는 것만으로 성능 개선이 된다면, 당장 이번 스프린트에 실험해 볼 가치가 충분하죠. 다만 부정 정책 모델의 추론 비용과 레이턴시 상승분을 어떻게 상쇄할지가 실무적인 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님, 이건 그냥 롤아웃 단계에서 DPO(Direct Preference Optimization)의 아이디어를 증류에 교묘하게 섞은 &#x27;맛도리&#x27; 논문입니다! 부정적 신호를 명시적으로 학습시키는 게 최근 RLHF 트렌드랑도 딱 맞고요. 교수님 걱정처럼 성능이 튀는 건 하이퍼파라미터로 잡으면 되죠. 벌써 깃허브 오픈 소스 떴던데, 오늘 밤새서 돌려보고 코드 리뷰 공유하겠습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>부정 정책 롤아웃을 활용한 온-폴리시 증류 | ArXiv Research Desk</title><meta name="description" content="기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"><meta property="og:type" content="article"><meta property="og:title" content="부정 정책 롤아웃을 활용한 온-폴리시 증류"><meta property="og:description" content="기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="부정 정책 롤아웃을 활용한 온-폴리시 증류"><meta name="twitter:description" content="기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "부정 정책 롤아웃을 활용한 온-폴리시 증류", "description": "기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다.", "datePublished": "2026-10-06", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_07874v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Jaehui Hwang"}, {"@type": "Person", "name": "Dongyoon Han"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "부정 정책 롤아웃을 활용한 온-폴리시 증류", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_07874v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_07874v1"});gtag('event', 'paper_view', {"paper_id": "2610_07874v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-10-06</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>부정 정책 롤아웃을 활용한 온-폴리시 증류</h1><p class="subtitle">기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다.</p><a class="desk-cta" href="/?p=2610_07874v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> On-Policy Distillation with Negative-Policy Rollouts</p>
+<p>- <strong>저자:</strong> Jaehui Hwang, Dongyoon Han, Sangdoo Yun, Byeongho Heo</p>
+<p>- <strong>발행일:</strong> 2026-10-06</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.07874v1" target="_blank" rel="noopener noreferrer">On-Policy Distillation with Negative-Policy Rollouts</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 온-폴리시 증류(OPD)는 교사 모델의 지도만 제공할 뿐, 학습하지 말아야 할 부정적 정보에 대한 명시적 신호가 부족합니다.</li>
+<li>본 논문은 성능이 낮은 &#x27;부정 정책(negative policy)&#x27;을 롤아웃 단계에 도입하여, 학생 모델이 교사 모델의 지도는 따르되 부정 정책이 선호하는 토큰은 억제하도록 유도하는 NP-OPD 기법을 제안합니다.</li>
+<li>다양한 모델 규모, 생성 방식, 추론 영역에서 실험한 결과, NP-OPD가 기존 방식 대비 학습 효율과 일반화 성능을 개선함을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>인공지능을 학습시킬 때, 흔히 &#x27;똑똑한 선생님 모델&#x27;을 따라 하도록 가르칩니다. 하지만 선생님의 지식 수준이 너무 높으면 학생 모델이 선생님의 사고방식을 완전히 이해하지 못해 학습이 더뎌질 수 있습니다. 이를 보완하기 위해 연구진은 &#x27;실력이 부족한 부정적 모델&#x27;을 함께 등장시켰습니다. 학생에게 선생님의 정답을 배우게 하는 동시에, &quot;저 실력 없는 모델이 선택하는 방식은 피해야 해&quot;라는 부정적 신호를 함께 줌으로써, 학생 모델이 더 빠르고 정확하게 학습하도록 설계한 방식이 바로 NP-OPD입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>대규모 언어 모델(LLM)의 후학습(post-training) 기법으로 온-폴리시 증류(OPD)가 널리 활용되고 있습니다. 그러나 OPD는 교사 모델의 지식을 모방하는 &#x27;긍정적 유도&#x27;에는 능하지만, 무엇을 피해야 하는지에 대한 &#x27;부정적 신호&#x27;가 부족합니다. 특히 교사와 학생 간의 지식 분포 차이가 클 경우, 기존의 긍정적 안내만으로는 학생 모델의 학습 신호가 충분하지 않다는 한계가 있었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>제안된 <strong>NP-OPD(Negative-Policy On-policy Distillation)</strong>는 다음과 같은 특징을 가집니다.</p>
+<ul>
+<li><strong>부정 정책 롤아웃:</strong> 교사보다 성능이 낮은 별도의 부정 정책 모델을 사용하여 롤아웃 데이터를 생성합니다.</li>
+<li><strong>명시적 부정 신호:</strong> 교사 모델이 선호하는 토큰과 부정 정책이 선호하는 토큰을 구분하여, 학생 모델이 교사의 지도를 따르면서 동시에 부정 정책의 선택지는 억제하도록 학습합니다.</li>
+<li><strong>구조적 단순성:</strong> 증류 보상 함수를 복잡하게 수정하는 대신, 롤아웃 단계에 부정 정책을 추가하는 방식으로 기존 OPD 파이프라인에 쉽게 결합할 수 있습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> 모델의 규모, 생성 모드, 추론 도메인, 그리고 OPD의 다양한 변형 모델들에서 NP-OPD는 기존 방식보다 우수한 성능을 보였습니다.</li>
+<li><strong>데이터 분포 분석:</strong> 실제 분석 결과, NP-OPD는 부정 정책이 선호하는 토큰을 효과적으로 억제하며, 학생 모델이 부정 정책의 사고방식으로부터 멀어지게 유도하는 것이 확인되었습니다.</li>
+<li><strong>일반화 성능:</strong> 학습에 사용되지 않은 수학, 과학, 코드 분야의 300개 테스트 프롬프트에서도 동일한 성능 향상 경향이 관찰되어, 모델의 일반화 능력이 우수함을 입증했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>NP-OPD는 특수한 학습 데이터를 구하기 어렵거나, 교사 모델의 지식 수준이 너무 높아 학습 효율이 떨어지는 문제에 직면한 실무자들에게 새로운 해결책을 제시합니다. 특히 특정 페르소나를 모방하게 하거나(초등학생처럼 생각하기 등), 특정 영역의 지식 증류를 고도화해야 하는 LLM 응용 분야에서 효과적인 튜닝 기법으로 활용될 수 있습니다. 연구진은 구현 코드를 공개하여 실무 적용을 지원할 예정입니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/pdf/2610.07874" target="_blank" rel="noopener noreferrer">On-Policy Distillation with Negative-Policy Rollouts - arXiv.org</a></p>
+<p>- <a href="https://openreview.net/forum?id=5SHxvjy15I" target="_blank" rel="noopener noreferrer">On-Policy Distillation with Negative-Policy Rollouts - OpenReview</a></p>
+<p>- <a href="https://huggingface.co/papers/2610.07874" target="_blank" rel="noopener noreferrer">Paper page - On-Policy Distillation with Negative-Policy Rollouts</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 논리는 간결하지만, &#x27;부정 정책&#x27;을 정의하는 기준이 지나치게 휴리스틱해 보입니다. 성능이 낮은 모델이 단순히 오답을 낸다고 해서 그것이 모든 상황에서 &#x27;피해야 할 학습 방향&#x27;이라고 단정할 수 있을까요? 자칫 잘못하면 모델의 탐색 공간을 지나치게 좁혀 일반화 성능을 저해할 위험이 다분해 보이는데, 이에 대한 충분한 ablation study가 선행되었는지 의문입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 현업 입장에서는 &#x27;구조적 단순성&#x27;이 깡패입니다. 기존 파이프라인 거의 안 건드리고 롤아웃 단계에서 모델 하나 더 돌리는 것만으로 성능 개선이 된다면, 당장 이번 스프린트에 실험해 볼 가치가 충분하죠. 다만 부정 정책 모델의 추론 비용과 레이턴시 상승분을 어떻게 상쇄할지가 실무적인 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 이건 그냥 롤아웃 단계에서 DPO(Direct Preference Optimization)의 아이디어를 증류에 교묘하게 섞은 &#x27;맛도리&#x27; 논문입니다! 부정적 신호를 명시적으로 학습시키는 게 최근 RLHF 트렌드랑도 딱 맞고요. 교수님 걱정처럼 성능이 튀는 건 하이퍼파라미터로 잡으면 되죠. 벌써 깃허브 오픈 소스 떴던데, 오늘 밤새서 돌려보고 코드 리뷰 공유하겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

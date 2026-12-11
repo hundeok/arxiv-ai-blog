@@ -1,66 +1,62 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구 | ArXiv Research Desk</title><meta name="description" content="검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"><meta property="og:type" content="article"><meta property="og:title" content="BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구"><meta property="og:description" content="검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구"><meta name="twitter:description" content="검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_26497v2");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구", "description": "검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 '교차점(crossover)'이 존재하며, 일정 규모 이상에서는 BM25가 가장…", "datePublished": "2026-07-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_26497v2", "author": [{"@type": "Person", "name": "Pengyu Wang"}, {"@type": "Person", "name": "Benfeng Xu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_26497v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"});gtag('event', 'paper_view', {"paper_id": "2607_26497v2", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구</h1><p>검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…</p><pre>BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms
-&gt; - **저자:** Pengyu Wang, Benfeng Xu, Shaohan Wang, Xin Zeng, Huarui Wu, Lei Zhang, Licheng Zhang
-&gt; - **발행일:** 2026-07-29
-&gt; - **PDF 링크:** [BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms](https://arxiv.org/pdf/2607.26497v2)
-
-
-✨ 3줄 핵심 요약
-* 검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장 우수한 성능을 보입니다.
-* 파일 시스템 기반 에이전트는 소규모 말뭉치에서 강력하지만 규모가 커질수록 효율성이 급격히 저하되는 반면, BM25는 별도의 LLM 구축 비용 없이 대규모 환경에서 최적의 성능을 유지합니다.
-* 그래프 기반 RAG는 높은 구축 비용과 확장성 한계로 인해 대규모 환경 적용이 어려우며, 에이전트식 추론은 전체 검색 후 보조적인 수단으로 활용될 때 가장 효과적입니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-RAG(검색 증강 생성) 시스템을 구축할 때 어떤 기술을 선택해야 할지는 데이터의 양에 따라 다릅니다. 이 연구는 말뭉치 크기를 450배까지 확장하며 실험한 결과, 약 1,000만 개의 말뭉치 토큰을 기준으로 성능의 역전이 일어남을 발견했습니다. 소규모 데이터에서는 AI 에이전트가 직접 문서를 찾는 방식이 유리하지만, 데이터가 커질수록 전체 문서를 체계적으로 탐색하는 &#x27;BM25(단어 기반 검색)&#x27; 방식이 훨씬 빠르고 정확해집니다. 따라서 엔터프라이즈 수준의 방대한 데이터를 다룰 때는 BM25를 기본으로 채택하고, 필요한 경우에만 에이전트 방식을 결합하는 전략이 권장됩니다.
-
-🎯 배경 및 문제점
-기존의 RAG 연구들은 서로 다른 벤치마크와 단일 크기의 말뭉치에서 평가되어, 데이터 규모가 커짐에 따라 정확도와 비용이 어떻게 변하는지(scaling)에 대한 명확한 기준이 없었습니다. 특히 기업용 지식 베이스처럼 문서가 지속적으로 늘어나는 환경에서 각 RAG 방식(Lexical, Dense, Graph, Agentic)의 확장성을 검증할 필요성이 제기되었습니다.
-
-💡 핵심 기술 및 아키텍처
-* **BM25 (Lexical Retrieval):** 인덱싱 비용이 낮고 글로벌 랭킹을 통해 대규모 말뭉치에서 높은 효율성을 보입니다.
-* **파일 시스템 에이전트:** LLM의 반복적 도구 호출을 통해 데이터를 검색하지만, 말뭉치가 커질수록 순차적 탐색 비용이 39배 증가하는 단점이 있습니다.
-* **그래프 기반 RAG:** LLM을 이용해 엔티티와 관계를 추출하지만, 데이터 규모가 커짐에 따라 구축 과정의 복잡도와 비용이 한계에 도달합니다.
-* **통합 평가 환경:** Qwen3.6-27B 모델을 독자 모델로 사용하여 동일한 조건에서 정확도, 토큰 소모량, 지연 시간을 측정했습니다.
-
-📊 실험 결과 분석
-* **성능 역전:** 약 1,000만 개의 말뭉치 토큰 규모에서 BM25가 파일 시스템 에이전트를 추월했습니다.
-* **확장성:** 말뭉치가 최대 규모(601M 토큰)에 도달했을 때 BM25의 성능은 다른 방식들과 약 20포인트 이상의 격차를 보이며 우위를 점했습니다.
-* **비용 효율성:** BM25는 LLM 기반 구축 과정 없이도 Pareto 최적점(가장 낮은 비용으로 최고의 성능)을 달성했습니다.
-* **에이전트 결합:** 단순 검색 대신 BM25로 사전 후보군을 정렬한 뒤 에이전트를 사용하면, 전체 토큰 소모량은 1/9 수준으로 줄고 문서 재현율(recall)은 대폭 향상되는 것으로 나타났습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-기업용 데이터베이스와 같은 대규모 시스템에서는 복잡한 그래프 기반 RAG보다 BM25를 기본 검색 엔진으로 설정하는 것이 훨씬 효과적입니다. 실무자는 전체 검색이 필요한 경우 BM25로 후보 문서를 먼저 좁힌 뒤, 그 위에서 에이전트식 추론을 수행하는 하이브리드 아키텍처를 도입함으로써 비용 절감과 성능 향상을 동시에 도모할 수 있습니다. 그래프 기반 기법은 관계형 질문이 주를 이루는 특정 환경에서만 제한적으로 검토하는 것이 좋습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2607.26497 BM25 Wins at Scale: A Scaling Study of Retrieval ...](https://arxiv.org/abs/2607.26497)
-&gt; - [BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented ...](https://arxiv.org/html/2607.26497v2)
-&gt; - [BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented ...](https://huggingface.co/papers/2607.26497)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;결국 &#x27;Simple is Best&#x27;라는 공학의 고전적 교훈으로 회귀하는군요. 그간 복잡한 그래프와 에이전트 아키텍처에 매몰되어 정작 스케일링 법칙을 간과했던 연구 행태에 경종을 울리는 논문입니다. 특히 1,000만 토큰이라는 변곡점은 실제 기업용 RAG 시스템 설계 시 반드시 참고해야 할 유의미한 지표라고 봅니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에서는 그래프 RAG 구축하다가 인덱싱 비용 폭사해서 프로젝트 엎는 경우를 너무 많이 봤거든요. BM25를 베이스라인으로 깔고 하이브리드로 접근하는 게 비용 효율 면에서 압도적입니다. 에이전트 굴리는 건 비용과 레이턴시 때문에라도 극히 제한적으로 써야지, 모든 걸 에이전트에게 맡기는 건 현실성이 없죠.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니, 다들 너무 올드한 거 아니에요? 힙한 그래프 RAG나 에이전틱 RAG가 죽었다는 건 아니죠! 결국 BM25로 후보군을 &#x27;필터링&#x27;하고 상위단에서 에이전트가 &#x27;추론&#x27;하는 하이브리드 방식이 정답이라는 거잖아요. 이건 RAG의 종말이 아니라, 오히려 시스템 최적화가 다음 단계로 진화했다는 증거라고요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구 | ArXiv Research Desk</title><meta name="description" content="검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"><meta property="og:type" content="article"><meta property="og:title" content="BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구"><meta property="og:description" content="검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구"><meta name="twitter:description" content="검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구", "description": "검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 '교차점(crossover)'이 존재하며, 일정 규모 이상에서는 BM25가 가장…", "datePublished": "2026-07-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_26497v2", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Pengyu Wang"}, {"@type": "Person", "name": "Benfeng Xu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_26497v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_26497v2"});gtag('event', 'paper_view', {"paper_id": "2607_26497v2", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-29</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>BM25의 확장성 승리: 검색 증강 생성 패러다임의 스케일링 연구</h1><p class="subtitle">검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장…</p><a class="desk-cta" href="/?p=2607_26497v2">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms</p>
+<p>- <strong>저자:</strong> Pengyu Wang, Benfeng Xu, Shaohan Wang, Xin Zeng, Huarui Wu, Lei Zhang, Licheng Zhang</p>
+<p>- <strong>발행일:</strong> 2026-07-29</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.26497v2" target="_blank" rel="noopener noreferrer">BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>검색 증강 생성(RAG) 기법들의 성능은 말뭉치 크기에 따라 달라지는 &#x27;교차점(crossover)&#x27;이 존재하며, 일정 규모 이상에서는 BM25가 가장 우수한 성능을 보입니다.</li>
+<li>파일 시스템 기반 에이전트는 소규모 말뭉치에서 강력하지만 규모가 커질수록 효율성이 급격히 저하되는 반면, BM25는 별도의 LLM 구축 비용 없이 대규모 환경에서 최적의 성능을 유지합니다.</li>
+<li>그래프 기반 RAG는 높은 구축 비용과 확장성 한계로 인해 대규모 환경 적용이 어려우며, 에이전트식 추론은 전체 검색 후 보조적인 수단으로 활용될 때 가장 효과적입니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>RAG(검색 증강 생성) 시스템을 구축할 때 어떤 기술을 선택해야 할지는 데이터의 양에 따라 다릅니다. 이 연구는 말뭉치 크기를 450배까지 확장하며 실험한 결과, 약 1,000만 개의 말뭉치 토큰을 기준으로 성능의 역전이 일어남을 발견했습니다. 소규모 데이터에서는 AI 에이전트가 직접 문서를 찾는 방식이 유리하지만, 데이터가 커질수록 전체 문서를 체계적으로 탐색하는 &#x27;BM25(단어 기반 검색)&#x27; 방식이 훨씬 빠르고 정확해집니다. 따라서 엔터프라이즈 수준의 방대한 데이터를 다룰 때는 BM25를 기본으로 채택하고, 필요한 경우에만 에이전트 방식을 결합하는 전략이 권장됩니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존의 RAG 연구들은 서로 다른 벤치마크와 단일 크기의 말뭉치에서 평가되어, 데이터 규모가 커짐에 따라 정확도와 비용이 어떻게 변하는지(scaling)에 대한 명확한 기준이 없었습니다. 특히 기업용 지식 베이스처럼 문서가 지속적으로 늘어나는 환경에서 각 RAG 방식(Lexical, Dense, Graph, Agentic)의 확장성을 검증할 필요성이 제기되었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>BM25 (Lexical Retrieval):</strong> 인덱싱 비용이 낮고 글로벌 랭킹을 통해 대규모 말뭉치에서 높은 효율성을 보입니다.</li>
+<li><strong>파일 시스템 에이전트:</strong> LLM의 반복적 도구 호출을 통해 데이터를 검색하지만, 말뭉치가 커질수록 순차적 탐색 비용이 39배 증가하는 단점이 있습니다.</li>
+<li><strong>그래프 기반 RAG:</strong> LLM을 이용해 엔티티와 관계를 추출하지만, 데이터 규모가 커짐에 따라 구축 과정의 복잡도와 비용이 한계에 도달합니다.</li>
+<li><strong>통합 평가 환경:</strong> Qwen3.6-27B 모델을 독자 모델로 사용하여 동일한 조건에서 정확도, 토큰 소모량, 지연 시간을 측정했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 역전:</strong> 약 1,000만 개의 말뭉치 토큰 규모에서 BM25가 파일 시스템 에이전트를 추월했습니다.</li>
+<li><strong>확장성:</strong> 말뭉치가 최대 규모(601M 토큰)에 도달했을 때 BM25의 성능은 다른 방식들과 약 20포인트 이상의 격차를 보이며 우위를 점했습니다.</li>
+<li><strong>비용 효율성:</strong> BM25는 LLM 기반 구축 과정 없이도 Pareto 최적점(가장 낮은 비용으로 최고의 성능)을 달성했습니다.</li>
+<li><strong>에이전트 결합:</strong> 단순 검색 대신 BM25로 사전 후보군을 정렬한 뒤 에이전트를 사용하면, 전체 토큰 소모량은 1/9 수준으로 줄고 문서 재현율(recall)은 대폭 향상되는 것으로 나타났습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>기업용 데이터베이스와 같은 대규모 시스템에서는 복잡한 그래프 기반 RAG보다 BM25를 기본 검색 엔진으로 설정하는 것이 훨씬 효과적입니다. 실무자는 전체 검색이 필요한 경우 BM25로 후보 문서를 먼저 좁힌 뒤, 그 위에서 에이전트식 추론을 수행하는 하이브리드 아키텍처를 도입함으로써 비용 절감과 성능 향상을 동시에 도모할 수 있습니다. 그래프 기반 기법은 관계형 질문이 주를 이루는 특정 환경에서만 제한적으로 검토하는 것이 좋습니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2607.26497" target="_blank" rel="noopener noreferrer">2607.26497 BM25 Wins at Scale: A Scaling Study of Retrieval ...</a></p>
+<p>- <a href="https://arxiv.org/html/2607.26497v2" target="_blank" rel="noopener noreferrer">BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2607.26497" target="_blank" rel="noopener noreferrer">BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;결국 &#x27;Simple is Best&#x27;라는 공학의 고전적 교훈으로 회귀하는군요. 그간 복잡한 그래프와 에이전트 아키텍처에 매몰되어 정작 스케일링 법칙을 간과했던 연구 행태에 경종을 울리는 논문입니다. 특히 1,000만 토큰이라는 변곡점은 실제 기업용 RAG 시스템 설계 시 반드시 참고해야 할 유의미한 지표라고 봅니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로입니다. 현업에서는 그래프 RAG 구축하다가 인덱싱 비용 폭사해서 프로젝트 엎는 경우를 너무 많이 봤거든요. BM25를 베이스라인으로 깔고 하이브리드로 접근하는 게 비용 효율 면에서 압도적입니다. 에이전트 굴리는 건 비용과 레이턴시 때문에라도 극히 제한적으로 써야지, 모든 걸 에이전트에게 맡기는 건 현실성이 없죠.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니, 다들 너무 올드한 거 아니에요? 힙한 그래프 RAG나 에이전틱 RAG가 죽었다는 건 아니죠! 결국 BM25로 후보군을 &#x27;필터링&#x27;하고 상위단에서 에이전트가 &#x27;추론&#x27;하는 하이브리드 방식이 정답이라는 거잖아요. 이건 RAG의 종말이 아니라, 오히려 시스템 최적화가 다음 단계로 진화했다는 증거라고요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

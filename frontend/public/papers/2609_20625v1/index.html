@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이 | ArXiv Research Desk</title><meta name="description" content="재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"><meta property="og:type" content="article"><meta property="og:title" content="Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이"><meta property="og:description" content="재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이"><meta name="twitter:description" content="재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_20625v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이", "description": "재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다.", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20625v1", "author": [{"@type": "Person", "name": "Tisha Chawla"}, {"@type": "Person", "name": "Susheem Koul"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20625v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"});gtag('event', 'paper_view', {"paper_id": "2609_20625v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이</h1><p>재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다.</p><pre>Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Chronicle: Cut-Point Replay for Regression Testing of LLM Agents
-&gt; - **저자:** Tisha Chawla, Susheem Koul
-&gt; - **발행일:** 2026-09-17
-&gt; - **PDF 링크:** [Chronicle: Cut-Point Replay for Regression Testing of LLM Agents](https://arxiv.org/pdf/2609.20625v1)
-
-
-✨ 3줄 핵심 요약
-- **재현 불가능성 해결:** 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다.
-- **컷-포인트 리플레이:** 실행 과정 중 일부는 기록된 데이터를 사용하고, 수정된 코드 구간만 실시간으로 실행하는 방식으로 효율적인 회귀 테스트를 수행합니다.
-- **검증된 성능:** 6개의 오류 사례를 벤치마크한 결과, 코드 변경에 따른 오류 탐지 능력이 뛰어나며 모델 호출 없이도 동일한 결과를 20회 연속 재현했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-LLM 에이전트는 같은 질문에도 매번 다른 답변을 내놓거나 외부 상태 변화에 민감하게 반응하여, 과거에 발생한 오류를 똑같이 다시 만들어내기 매우 어렵습니다. &#x27;Chronicle&#x27;은 에이전트의 실행 과정을 &#x27;불변하는 봉투(immutable envelope)&#x27;에 담아 기록합니다. 개발자는 이 기록을 바탕으로 오류가 발생했던 구간만 수정하여 테스트할 수 있습니다. 예를 들어, 전체 과정 중 문제의 핵심이 되는 도구 사용 단계만 수정하고 나머지는 기록된 결과를 그대로 가져와 실행함으로써, 코드를 수정할 때마다 매번 에이전트를 처음부터 다시 실행하며 겪어야 했던 불확실성을 완전히 제거합니다.
-
-🎯 배경 및 문제점
-- **비결정적 동작:** LLM 추론 결과, 외부 도구 상태, 실행 경로의 가변성으로 인해 동일한 에이전트 코드라도 실행할 때마다 결과가 달라지는 &#x27;플래이키(flakiness)&#x27; 현상이 발생합니다.
-- **재현의 어려움:** 기존의 로깅 및 평가 도구들은 발생한 일을 기록하거나 결과를 점수 매기는 데 그치며, 코드 변경 후 오류 수정 여부를 확인하는 회귀 테스트 환경을 제공하지 못합니다.
-
-💡 핵심 기술 및 아키텍처
-- **컷-포인트 리플레이(Cut-point Replay):** 실행 경계(boundary)를 지정하여 특정 구간은 실시간으로 코드를 실행하고, 나머지는 기록된 결과를 호출하는 기술입니다.
-- **불변하는 봉투(Immutable Envelopes):** 모델 버전, 파라미터, 입력 및 출력 값을 보존하여 실행의 일관성을 유지합니다.
-- **자동 탐지 및 가드:** 각 경계마다 호출 횟수를 기록하여, 코드 변경으로 인해 실행 흐름이 의도치 않게 변할 경우 이를 즉시 탐지합니다.
-- **민감 정보 보호:** 기록 단계에서 기밀 정보나 개인 데이터를 자동으로 삭제하는 기능을 포함합니다.
-
-📊 실험 결과 분석
-- **성능 및 효율성:** 기록 시 호출당 23µs가 소요되며 이는 전체 모델 호출 시간의 약 0.008% 수준으로 매우 낮습니다.
-- **안정성:** 전체 리플레이 시 모델 호출 없이 20회 반복 실행에서도 동일한 결과를 생성했습니다.
-- **오류 탐지(뮤테이션 연구):** 192개의 코드 변형(mutant) 사례 중 &#x27;컷-포인트 리플레이&#x27; 방식은 모든 취약점을 성공적으로 잡아냈으나, 모든 구간을 스텁(stub) 처리한 대조군은 하나도 잡아내지 못했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **CI/CD 통합:** 에이전트의 오류를 단 한 번의 기록으로 영구적인 회귀 테스트로 전환하여 배포 자동화의 안정성을 높입니다.
-- **실무 적용:** 잘못된 환불 처리, 통화 오류, 권한 없는 파일 삭제 등 실제 에이전트 운영 중 발생한 6가지 사고를 성공적으로 테스트 사례로 구축했습니다.
-- **한계점:** 현재는 스트리밍 응답이나 복잡한 병렬 도구 호출, 예외 처리 재발생 등은 지원하지 않으며, 사용자가 명시적으로 비결정적 호출 지점을 지정해야 하는 책임이 따릅니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [GitHub - theagentplane/chronicle: Record-and-replay for agent decision graphs: reproduce a prod agent failure as a committed regression test, and re-run your fix without live LLM calls. · GitHub](https://github.com/theagentplane/chronicle)
-&gt; - [Chapter 8: Agent Evaluation for LLMs: How to Test Tools, Trajectories, and LLM-as-Judge | by Vinod Rane | Medium](https://medium.com/@vinodkrane/chapter-8-agent-evaluation-for-llms-how-to-test-tools-trajectories-and-llm-as-judge-788f6f3e0d52)
-&gt; - [Agentic Workflow Replay and Time-Travel Debugging | Zylos Research](https://zylos.ai/research/2026-06-20-agentic-workflow-replay-time-travel-debugging/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문의 아이디어는 흥미롭지만, &#x27;컷-포인트&#x27;를 수동으로 지정해야 한다는 점에서 학술적 엄밀함이 부족하군요. 비결정적 시스템의 상태 공간을 사람이 일일이 정의하는 것이 과연 확장 가능한 해결책일까요? 시스템이 스스로 경계를 추론하지 못한다면 결국 기술 부채가 될 뿐입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현업에서는 &#x27;완벽한 자동화&#x27;보다 &#x27;당장 재현 가능한 테스트&#x27;가 훨씬 절실합니다. 매번 LLM API 비용 태우면서 디버깅하다가 멘탈 나가는 것보단, 일단 컷-포인트라도 찍어서 CI 돌리는 게 몇 배는 낫죠. 스트리밍 지원 안 되는 건 좀 치명적이지만, 당장 프로덕션 에이전트 터지는 것부터 막아보렵니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 말씀 다 일리가 있네요! 근데 이 &#x27;불변하는 봉투(Immutable Envelope)&#x27; 개념, 나중에 멀티모달 에이전트나 VLM 환경까지 확장되면 대박 아닐까요? 비록 수동 설정이 빡세긴 하지만, 깃헙 레포 바로 포크 떠서 다음 프로젝트에 바로 적용해보겠습니다. 논문 제목 보자마자 &#x27;이거다&#x27; 싶었는데 역시나 핫하네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이 | ArXiv Research Desk</title><meta name="description" content="재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"><meta property="og:type" content="article"><meta property="og:title" content="Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이"><meta property="og:description" content="재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이"><meta name="twitter:description" content="재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이", "description": "재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다.", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20625v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Tisha Chawla"}, {"@type": "Person", "name": "Susheem Koul"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20625v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20625v1"});gtag('event', 'paper_view', {"paper_id": "2609_20625v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Chronicle: LLM 에이전트의 회귀 테스트를 위한 컷-포인트 리플레이</h1><p class="subtitle">재현 불가능성 해결: 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다.</p><a class="desk-cta" href="/?p=2609_20625v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Chronicle: Cut-Point Replay for Regression Testing of LLM Agents</p>
+<p>- <strong>저자:</strong> Tisha Chawla, Susheem Koul</p>
+<p>- <strong>발행일:</strong> 2026-09-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.20625v1" target="_blank" rel="noopener noreferrer">Chronicle: Cut-Point Replay for Regression Testing of LLM Agents</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>재현 불가능성 해결:</strong> 비결정적 특성을 가진 LLM 에이전트의 오류를 재현 가능한 기록으로 변환하여 지속적 통합(CI) 환경에서 테스트합니다.</li>
+<li><strong>컷-포인트 리플레이:</strong> 실행 과정 중 일부는 기록된 데이터를 사용하고, 수정된 코드 구간만 실시간으로 실행하는 방식으로 효율적인 회귀 테스트를 수행합니다.</li>
+<li><strong>검증된 성능:</strong> 6개의 오류 사례를 벤치마크한 결과, 코드 변경에 따른 오류 탐지 능력이 뛰어나며 모델 호출 없이도 동일한 결과를 20회 연속 재현했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>LLM 에이전트는 같은 질문에도 매번 다른 답변을 내놓거나 외부 상태 변화에 민감하게 반응하여, 과거에 발생한 오류를 똑같이 다시 만들어내기 매우 어렵습니다. &#x27;Chronicle&#x27;은 에이전트의 실행 과정을 &#x27;불변하는 봉투(immutable envelope)&#x27;에 담아 기록합니다. 개발자는 이 기록을 바탕으로 오류가 발생했던 구간만 수정하여 테스트할 수 있습니다. 예를 들어, 전체 과정 중 문제의 핵심이 되는 도구 사용 단계만 수정하고 나머지는 기록된 결과를 그대로 가져와 실행함으로써, 코드를 수정할 때마다 매번 에이전트를 처음부터 다시 실행하며 겪어야 했던 불확실성을 완전히 제거합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>비결정적 동작:</strong> LLM 추론 결과, 외부 도구 상태, 실행 경로의 가변성으로 인해 동일한 에이전트 코드라도 실행할 때마다 결과가 달라지는 &#x27;플래이키(flakiness)&#x27; 현상이 발생합니다.</li>
+<li><strong>재현의 어려움:</strong> 기존의 로깅 및 평가 도구들은 발생한 일을 기록하거나 결과를 점수 매기는 데 그치며, 코드 변경 후 오류 수정 여부를 확인하는 회귀 테스트 환경을 제공하지 못합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>컷-포인트 리플레이(Cut-point Replay):</strong> 실행 경계(boundary)를 지정하여 특정 구간은 실시간으로 코드를 실행하고, 나머지는 기록된 결과를 호출하는 기술입니다.</li>
+<li><strong>불변하는 봉투(Immutable Envelopes):</strong> 모델 버전, 파라미터, 입력 및 출력 값을 보존하여 실행의 일관성을 유지합니다.</li>
+<li><strong>자동 탐지 및 가드:</strong> 각 경계마다 호출 횟수를 기록하여, 코드 변경으로 인해 실행 흐름이 의도치 않게 변할 경우 이를 즉시 탐지합니다.</li>
+<li><strong>민감 정보 보호:</strong> 기록 단계에서 기밀 정보나 개인 데이터를 자동으로 삭제하는 기능을 포함합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 및 효율성:</strong> 기록 시 호출당 23µs가 소요되며 이는 전체 모델 호출 시간의 약 0.008% 수준으로 매우 낮습니다.</li>
+<li><strong>안정성:</strong> 전체 리플레이 시 모델 호출 없이 20회 반복 실행에서도 동일한 결과를 생성했습니다.</li>
+<li><strong>오류 탐지(뮤테이션 연구):</strong> 192개의 코드 변형(mutant) 사례 중 &#x27;컷-포인트 리플레이&#x27; 방식은 모든 취약점을 성공적으로 잡아냈으나, 모든 구간을 스텁(stub) 처리한 대조군은 하나도 잡아내지 못했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>CI/CD 통합:</strong> 에이전트의 오류를 단 한 번의 기록으로 영구적인 회귀 테스트로 전환하여 배포 자동화의 안정성을 높입니다.</li>
+<li><strong>실무 적용:</strong> 잘못된 환불 처리, 통화 오류, 권한 없는 파일 삭제 등 실제 에이전트 운영 중 발생한 6가지 사고를 성공적으로 테스트 사례로 구축했습니다.</li>
+<li><strong>한계점:</strong> 현재는 스트리밍 응답이나 복잡한 병렬 도구 호출, 예외 처리 재발생 등은 지원하지 않으며, 사용자가 명시적으로 비결정적 호출 지점을 지정해야 하는 책임이 따릅니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://github.com/theagentplane/chronicle" target="_blank" rel="noopener noreferrer">GitHub - theagentplane/chronicle: Record-and-replay for agent decision graphs: reproduce a prod agent failure as a committed regression test, and re-run your fix without live LLM calls. · GitHub</a></p>
+<p>- <a href="https://medium.com/@vinodkrane/chapter-8-agent-evaluation-for-llms-how-to-test-tools-trajectories-and-llm-as-judge-788f6f3e0d52" target="_blank" rel="noopener noreferrer">Chapter 8: Agent Evaluation for LLMs: How to Test Tools, Trajectories, and LLM-as-Judge | by Vinod Rane | Medium</a></p>
+<p>- <a href="https://zylos.ai/research/2026-06-20-agentic-workflow-replay-time-travel-debugging/" target="_blank" rel="noopener noreferrer">Agentic Workflow Replay and Time-Travel Debugging | Zylos Research</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 아이디어는 흥미롭지만, &#x27;컷-포인트&#x27;를 수동으로 지정해야 한다는 점에서 학술적 엄밀함이 부족하군요. 비결정적 시스템의 상태 공간을 사람이 일일이 정의하는 것이 과연 확장 가능한 해결책일까요? 시스템이 스스로 경계를 추론하지 못한다면 결국 기술 부채가 될 뿐입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현업에서는 &#x27;완벽한 자동화&#x27;보다 &#x27;당장 재현 가능한 테스트&#x27;가 훨씬 절실합니다. 매번 LLM API 비용 태우면서 디버깅하다가 멘탈 나가는 것보단, 일단 컷-포인트라도 찍어서 CI 돌리는 게 몇 배는 낫죠. 스트리밍 지원 안 되는 건 좀 치명적이지만, 당장 프로덕션 에이전트 터지는 것부터 막아보렵니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 말씀 다 일리가 있네요! 근데 이 &#x27;불변하는 봉투(Immutable Envelope)&#x27; 개념, 나중에 멀티모달 에이전트나 VLM 환경까지 확장되면 대박 아닐까요? 비록 수동 설정이 빡세긴 하지만, 깃헙 레포 바로 포크 떠서 다음 프로젝트에 바로 적용해보겠습니다. 논문 제목 보자마자 &#x27;이거다&#x27; 싶었는데 역시나 핫하네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

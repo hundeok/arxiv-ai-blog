@@ -1,58 +1,57 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머 | ArXiv Research Desk</title><meta name="description" content="장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"><meta property="og:type" content="article"><meta property="og:title" content="LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머"><meta property="og:description" content="장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머"><meta name="twitter:description" content="장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_34895v2");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머", "description": "장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.", "datePublished": "2026-09-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_34895v2", "author": [{"@type": "Person", "name": "Narges Norouzi"}, {"@type": "Person", "name": "Niccolò Cavagnero"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_34895v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"});gtag('event', 'paper_view', {"paper_id": "2609_34895v2", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머</h1><p>장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.</p><pre>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** LVMT: Video Mask Transformer for Long-term Video Segmentation
-&gt; - **저자:** Narges Norouzi, Niccolò Cavagnero, Idil Esen Zulfikar, Bastian Leibe, Gijs Dubbelman, Daan de Geus
-&gt; - **발행일:** 2026-09-28
-&gt; - **PDF 링크:** [LVMT: Video Mask Transformer for Long-term Video Segmentation](https://arxiv.org/pdf/2609.34895v2)
-
-
-✨ 3줄 핵심 요약
-* **장기 기억력 보완**: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.
-* **학습 효율성 극대화**: &#x27;절단된 쿼리 전파(TQP)&#x27; 방식을 통해 긴 영상에서도 메모리 부족 없이 안정적인 학습이 가능하게 했습니다.
-* **성능 및 속도 개선**: 기존 최첨단 모델 대비 10배 빠른 속도를 유지하면서도, 주요 6개 벤치마크에서 새로운 최고 성능(SOTA)을 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-영상 내 객체를 계속 추적하는 &#x27;비디오 분할&#x27; 기술은 오랫동안 객체가 화면에서 사라졌다가 다시 나타날 때 정체성을 잃어버리는 문제(Identity Switch)가 있었습니다. 본 논문의 **LVMT**는 두 가지 핵심 기술로 이를 해결합니다. 첫째는 **GRU 메모리**로, 무엇을 기억하고 무엇을 버릴지 스스로 학습하여 중요한 객체 정보를 시간에 따라 유지합니다. 둘째는 **TQP** 학습 기법으로, 긴 영상을 짧은 조각(Chunk)으로 나누어 학습함으로써 메모리 과부하를 막고 모델이 장기적인 객체 사라짐 현상에 더 잘 적응하도록 만듭니다. 결과적으로 훨씬 빠르고 정확한 영상 추적 기능을 제공합니다.
-
-🎯 배경 및 문제점
-기존의 효율적인 비디오 분할 모델(PMT 등)은 두 가지 결정적인 한계를 보입니다.
-1. **시간적 정보 전달의 경직성**: 객체의 정보를 선택적으로 유지하지 못하고 단순히 이전 프레임의 정보를 합치는 방식을 사용하여, 객체가 오랫동안 가려질 경우 정보가 희석되어 다시 나타날 때 동일 객체로 인식하지 못합니다.
-2. **긴 영상 학습의 어려움**: 영상이 길어질수록 메모리 사용량이 급증하거나 기울기 소실(Vanishing Gradient) 문제가 발생하여, 장기적 시간 흐름을 학습하는 데 한계가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-* **GRU 기반 시간적 전파(GRU-based Temporal Propagation)**: 경량 GRU 셀을 활용하여 쿼리 임베딩을 관리합니다. 이 모듈은 현재 프레임의 객체 정보와 이전 히든 상태를 입력받아, 다음 프레임으로 넘길 &#x27;핵심 정보&#x27;를 선별적으로 업데이트합니다.
-* **절단된 쿼리 전파 (Truncated Query Propagation, TQP)**: 영상을 여러 조각(Chunk)으로 나누어 처리합니다. 조각 간에는 정보를 전달하되, 역전파(Backpropagation)는 조각 단위로 끊어서 수행합니다. 이는 메모리 사용량을 특정 조각 크기로 제한하면서도 긴 영상에 대한 감독(Supervision)을 가능하게 합니다.
-
-📊 실험 결과 분석
-* **성능 향상**: OVIS 데이터셋에서 PMT 베이스라인 대비 ViT-L 모델 기준 AP(Average Precision)가 4.6% 향상되는 등, 모든 ViT 변형(L, B, S)에서 일관된 정확도 향상을 보였습니다.
-* **속도 및 효율성**: 이전 최첨단 모델보다 10배 빠른 속도를 달성했습니다.
-* **TQP의 효과**: 학습 영상 길이를 늘릴 때 발생하는 메모리 부족(OOM) 문제를 해결했으며, GRU 모듈과 TQP 기법을 동시에 적용했을 때 가장 높은 성능을 기록했습니다. (단, TQP 적용 시 20프레임 이상에서는 성능 향상이 미미함을 확인)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-LVMT는 복잡한 영상 내에서 객체의 정체성을 유지하는 능력이 탁월하여, 자율주행, 지능형 CCTV, 영상 분석 시스템 등 정밀한 객체 추적이 필요한 산업 현장에서 핵심 기술로 활용될 수 있습니다. 특히 긴 시간 동안 객체가 가려지는 상황에서도 안정적인 추적이 가능하므로, 복잡한 환경에서의 실시간 비디오 분석 모델을 효율적으로 구축하는 데 큰 기여를 할 것으로 기대됩니다.
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;GRU 기반의 메모리 활용과 TQP 방식은 참신하지만, 20프레임 이후의 한계점이 명확하군요. 장기 의존성(Long-term dependency)을 해결하겠다면서 정작 TQP로 역전파를 끊어버리면, 과연 진정한 의미의 &#x27;장기&#x27; 분할이 가능할지 의문입니다. 실험 결과에서 성능 향상 폭이 둔화되는 지점이 왜 하필 20프레임인지에 대한 수학적 해석이 부족해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 이론적 완결성도 중요하지만 현업에선 &#x27;10배 속도&#x27;가 깡패입니다. OOM(Out of Memory) 터져서 모델 경량화하느라 며칠 밤새는 것보다, 20프레임 구간에서 적당히 타협하고 실시간 추적 돌리는 게 훨씬 현실적이죠. GRU 써서 연산량 줄인 건 진짜 칭찬할 만하네요. 바로 프로덕션 파이프라인에 태워볼 만한 가치가 있습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 반응이 너무 냉담하신 거 아니에요? ㅋㅋㅋ TQP 기법은 진짜 &#x27;학습 효율&#x27; 측면에서 혁신 아닌가요? 20프레임 한계는 어차피 나중에 누군가 &#x27;Sliding Window&#x27;나 &#x27;Hierarchical memory&#x27; 붙여서 해결할 텐데, 일단 SOTA 찍고 속도까지 10배 뽑았다는 것 자체가 이번 컨퍼런스 메인 논문감이죠! 저 오늘부터 이거 구현 들어갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머 | ArXiv Research Desk</title><meta name="description" content="장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"><meta property="og:type" content="article"><meta property="og:title" content="LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머"><meta property="og:description" content="장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머"><meta name="twitter:description" content="장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머", "description": "장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.", "datePublished": "2026-09-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_34895v2", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Narges Norouzi"}, {"@type": "Person", "name": "Niccolò Cavagnero"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "검색 증강", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_34895v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_34895v2"});gtag('event', 'paper_view', {"paper_id": "2609_34895v2", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">검색 증강</span><span>2026-09-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>LVMT: 장기 영상 분할을 위한 비디오 마스크 트랜스포머</h1><p class="subtitle">장기 기억력 보완: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.</p><a class="desk-cta" href="/?p=2609_34895v2">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> LVMT: Video Mask Transformer for Long-term Video Segmentation</p>
+<p>- <strong>저자:</strong> Narges Norouzi, Niccolò Cavagnero, Idil Esen Zulfikar, Bastian Leibe, Gijs Dubbelman, Daan de Geus</p>
+<p>- <strong>발행일:</strong> 2026-09-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.34895v2" target="_blank" rel="noopener noreferrer">LVMT: Video Mask Transformer for Long-term Video Segmentation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>장기 기억력 보완</strong>: 기존 모델의 시간적 정보 전달 한계를 극복하기 위해 경량 GRU 기반의 메모리 모듈을 도입했습니다.</li>
+<li><strong>학습 효율성 극대화</strong>: &#x27;절단된 쿼리 전파(TQP)&#x27; 방식을 통해 긴 영상에서도 메모리 부족 없이 안정적인 학습이 가능하게 했습니다.</li>
+<li><strong>성능 및 속도 개선</strong>: 기존 최첨단 모델 대비 10배 빠른 속도를 유지하면서도, 주요 6개 벤치마크에서 새로운 최고 성능(SOTA)을 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>영상 내 객체를 계속 추적하는 &#x27;비디오 분할&#x27; 기술은 오랫동안 객체가 화면에서 사라졌다가 다시 나타날 때 정체성을 잃어버리는 문제(Identity Switch)가 있었습니다. 본 논문의 <strong>LVMT</strong>는 두 가지 핵심 기술로 이를 해결합니다. 첫째는 <strong>GRU 메모리</strong>로, 무엇을 기억하고 무엇을 버릴지 스스로 학습하여 중요한 객체 정보를 시간에 따라 유지합니다. 둘째는 <strong>TQP</strong> 학습 기법으로, 긴 영상을 짧은 조각(Chunk)으로 나누어 학습함으로써 메모리 과부하를 막고 모델이 장기적인 객체 사라짐 현상에 더 잘 적응하도록 만듭니다. 결과적으로 훨씬 빠르고 정확한 영상 추적 기능을 제공합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존의 효율적인 비디오 분할 모델(PMT 등)은 두 가지 결정적인 한계를 보입니다.</p>
+<ol>
+<li><strong>시간적 정보 전달의 경직성</strong>: 객체의 정보를 선택적으로 유지하지 못하고 단순히 이전 프레임의 정보를 합치는 방식을 사용하여, 객체가 오랫동안 가려질 경우 정보가 희석되어 다시 나타날 때 동일 객체로 인식하지 못합니다.</li>
+<li><strong>긴 영상 학습의 어려움</strong>: 영상이 길어질수록 메모리 사용량이 급증하거나 기울기 소실(Vanishing Gradient) 문제가 발생하여, 장기적 시간 흐름을 학습하는 데 한계가 있었습니다.</li>
+</ol>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>GRU 기반 시간적 전파(GRU-based Temporal Propagation)</strong>: 경량 GRU 셀을 활용하여 쿼리 임베딩을 관리합니다. 이 모듈은 현재 프레임의 객체 정보와 이전 히든 상태를 입력받아, 다음 프레임으로 넘길 &#x27;핵심 정보&#x27;를 선별적으로 업데이트합니다.</li>
+<li><strong>절단된 쿼리 전파 (Truncated Query Propagation, TQP)</strong>: 영상을 여러 조각(Chunk)으로 나누어 처리합니다. 조각 간에는 정보를 전달하되, 역전파(Backpropagation)는 조각 단위로 끊어서 수행합니다. 이는 메모리 사용량을 특정 조각 크기로 제한하면서도 긴 영상에 대한 감독(Supervision)을 가능하게 합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상</strong>: OVIS 데이터셋에서 PMT 베이스라인 대비 ViT-L 모델 기준 AP(Average Precision)가 4.6% 향상되는 등, 모든 ViT 변형(L, B, S)에서 일관된 정확도 향상을 보였습니다.</li>
+<li><strong>속도 및 효율성</strong>: 이전 최첨단 모델보다 10배 빠른 속도를 달성했습니다.</li>
+<li><strong>TQP의 효과</strong>: 학습 영상 길이를 늘릴 때 발생하는 메모리 부족(OOM) 문제를 해결했으며, GRU 모듈과 TQP 기법을 동시에 적용했을 때 가장 높은 성능을 기록했습니다. (단, TQP 적용 시 20프레임 이상에서는 성능 향상이 미미함을 확인)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>LVMT는 복잡한 영상 내에서 객체의 정체성을 유지하는 능력이 탁월하여, 자율주행, 지능형 CCTV, 영상 분석 시스템 등 정밀한 객체 추적이 필요한 산업 현장에서 핵심 기술로 활용될 수 있습니다. 특히 긴 시간 동안 객체가 가려지는 상황에서도 안정적인 추적이 가능하므로, 복잡한 환경에서의 실시간 비디오 분석 모델을 효율적으로 구축하는 데 큰 기여를 할 것으로 기대됩니다.</p>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;GRU 기반의 메모리 활용과 TQP 방식은 참신하지만, 20프레임 이후의 한계점이 명확하군요. 장기 의존성(Long-term dependency)을 해결하겠다면서 정작 TQP로 역전파를 끊어버리면, 과연 진정한 의미의 &#x27;장기&#x27; 분할이 가능할지 의문입니다. 실험 결과에서 성능 향상 폭이 둔화되는 지점이 왜 하필 20프레임인지에 대한 수학적 해석이 부족해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 이론적 완결성도 중요하지만 현업에선 &#x27;10배 속도&#x27;가 깡패입니다. OOM(Out of Memory) 터져서 모델 경량화하느라 며칠 밤새는 것보다, 20프레임 구간에서 적당히 타협하고 실시간 추적 돌리는 게 훨씬 현실적이죠. GRU 써서 연산량 줄인 건 진짜 칭찬할 만하네요. 바로 프로덕션 파이프라인에 태워볼 만한 가치가 있습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 반응이 너무 냉담하신 거 아니에요? ㅋㅋㅋ TQP 기법은 진짜 &#x27;학습 효율&#x27; 측면에서 혁신 아닌가요? 20프레임 한계는 어차피 나중에 누군가 &#x27;Sliding Window&#x27;나 &#x27;Hierarchical memory&#x27; 붙여서 해결할 텐데, 일단 SOTA 찍고 속도까지 10배 뽑았다는 것 자체가 이번 컨퍼런스 메인 논문감이죠! 저 오늘부터 이거 구현 들어갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(검색 증강) 추천 해설</h2><ul><li><a href="/papers/2610_13316v1"><strong>ThinkDrag: 시각적 추론을 통한 의미론적 드래그 기반 이미지 편집</strong><span>기존 방식의 단순 기하학적 이동 한계를 넘어, 시각적 추론을 통해 드래그 명령의 의미를 파악하는 통합 멀티모달 프레임워크 &#x27;ThinkDrag&#x27;를…</span></a></li><li><a href="/papers/2609_24322v1"><strong>양자화가 정보 검색 성능에 미치는 보이지 않는 피해와 그 해결책</strong><span>양자화 모델은 분류 정확도를 유지하더라도 정보 검색(retrieval) 작업에서는 검색 결과의 1446%를 변화시키는 심각한 성능 저하를 보입니다.</span></a></li><li><a href="/papers/2609_21924v1"><strong>다음에 무엇을 물어봐야 할까? 부분적 증거 하에서의 검색 인지적 질문 학습</strong><span>기존 방식은 오프라인 데이터 모방에 의존하여 질문의 실제 검색 기여도를 판단하지 못하는 한계가 있습니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,70 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델 | ArXiv Research Desk</title><meta name="description" content="NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"><meta property="og:type" content="article"><meta property="og:title" content="NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델"><meta property="og:description" content="NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델"><meta name="twitter:description" content="NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_09140v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델", "description": "NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다.", "datePublished": "2026-09-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_09140v1", "author": [{"@type": "Person", "name": "Tobias Susetzky"}, {"@type": "Person", "name": "Raphael Rehms"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_09140v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"});gtag('event', 'paper_view', {"paper_id": "2609_09140v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델</h1><p>NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다.</p><pre>NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting
-&gt; - **저자:** Tobias Susetzky, Raphael Rehms, Dmitrii Seletkov, Özgün Turgut, Michelle Espranita Liman, Lisa Steinhelfer, Rickmer Braren, Daniel Rueckert
-&gt; - **발행일:** 2026-09-08
-&gt; - **PDF 링크:** [NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting](https://arxiv.org/pdf/2609.09140v1)
-
-
-✨ 3줄 핵심 요약
-- NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다.
-- 양방향 시간 통합과 변분 잠재 공간을 통해 임상 데이터의 복잡한 비선형성과 불확실성을 효과적으로 처리합니다.
-- 제로샷 분류, 미래 상태 자동 회귀 예측, 반사실적 치료 시뮬레이션 등 다목적 임상 의사결정을 지원하는 기초 모델입니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-병원에는 검사 결과, 의료 영상, 약물 처방, 진단 기록 등 서로 다른 형태의 데이터가 쌓입니다. 하지만 기존 AI 모델들은 특정 데이터 형식만 다루거나 시간 흐름을 단순하게만 처리하는 한계가 있었습니다. NOAH는 이 모든 데이터를 하나의 &#x27;환자 여정&#x27;으로 통합하여 학습합니다. 마치 사람이 환자의 전체 병력을 훑어보듯, NOAH는 환자의 과거를 이해하고 미래에 어떤 일이 벌어질지 예측합니다. 특히 단순히 결과를 맞히는 것을 넘어, &quot;만약 이 약을 썼다면 어떻게 되었을까?&quot;와 같은 시뮬레이션까지 가능해 개인 맞춤형 정밀 의료를 돕는 차세대 기반 모델입니다.
-
-🎯 배경 및 문제점
-- **데이터의 파편화:** 의료 데이터는 영상, 시계열 신호, 정형 데이터 등 형태가 매우 다양하며 비정기적으로 발생하여 통합적 분석이 어렵습니다.
-- **기존 모델의 한계:** 대다수 모델이 특정 데이터 형식에 국한되거나, 시간이 흐름에 따라 변하는 환자 상태의 복잡성 및 불확실성(stochasticity)을 제대로 반영하지 못합니다.
-- **예측 중심의 부족:** 과거 상태를 분석하는 것에서 나아가 미래의 임상적 변화를 예측하고 치료 개입 효과를 시뮬레이션하는 데 한계가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-- **멀티모달 통합:** MIMIC 데이터셋 패밀리를 활용해 5억 5,900만 개 이상의 임상 이벤트를 학습했으며, 영상부터 텍스트까지 모든 의료 데이터를 Natively하게 처리합니다.
-- **양방향 시간 통합:** 시간적 정보를 단순한 선형 흐름이 아닌, 양방향으로 통합하여 과거와 미래 간의 복잡한 관계를 파악합니다.
-- **변분 잠재 공간(Variational Latent Space):** 임상 경로의 확률적 성질을 캡처하여 추론 시 환자 상태의 가변성을 유지하면서도 결과의 의미적 일관성을 확보합니다.
-- **기초 모델 구조:** 작업에 독립적(Task-agnostic)인 아키텍처를 채택하여, 특정 목적에 얽매이지 않고 다양한 임상 작업에 재사용 가능합니다.
-
-📊 실험 결과 분석
-- **예측 성능:** 제로샷 환경에서 고령 환자의 입원 장기화 예측 시, 환자 이력이 포함될 경우 AUROC가 0.63에서 0.68로 상승하는 등 이력 정보가 중요함을 확인했습니다. 전체적인 예측 정확도(AUROC)는 0.70에서 0.72로 향상되었습니다.
-- **임상 활용도:** 질병 결과, 15개의 ICD 챕터(질병 분류), 29개의 동반 질환 예측 및 사건 발생 시간 예측에서 높은 성능을 보였습니다.
-- **확장성:** 8개의 NVIDIA A100 GPU 환경에서 학습되었으며, 다양한 다운스트림 작업에서 경량 선형 모델만으로도 복잡한 정보를 효과적으로 추출할 수 있음을 입증했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **개인 맞춤형 의료:** 환자 개인의 전체 병력을 바탕으로 미래 건강 상태를 예측하여 예방적 치료를 설계하는 데 활용될 수 있습니다.
-- **임상 시뮬레이션:** 특정 치료법을 적용했을 때의 변화를 예측하는 &#x27;반사실적 시뮬레이션&#x27;을 통해 의료진의 의사결정을 지원합니다.
-- **의료 AI의 기반:** 특정한 진단 업무에 국한되지 않는 범용적 모델로서, 향후 병원 내 지능형 시스템 구축을 위한 강력한 기초 엔진 역할을 할 것으로 기대됩니다.
-- **주의사항:** 본 모델은 생리학적 결정론적 시뮬레이터가 아닌 확률적 패턴 예측 모델이므로, 통계적 추론에 기반하며 실제 인과관계 모델링과는 구분되어야 합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting · Pith](https://pith.science/paper/2609.09140)
-&gt; - [NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting (arXiv:2609.09140) | Papers with Code](https://paperswithcode.co/paper/2609.09140)
-&gt; - [Paper page - NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting](https://huggingface.co/papers/2609.09140)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문은 흥미로우나 &#x27;반사실적 시뮬레이션&#x27;이라는 표현은 주의가 필요하네. 변분 잠재 공간을 통해 확률적 패턴을 학습한 것과 인과관계를 추론하는 것은 엄연히 다르지. 의료 현장에서 이 모델의 예측을 인과적 근거로 오해할 가능성이 다분한데, 이에 대한 윤리적 가이드라인이나 신뢰도 보정(Calibration)에 대한 논의가 부족해 보이는군.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 인과관계 해석은 위험하죠. 실무자 입장에서 가장 걱정되는 건 8개의 A100으로 학습했다는 &#x27;기초 모델&#x27;의 서빙 비용입니다. 병원 EMR 데이터는 실시간으로 들어오는데, 환자 여정을 매번 재구성해서 추론하려면 레이턴시가 장난 아닐 텐데... 현장 적용하려면 경량화나 지식 증류(Distillation)가 필수겠는데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 너무 비판적이시네요! 5억 5천만 개의 이벤트를 멀티모달로 녹여낸 거 자체가 대단한 거 아닌가요? 선배님 말씀하신 서빙 비용은 어차피 나중에 칩 성능 좋아지면 해결될 문제고요. 저는 이 모델로 제로샷 분류가 된다는 점에 꽂혔습니다. 이제 의료 AI도 데이터 셋마다 모델 새로 안 짜고 파인튜닝만 하면 되는 시대가 온 것 같아서 가슴이 웅장해지네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델 | ArXiv Research Desk</title><meta name="description" content="NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"><meta property="og:type" content="article"><meta property="og:title" content="NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델"><meta property="og:description" content="NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델"><meta name="twitter:description" content="NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델", "description": "NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다.", "datePublished": "2026-09-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_09140v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Tobias Susetzky"}, {"@type": "Person", "name": "Raphael Rehms"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_09140v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_09140v1"});gtag('event', 'paper_view', {"paper_id": "2609_09140v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-09-08</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>NOAH: 전체 환자 여정을 학습하는 시간 인지형 멀티모달 예측 모델</h1><p class="subtitle">NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다.</p><a class="desk-cta" href="/?p=2609_09140v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting</p>
+<p>- <strong>저자:</strong> Tobias Susetzky, Raphael Rehms, Dmitrii Seletkov, Özgün Turgut, Michelle Espranita Liman, Lisa Steinhelfer, Rickmer Braren, Daniel Rueckert</p>
+<p>- <strong>발행일:</strong> 2026-09-08</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.09140v1" target="_blank" rel="noopener noreferrer">NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>NOAH는 의료 기록, 이미지, 수치 등 다양한 형태의 데이터를 통합하여 환자의 전체 생애 여정을 학습하고 미래 상태를 예측하는 생성형 AI 모델입니다.</li>
+<li>양방향 시간 통합과 변분 잠재 공간을 통해 임상 데이터의 복잡한 비선형성과 불확실성을 효과적으로 처리합니다.</li>
+<li>제로샷 분류, 미래 상태 자동 회귀 예측, 반사실적 치료 시뮬레이션 등 다목적 임상 의사결정을 지원하는 기초 모델입니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>병원에는 검사 결과, 의료 영상, 약물 처방, 진단 기록 등 서로 다른 형태의 데이터가 쌓입니다. 하지만 기존 AI 모델들은 특정 데이터 형식만 다루거나 시간 흐름을 단순하게만 처리하는 한계가 있었습니다. NOAH는 이 모든 데이터를 하나의 &#x27;환자 여정&#x27;으로 통합하여 학습합니다. 마치 사람이 환자의 전체 병력을 훑어보듯, NOAH는 환자의 과거를 이해하고 미래에 어떤 일이 벌어질지 예측합니다. 특히 단순히 결과를 맞히는 것을 넘어, &quot;만약 이 약을 썼다면 어떻게 되었을까?&quot;와 같은 시뮬레이션까지 가능해 개인 맞춤형 정밀 의료를 돕는 차세대 기반 모델입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>데이터의 파편화:</strong> 의료 데이터는 영상, 시계열 신호, 정형 데이터 등 형태가 매우 다양하며 비정기적으로 발생하여 통합적 분석이 어렵습니다.</li>
+<li><strong>기존 모델의 한계:</strong> 대다수 모델이 특정 데이터 형식에 국한되거나, 시간이 흐름에 따라 변하는 환자 상태의 복잡성 및 불확실성(stochasticity)을 제대로 반영하지 못합니다.</li>
+<li><strong>예측 중심의 부족:</strong> 과거 상태를 분석하는 것에서 나아가 미래의 임상적 변화를 예측하고 치료 개입 효과를 시뮬레이션하는 데 한계가 있었습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>멀티모달 통합:</strong> MIMIC 데이터셋 패밀리를 활용해 5억 5,900만 개 이상의 임상 이벤트를 학습했으며, 영상부터 텍스트까지 모든 의료 데이터를 Natively하게 처리합니다.</li>
+<li><strong>양방향 시간 통합:</strong> 시간적 정보를 단순한 선형 흐름이 아닌, 양방향으로 통합하여 과거와 미래 간의 복잡한 관계를 파악합니다.</li>
+<li><strong>변분 잠재 공간(Variational Latent Space):</strong> 임상 경로의 확률적 성질을 캡처하여 추론 시 환자 상태의 가변성을 유지하면서도 결과의 의미적 일관성을 확보합니다.</li>
+<li><strong>기초 모델 구조:</strong> 작업에 독립적(Task-agnostic)인 아키텍처를 채택하여, 특정 목적에 얽매이지 않고 다양한 임상 작업에 재사용 가능합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>예측 성능:</strong> 제로샷 환경에서 고령 환자의 입원 장기화 예측 시, 환자 이력이 포함될 경우 AUROC가 0.63에서 0.68로 상승하는 등 이력 정보가 중요함을 확인했습니다. 전체적인 예측 정확도(AUROC)는 0.70에서 0.72로 향상되었습니다.</li>
+<li><strong>임상 활용도:</strong> 질병 결과, 15개의 ICD 챕터(질병 분류), 29개의 동반 질환 예측 및 사건 발생 시간 예측에서 높은 성능을 보였습니다.</li>
+<li><strong>확장성:</strong> 8개의 NVIDIA A100 GPU 환경에서 학습되었으며, 다양한 다운스트림 작업에서 경량 선형 모델만으로도 복잡한 정보를 효과적으로 추출할 수 있음을 입증했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>개인 맞춤형 의료:</strong> 환자 개인의 전체 병력을 바탕으로 미래 건강 상태를 예측하여 예방적 치료를 설계하는 데 활용될 수 있습니다.</li>
+<li><strong>임상 시뮬레이션:</strong> 특정 치료법을 적용했을 때의 변화를 예측하는 &#x27;반사실적 시뮬레이션&#x27;을 통해 의료진의 의사결정을 지원합니다.</li>
+<li><strong>의료 AI의 기반:</strong> 특정한 진단 업무에 국한되지 않는 범용적 모델로서, 향후 병원 내 지능형 시스템 구축을 위한 강력한 기초 엔진 역할을 할 것으로 기대됩니다.</li>
+<li><strong>주의사항:</strong> 본 모델은 생리학적 결정론적 시뮬레이터가 아닌 확률적 패턴 예측 모델이므로, 통계적 추론에 기반하며 실제 인과관계 모델링과는 구분되어야 합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://pith.science/paper/2609.09140" target="_blank" rel="noopener noreferrer">NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting · Pith</a></p>
+<p>- <a href="https://paperswithcode.co/paper/2609.09140" target="_blank" rel="noopener noreferrer">NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting (arXiv:2609.09140) | Papers with Code</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.09140" target="_blank" rel="noopener noreferrer">Paper page - NOAH: Learning the Full Patient Journey. A Longitudinal Multimodal Time-Aware Model for Representation and Forecasting</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문은 흥미로우나 &#x27;반사실적 시뮬레이션&#x27;이라는 표현은 주의가 필요하네. 변분 잠재 공간을 통해 확률적 패턴을 학습한 것과 인과관계를 추론하는 것은 엄연히 다르지. 의료 현장에서 이 모델의 예측을 인과적 근거로 오해할 가능성이 다분한데, 이에 대한 윤리적 가이드라인이나 신뢰도 보정(Calibration)에 대한 논의가 부족해 보이는군.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 인과관계 해석은 위험하죠. 실무자 입장에서 가장 걱정되는 건 8개의 A100으로 학습했다는 &#x27;기초 모델&#x27;의 서빙 비용입니다. 병원 EMR 데이터는 실시간으로 들어오는데, 환자 여정을 매번 재구성해서 추론하려면 레이턴시가 장난 아닐 텐데... 현장 적용하려면 경량화나 지식 증류(Distillation)가 필수겠는데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 너무 비판적이시네요! 5억 5천만 개의 이벤트를 멀티모달로 녹여낸 거 자체가 대단한 거 아닌가요? 선배님 말씀하신 서빙 비용은 어차피 나중에 칩 성능 좋아지면 해결될 문제고요. 저는 이 모델로 제로샷 분류가 된다는 점에 꽂혔습니다. 이제 의료 AI도 데이터 셋마다 모델 새로 안 짜고 파인튜닝만 하면 되는 시대가 온 것 같아서 가슴이 웅장해지네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

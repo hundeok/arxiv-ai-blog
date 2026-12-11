@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>언어 모델과 비언어 모델 에이전트 간의 협업 연구 | ArXiv Research Desk</title><meta name="description" content="LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"><meta property="og:type" content="article"><meta property="og:title" content="언어 모델과 비언어 모델 에이전트 간의 협업 연구"><meta property="og:description" content="LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="언어 모델과 비언어 모델 에이전트 간의 협업 연구"><meta name="twitter:description" content="LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_00474v2");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "언어 모델과 비언어 모델 에이전트 간의 협업 연구", "description": "LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…", "datePublished": "2026-08-31", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_00474v2", "author": [{"@type": "Person", "name": "Harini S"}, {"@type": "Person", "name": "Somesh Singh"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_00474v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"});gtag('event', 'paper_view', {"paper_id": "2609_00474v2", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>언어 모델과 비언어 모델 에이전트 간의 협업 연구</h1><p>LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…</p><pre>언어 모델과 비언어 모델 에이전트 간의 협업 연구
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Exploring Collaboration between a language and a non-language agent
-&gt; - **저자:** Harini S, Somesh Singh, Yaman K Singla, Rajiv Ratn Shah, David Doermann, Balaji Krishnamurthy
-&gt; - **발행일:** 2026-08-31
-&gt; - **PDF 링크:** [Exploring Collaboration between a language and a non-language agent](https://arxiv.org/pdf/2609.00474v2)
-
-
-✨ 3줄 핵심 요약
-*   LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을 일으킵니다.
-*   이를 해결하기 위해 에이전트의 내부 표현을 직접 LLM 토큰 스트림으로 주입하는 &#x27;잠재 상태 내재화(Latent State Internalization)&#x27; 기법을 제안했습니다.
-*   해당 기법을 적용한 모델 LLAMIA는 14B 파라미터 규모로도 GPT-5.1 등 최첨단 모델을 능가하는 협업 성능을 보였습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-현재의 AI 협업은 모든 정보를 &#x27;언어(텍스트)&#x27;로 바꿔 전달하는 방식을 사용합니다. 하지만 체스 엔진이나 로봇 같은 전문 에이전트들은 수학적인 내부 데이터(잠재 상태)를 기반으로 작동하기 때문에, 이를 억지로 텍스트로 바꾸면 중요한 정보가 유실되는 &#x27;언어화 부채(Verbalization debt)&#x27;가 발생합니다. 연구진은 이 정보를 텍스트로 변환하지 않고, 전문 에이전트의 내부 데이터 자체를 LLM이 바로 이해할 수 있는 &#x27;상태 토큰&#x27;으로 직접 주입하는 방식을 고안했습니다. 그 결과, 훨씬 효율적이고 정확한 다중 에이전트 협업이 가능해졌습니다.
-
-🎯 배경 및 문제점
-*   **협업의 한계:** LLM은 유능한 오케스트레이터지만, 체스나 로봇 제어와 같은 특정 도메인에서는 전문 엔진보다 성능이 떨어집니다.
-*   **언어화의 병목:** 전문 에이전트의 복잡한 연속적 표현을 텍스트로 압축하여 LLM에 전달하는 과정에서 정보 손실이 발생하며, 이는 모델의 규모를 키워도 해결되지 않는 구조적 한계로 확인되었습니다.
-*   **평가의 필요성:** 체스 문제 해결, 행동 모방, 자연어 설명 생성 등 다양한 환경에서 LLM과 전문 에이전트의 협업 능력을 체계적으로 측정할 벤치마크(LLAMIA-BENCH)가 필요했습니다.
-
-💡 핵심 기술 및 아키텍처
-*   **잠재 상태 내재화(Latent State Internalization):** 에이전트의 연속적인 내부 표현을 LLM의 토큰 스트림으로 직접 투영합니다. 환경 상태가 변할 때마다 동적으로 이를 재인코딩하여 LLM에 제공합니다.
-*   **LLAMIA 모델:** 위 기법을 기반으로 훈련된 14B 파라미터 모델입니다.
-*   **추론 하니스(Inference Harness):** LLM과 체스 엔진(Lc0) 사이에서 정보를 중계하며, 텍스트뿐만 아니라 내부 상태 토큰을 모델의 추론 루프에 실시간으로 주입하는 시스템을 구축했습니다.
-
-📊 실험 결과 분석
-*   **언어화 부채 입증:** 실험 결과, 텍스트 기반 방식(LLAMIA-Verb)과 잠재 상태 내재화 방식 간의 성능 격차는 4B에서 14B로 모델 규모가 커질수록 더욱 벌어졌습니다.
-*   **최고 성능 달성:** 잠재 상태 내재화를 적용한 LLAMIA는 체스 벤치마크의 모든 과제에서 도구 호출 기능을 가진 GPT-5.1을 포함한 프론티어 모델들과 대등하거나 더 뛰어난 성능을 보였습니다.
-*   **일반화 능력:** 특정 과제에 맞춰 튜닝된 모델들이 붕괴하는 환경에서도, 본 기법을 적용한 모델은 OOD(Out-of-distribution) 환경에서 강한 일반화 능력을 보였습니다. (수치 정보는 발췌본에 구체적 명시가 되어 있지 않음)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **범용성 확장:** 본 연구는 체스에 국한되지 않고, 바둑(KataGo) 등 다른 도메인에서도 잠재 협업의 효과를 확인했습니다.
-*   **실무적 가치:** 복잡한 의사결정이 필요한 로봇 공학, 자율주행, 게임 AI 분야에서 전문 엔진의 지능을 LLM에 효과적으로 통합하는 표준적인 방법론을 제시했습니다.
-*   **기술적 제약:** 연구진은 본 기법을 사용하기 위해 전문 에이전트의 내부 활성화 값(Internal Activations)에 접근할 권한이 필요하며, 이는 내부를 볼 수 없는 폐쇄형 에이전트에는 즉시 적용하기 어렵다는 점을 한계로 지적했습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Exploring Collaboration between a language and a non-language ...](https://arxiv.org/html/2609.00474v2)
-&gt; - [Paper page - Exploring Collaboration between a language and a ...](https://huggingface.co/papers/2609.00474)
-&gt; - [Exploring Collaboration between a language and a non-language](https://www.opentrain.ai/papers/exploring-collaboration-between-a-language-and-a-non-language-agent--arxiv-2609.00474/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;언어 모델의 &#x27;언어화 부채(Verbalization debt)&#x27;를 정량적으로 규명하고, 이를 잠재 공간에서 해결하려 한 점은 학술적으로 고무적입니다. 하지만 &#x27;내부 활성화 값&#x27;에 대한 직접 접근이 필수적이라는 제약은 블랙박스 모델이 지배하는 현업 환경에서 치명적인 아킬레스건이 될 수 있어요. 범용성보다는 특정 도메인 최적화 연구에 머물 가능성이 큽니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 폐쇄형 API 환경에선 무용지물이겠지만, 온프레미스로 로봇 제어나 게임 엔진 돌리는 입장에서는 이거 당장 도입각입니다. 14B 모델로 GPT-5.1을 이겼다는 건 서빙 비용 측면에서 엄청난 메리트거든요. 다만, 실시간으로 잠재 상태를 리인코딩해서 LLM 컨텍스트에 꽂아 넣을 때 발생하는 latency 이슈는 어떻게 해결했는지 궁금하네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;이미 깃허브 오픈소스 떴습니다! 추론 하니스 코드 뜯어보니 동적 재인코딩 레이어에서 생각보다 최적화가 잘 되어 있더라고요. 교수님 지적처럼 폐쇄형 모델엔 안 통하겠지만, 어차피 요즘은 오픈 모델이 대세잖아요? 이거 조만간 로봇 제어 벤치마크 싹 다 갈아치울 것 같은데, 다들 랩 미팅 자료 준비하시죠!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>언어 모델과 비언어 모델 에이전트 간의 협업 연구 | ArXiv Research Desk</title><meta name="description" content="LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"><meta property="og:type" content="article"><meta property="og:title" content="언어 모델과 비언어 모델 에이전트 간의 협업 연구"><meta property="og:description" content="LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="언어 모델과 비언어 모델 에이전트 간의 협업 연구"><meta name="twitter:description" content="LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "언어 모델과 비언어 모델 에이전트 간의 협업 연구", "description": "LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…", "datePublished": "2026-08-31", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_00474v2", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Harini S"}, {"@type": "Person", "name": "Somesh Singh"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "언어 모델과 비언어 모델 에이전트 간의 협업 연구", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_00474v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_00474v2"});gtag('event', 'paper_view', {"paper_id": "2609_00474v2", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-31</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>언어 모델과 비언어 모델 에이전트 간의 협업 연구</h1><p class="subtitle">LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을…</p><a class="desk-cta" href="/?p=2609_00474v2">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Exploring Collaboration between a language and a non-language agent</p>
+<p>- <strong>저자:</strong> Harini S, Somesh Singh, Yaman K Singla, Rajiv Ratn Shah, David Doermann, Balaji Krishnamurthy</p>
+<p>- <strong>발행일:</strong> 2026-08-31</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.00474v2" target="_blank" rel="noopener noreferrer">Exploring Collaboration between a language and a non-language agent</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>LLM이 전문 에이전트(게임, 로봇 등)와 협업할 때, 정보를 텍스트로 변환(Verbalization)하는 방식은 성능 저하를 초래하는 병목 현상을 일으킵니다.</li>
+<li>이를 해결하기 위해 에이전트의 내부 표현을 직접 LLM 토큰 스트림으로 주입하는 &#x27;잠재 상태 내재화(Latent State Internalization)&#x27; 기법을 제안했습니다.</li>
+<li>해당 기법을 적용한 모델 LLAMIA는 14B 파라미터 규모로도 GPT-5.1 등 최첨단 모델을 능가하는 협업 성능을 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>현재의 AI 협업은 모든 정보를 &#x27;언어(텍스트)&#x27;로 바꿔 전달하는 방식을 사용합니다. 하지만 체스 엔진이나 로봇 같은 전문 에이전트들은 수학적인 내부 데이터(잠재 상태)를 기반으로 작동하기 때문에, 이를 억지로 텍스트로 바꾸면 중요한 정보가 유실되는 &#x27;언어화 부채(Verbalization debt)&#x27;가 발생합니다. 연구진은 이 정보를 텍스트로 변환하지 않고, 전문 에이전트의 내부 데이터 자체를 LLM이 바로 이해할 수 있는 &#x27;상태 토큰&#x27;으로 직접 주입하는 방식을 고안했습니다. 그 결과, 훨씬 효율적이고 정확한 다중 에이전트 협업이 가능해졌습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>협업의 한계:</strong> LLM은 유능한 오케스트레이터지만, 체스나 로봇 제어와 같은 특정 도메인에서는 전문 엔진보다 성능이 떨어집니다.</li>
+<li><strong>언어화의 병목:</strong> 전문 에이전트의 복잡한 연속적 표현을 텍스트로 압축하여 LLM에 전달하는 과정에서 정보 손실이 발생하며, 이는 모델의 규모를 키워도 해결되지 않는 구조적 한계로 확인되었습니다.</li>
+<li><strong>평가의 필요성:</strong> 체스 문제 해결, 행동 모방, 자연어 설명 생성 등 다양한 환경에서 LLM과 전문 에이전트의 협업 능력을 체계적으로 측정할 벤치마크(LLAMIA-BENCH)가 필요했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>잠재 상태 내재화(Latent State Internalization):</strong> 에이전트의 연속적인 내부 표현을 LLM의 토큰 스트림으로 직접 투영합니다. 환경 상태가 변할 때마다 동적으로 이를 재인코딩하여 LLM에 제공합니다.</li>
+<li><strong>LLAMIA 모델:</strong> 위 기법을 기반으로 훈련된 14B 파라미터 모델입니다.</li>
+<li><strong>추론 하니스(Inference Harness):</strong> LLM과 체스 엔진(Lc0) 사이에서 정보를 중계하며, 텍스트뿐만 아니라 내부 상태 토큰을 모델의 추론 루프에 실시간으로 주입하는 시스템을 구축했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>언어화 부채 입증:</strong> 실험 결과, 텍스트 기반 방식(LLAMIA-Verb)과 잠재 상태 내재화 방식 간의 성능 격차는 4B에서 14B로 모델 규모가 커질수록 더욱 벌어졌습니다.</li>
+<li><strong>최고 성능 달성:</strong> 잠재 상태 내재화를 적용한 LLAMIA는 체스 벤치마크의 모든 과제에서 도구 호출 기능을 가진 GPT-5.1을 포함한 프론티어 모델들과 대등하거나 더 뛰어난 성능을 보였습니다.</li>
+<li><strong>일반화 능력:</strong> 특정 과제에 맞춰 튜닝된 모델들이 붕괴하는 환경에서도, 본 기법을 적용한 모델은 OOD(Out-of-distribution) 환경에서 강한 일반화 능력을 보였습니다. (수치 정보는 발췌본에 구체적 명시가 되어 있지 않음)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>범용성 확장:</strong> 본 연구는 체스에 국한되지 않고, 바둑(KataGo) 등 다른 도메인에서도 잠재 협업의 효과를 확인했습니다.</li>
+<li><strong>실무적 가치:</strong> 복잡한 의사결정이 필요한 로봇 공학, 자율주행, 게임 AI 분야에서 전문 엔진의 지능을 LLM에 효과적으로 통합하는 표준적인 방법론을 제시했습니다.</li>
+<li><strong>기술적 제약:</strong> 연구진은 본 기법을 사용하기 위해 전문 에이전트의 내부 활성화 값(Internal Activations)에 접근할 권한이 필요하며, 이는 내부를 볼 수 없는 폐쇄형 에이전트에는 즉시 적용하기 어렵다는 점을 한계로 지적했습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2609.00474v2" target="_blank" rel="noopener noreferrer">Exploring Collaboration between a language and a non-language ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.00474" target="_blank" rel="noopener noreferrer">Paper page - Exploring Collaboration between a language and a ...</a></p>
+<p>- <a href="https://www.opentrain.ai/papers/exploring-collaboration-between-a-language-and-a-non-language-agent--arxiv-2609.00474/" target="_blank" rel="noopener noreferrer">Exploring Collaboration between a language and a non-language</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;언어 모델의 &#x27;언어화 부채(Verbalization debt)&#x27;를 정량적으로 규명하고, 이를 잠재 공간에서 해결하려 한 점은 학술적으로 고무적입니다. 하지만 &#x27;내부 활성화 값&#x27;에 대한 직접 접근이 필수적이라는 제약은 블랙박스 모델이 지배하는 현업 환경에서 치명적인 아킬레스건이 될 수 있어요. 범용성보다는 특정 도메인 최적화 연구에 머물 가능성이 큽니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 폐쇄형 API 환경에선 무용지물이겠지만, 온프레미스로 로봇 제어나 게임 엔진 돌리는 입장에서는 이거 당장 도입각입니다. 14B 모델로 GPT-5.1을 이겼다는 건 서빙 비용 측면에서 엄청난 메리트거든요. 다만, 실시간으로 잠재 상태를 리인코딩해서 LLM 컨텍스트에 꽂아 넣을 때 발생하는 latency 이슈는 어떻게 해결했는지 궁금하네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;이미 깃허브 오픈소스 떴습니다! 추론 하니스 코드 뜯어보니 동적 재인코딩 레이어에서 생각보다 최적화가 잘 되어 있더라고요. 교수님 지적처럼 폐쇄형 모델엔 안 통하겠지만, 어차피 요즘은 오픈 모델이 대세잖아요? 이거 조만간 로봇 제어 벤치마크 싹 다 갈아치울 것 같은데, 다들 랩 미팅 자료 준비하시죠!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

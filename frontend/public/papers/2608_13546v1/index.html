@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로 | ArXiv Research Desk</title><meta name="description" content="외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"><meta property="og:type" content="article"><meta property="og:title" content="Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로"><meta property="og:description" content="외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로"><meta name="twitter:description" content="외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_13546v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로", "description": "외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…", "datePublished": "2026-08-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_13546v1", "author": [{"@type": "Person", "name": "Yuanyang Yin"}, {"@type": "Person", "name": "Gongxuan Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_13546v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"});gtag('event', 'paper_view', {"paper_id": "2608_13546v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로</h1><p>외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…</p><pre>Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Alaya-EVOKE: From Linear-Scaling Supervision to Endless World
-&gt; - **저자:** Yuanyang Yin, Gongxuan Wang, Yifan Zhan, Chuanhao Li, Kaipeng Zhang, Feng Zhao
-&gt; - **발행일:** 2026-08-13
-&gt; - **PDF 링크:** [Alaya-EVOKE: From Linear-Scaling Supervision to Endless World](https://arxiv.org/pdf/2608.13546v1)
-
-
-✨ 3줄 핵심 요약
-* **외부 메모리 활용:** 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context window)을 제한했습니다.
-* **장기 감독 기술:** 교사 모델(Teacher)에 희소 주의(Sparse Attention) 메커니즘을 도입하여 긴 시간의 영상 데이터를 효율적으로 감독하고, 이를 학생 모델(Student)이 학습하게 했습니다.
-* **지속 가능한 생성:** 시간 제한 없이 지속적인 카메라 제어와 텍스트 프롬프트 변경이 가능하며, 상용 환경에서도 안정적인 영상 생성을 지원합니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 생성형 AI 모델들은 영상을 오래 생성할수록 이전 기억을 유지하기 위해 사용하는 메모리(KV 캐시 등)가 끝없이 늘어나는 고질적인 문제가 있었습니다. **Evoke**는 마치 사람이 지도를 보듯, 필요한 공간 정보만 외부 데이터베이스에서 꺼내 사용하는 방식을 취합니다. 또한, &#x27;짧게 생성하는 학생 모델&#x27;이 &#x27;길게 볼 줄 아는 교사 모델&#x27;을 따라 배우게 함으로써, 적은 단계의 연산으로도 매우 긴 시간 동안 끊김 없이 자연스러운 영상을 만들어냅니다.
-
-🎯 배경 및 문제점
-* **기억과 응답의 충돌:** 이전 장면을 기억하기 위한 컨텍스트 보존과 즉각적인 상호작용을 위한 빠른 생성은 상충하는 요구사항입니다.
-* **선형적 비용 증가:** 생성 시간이 길어질수록 모델 컨텍스트나 KV 캐시의 크기가 커져 연산 비용이 무한히 증가하는 문제가 있습니다.
-* **감독의 한계:** 짧은 영상 기반의 교사 모델은 긴 시간 축에 걸친 일관성을 유지하는 법을 가르치는 데 한계가 있습니다.
-
-💡 핵심 기술 및 아키텍처
-* **외부 세계 상태 은행(World State Bank):** 장면의 기하학적 정보를 별도 저장하고 현재 화면에 필요한 정보만 검색하여, 전체적인 연산량을 세션 길이에 관계없이 일정하게 유지합니다.
-* **희소 청크 주의(Sparse Chunk Attention):** 데이터를 작은 단위(Chunk)로 나누어 필요한 정보만 주의(Attention)를 기울임으로써, 연산 복잡도를 제곱 단위가 아닌 선형적으로 증가하게 설계했습니다.
-* **다단계 증류(Distillation):** 긴 시간의 영상을 감독하는 교사 모델을 구축하고, 이를 통해 학습한 3단계 생성 방식의 학생 모델이 외부 안내 없이(CFG 제거) 안정적으로 영상을 생성하도록 최적화했습니다.
-
-📊 실험 결과 분석
-* **생성 효율:** H200 GPU 1대 기준, 384x640 해상도에서 1.5초 분량의 영상을 생성하는 데 약 2.11초가 소요됩니다. (원문 발췌)
-* **성능 지표:** WBench에서 최첨단(SOTA) 성능을 달성했으며, VBench-Long 및 VBench-2.0에서도 경쟁력 있는 시각적 품질을 입증했습니다.
-* **지속성:** 실제 2시간 동안 끊김 없는 연속 영상 생성이 가능함을 확인했습니다. (실험 수치 외 별도의 정량적 수치는 원문 발췌에 없음)
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **오픈 엔디드 생성:** 실시간 상호작용이 필요한 가상 환경이나 게임 엔진에서, 제한된 자원으로 매우 긴 시간 동안 일관성 있는 환경을 구축하는 데 활용될 수 있습니다.
-* **동적 제어:** 사용자가 생성 중간에 카메라 위치나 텍스트 명령을 변경해도 즉각적으로 반영되어, 창의적 콘텐츠 제작의 도구로서 확장성이 큽니다.
-* **향후 과제:** 현재는 기하학적 구조 보존에 집중되어 있으므로, 향후 개별 객체의 정체성을 더 정교하게 유지하고 역동적인 상태 변화를 모델링하는 방향으로 발전할 필요가 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Alaya-EVOKE: From Linear-Scaling Supervision to Endless World](https://arxiv.org/abs/2608.13546)
-&gt; - [Alaya-EVOKE: From Linear-Scaling Supervision to Endless World](https://huggingface.co/papers/2608.13546)
-&gt; - [Alaya-EVOKE: From Linear-ScalingSupervision to Endless WorldAlaya-EVOKE: From Linear-Scaling Supervision to Endless World ...Alaya-EVOKE: From Linear-Scaling Supervision to Endless WorldAlaya-EVOKE: From Linear-Scaling Supervision to Endless WorldDeep Learning Monitor - Find new Arxiv papers, tweets and ...](https://www.youtube.com/watch?v=QX7PBBaBGdc)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;World State Bank를 통한 외부 메모리 활용은 흥미롭지만, 정보의 압축과 검색 과정에서 발생하는 손실(Lossy) 문제에 대한 엄밀한 평가가 부족해 보입니다. 기하학적 정보만으로 복잡한 의미론적 일관성(Semantic Consistency)을 장시간 유지할 수 있을지 의문이네요. 특히 2시간의 연속성 실험에서 객체의 정체성이 어떻게 붕괴되지 않았는지 ablation study를 더 보고 싶군요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 Semantic 쪽은 좀 튈 것 같긴 한데, 실무 입장에서는 Sparse Chunk Attention으로 연산 복잡도를 선형으로 잡았다는 것만으로도 일단 박수칩니다. KV 캐시 터져서 Inference 서버 인스턴스 늘리던 생각하면... 당장 프로덕션에 올려서 실시간 게임 환경에 시범 도입해보고 싶네요. H200 한 대에서 이 정도 효율이면 가성비는 확실히 SOTA급 맞습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 성능 지표만 보시는데, CFG(Classifier-Free Guidance) 없이 증류만으로 이 정도 퀄리티 뽑아낸 게 핵심 아닌가요? 실시간 생성형 게임 엔진의 &#x27;성배&#x27;를 찾은 느낌이라 당장 내일 랩 세미나 주제로 발제합니다. 교수님, 데이터 손실 문제는 일단 굴려보면서 fine-tuning으로 잡으면 되지 않을까요? 이게 진짜 &#x27;끝없는 세계&#x27;의 시작인 것 같습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로 | ArXiv Research Desk</title><meta name="description" content="외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"><meta property="og:type" content="article"><meta property="og:title" content="Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로"><meta property="og:description" content="외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로"><meta name="twitter:description" content="외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로", "description": "외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…", "datePublished": "2026-08-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_13546v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yuanyang Yin"}, {"@type": "Person", "name": "Gongxuan Wang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "강화학습", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_13546v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_13546v1"});gtag('event', 'paper_view', {"paper_id": "2608_13546v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">강화학습</span><span>2026-08-13</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Alaya-EVOKE: 선형 확장 감독에서 끝없는 세계로</h1><p class="subtitle">외부 메모리 활용: 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context…</p><a class="desk-cta" href="/?p=2608_13546v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Alaya-EVOKE: From Linear-Scaling Supervision to Endless World</p>
+<p>- <strong>저자:</strong> Yuanyang Yin, Gongxuan Wang, Yifan Zhan, Chuanhao Li, Kaipeng Zhang, Feng Zhao</p>
+<p>- <strong>발행일:</strong> 2026-08-13</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.13546v1" target="_blank" rel="noopener noreferrer">Alaya-EVOKE: From Linear-Scaling Supervision to Endless World</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>외부 메모리 활용:</strong> 영상 생성 시 발생하는 메모리 비용을 해결하기 위해, 장면의 기하학적 정보를 외부 저장소에 분리 보관하여 컨텍스트 창(context window)을 제한했습니다.</li>
+<li><strong>장기 감독 기술:</strong> 교사 모델(Teacher)에 희소 주의(Sparse Attention) 메커니즘을 도입하여 긴 시간의 영상 데이터를 효율적으로 감독하고, 이를 학생 모델(Student)이 학습하게 했습니다.</li>
+<li><strong>지속 가능한 생성:</strong> 시간 제한 없이 지속적인 카메라 제어와 텍스트 프롬프트 변경이 가능하며, 상용 환경에서도 안정적인 영상 생성을 지원합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 생성형 AI 모델들은 영상을 오래 생성할수록 이전 기억을 유지하기 위해 사용하는 메모리(KV 캐시 등)가 끝없이 늘어나는 고질적인 문제가 있었습니다. <strong>Evoke</strong>는 마치 사람이 지도를 보듯, 필요한 공간 정보만 외부 데이터베이스에서 꺼내 사용하는 방식을 취합니다. 또한, &#x27;짧게 생성하는 학생 모델&#x27;이 &#x27;길게 볼 줄 아는 교사 모델&#x27;을 따라 배우게 함으로써, 적은 단계의 연산으로도 매우 긴 시간 동안 끊김 없이 자연스러운 영상을 만들어냅니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기억과 응답의 충돌:</strong> 이전 장면을 기억하기 위한 컨텍스트 보존과 즉각적인 상호작용을 위한 빠른 생성은 상충하는 요구사항입니다.</li>
+<li><strong>선형적 비용 증가:</strong> 생성 시간이 길어질수록 모델 컨텍스트나 KV 캐시의 크기가 커져 연산 비용이 무한히 증가하는 문제가 있습니다.</li>
+<li><strong>감독의 한계:</strong> 짧은 영상 기반의 교사 모델은 긴 시간 축에 걸친 일관성을 유지하는 법을 가르치는 데 한계가 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>외부 세계 상태 은행(World State Bank):</strong> 장면의 기하학적 정보를 별도 저장하고 현재 화면에 필요한 정보만 검색하여, 전체적인 연산량을 세션 길이에 관계없이 일정하게 유지합니다.</li>
+<li><strong>희소 청크 주의(Sparse Chunk Attention):</strong> 데이터를 작은 단위(Chunk)로 나누어 필요한 정보만 주의(Attention)를 기울임으로써, 연산 복잡도를 제곱 단위가 아닌 선형적으로 증가하게 설계했습니다.</li>
+<li><strong>다단계 증류(Distillation):</strong> 긴 시간의 영상을 감독하는 교사 모델을 구축하고, 이를 통해 학습한 3단계 생성 방식의 학생 모델이 외부 안내 없이(CFG 제거) 안정적으로 영상을 생성하도록 최적화했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>생성 효율:</strong> H200 GPU 1대 기준, 384x640 해상도에서 1.5초 분량의 영상을 생성하는 데 약 2.11초가 소요됩니다. (원문 발췌)</li>
+<li><strong>성능 지표:</strong> WBench에서 최첨단(SOTA) 성능을 달성했으며, VBench-Long 및 VBench-2.0에서도 경쟁력 있는 시각적 품질을 입증했습니다.</li>
+<li><strong>지속성:</strong> 실제 2시간 동안 끊김 없는 연속 영상 생성이 가능함을 확인했습니다. (실험 수치 외 별도의 정량적 수치는 원문 발췌에 없음)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>오픈 엔디드 생성:</strong> 실시간 상호작용이 필요한 가상 환경이나 게임 엔진에서, 제한된 자원으로 매우 긴 시간 동안 일관성 있는 환경을 구축하는 데 활용될 수 있습니다.</li>
+<li><strong>동적 제어:</strong> 사용자가 생성 중간에 카메라 위치나 텍스트 명령을 변경해도 즉각적으로 반영되어, 창의적 콘텐츠 제작의 도구로서 확장성이 큽니다.</li>
+<li><strong>향후 과제:</strong> 현재는 기하학적 구조 보존에 집중되어 있으므로, 향후 개별 객체의 정체성을 더 정교하게 유지하고 역동적인 상태 변화를 모델링하는 방향으로 발전할 필요가 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.13546" target="_blank" rel="noopener noreferrer">Alaya-EVOKE: From Linear-Scaling Supervision to Endless World</a></p>
+<p>- <a href="https://huggingface.co/papers/2608.13546" target="_blank" rel="noopener noreferrer">Alaya-EVOKE: From Linear-Scaling Supervision to Endless World</a></p>
+<p>- <a href="https://www.youtube.com/watch?v=QX7PBBaBGdc" target="_blank" rel="noopener noreferrer">Alaya-EVOKE: From Linear-ScalingSupervision to Endless WorldAlaya-EVOKE: From Linear-Scaling Supervision to Endless World ...Alaya-EVOKE: From Linear-Scaling Supervision to Endless WorldAlaya-EVOKE: From Linear-Scaling Supervision to Endless WorldDeep Learning Monitor - Find new Arxiv papers, tweets and ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;World State Bank를 통한 외부 메모리 활용은 흥미롭지만, 정보의 압축과 검색 과정에서 발생하는 손실(Lossy) 문제에 대한 엄밀한 평가가 부족해 보입니다. 기하학적 정보만으로 복잡한 의미론적 일관성(Semantic Consistency)을 장시간 유지할 수 있을지 의문이네요. 특히 2시간의 연속성 실험에서 객체의 정체성이 어떻게 붕괴되지 않았는지 ablation study를 더 보고 싶군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 Semantic 쪽은 좀 튈 것 같긴 한데, 실무 입장에서는 Sparse Chunk Attention으로 연산 복잡도를 선형으로 잡았다는 것만으로도 일단 박수칩니다. KV 캐시 터져서 Inference 서버 인스턴스 늘리던 생각하면... 당장 프로덕션에 올려서 실시간 게임 환경에 시범 도입해보고 싶네요. H200 한 대에서 이 정도 효율이면 가성비는 확실히 SOTA급 맞습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 성능 지표만 보시는데, CFG(Classifier-Free Guidance) 없이 증류만으로 이 정도 퀄리티 뽑아낸 게 핵심 아닌가요? 실시간 생성형 게임 엔진의 &#x27;성배&#x27;를 찾은 느낌이라 당장 내일 랩 세미나 주제로 발제합니다. 교수님, 데이터 손실 문제는 일단 굴려보면서 fine-tuning으로 잡으면 되지 않을까요? 이게 진짜 &#x27;끝없는 세계&#x27;의 시작인 것 같습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(강화학습) 추천 해설</h2><ul><li><a href="/papers/2610_13909v1"><strong>정형 데이터 심층 회귀 재검토: 목적 함수와 전역 조기 종료의 한계</strong><span>정형 데이터 회귀 작업에서 기존의 평균 제곱 오차(MSE)를 대체할 만한 더 나은 목적 함수들을 41개 데이터셋으로 체계적으로 재평가했습니다.</span></a></li><li><a href="/papers/2609_28085v1"><strong>작업 현장 스케줄링을 위한 그래프 신경망 기반 강화학습과 커리큘럼 학습</strong><span>작업 현장 스케줄링(JSSP) 문제에서 강화학습의 학습 효율을 높이기 위해, 작은 문제에서 큰 문제로 점진적으로 학습하는 &#x27;커리큘럼 학습(CL)&#x27;…</span></a></li><li><a href="/papers/2609_26556v1"><strong>NOMA 네트워크의 자원 할당을 위한 중성 원자 기반 양자 최적화</strong><span>6G 환경에서 복잡도가 높은 NOMA 네트워크의 자원 할당 문제를 최대 독립 집합(MIS) 문제로 재구성했습니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

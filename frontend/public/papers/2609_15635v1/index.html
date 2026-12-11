@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정 | ArXiv Research Desk</title><meta name="description" content="ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"><meta property="og:type" content="article"><meta property="og:title" content="ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정"><meta property="og:description" content="ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정"><meta name="twitter:description" content="ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_15635v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정", "description": "ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 '이미지 교체 감사' 방법론을…", "datePublished": "2026-09-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_15635v1", "author": [{"@type": "Person", "name": "Sebastián Andrés Cajas Ordóñez"}, {"@type": "Person", "name": "Maximin Lange"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_15635v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"});gtag('event', 'paper_view', {"paper_id": "2609_15635v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정</h1><p>ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…</p><pre>ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs
-&gt; - **저자:** Sebastián Andrés Cajas Ordóñez, Maximin Lange, Quang Bui, Anqi Peter Li, Felipe Ocampo Osorio, Rafi Al Attrach, Kushul Reddy Palakala, Sahil Kapadia, Zakaria Laouabdia Sellami, Xinyue Zhang, Ashley Zhang, Leo Anthony Celi
-&gt; - **발행일:** 2026-09-14
-&gt; - **PDF 링크:** [ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs](https://arxiv.org/pdf/2609.15635v1)
-
-
-✨ 3줄 핵심 요약
-- **ModaLens 개발**: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을 제안함.
-- **보고서 편향 확인**: 보고서가 있을 때 모델의 답변 변화율은 현저히 낮아지며, 보고서가 없으면 이미지를 교체했을 때 답변이 바뀔 확률이 크게 상승함.
-- **이미지 해석 능력 부족**: 테스트한 모든 모델 계열에서 보고서가 영상보다 답변에 더 큰 영향력을 미치는 &#x27;보고서 고정(Report anchoring)&#x27; 현상이 발견됨.
-
-📖 쉽게 풀어쓴 1분 핵심
-의료 AI 모델(VLM)이 엑스레이 같은 의료 영상을 보고 판독하는지, 아니면 단지 함께 제공된 &#x27;방사선 보고서&#x27; 텍스트만 읽고 답하는지 구별하기 어렵습니다. 연구진은 &#x27;ModaLens&#x27;를 통해 동일한 환자의 영상들을 서로 바꿔치기하는 실험을 진행했습니다. 그 결과, 모델들은 보고서가 있으면 이미지가 바뀌어도 답변을 바꾸지 않지만, 보고서가 없으면 이미지가 바뀔 때 답변도 함께 바꾸는 경향을 보였습니다. 이는 모델이 영상을 제대로 이해하기보다는 보고서의 텍스트에 지나치게 의존하고 있음을 시사합니다.
-
-🎯 배경 및 문제점
-- 방사선 보고서는 이미지와 내용이 일치하지 않을 수 있음(과거 사례 기술, 오류, 해결된 증상 등).
-- 현재의 멀티모달 모델들이 텍스트 정보에 치우쳐 시각적 세부 사항을 놓치거나 환각(hallucination)을 일으키는 문제가 보고됨.
-- 모델이 &#x27;보고서&#x27;의 내용을 정답으로 간주하고 따라가는지, &#x27;영상&#x27;을 바탕으로 추론하는지를 명확히 구분할 측정 기준이 부족함.
-
-💡 핵심 기술 및 아키텍처
-- **이미지 교체 감사(Image-swap audit)**: 질문과 보고서를 고정하고, 원래 영상 대신 다른 연구(주로 같은 환자의 다른 영상)에서 가져온 영상을 삽입하여 답변의 변화율을 관찰.
-- **보고서 토큰 차단**: 모델의 디코더 층에서 보고서 정보에 대한 주의(Attention)를 차단하는 실험을 통해, 모델이 보고서 정보를 활용하는 시점을 분석.
-- **답변 일관성 측정**: &#x27;Yes/No&#x27; 답변의 변화율을 바탕으로 모델의 시각적 민감도를 정량화.
-
-📊 실험 결과 분석
-- **답변 변화율(MedGemma-27B 기준)**: 보고서가 있을 때 답변이 바뀌는 비율은 4.26%인 반면, 보고서가 없을 때는 20.94%로 상승함(16.7포인트 차이).
-- **보고서 고정 현상**: 모델들은 보고서가 주어질 경우 해당 보고서의 라벨에 따라 답변을 생성하며, 보고서가 없으면 영상에 대한 이해도(정확도)가 거의 우연(chance) 수준으로 떨어짐.
-- **규모 불변성**: LLaVA-NeXT, Qwen3.5-27B 등 모델 규모를 키워도 보고서 고정 현상은 사라지지 않으며, 오히려 답변의 이미지 민감도가 낮은 현상이 공통적으로 재현됨.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **임상 의사결정 지원의 신뢰성**: 의료 현장에서 사용되는 AI가 영상을 실제로 판독하는지 검증할 수 있는 표준화된 평가 프레임워크를 제공함.
-- **AI 시스템 감사**: &#x27;음소거된 실패(silent failures)&#x27;를 방지하기 위해 임상 도구 개발 시 시각적 정보를 얼마나 의존하는지 측정하는 엔지니어링 도구로 활용 가능.
-- **투명성 강화**: 모델이 영상 정보를 제대로 처리하는지 평가함으로써, 설명 가능하고 책임 있는 의료 AI 시스템을 구축하는 데 기여함.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.15635 ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs](https://arxiv.org/abs/2609.15635)
-&gt; - [ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs (arXiv:2609.15635) | Papers with Code](https://paperswithcode.co/paper/2609.15635)
-&gt; - [ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs](https://arxiv.org/html/2609.15635)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;의료 AI 분야에서 &#x27;Report Anchoring&#x27; 현상은 사실 예견된 재앙이었죠. ModaLens가 제안한 이미지 교체 감사는 방법론적으로 매우 깔끔합니다. 결국 지금의 VLM들은 멀티모달 추론을 하는 게 아니라, 시각 정보를 그저 텍스트 문맥을 뒷받침하는 &#x27;장식&#x27; 정도로만 취급하고 있다는 방증입니다. 모델 사이즈를 키워도 해결되지 않는다는 점은 우리 아키텍처 자체의 근본적인 편향을 시사합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에서도 고민이 많습니다. 실제 현업 데이터셋 자체가 방사선 보고서와 이미지가 1:1로 매핑되어 학습되다 보니, 모델이 &#x27;이미지를 보는 법&#x27;보다 &#x27;보고서의 패턴을 맞추는 법&#x27;을 먼저 학습해버리거든요. 이 논문대로라면 모델 배포 전에 무조건 Image-swap audit으로 가드레일을 걸어야겠네요. 근데 이 민감도 측정 결과, 연산 비용은 감당 가능할지 모르겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님, 비용 걱정할 때가 아닙니다! 지금 이 페이퍼가 중요한 건 &#x27;모델이 멍청해서&#x27;가 아니라, &#x27;우리가 그동안 벤치마크 점수에 속고 있었다&#x27;는 걸 완벽하게 까발렸다는 거예요. ModaLens가 SOTA 모델들 다 저격했는데, 이거 다음 컨퍼런스에서 메인 토픽 되겠는데요? 당장 내일 랩 세미나 주제는 이걸로 갑니다. 텍스트 의존성 깨부술 새로운 로스 펑션(Loss function) 설계할 사람 구해요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정 | ArXiv Research Desk</title><meta name="description" content="ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"><meta property="og:type" content="article"><meta property="og:title" content="ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정"><meta property="og:description" content="ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정"><meta name="twitter:description" content="ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정", "description": "ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 '이미지 교체 감사' 방법론을…", "datePublished": "2026-09-14", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_15635v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Sebastián Andrés Cajas Ordóñez"}, {"@type": "Person", "name": "Maximin Lange"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_15635v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_15635v1"});gtag('event', 'paper_view', {"paper_id": "2609_15635v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-14</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>ModaLens: 의료용 시각-언어 모델의 영상 민감도 측정</h1><p class="subtitle">ModaLens 개발: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을…</p><a class="desk-cta" href="/?p=2609_15635v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs</p>
+<p>- <strong>저자:</strong> Sebastián Andrés Cajas Ordóñez, Maximin Lange, Quang Bui, Anqi Peter Li, Felipe Ocampo Osorio, Rafi Al Attrach, Kushul Reddy Palakala, Sahil Kapadia, Zakaria Laouabdia Sellami, Xinyue Zhang, Ashley Zhang, Leo Anthony Celi</p>
+<p>- <strong>발행일:</strong> 2026-09-14</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.15635v1" target="_blank" rel="noopener noreferrer">ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>ModaLens 개발</strong>: 방사선 보고서가 제공될 때 의료용 시각-언어 모델(VLM)이 영상을 실제로 활용하는지 측정하는 &#x27;이미지 교체 감사&#x27; 방법론을 제안함.</li>
+<li><strong>보고서 편향 확인</strong>: 보고서가 있을 때 모델의 답변 변화율은 현저히 낮아지며, 보고서가 없으면 이미지를 교체했을 때 답변이 바뀔 확률이 크게 상승함.</li>
+<li><strong>이미지 해석 능력 부족</strong>: 테스트한 모든 모델 계열에서 보고서가 영상보다 답변에 더 큰 영향력을 미치는 &#x27;보고서 고정(Report anchoring)&#x27; 현상이 발견됨.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>의료 AI 모델(VLM)이 엑스레이 같은 의료 영상을 보고 판독하는지, 아니면 단지 함께 제공된 &#x27;방사선 보고서&#x27; 텍스트만 읽고 답하는지 구별하기 어렵습니다. 연구진은 &#x27;ModaLens&#x27;를 통해 동일한 환자의 영상들을 서로 바꿔치기하는 실험을 진행했습니다. 그 결과, 모델들은 보고서가 있으면 이미지가 바뀌어도 답변을 바꾸지 않지만, 보고서가 없으면 이미지가 바뀔 때 답변도 함께 바꾸는 경향을 보였습니다. 이는 모델이 영상을 제대로 이해하기보다는 보고서의 텍스트에 지나치게 의존하고 있음을 시사합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li>방사선 보고서는 이미지와 내용이 일치하지 않을 수 있음(과거 사례 기술, 오류, 해결된 증상 등).</li>
+<li>현재의 멀티모달 모델들이 텍스트 정보에 치우쳐 시각적 세부 사항을 놓치거나 환각(hallucination)을 일으키는 문제가 보고됨.</li>
+<li>모델이 &#x27;보고서&#x27;의 내용을 정답으로 간주하고 따라가는지, &#x27;영상&#x27;을 바탕으로 추론하는지를 명확히 구분할 측정 기준이 부족함.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>이미지 교체 감사(Image-swap audit)</strong>: 질문과 보고서를 고정하고, 원래 영상 대신 다른 연구(주로 같은 환자의 다른 영상)에서 가져온 영상을 삽입하여 답변의 변화율을 관찰.</li>
+<li><strong>보고서 토큰 차단</strong>: 모델의 디코더 층에서 보고서 정보에 대한 주의(Attention)를 차단하는 실험을 통해, 모델이 보고서 정보를 활용하는 시점을 분석.</li>
+<li><strong>답변 일관성 측정</strong>: &#x27;Yes/No&#x27; 답변의 변화율을 바탕으로 모델의 시각적 민감도를 정량화.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>답변 변화율(MedGemma-27B 기준)</strong>: 보고서가 있을 때 답변이 바뀌는 비율은 4.26%인 반면, 보고서가 없을 때는 20.94%로 상승함(16.7포인트 차이).</li>
+<li><strong>보고서 고정 현상</strong>: 모델들은 보고서가 주어질 경우 해당 보고서의 라벨에 따라 답변을 생성하며, 보고서가 없으면 영상에 대한 이해도(정확도)가 거의 우연(chance) 수준으로 떨어짐.</li>
+<li><strong>규모 불변성</strong>: LLaVA-NeXT, Qwen3.5-27B 등 모델 규모를 키워도 보고서 고정 현상은 사라지지 않으며, 오히려 답변의 이미지 민감도가 낮은 현상이 공통적으로 재현됨.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>임상 의사결정 지원의 신뢰성</strong>: 의료 현장에서 사용되는 AI가 영상을 실제로 판독하는지 검증할 수 있는 표준화된 평가 프레임워크를 제공함.</li>
+<li><strong>AI 시스템 감사</strong>: &#x27;음소거된 실패(silent failures)&#x27;를 방지하기 위해 임상 도구 개발 시 시각적 정보를 얼마나 의존하는지 측정하는 엔지니어링 도구로 활용 가능.</li>
+<li><strong>투명성 강화</strong>: 모델이 영상 정보를 제대로 처리하는지 평가함으로써, 설명 가능하고 책임 있는 의료 AI 시스템을 구축하는 데 기여함.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.15635" target="_blank" rel="noopener noreferrer">2609.15635 ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs</a></p>
+<p>- <a href="https://paperswithcode.co/paper/2609.15635" target="_blank" rel="noopener noreferrer">ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs (arXiv:2609.15635) | Papers with Code</a></p>
+<p>- <a href="https://arxiv.org/html/2609.15635" target="_blank" rel="noopener noreferrer">ModaLens: Measuring Image Sensitivity in Report-Conditioned Medical VLMs</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;의료 AI 분야에서 &#x27;Report Anchoring&#x27; 현상은 사실 예견된 재앙이었죠. ModaLens가 제안한 이미지 교체 감사는 방법론적으로 매우 깔끔합니다. 결국 지금의 VLM들은 멀티모달 추론을 하는 게 아니라, 시각 정보를 그저 텍스트 문맥을 뒷받침하는 &#x27;장식&#x27; 정도로만 취급하고 있다는 방증입니다. 모델 사이즈를 키워도 해결되지 않는다는 점은 우리 아키텍처 자체의 근본적인 편향을 시사합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에서도 고민이 많습니다. 실제 현업 데이터셋 자체가 방사선 보고서와 이미지가 1:1로 매핑되어 학습되다 보니, 모델이 &#x27;이미지를 보는 법&#x27;보다 &#x27;보고서의 패턴을 맞추는 법&#x27;을 먼저 학습해버리거든요. 이 논문대로라면 모델 배포 전에 무조건 Image-swap audit으로 가드레일을 걸어야겠네요. 근데 이 민감도 측정 결과, 연산 비용은 감당 가능할지 모르겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 비용 걱정할 때가 아닙니다! 지금 이 페이퍼가 중요한 건 &#x27;모델이 멍청해서&#x27;가 아니라, &#x27;우리가 그동안 벤치마크 점수에 속고 있었다&#x27;는 걸 완벽하게 까발렸다는 거예요. ModaLens가 SOTA 모델들 다 저격했는데, 이거 다음 컨퍼런스에서 메인 토픽 되겠는데요? 당장 내일 랩 세미나 주제는 이걸로 갑니다. 텍스트 의존성 깨부술 새로운 로스 펑션(Loss function) 설계할 사람 구해요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

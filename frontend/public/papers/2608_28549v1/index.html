@@ -1,70 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비디오 생성 모델을 활용한 기하학적 구조 학습 | ArXiv Research Desk</title><meta name="description" content="사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"><meta property="og:type" content="article"><meta property="og:title" content="비디오 생성 모델을 활용한 기하학적 구조 학습"><meta property="og:description" content="사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="비디오 생성 모델을 활용한 기하학적 구조 학습"><meta name="twitter:description" content="사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_28549v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "비디오 생성 모델을 활용한 기하학적 구조 학습", "description": "사전 학습된 비디오 생성 모델을 '다음 프레임 예측' 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…", "datePublished": "2026-08-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_28549v1", "author": [{"@type": "Person", "name": "Haosen Yang"}, {"@type": "Person", "name": "Jifei Song"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_28549v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"});gtag('event', 'paper_view', {"paper_id": "2608_28549v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>비디오 생성 모델을 활용한 기하학적 구조 학습</h1><p>사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…</p><pre>비디오 생성 모델을 활용한 기하학적 구조 학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Video Generative Models as Geometry Learner
-&gt; - **저자:** Haosen Yang, Jifei Song, Zhensong Zhang, Xiatian Zhu, Jiankang Deng
-&gt; - **발행일:** 2026-08-28
-&gt; - **PDF 링크:** [Video Generative Models as Geometry Learner](https://arxiv.org/pdf/2608.28549v1)
-
-
-✨ 3줄 핵심 요약
-* 사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을 동시에 추정하는 GeoNeXt 프레임워크를 제안합니다.
-* 비디오 모델의 시간적 일관성과 풍부한 사전 지식을 활용함으로써, 기존의 작업별 개별 모델이나 데이터 소모가 큰 통합 모델보다 적은 학습 데이터로 더 높은 성능을 달성했습니다.
-* 조명 제어, 메쉬 재구성 등 다양한 3D 시각 작업에 필요한 정밀한 기하학적 정보를 효율적으로 생성할 수 있습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-사진 한 장을 보고 사물까지의 거리(깊이)와 표면의 방향(법선)을 파악하는 것은 3D 비전의 핵심입니다. 기존 방식들은 이 작업을 위해 별도의 모델을 여러 개 만들거나(비효율적), 엄청나게 많은 학습 데이터를 투입해야 했습니다. 본 논문은 &#x27;비디오 생성 모델&#x27;이 본래 움직임을 예측하며 학습한 &#x27;물체의 구조에 대한 이해력&#x27;에 주목했습니다. GeoNeXt는 비디오 모델을 개조하여 비디오의 다음 프레임을 그리듯 이미지의 기하학적 정보를 생성합니다. 이 덕분에 적은 데이터로도 훨씬 정확한 3D 정보를 빠르게 뽑아낼 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-* **기존 방식의 한계:** 
-    * **개별 모델 방식:** 깊이와 법선을 각각 따로 추정하여 파라미터를 공유하지 못하고, 각 작업을 위한 모델을 따로 관리해야 하는 비효율이 발생합니다.
-    * **통합 모델 방식:** 이미지 확산 모델을 수정하여 공동 학습하지만, 고품질 결과를 위해 막대한 학습 데이터가 필요하며 추론 시간이 길어지는 문제가 있습니다.
-* **데이터 효율성:** 기존의 최첨단 기하학적 추정 모델들은 데이터 부족과 훈련 비용 문제로 인해 세밀한 정보를 파악하는 데 한계를 보입니다.
-
-💡 핵심 기술 및 아키텍처
-* **비디오 모델의 재구성:** &#x27;Stable Video Diffusion&#x27;과 같은 비디오 생성 모델의 구조를 활용해, 기하학적 정보를 &#x27;이미지 다음의 프레임&#x27;으로 정의하여 학습합니다.
-* **통합 Latent 공간:** 이미지, 깊이, 법선을 VAE(변분 오토인코더)를 통해 압축된 잠재 공간(latent space)에서 동시에 처리하여 상호 연관성을 극대화합니다.
-* **적응형 U-Net:** 비디오 모델의 시간적 주의(temporal attention) 메커니즘을 적용하여 이미지와 기하학적 구조 간의 일관성을 강화했습니다.
-* **데이터 효율성:** 비디오 모델이 이미 갖춘 풍부한 시각적 지식을 전이 학습함으로써, 아주 적은 학습 데이터만으로도 고성능을 낼 수 있습니다.
-
-📊 실험 결과 분석
-* **성능 비교:** 널리 쓰이는 기존 모델들(Marigold, GeoWizard 등) 대비 적은 훈련 데이터로도 깊이와 법선 추정 지표에서 우수한 성능을 보였습니다.
-* **효율성:** NVIDIA A5000 GPU 기준, 기존 통합 모델(GeoWizard)보다 훨씬 적은 추론 시간으로 더 정확한 결과를 냅니다. (구체적인 비교 수치는 논문 내 표 5에 명시됨)
-* **강점:** 별도의 모델을 여러 개 유지할 필요가 없어 저장 공간과 I/O 오버헤드를 줄였으며, 적은 반복 횟수(NFE)만으로도 최상의 결과를 얻을 수 있습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무 적용:** 자율 주행 차량의 주변 환경 인지, 3D 표면 복원, 역렌더링(Inverse Rendering) 및 이미지 재조명(Relighting) 분야에서 즉각적인 활용이 가능합니다.
-* **기술적 도약:** 복잡한 기하학적 구조를 파악하는 데 필요한 컴퓨팅 자원을 대폭 절감함으로써, 일반적인 소비자용 하드웨어에서도 고품질의 3D 데이터 추출이 가능해질 전망입니다.
-* **확장성:** 본 연구에서 제안한 아키텍처는 다른 최신 비디오 생성 모델(예: WAN)과도 쉽게 결합할 수 있어 범용성이 높습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.28549 Video Generative Models as Geometry Learner](https://arxiv.org/abs/2608.28549)
-&gt; - [GeoNeXt — Video Generative Models as Geometry Learner](https://happy-hsy.github.io/projects/GeoNeXt/)
-&gt; - [Video Generative Models as Geometry Learner](https://arxiv.org/html/2608.28549)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;비디오 생성 모델의 시간적 주의(temporal attention)를 기하학적 정보 추정에 전이하겠다는 아이디어 자체는 흥미롭지만, 과연 이것이 일반화된 깊이 추정의 정답이 될지는 의문입니다. 생성 모델이 학습한 것은 &#x27;시각적 그럴듯함&#x27;이지 &#x27;엄밀한 물리적 기하&#x27;가 아니거든요. 과적합 없이 얼마나 robust한 metric depth를 뽑아낼 수 있을지 실험 섹션을 다시 뜯어봐야겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 실무자 입장에선 Marigold보다 추론 속도가 빠르고 파이프라인이 통합된다는 점에서 점수를 주고 싶습니다. 특히 NFE를 줄였다는 건 상용 서비스 배포 시 비용 절감으로 바로 직결되거든요. 다만, 특정 도메인 데이터셋에서 튀는 현상(artifact) 없이 안정적으로 서빙 가능한지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;교수님, 엔지니어님, 지금 그게 문제가 아닙니다! &#x27;비디오 생성 모델을 기반으로 한 3D 복원&#x27;이라는 파라다임 자체가 지금 학계에서 엄청나게 핫해요. WAN이랑 붙여서 더 거대한 모델로 스케일업하면 역렌더링 성능이 말도 안 되게 뛸 것 같은데, 이거 당장 내일 랩 세미나 주제로 던져야겠어요. 벌써부터 깃허브 스타 찍히는 소리가 들리네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>비디오 생성 모델을 활용한 기하학적 구조 학습 | ArXiv Research Desk</title><meta name="description" content="사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"><meta property="og:type" content="article"><meta property="og:title" content="비디오 생성 모델을 활용한 기하학적 구조 학습"><meta property="og:description" content="사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="비디오 생성 모델을 활용한 기하학적 구조 학습"><meta name="twitter:description" content="사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "비디오 생성 모델을 활용한 기하학적 구조 학습", "description": "사전 학습된 비디오 생성 모델을 '다음 프레임 예측' 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…", "datePublished": "2026-08-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_28549v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Haosen Yang"}, {"@type": "Person", "name": "Jifei Song"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "비디오 생성 모델을 활용한 기하학적 구조 학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_28549v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_28549v1"});gtag('event', 'paper_view', {"paper_id": "2608_28549v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-08-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>비디오 생성 모델을 활용한 기하학적 구조 학습</h1><p class="subtitle">사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을…</p><a class="desk-cta" href="/?p=2608_28549v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Video Generative Models as Geometry Learner</p>
+<p>- <strong>저자:</strong> Haosen Yang, Jifei Song, Zhensong Zhang, Xiatian Zhu, Jiankang Deng</p>
+<p>- <strong>발행일:</strong> 2026-08-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.28549v1" target="_blank" rel="noopener noreferrer">Video Generative Models as Geometry Learner</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>사전 학습된 비디오 생성 모델을 &#x27;다음 프레임 예측&#x27; 방식으로 재구성하여 단일 이미지로부터 깊이(depth)와 표면 법선(surface normal)을 동시에 추정하는 GeoNeXt 프레임워크를 제안합니다.</li>
+<li>비디오 모델의 시간적 일관성과 풍부한 사전 지식을 활용함으로써, 기존의 작업별 개별 모델이나 데이터 소모가 큰 통합 모델보다 적은 학습 데이터로 더 높은 성능을 달성했습니다.</li>
+<li>조명 제어, 메쉬 재구성 등 다양한 3D 시각 작업에 필요한 정밀한 기하학적 정보를 효율적으로 생성할 수 있습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>사진 한 장을 보고 사물까지의 거리(깊이)와 표면의 방향(법선)을 파악하는 것은 3D 비전의 핵심입니다. 기존 방식들은 이 작업을 위해 별도의 모델을 여러 개 만들거나(비효율적), 엄청나게 많은 학습 데이터를 투입해야 했습니다. 본 논문은 &#x27;비디오 생성 모델&#x27;이 본래 움직임을 예측하며 학습한 &#x27;물체의 구조에 대한 이해력&#x27;에 주목했습니다. GeoNeXt는 비디오 모델을 개조하여 비디오의 다음 프레임을 그리듯 이미지의 기하학적 정보를 생성합니다. 이 덕분에 적은 데이터로도 훨씬 정확한 3D 정보를 빠르게 뽑아낼 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존 방식의 한계:</strong></li>
+<li><strong>개별 모델 방식:</strong> 깊이와 법선을 각각 따로 추정하여 파라미터를 공유하지 못하고, 각 작업을 위한 모델을 따로 관리해야 하는 비효율이 발생합니다.</li>
+<li><strong>통합 모델 방식:</strong> 이미지 확산 모델을 수정하여 공동 학습하지만, 고품질 결과를 위해 막대한 학습 데이터가 필요하며 추론 시간이 길어지는 문제가 있습니다.</li>
+<li><strong>데이터 효율성:</strong> 기존의 최첨단 기하학적 추정 모델들은 데이터 부족과 훈련 비용 문제로 인해 세밀한 정보를 파악하는 데 한계를 보입니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>비디오 모델의 재구성:</strong> &#x27;Stable Video Diffusion&#x27;과 같은 비디오 생성 모델의 구조를 활용해, 기하학적 정보를 &#x27;이미지 다음의 프레임&#x27;으로 정의하여 학습합니다.</li>
+<li><strong>통합 Latent 공간:</strong> 이미지, 깊이, 법선을 VAE(변분 오토인코더)를 통해 압축된 잠재 공간(latent space)에서 동시에 처리하여 상호 연관성을 극대화합니다.</li>
+<li><strong>적응형 U-Net:</strong> 비디오 모델의 시간적 주의(temporal attention) 메커니즘을 적용하여 이미지와 기하학적 구조 간의 일관성을 강화했습니다.</li>
+<li><strong>데이터 효율성:</strong> 비디오 모델이 이미 갖춘 풍부한 시각적 지식을 전이 학습함으로써, 아주 적은 학습 데이터만으로도 고성능을 낼 수 있습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 비교:</strong> 널리 쓰이는 기존 모델들(Marigold, GeoWizard 등) 대비 적은 훈련 데이터로도 깊이와 법선 추정 지표에서 우수한 성능을 보였습니다.</li>
+<li><strong>효율성:</strong> NVIDIA A5000 GPU 기준, 기존 통합 모델(GeoWizard)보다 훨씬 적은 추론 시간으로 더 정확한 결과를 냅니다. (구체적인 비교 수치는 논문 내 표 5에 명시됨)</li>
+<li><strong>강점:</strong> 별도의 모델을 여러 개 유지할 필요가 없어 저장 공간과 I/O 오버헤드를 줄였으며, 적은 반복 횟수(NFE)만으로도 최상의 결과를 얻을 수 있습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용:</strong> 자율 주행 차량의 주변 환경 인지, 3D 표면 복원, 역렌더링(Inverse Rendering) 및 이미지 재조명(Relighting) 분야에서 즉각적인 활용이 가능합니다.</li>
+<li><strong>기술적 도약:</strong> 복잡한 기하학적 구조를 파악하는 데 필요한 컴퓨팅 자원을 대폭 절감함으로써, 일반적인 소비자용 하드웨어에서도 고품질의 3D 데이터 추출이 가능해질 전망입니다.</li>
+<li><strong>확장성:</strong> 본 연구에서 제안한 아키텍처는 다른 최신 비디오 생성 모델(예: WAN)과도 쉽게 결합할 수 있어 범용성이 높습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.28549" target="_blank" rel="noopener noreferrer">2608.28549 Video Generative Models as Geometry Learner</a></p>
+<p>- <a href="https://happy-hsy.github.io/projects/GeoNeXt/" target="_blank" rel="noopener noreferrer">GeoNeXt — Video Generative Models as Geometry Learner</a></p>
+<p>- <a href="https://arxiv.org/html/2608.28549" target="_blank" rel="noopener noreferrer">Video Generative Models as Geometry Learner</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;비디오 생성 모델의 시간적 주의(temporal attention)를 기하학적 정보 추정에 전이하겠다는 아이디어 자체는 흥미롭지만, 과연 이것이 일반화된 깊이 추정의 정답이 될지는 의문입니다. 생성 모델이 학습한 것은 &#x27;시각적 그럴듯함&#x27;이지 &#x27;엄밀한 물리적 기하&#x27;가 아니거든요. 과적합 없이 얼마나 robust한 metric depth를 뽑아낼 수 있을지 실험 섹션을 다시 뜯어봐야겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 실무자 입장에선 Marigold보다 추론 속도가 빠르고 파이프라인이 통합된다는 점에서 점수를 주고 싶습니다. 특히 NFE를 줄였다는 건 상용 서비스 배포 시 비용 절감으로 바로 직결되거든요. 다만, 특정 도메인 데이터셋에서 튀는 현상(artifact) 없이 안정적으로 서빙 가능한지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 엔지니어님, 지금 그게 문제가 아닙니다! &#x27;비디오 생성 모델을 기반으로 한 3D 복원&#x27;이라는 파라다임 자체가 지금 학계에서 엄청나게 핫해요. WAN이랑 붙여서 더 거대한 모델로 스케일업하면 역렌더링 성능이 말도 안 되게 뛸 것 같은데, 이거 당장 내일 랩 세미나 주제로 던져야겠어요. 벌써부터 깃허브 스타 찍히는 소리가 들리네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,71 +1,73 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건 | ArXiv Research Desk</title><meta name="description" content="Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"><meta property="og:type" content="article"><meta property="og:title" content="Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건"><meta property="og:description" content="Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건"><meta name="twitter:description" content="Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_04945v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건", "description": "Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다.", "datePublished": "2026-08-05", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_04945v1", "author": [{"@type": "Person", "name": "David Carral"}, {"@type": "Person", "name": "Calixte Gruson"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_04945v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"});gtag('event', 'paper_view', {"paper_id": "2608_04945v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건</h1><p>Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다.</p><pre>Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** A General Sufficient Condition for Rewriting Horn-ALCHI Atomic Queries into GQL
-&gt; - **저자:** David Carral, Calixte Gruson, Quentin Manière
-&gt; - **발행일:** 2026-08-05
-&gt; - **PDF 링크:** [A General Sufficient Condition for Rewriting Horn-ALCHI Atomic Queries into GQL](https://arxiv.org/pdf/2608.04945v1)
-
-
-✨ 3줄 핵심 요약
-*   `Horn-ALCHI` 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 `GQL`로 변환하는 기법을 제안했습니다.
-*   `DL 오토마타(DL automata)`라는 새로운 형식을 도입하여 온톨로지의 의미론을 포착하고, 이를 `UC2RPQ`(결합형 양방향 정규 경로 질의)로 재작성했습니다.
-*   오토마타 상태의 층위화(stratification)를 통해 복잡성을 야기하는 순환 의존성을 제거함으로써 GQL로의 변환이 가능한 범위를 확장했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-사용자가 지식베이스(온톨로지)에 질문을 던질 때, 그 지식은 논리적으로 복잡하게 얽혀 있어 단순히 기존 데이터베이스 질의 언어(SQL 등)만으로는 답변을 끌어내기 어려운 경우가 많습니다. 본 연구는 최근 표준화된 그래프 질의 언어인 `GQL`을 활용하여, 복잡한 논리 체계(`Horn-ALCHI`)를 가진 데이터에서 원하는 정보를 효율적으로 추출하는 방법을 제시합니다. 핵심은 온톨로지 정보를 &#x27;DL 오토마타&#x27;라는 일종의 계산 모델로 변환한 뒤, 이를 GQL이 이해할 수 있는 정규 경로 질의 형태로 바꾸는 것입니다.
-
-🎯 배경 및 문제점
-*   **표현력의 한계:** 온톨로지 기반 질의(OMQ)는 데이터베이스 질의를 넘어선 추론을 요구하지만, `Horn-ALCHI`와 같은 표현력이 높은 기술 논리는 일반적으로 1차 논리(first-order logic)로 재작성하는 것이 불가능합니다.
-*   **재사용성 필요:** 새로운 질의 언어를 처음부터 개발하기보다, 기존 데이터베이스 기술을 활용할 수 있도록 표준화된 언어(GQL)로 변환하는 과정이 필요합니다.
-
-💡 핵심 기술 및 아키텍처
-*   **DL 오토마타(DL automata):** 온톨로지의 사실 집합 위에서 동작하는 추상적인 형식으로, 복잡한 논리 규칙을 상태 전이와 경로로 모델링합니다.
-*   **층위화 조건(Stratification):** 오토마타의 상태를 층별로 분리하여, 계산 복잡도를 높이는 특정 형태의 순환적 의존 관계를 차단합니다.
-*   **재작성 파이프라인:** 
-    1. `Horn-ALCHI` 질의를 `Horn-ALC ∃` 형태로 변환.
-    2. 이를 `DL 오토마타`로 매핑.
-    3. 오토마타를 `UC2RPQ`(GQL의 핵심 조각)로 변환하여 최종적으로 GQL 식으로 출력.
-
-📊 실험 결과 분석
-*   본 논문은 방법론적 연구로, 실험 수치에 기반한 성능 평가 결과는 논문 발췌에 포함되어 있지 않습니다.
-*   대신 논리적 증명을 통해 제안된 재작성 절차가 원본 질의와 GQL 재작성 결과 간의 동치성(equivalence)을 보존함을 이론적으로 입증했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **지식 그래프 활용:** 복잡한 의미론적 지식(Ontology)이 포함된 데이터베이스를 최신 그래프 질의 표준인 GQL 환경에서 바로 조회할 수 있게 합니다.
-*   **기술적 확장성:** 향후 연구를 통해 분리 규칙(disjointness rules) 처리나 더 복잡한 역할 체인(role chains) 등으로 확장될 잠재력을 가지고 있습니다.
-*   **실무적 가치:** 기존에 개발된 데이터베이스 질의 엔진을 그대로 사용하면서도, 온톨로지를 통한 고도의 추론 능력을 함께 누릴 수 있는 토대를 제공합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.04945 A General Sufficient Condition for Rewriting...](https://arxiv.org/abs/2608.04945)
-&gt; - [A General Sufficient Condition for Rewriting Horn-ALCHI Atomic...](https://arxiv.org/pdf/2608.04945)
-&gt; - [Artificial Intelligence](https://arxiv.org/list/cs.AI/new)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이론적 증명만으로 끝난 점은 아쉽지만, Horn-ALCHI의 복잡성을 DL 오토마타의 층위화(stratification)로 풀어낸 논리적 직관은 훌륭하군요. 다만, 순환 의존성을 제거하는 과정에서 실질적인 질의 확장성(query expansion)이 얼마나 효율적으로 유지될지 의문입니다. 단순 동치성 입증을 넘어, 실제 데이터 규모에서 쿼리 플랜이 어떻게 생성될지 구체적인 구현체 연구가 뒤따라야 할 것입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;재작성 후 쿼리 플랜&#x27;이 지옥일 가능성이 높죠. GQL 표준이 이제 막 자리 잡는 시점인데, 이런 복잡한 변환 과정을 엔진 단에서 최적화하려면 꽤나 골치 아플 겁니다. 그래도 기존 RDBMS 쿼리 엔진이나 그래프 DB를 온톨로지 추론에 활용할 수 있다는 건 매력적이네요. 일단 프로토타입이라도 나와서 쿼리 실행 플랜(Execution Plan) 한 번 뜯어보고 싶습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 회의적인 거 아니에요? GQL이 표준으로 뜨고 있는 마당에, 온톨로지 추론까지 GQL로 다 퉁칠 수 있는 가능성을 열었다는 것만으로도 학회 발표용으로 충분히 핫한 주제잖아요! DL 오토마타를 활용한 접근 방식은 LLM 기반의 RAG가 가진 논리적 허점을 보완하는 데도 응용할 수 있을 것 같은데, 저만 그렇게 생각하나요?&quot;
-  }
-]
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건 | ArXiv Research Desk</title><meta name="description" content="Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"><meta property="og:type" content="article"><meta property="og:title" content="Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건"><meta property="og:description" content="Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건"><meta name="twitter:description" content="Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건", "description": "Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다.", "datePublished": "2026-08-05", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_04945v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "David Carral"}, {"@type": "Person", "name": "Calixte Gruson"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_04945v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_04945v1"});gtag('event', 'paper_view', {"paper_id": "2608_04945v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-08-05</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Horn-ALCHI 원자 질의를 GQL로 재작성하기 위한 일반적인 충분 조건</h1><p class="subtitle">Horn-ALCHI 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 GQL로 변환하는 기법을 제안했습니다.</p><a class="desk-cta" href="/?p=2608_04945v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> A General Sufficient Condition for Rewriting Horn-ALCHI Atomic Queries into GQL</p>
+<p>- <strong>저자:</strong> David Carral, Calixte Gruson, Quentin Manière</p>
+<p>- <strong>발행일:</strong> 2026-08-05</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.04945v1" target="_blank" rel="noopener noreferrer">A General Sufficient Condition for Rewriting Horn-ALCHI Atomic Queries into GQL</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><code>Horn-ALCHI</code> 기술 논리(DL)로 표현된 온톨로지 기반 질의를 차세대 표준인 <code>GQL</code>로 변환하는 기법을 제안했습니다.</li>
+<li><code>DL 오토마타(DL automata)</code>라는 새로운 형식을 도입하여 온톨로지의 의미론을 포착하고, 이를 <code>UC2RPQ</code>(결합형 양방향 정규 경로 질의)로 재작성했습니다.</li>
+<li>오토마타 상태의 층위화(stratification)를 통해 복잡성을 야기하는 순환 의존성을 제거함으로써 GQL로의 변환이 가능한 범위를 확장했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>사용자가 지식베이스(온톨로지)에 질문을 던질 때, 그 지식은 논리적으로 복잡하게 얽혀 있어 단순히 기존 데이터베이스 질의 언어(SQL 등)만으로는 답변을 끌어내기 어려운 경우가 많습니다. 본 연구는 최근 표준화된 그래프 질의 언어인 <code>GQL</code>을 활용하여, 복잡한 논리 체계(<code>Horn-ALCHI</code>)를 가진 데이터에서 원하는 정보를 효율적으로 추출하는 방법을 제시합니다. 핵심은 온톨로지 정보를 &#x27;DL 오토마타&#x27;라는 일종의 계산 모델로 변환한 뒤, 이를 GQL이 이해할 수 있는 정규 경로 질의 형태로 바꾸는 것입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>표현력의 한계:</strong> 온톨로지 기반 질의(OMQ)는 데이터베이스 질의를 넘어선 추론을 요구하지만, <code>Horn-ALCHI</code>와 같은 표현력이 높은 기술 논리는 일반적으로 1차 논리(first-order logic)로 재작성하는 것이 불가능합니다.</li>
+<li><strong>재사용성 필요:</strong> 새로운 질의 언어를 처음부터 개발하기보다, 기존 데이터베이스 기술을 활용할 수 있도록 표준화된 언어(GQL)로 변환하는 과정이 필요합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>DL 오토마타(DL automata):</strong> 온톨로지의 사실 집합 위에서 동작하는 추상적인 형식으로, 복잡한 논리 규칙을 상태 전이와 경로로 모델링합니다.</li>
+<li><strong>층위화 조건(Stratification):</strong> 오토마타의 상태를 층별로 분리하여, 계산 복잡도를 높이는 특정 형태의 순환적 의존 관계를 차단합니다.</li>
+<li><strong>재작성 파이프라인:</strong></li>
+</ul>
+<ol>
+<li><code>Horn-ALCHI</code> 질의를 <code>Horn-ALC ∃</code> 형태로 변환.</li>
+<li>이를 <code>DL 오토마타</code>로 매핑.</li>
+<li>오토마타를 <code>UC2RPQ</code>(GQL의 핵심 조각)로 변환하여 최종적으로 GQL 식으로 출력.</li>
+</ol>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li>본 논문은 방법론적 연구로, 실험 수치에 기반한 성능 평가 결과는 논문 발췌에 포함되어 있지 않습니다.</li>
+<li>대신 논리적 증명을 통해 제안된 재작성 절차가 원본 질의와 GQL 재작성 결과 간의 동치성(equivalence)을 보존함을 이론적으로 입증했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>지식 그래프 활용:</strong> 복잡한 의미론적 지식(Ontology)이 포함된 데이터베이스를 최신 그래프 질의 표준인 GQL 환경에서 바로 조회할 수 있게 합니다.</li>
+<li><strong>기술적 확장성:</strong> 향후 연구를 통해 분리 규칙(disjointness rules) 처리나 더 복잡한 역할 체인(role chains) 등으로 확장될 잠재력을 가지고 있습니다.</li>
+<li><strong>실무적 가치:</strong> 기존에 개발된 데이터베이스 질의 엔진을 그대로 사용하면서도, 온톨로지를 통한 고도의 추론 능력을 함께 누릴 수 있는 토대를 제공합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.04945" target="_blank" rel="noopener noreferrer">2608.04945 A General Sufficient Condition for Rewriting...</a></p>
+<p>- <a href="https://arxiv.org/pdf/2608.04945" target="_blank" rel="noopener noreferrer">A General Sufficient Condition for Rewriting Horn-ALCHI Atomic...</a></p>
+<p>- <a href="https://arxiv.org/list/cs.AI/new" target="_blank" rel="noopener noreferrer">Artificial Intelligence</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이론적 증명만으로 끝난 점은 아쉽지만, Horn-ALCHI의 복잡성을 DL 오토마타의 층위화(stratification)로 풀어낸 논리적 직관은 훌륭하군요. 다만, 순환 의존성을 제거하는 과정에서 실질적인 질의 확장성(query expansion)이 얼마나 효율적으로 유지될지 의문입니다. 단순 동치성 입증을 넘어, 실제 데이터 규모에서 쿼리 플랜이 어떻게 생성될지 구체적인 구현체 연구가 뒤따라야 할 것입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;재작성 후 쿼리 플랜&#x27;이 지옥일 가능성이 높죠. GQL 표준이 이제 막 자리 잡는 시점인데, 이런 복잡한 변환 과정을 엔진 단에서 최적화하려면 꽤나 골치 아플 겁니다. 그래도 기존 RDBMS 쿼리 엔진이나 그래프 DB를 온톨로지 추론에 활용할 수 있다는 건 매력적이네요. 일단 프로토타입이라도 나와서 쿼리 실행 플랜(Execution Plan) 한 번 뜯어보고 싶습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 회의적인 거 아니에요? GQL이 표준으로 뜨고 있는 마당에, 온톨로지 추론까지 GQL로 다 퉁칠 수 있는 가능성을 열었다는 것만으로도 학회 발표용으로 충분히 핫한 주제잖아요! DL 오토마타를 활용한 접근 방식은 LLM 기반의 RAG가 가진 논리적 허점을 보완하는 데도 응용할 수 있을 것 같은데, 저만 그렇게 생각하나요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

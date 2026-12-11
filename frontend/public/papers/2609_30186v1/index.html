@@ -1,73 +1,73 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev | ArXiv Research Desk</title><meta name="description" content="역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"><meta property="og:type" content="article"><meta property="og:title" content="제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev"><meta property="og:description" content="역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev"><meta name="twitter:description" content="역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_30186v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev", "description": "역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 'Jev' 모델이 실제 GUI 조작을 수행하도록 분리했습니다.", "datePublished": "2026-09-24", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_30186v1", "author": [{"@type": "Person", "name": "Linghua Zhang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_30186v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"});gtag('event', 'paper_view', {"paper_id": "2609_30186v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev</h1><p>역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다.</p><pre>제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Jev-Mobile: Jev as an Executor for Mobile GUI Agents
-&gt; - **저자:** Linghua Zhang
-&gt; - **발행일:** 2026-09-24
-&gt; - **PDF 링크:** [Jev-Mobile: Jev as an Executor for Mobile GUI Agents](https://arxiv.org/pdf/2609.30186v1)
-
-
-✨ 3줄 핵심 요약
-* **역할 분담 모델:** 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다.
-* **효율성 극대화:** 단계별 VLM 방식 대비 평균 실행 시간은 32.7%, 모델 API 비용은 73.4% 절감했습니다.
-* **성능 유지:** AndroidWorld 벤치마크에서 79%의 작업 성공률을 기록하며, 기존 방식과 경쟁력 있는 성능을 유지했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존 모바일 에이전트는 화면의 모든 움직임을 결정할 때마다 무겁고 비싼 VLM을 호출해야 했습니다. &#x27;Jev-Mobile&#x27;은 이 과정을 똑똑하게 바꿨습니다. VLM은 &quot;이 앱에서 이 작업을 해줘&quot;라는 큰 목표만 제시하고, 실제 화면 속 버튼을 누르거나 글자를 입력하는 반복적이고 구체적인 행동은 가벼운 &#x27;Jev&#x27;라는 결정 모델이 도맡습니다. 덕분에 복잡한 연산은 줄어들고, 모바일 환경에서 훨씬 빠르고 저렴하게 작업을 완수할 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-대부분의 기존 모바일 GUI 에이전트는 거의 모든 상호작용 단계에서 VLM을 사용해 계획과 행동을 결정합니다. 이는 다음과 같은 치명적인 단점을 유발합니다.
-* **높은 지연 시간(Latency):** 매 단계마다 대규모 모델의 추론을 기다려야 함.
-* **높은 비용:** 고성능 VLM API 사용으로 인한 운영 비용 상승.
-* **과도한 의존:** 복잡한 의사결정 모델을 불필요한 단순 반복 작업에까지 투입함.
-
-💡 핵심 기술 및 아키텍처
-Jev-Mobile은 **&#x27;VLM 계획 - Jev 실행&#x27;**이라는 이원화 구조를 채택했습니다.
-* **VLM (상위 계획):** 작업의 목표와 필요한 입력 텍스트를 지정합니다.
-* **접근성 트리 (AXTree):** 화면 내 조작 가능한 요소들을 구조화된 형식으로 제공합니다.
-* **Jev (빠른 결정 모델):** 접근성 트리를 바탕으로 VLM이 설정한 목표 안에서 반복적으로 최적의 행동을 선택합니다.
-* **재관찰 루프:** 각 행동 후 화면과 트리를 새로 갱신하여, 인터페이스가 변하더라도 오작동하지 않도록 설계되었습니다.
-
-📊 실험 결과 분석
-AndroidWorld 전체 작업군을 대상으로 한 비교 실험 결과입니다.
-* **작업 성공률:** Jev-Mobile 79%, SeeAct-V 78%, 단계별(Step-wise) VLM 84%를 기록했습니다.
-* **실행 시간:** 단계별 VLM 대비 평균 전체 실행 시간을 32.7% 단축했습니다.
-* **운영 비용:** 단계별 VLM 대비 성공한 경로당 평균 모델 API 비용을 73.4% 절감했습니다.
-* **실행기 시간:** 실행 모델이 소요한 시간은 5.16초로, 단계별 VLM(94.30초)이나 UI-TARS(12.37초)보다 월등히 빠릅니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **효율적인 에이전트 구축:** 리소스가 제한된 모바일 환경에서 실시간 GUI 에이전트 도입의 문턱을 낮췄습니다.
-* **비용 절감:** 자동화 시스템 운영 시 발생하는 API 비용을 대폭 줄여 상용화 가능성을 높였습니다.
-* **향후 과제:** 현재는 Android 환경에 국한되어 있으며, 향후 웹 인터페이스와 같은 다양한 플랫폼으로의 확장 가능성과, Jev 모델이 소형 VLM으로 대체될 수 있는지에 대한 연구가 추가로 필요합니다. 또한 접근성 트리에 나타나지 않는 시각적 요소는 직접 감지하지 못한다는 한계가 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Jev-Mobile: Jev as an Executor for Mobile GUI Agents](https://arxiv.org/abs/2609.30186)
-&gt; - [Jev-Mobile: Jev as an Executor for Mobile GUI Agents](https://arxiv.deeppaper.ai/papers/2609.30186v1)
-&gt; - [Jev-Mobile: Jev as an Executor for Mobile GUI Agents - One9Founders](https://www.one9founders.com/research/2609.30186)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문의 아이디어 자체는 실용적이나, &#x27;접근성 트리(AXTree)&#x27;에 과도하게 의존한다는 점이 우려되는군요. 만약 앱 디자인이 복잡해지거나 커스텀 뷰를 사용하여 트리가 제대로 생성되지 않는 환경에서는 이 &#x27;Jev&#x27;라는 모델이 얼마나 견고하게 작동할지 의문입니다. 결국 시각적 정보와 구조적 정보의 결합이 완벽하지 않다면, 실제 필드 테스트에서는 성공률이 79% 밑으로 곤두박질칠 가능성이 커 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리는 있지만, 실무에서는 79% 성공률이면 당장 도입 고려해볼 만한 수치입니다. 특히 비용 73% 절감은 경영진 설득할 때 가장 강력한 무기거든요. API 호출 횟수 줄이는 게 모바일 에이전트 서비스화의 핵심인데, 이 정도 Latency 단축이면 사용자 경험 측면에서도 충분히 유의미한 변화를 만들 수 있을 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;역시 선배님들은 바로 비용부터 계산하시네요! 저는 이 논문이 &#x27;VLM-Executor&#x27;라는 패러다임을 확립했다는 점이 너무 흥미롭습니다. 요즘 LLM 에이전트 쪽이 다들 무거운 거 한 방으로 해결하려다가 성능에 허덕이는데, 이렇게 모듈화해서 가벼운 모델로 굴리는 게 최신 트렌드죠. 당장 다음 랩 세미나 때 이거 가져가서 &#x27;우리 모델도 이렇게 쪼개서 돌리면 어떨까?&#x27;라고 던져봐야겠네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev | ArXiv Research Desk</title><meta name="description" content="역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"><meta property="og:type" content="article"><meta property="og:title" content="제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev"><meta property="og:description" content="역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev"><meta name="twitter:description" content="역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev", "description": "역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 'Jev' 모델이 실제 GUI 조작을 수행하도록 분리했습니다.", "datePublished": "2026-09-24", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_30186v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Linghua Zhang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_30186v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_30186v1"});gtag('event', 'paper_view', {"paper_id": "2609_30186v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-24</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>제브-모바일: 모바일 GUI 에이전트를 위한 실행기로서의 Jev</h1><p class="subtitle">역할 분담 모델: 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다.</p><a class="desk-cta" href="/?p=2609_30186v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Jev-Mobile: Jev as an Executor for Mobile GUI Agents</p>
+<p>- <strong>저자:</strong> Linghua Zhang</p>
+<p>- <strong>발행일:</strong> 2026-09-24</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.30186v1" target="_blank" rel="noopener noreferrer">Jev-Mobile: Jev as an Executor for Mobile GUI Agents</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>역할 분담 모델:</strong> 시각-언어 모델(VLM)이 상위 목표를 설정하고, 빠르고 가벼운 &#x27;Jev&#x27; 모델이 실제 GUI 조작을 수행하도록 분리했습니다.</li>
+<li><strong>효율성 극대화:</strong> 단계별 VLM 방식 대비 평균 실행 시간은 32.7%, 모델 API 비용은 73.4% 절감했습니다.</li>
+<li><strong>성능 유지:</strong> AndroidWorld 벤치마크에서 79%의 작업 성공률을 기록하며, 기존 방식과 경쟁력 있는 성능을 유지했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존 모바일 에이전트는 화면의 모든 움직임을 결정할 때마다 무겁고 비싼 VLM을 호출해야 했습니다. &#x27;Jev-Mobile&#x27;은 이 과정을 똑똑하게 바꿨습니다. VLM은 &quot;이 앱에서 이 작업을 해줘&quot;라는 큰 목표만 제시하고, 실제 화면 속 버튼을 누르거나 글자를 입력하는 반복적이고 구체적인 행동은 가벼운 &#x27;Jev&#x27;라는 결정 모델이 도맡습니다. 덕분에 복잡한 연산은 줄어들고, 모바일 환경에서 훨씬 빠르고 저렴하게 작업을 완수할 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>대부분의 기존 모바일 GUI 에이전트는 거의 모든 상호작용 단계에서 VLM을 사용해 계획과 행동을 결정합니다. 이는 다음과 같은 치명적인 단점을 유발합니다.</p>
+<ul>
+<li><strong>높은 지연 시간(Latency):</strong> 매 단계마다 대규모 모델의 추론을 기다려야 함.</li>
+<li><strong>높은 비용:</strong> 고성능 VLM API 사용으로 인한 운영 비용 상승.</li>
+<li><strong>과도한 의존:</strong> 복잡한 의사결정 모델을 불필요한 단순 반복 작업에까지 투입함.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>Jev-Mobile은 <strong>&#x27;VLM 계획 - Jev 실행&#x27;</strong>이라는 이원화 구조를 채택했습니다.</p>
+<ul>
+<li><strong>VLM (상위 계획):</strong> 작업의 목표와 필요한 입력 텍스트를 지정합니다.</li>
+<li><strong>접근성 트리 (AXTree):</strong> 화면 내 조작 가능한 요소들을 구조화된 형식으로 제공합니다.</li>
+<li><strong>Jev (빠른 결정 모델):</strong> 접근성 트리를 바탕으로 VLM이 설정한 목표 안에서 반복적으로 최적의 행동을 선택합니다.</li>
+<li><strong>재관찰 루프:</strong> 각 행동 후 화면과 트리를 새로 갱신하여, 인터페이스가 변하더라도 오작동하지 않도록 설계되었습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>AndroidWorld 전체 작업군을 대상으로 한 비교 실험 결과입니다.</p>
+<ul>
+<li><strong>작업 성공률:</strong> Jev-Mobile 79%, SeeAct-V 78%, 단계별(Step-wise) VLM 84%를 기록했습니다.</li>
+<li><strong>실행 시간:</strong> 단계별 VLM 대비 평균 전체 실행 시간을 32.7% 단축했습니다.</li>
+<li><strong>운영 비용:</strong> 단계별 VLM 대비 성공한 경로당 평균 모델 API 비용을 73.4% 절감했습니다.</li>
+<li><strong>실행기 시간:</strong> 실행 모델이 소요한 시간은 5.16초로, 단계별 VLM(94.30초)이나 UI-TARS(12.37초)보다 월등히 빠릅니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>효율적인 에이전트 구축:</strong> 리소스가 제한된 모바일 환경에서 실시간 GUI 에이전트 도입의 문턱을 낮췄습니다.</li>
+<li><strong>비용 절감:</strong> 자동화 시스템 운영 시 발생하는 API 비용을 대폭 줄여 상용화 가능성을 높였습니다.</li>
+<li><strong>향후 과제:</strong> 현재는 Android 환경에 국한되어 있으며, 향후 웹 인터페이스와 같은 다양한 플랫폼으로의 확장 가능성과, Jev 모델이 소형 VLM으로 대체될 수 있는지에 대한 연구가 추가로 필요합니다. 또한 접근성 트리에 나타나지 않는 시각적 요소는 직접 감지하지 못한다는 한계가 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.30186" target="_blank" rel="noopener noreferrer">Jev-Mobile: Jev as an Executor for Mobile GUI Agents</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2609.30186v1" target="_blank" rel="noopener noreferrer">Jev-Mobile: Jev as an Executor for Mobile GUI Agents</a></p>
+<p>- <a href="https://www.one9founders.com/research/2609.30186" target="_blank" rel="noopener noreferrer">Jev-Mobile: Jev as an Executor for Mobile GUI Agents - One9Founders</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 아이디어 자체는 실용적이나, &#x27;접근성 트리(AXTree)&#x27;에 과도하게 의존한다는 점이 우려되는군요. 만약 앱 디자인이 복잡해지거나 커스텀 뷰를 사용하여 트리가 제대로 생성되지 않는 환경에서는 이 &#x27;Jev&#x27;라는 모델이 얼마나 견고하게 작동할지 의문입니다. 결국 시각적 정보와 구조적 정보의 결합이 완벽하지 않다면, 실제 필드 테스트에서는 성공률이 79% 밑으로 곤두박질칠 가능성이 커 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리는 있지만, 실무에서는 79% 성공률이면 당장 도입 고려해볼 만한 수치입니다. 특히 비용 73% 절감은 경영진 설득할 때 가장 강력한 무기거든요. API 호출 횟수 줄이는 게 모바일 에이전트 서비스화의 핵심인데, 이 정도 Latency 단축이면 사용자 경험 측면에서도 충분히 유의미한 변화를 만들 수 있을 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;역시 선배님들은 바로 비용부터 계산하시네요! 저는 이 논문이 &#x27;VLM-Executor&#x27;라는 패러다임을 확립했다는 점이 너무 흥미롭습니다. 요즘 LLM 에이전트 쪽이 다들 무거운 거 한 방으로 해결하려다가 성능에 허덕이는데, 이렇게 모듈화해서 가벼운 모델로 굴리는 게 최신 트렌드죠. 당장 다음 랩 세미나 때 이거 가져가서 &#x27;우리 모델도 이렇게 쪼개서 돌리면 어떨까?&#x27;라고 던져봐야겠네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

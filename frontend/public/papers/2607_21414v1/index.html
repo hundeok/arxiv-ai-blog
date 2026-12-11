@@ -1,72 +1,76 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>공리를 포함한 계획 수립을 위한 논리적 회귀 | ArXiv Research Desk</title><meta name="description" content="본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"><meta property="og:type" content="article"><meta property="og:title" content="공리를 포함한 계획 수립을 위한 논리적 회귀"><meta property="og:description" content="본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="공리를 포함한 계획 수립을 위한 논리적 회귀"><meta name="twitter:description" content="본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_21414v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "공리를 포함한 계획 수립을 위한 논리적 회귀", "description": "본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 '논리적 회귀(Logical Regression)'를 근사적으로 계산하는…", "datePublished": "2026-07-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_21414v1", "author": [{"@type": "Person", "name": "Connor Little"}, {"@type": "Person", "name": "Christian Muise"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_21414v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"});gtag('event', 'paper_view', {"paper_id": "2607_21414v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>공리를 포함한 계획 수립을 위한 논리적 회귀</h1><p>본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…</p><pre>공리를 포함한 계획 수립을 위한 논리적 회귀
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Logical Regression for Planning with Axioms
-&gt; - **저자:** Connor Little, Christian Muise
-&gt; - **발행일:** 2026-07-23
-&gt; - **PDF 링크:** [Logical Regression for Planning with Axioms](https://arxiv.org/pdf/2607.21414v1)
-
-
-✨ 3줄 핵심 요약
-*   본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는 새로운 방법론을 제시합니다.
-*   제안된 기법은 상태의 일부 변수만을 고려하는 &#x27;부분 상태(Partial States)&#x27;를 생성하여, 계획 실행 모니터링 시 고려해야 할 변수 수를 최대 70%까지 줄였습니다.
-*   실험 결과, 예기치 않은 환경 변화가 발생했을 때 재계획 없이 복구하는 성공률이 여러 도메인에서 50% 이상을 기록했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-자동 계획(Automated Planning) 시스템은 초기 상태에서 목표 상태로 가는 경로를 찾습니다. 이때 &#x27;공리&#x27;라는 규칙이 있으면 복잡한 현상을 효율적으로 표현할 수 있지만, 계산 비용이 매우 높다는 단점이 있습니다. 연구진은 이 공리들을 완벽하게 계산하는 대신, 필요한 정보만 추출하는 &#x27;근사적 논리적 회귀&#x27; 방법을 고안했습니다. 이 방법을 통해 계획 실행 중 문제가 생겼을 때, 전체를 다시 계산(재계획)하는 대신 핵심적인 부분만 확인하여 빠르게 복구할 수 있게 되었습니다.
-
-🎯 배경 및 문제점
-*   **공리의 유용성과 한계**: 공리는 파생 변수의 진릿값을 정의하여 탐색 공간을 줄여주지만, 구현 복잡도가 높아 많은 계획 수립 시스템에서 지원하지 않습니다.
-*   **논리적 회귀의 어려움**: 논리적 회귀는 특정 행동이 목표를 달성하기 위한 가장 일반적인 조건을 찾는 과정인데, 공리가 포함되면 이 계산이 매우 복잡하고 비용이 많이 듭니다.
-*   **실행 모니터링의 필요성**: 예측 불가능한 환경에서 계획대로 실행되지 않을 때, 에이전트가 실패를 방지하고 적절히 대응할 방법이 필요합니다.
-
-💡 핵심 기술 및 아키텍처
-*   **근사적 논리적 회귀**: 완전한 회귀 공식 대신, 최소한의 부분 상태만을 사용하여 목표를 달성할 수 있는 조건을 근사합니다.
-*   **세 가지 방법론**:
-    1.  **나이브(Naive) 방식**: 모든 기본 변수를 유지하여 공리 계산을 원상태와 동일하게 보존(기준점 역할).
-    2.  **관련 변수(Relevant Variables) 방식**: 특정 공리 계산에 직접적/간접적으로 영향을 주는 변수만 식별하여 포함.
-    3.  **후처리(Post-processing) 방식**: 원하는 결과를 도출하기 위해 필요한 특정 공리 집합을 선택.
-*   **실행 모니터링**: 생성된 부분 상태를 활용해 실행 중인 계획이 여전히 유효한지 감시하며, 상황 변화 시 재계획 없이 복구를 시도합니다.
-
-📊 실험 결과 분석
-*   **변수 감소**: 실행 모니터링 과정에서 고려해야 할 변수 수를 최대 70%까지 줄였습니다.
-*   **복구율**: 실험 대상인 8개 도메인에서 약 절반(50%) 이상의 경우에 재계획 없이 성공적으로 상황을 복구했습니다.
-*   **계획 접미사(Suffix) 길이**: 표 3을 통해 확인한 결과, 실행 모니터는 대개 계획의 중간 지점에서 복구를 수행할 수 있음을 보였습니다. (단, 도메인별 편차가 존재함)
-*   **성능 비교**: 현재의 벤치마크 환경에서는 매 단계마다 후처리를 적용하는 것보다 목표 상태에만 적용하는 것이 전반적인 성능상 차이가 거의 없음을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **계산 효율화**: 재계획 횟수를 줄임으로써 복잡한 환경에서의 계획 수립 시스템의 연산 시간을 크게 절약할 수 있습니다.
-*   **견고한 실행**: 예기치 못한 변화가 발생하는 불확실한 실무 환경(예: 로봇 제어, 자동화 공정 등)에서 계획이 실패하지 않고 유연하게 대처하는 능력을 높여줍니다.
-*   **향후 연구 방향**: 현재는 결정론적 도메인에 초점이 맞춰져 있으나, 향후 조건부/비결정론적 효과까지 확장하고 공리가 풍부하게 포함된 벤치마크 데이터를 추가 확보할 계획입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Logical Regression for Planning with Axioms](https://arxiv.org/html/2607.21414)
-&gt; - [2607.21414 Logical Regression for Planning with Axioms](https://arxiv.org/abs/2607.21414)
-&gt; - [Logical Regression for Planning with Axioms](https://chatpaper.com/paper/313044)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논리적 회귀의 근사화라, 개념 자체는 흥미롭지만 &#x27;부분 상태&#x27;가 가진 정보 손실에 대한 이론적 보장이 부족해 보입니다. 특히 도메인 전반에 걸쳐 공리 계산의 복잡도를 줄였다고는 하나, 복구 실패 시 발생하는 재계획의 오버헤드가 최악의 경우(Worst-case)에 어떻게 수렴하는지 명확한 증명이 없군요. 학술적으로는 좀 더 엄밀한 분석이 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 이론적 완결성도 중요하지만 현업에서는 70% 변수 감소와 50%의 재계획 방어율이면 당장 프로덕션에 올려볼 만한 수치입니다. 로봇 제어나 물류 자동화에서 재계획(Replanning) 호출하느라 프로세스 멈추는 게 제일 골치 아픈데, 이 정도면 휴리스틱 보정용으로 충분히 실무 적용 가치가 있겠는데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;판교 선배님 말씀이 맞아요! 70% 변수 다이어트면 LLM 에이전트 환경에서 공리 추론할 때 토큰 효율도 엄청나겠는데요? 결정론적 도메인뿐만 아니라 이걸 확률적 모델이랑 엮어서 CoT(Chain-of-Thought)에 녹여내면 곧바로 탑티어 학회 챌린지 감 아닌가요? 바로 구현체 뜯어보러 갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>공리를 포함한 계획 수립을 위한 논리적 회귀 | ArXiv Research Desk</title><meta name="description" content="본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"><meta property="og:type" content="article"><meta property="og:title" content="공리를 포함한 계획 수립을 위한 논리적 회귀"><meta property="og:description" content="본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="공리를 포함한 계획 수립을 위한 논리적 회귀"><meta name="twitter:description" content="본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "공리를 포함한 계획 수립을 위한 논리적 회귀", "description": "본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 '논리적 회귀(Logical Regression)'를 근사적으로 계산하는…", "datePublished": "2026-07-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_21414v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Connor Little"}, {"@type": "Person", "name": "Christian Muise"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "공리를 포함한 계획 수립을 위한 논리적 회귀", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_21414v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_21414v1"});gtag('event', 'paper_view', {"paper_id": "2607_21414v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-23</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>공리를 포함한 계획 수립을 위한 논리적 회귀</h1><p class="subtitle">본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는…</p><a class="desk-cta" href="/?p=2607_21414v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Logical Regression for Planning with Axioms</p>
+<p>- <strong>저자:</strong> Connor Little, Christian Muise</p>
+<p>- <strong>발행일:</strong> 2026-07-23</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.21414v1" target="_blank" rel="noopener noreferrer">Logical Regression for Planning with Axioms</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>본 논문은 복잡한 공리(Axiom)가 포함된 도메인에서 자동 계획 수립을 위해 &#x27;논리적 회귀(Logical Regression)&#x27;를 근사적으로 계산하는 새로운 방법론을 제시합니다.</li>
+<li>제안된 기법은 상태의 일부 변수만을 고려하는 &#x27;부분 상태(Partial States)&#x27;를 생성하여, 계획 실행 모니터링 시 고려해야 할 변수 수를 최대 70%까지 줄였습니다.</li>
+<li>실험 결과, 예기치 않은 환경 변화가 발생했을 때 재계획 없이 복구하는 성공률이 여러 도메인에서 50% 이상을 기록했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>자동 계획(Automated Planning) 시스템은 초기 상태에서 목표 상태로 가는 경로를 찾습니다. 이때 &#x27;공리&#x27;라는 규칙이 있으면 복잡한 현상을 효율적으로 표현할 수 있지만, 계산 비용이 매우 높다는 단점이 있습니다. 연구진은 이 공리들을 완벽하게 계산하는 대신, 필요한 정보만 추출하는 &#x27;근사적 논리적 회귀&#x27; 방법을 고안했습니다. 이 방법을 통해 계획 실행 중 문제가 생겼을 때, 전체를 다시 계산(재계획)하는 대신 핵심적인 부분만 확인하여 빠르게 복구할 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>공리의 유용성과 한계</strong>: 공리는 파생 변수의 진릿값을 정의하여 탐색 공간을 줄여주지만, 구현 복잡도가 높아 많은 계획 수립 시스템에서 지원하지 않습니다.</li>
+<li><strong>논리적 회귀의 어려움</strong>: 논리적 회귀는 특정 행동이 목표를 달성하기 위한 가장 일반적인 조건을 찾는 과정인데, 공리가 포함되면 이 계산이 매우 복잡하고 비용이 많이 듭니다.</li>
+<li><strong>실행 모니터링의 필요성</strong>: 예측 불가능한 환경에서 계획대로 실행되지 않을 때, 에이전트가 실패를 방지하고 적절히 대응할 방법이 필요합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>근사적 논리적 회귀</strong>: 완전한 회귀 공식 대신, 최소한의 부분 상태만을 사용하여 목표를 달성할 수 있는 조건을 근사합니다.</li>
+<li><strong>세 가지 방법론</strong>:</li>
+</ul>
+<ol>
+<li><strong>나이브(Naive) 방식</strong>: 모든 기본 변수를 유지하여 공리 계산을 원상태와 동일하게 보존(기준점 역할).</li>
+<li><strong>관련 변수(Relevant Variables) 방식</strong>: 특정 공리 계산에 직접적/간접적으로 영향을 주는 변수만 식별하여 포함.</li>
+<li><strong>후처리(Post-processing) 방식</strong>: 원하는 결과를 도출하기 위해 필요한 특정 공리 집합을 선택.</li>
+</ol>
+<ul>
+<li><strong>실행 모니터링</strong>: 생성된 부분 상태를 활용해 실행 중인 계획이 여전히 유효한지 감시하며, 상황 변화 시 재계획 없이 복구를 시도합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>변수 감소</strong>: 실행 모니터링 과정에서 고려해야 할 변수 수를 최대 70%까지 줄였습니다.</li>
+<li><strong>복구율</strong>: 실험 대상인 8개 도메인에서 약 절반(50%) 이상의 경우에 재계획 없이 성공적으로 상황을 복구했습니다.</li>
+<li><strong>계획 접미사(Suffix) 길이</strong>: 표 3을 통해 확인한 결과, 실행 모니터는 대개 계획의 중간 지점에서 복구를 수행할 수 있음을 보였습니다. (단, 도메인별 편차가 존재함)</li>
+<li><strong>성능 비교</strong>: 현재의 벤치마크 환경에서는 매 단계마다 후처리를 적용하는 것보다 목표 상태에만 적용하는 것이 전반적인 성능상 차이가 거의 없음을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>계산 효율화</strong>: 재계획 횟수를 줄임으로써 복잡한 환경에서의 계획 수립 시스템의 연산 시간을 크게 절약할 수 있습니다.</li>
+<li><strong>견고한 실행</strong>: 예기치 못한 변화가 발생하는 불확실한 실무 환경(예: 로봇 제어, 자동화 공정 등)에서 계획이 실패하지 않고 유연하게 대처하는 능력을 높여줍니다.</li>
+<li><strong>향후 연구 방향</strong>: 현재는 결정론적 도메인에 초점이 맞춰져 있으나, 향후 조건부/비결정론적 효과까지 확장하고 공리가 풍부하게 포함된 벤치마크 데이터를 추가 확보할 계획입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2607.21414" target="_blank" rel="noopener noreferrer">Logical Regression for Planning with Axioms</a></p>
+<p>- <a href="https://arxiv.org/abs/2607.21414" target="_blank" rel="noopener noreferrer">2607.21414 Logical Regression for Planning with Axioms</a></p>
+<p>- <a href="https://chatpaper.com/paper/313044" target="_blank" rel="noopener noreferrer">Logical Regression for Planning with Axioms</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논리적 회귀의 근사화라, 개념 자체는 흥미롭지만 &#x27;부분 상태&#x27;가 가진 정보 손실에 대한 이론적 보장이 부족해 보입니다. 특히 도메인 전반에 걸쳐 공리 계산의 복잡도를 줄였다고는 하나, 복구 실패 시 발생하는 재계획의 오버헤드가 최악의 경우(Worst-case)에 어떻게 수렴하는지 명확한 증명이 없군요. 학술적으로는 좀 더 엄밀한 분석이 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 이론적 완결성도 중요하지만 현업에서는 70% 변수 감소와 50%의 재계획 방어율이면 당장 프로덕션에 올려볼 만한 수치입니다. 로봇 제어나 물류 자동화에서 재계획(Replanning) 호출하느라 프로세스 멈추는 게 제일 골치 아픈데, 이 정도면 휴리스틱 보정용으로 충분히 실무 적용 가치가 있겠는데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;판교 선배님 말씀이 맞아요! 70% 변수 다이어트면 LLM 에이전트 환경에서 공리 추론할 때 토큰 효율도 엄청나겠는데요? 결정론적 도메인뿐만 아니라 이걸 확률적 모델이랑 엮어서 CoT(Chain-of-Thought)에 녹여내면 곧바로 탑티어 학회 챌린지 감 아닌가요? 바로 구현체 뜯어보러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크 | ArXiv Research Desk</title><meta name="description" content="능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"><meta property="og:type" content="article"><meta property="og:title" content="InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크"><meta property="og:description" content="능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크"><meta name="twitter:description" content="능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_10628v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크", "description": "능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…", "datePublished": "2026-08-11", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_10628v1", "author": [{"@type": "Person", "name": "Kaican Li"}, {"@type": "Person", "name": "Weiyan Xie"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_10628v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"});gtag('event', 'paper_view', {"paper_id": "2608_10628v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크</h1><p>능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…</p><pre>InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** InSight-doc: Agentic Visual Perception for Long-Document Understanding
-&gt; - **저자:** Kaican Li, Weiyan Xie, Lewei Yao, Jiannan Wu, Lanqing Hong, Yongxiang Huang, Nevin L. Zhang
-&gt; - **발행일:** 2026-08-11
-&gt; - **PDF 링크:** [InSight-doc: Agentic Visual Perception for Long-Document Understanding](https://arxiv.org/pdf/2608.10628v1)
-
-
-✨ 3줄 핵심 요약
-* **능동적 시각 인식**: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는 프레임워크입니다.
-* **성능 및 효율성 향상**: 긴 문서 처리 시 환각(Hallucination) 현상을 40% 이상 줄이고, 추론 지연 시간(Latency)을 41%~68% 감소시켰습니다.
-* **학습 데이터 구축**: 17.9K 규모의 SFT(Supervised Fine-Tuning) 데이터셋과 19.2K의 강화학습(RL) 예제를 구축하여 모델의 에이전트적 추론 능력을 극대화했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 다중 페이지 문서 처리 방식은 전체 문서를 고해상도로 처리해야 해서 비용이 비싸고 긴 문맥에서 성능이 떨어지는 문제가 있었습니다. **InSight-doc**은 마치 사람이 책을 읽을 때 훑어보다가 필요한 부분만 자세히 들여다보는 것처럼 작동합니다. 외부 도구 없이 모델 스스로 필요한 영역을 지정해 고해상도로 확대하는 방식으로, 훨씬 빠르고 정확하게 긴 문서에서 정보를 찾아냅니다.
-
-🎯 배경 및 문제점
-* **문맥 부패(Context Rot)**: 긴 문서를 처리할 때 프롬프트가 길어질수록 성능이 급격히 저하되는 현상이 발생합니다.
-* **비효율적인 계산**: 전체 문서를 고해상도로 읽는 방식은 연산 비용이 기하급수적으로 증가하여 추론 속도가 느려집니다.
-* **기존 파이프라인의 한계**: 레이아웃 감지나 OCR 등 여러 단계를 거치는 전통적인 방식은 단계별 오류가 쌓이기 쉽고 복잡한 문서에 대응하기 어렵습니다.
-
-💡 핵심 기술 및 아키텍처
-* **가변 해상도 추론**: 시각적 해상도를 추론 과정에서 활용하는 &#x27;자원&#x27;으로 간주하여, 필요한 순간에만 선택적으로 확대합니다.
-* **에이전트 구조**: 별도의 외부 검색기 없이 모델 스스로 어떤 영역을 확대할지 결정하고 추론하는 능동적 인식(Active Perception) 방식을 채택했습니다.
-* **학습 전략**: 영역별 확대 경로가 포함된 고품질 SFT 예제와 강화학습(RL)을 결합하여 긴 문서 이해에 최적화된 에이전트를 훈련했습니다.
-
-📊 실험 결과 분석
-* **정확도**: 벤치마크 테스트에서 기존 베이스라인 모델 대비 4.3~16.4 정확도 포인트(accuracy points) 향상을 보였습니다.
-* **환각 감소**: 긴 문서 처리 시 발생하는 환각 현상을 40% 이상 줄였습니다.
-* **속도 개선**: 추론 시 지연 시간을 41%~68% 단축하여 계산 효율성을 크게 높였습니다.
-* *수치 근거: 본 논문 초록 및 Figure 1의 결과 차트.*
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **금융 및 연구 문서 처리**: 방대한 양의 금융 보고서나 긴 연구 논문에서 필요한 정보를 빠르게 추출하여 의사결정을 지원할 수 있습니다.
-* **복잡한 레이아웃 문서**: 표, 그림, 차트가 섞인 복잡한 문서에서도 정확한 정보를 찾아낼 수 있어 문서 자동화 분야의 신뢰성을 높입니다.
-* **범용 MLLM 발전**: 시각적 정보를 단계적으로 처리하는 이 방식은 향후 더 긴 문맥과 고해상도가 필요한 멀티모달 시스템 설계의 중요한 참고 모델이 될 것입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [InSight-doc: Agentic Visual Perception for Long-Document...](https://arxiv.org/pdf/2608.10628)
-&gt; - [2608.10628 InSight-doc: Agentic Visual Perception for...](https://arxiv.org/abs/2608.10628)
-&gt; - [InSight-doc: Agentic Visual Perception for Long-Document...](https://arxiv.org/html/2608.10628)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;Active Perception 개념을 문서 이해에 도입한 건 흥미롭지만, &#x27;확대(Zoom-in)&#x27;를 결정하는 정책(Policy)이 과연 가변적인 레이아웃 환경에서도 일반화 성능을 보장할 수 있을지 의문이군요. 에이전트가 잘못된 영역을 선택했을 때 발생하는 비용을 어떻게 보정하는지, 그에 대한 견고한 이론적 근거가 부족해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 일단 Latency를 68%까지 잡았다는 점에 주목해야 합니다. 실무에서는 환각이 조금 줄어드는 것보다 추론 속도 개선이 서비스 단가와 직결되거든요. 다만, 저 에이전트 추론 루프가 실제 프로덕션 환경의 병렬 연산 구조에서 얼마나 오버헤드 없이 돌아갈지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님들, 역시 실무랑 이론 관점이 다르시네요! 저는 이 논문이 &#x27;SFT+RL&#x27; 조합으로 에이전트적 추론 능력을 훈련했다는 점이 핵심이라고 봅니다. 이제 정적인 VLM 시대는 가고, 모델이 스스로 시각적 주의를 제어하는 &#x27;능동적 시각 모델&#x27;이 SOTA를 갈아치울 것 같아요. 바로 다음 프로젝트에 바로 벤치마킹 들어갑니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크 | ArXiv Research Desk</title><meta name="description" content="능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"><meta property="og:type" content="article"><meta property="og:title" content="InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크"><meta property="og:description" content="능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크"><meta name="twitter:description" content="능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크", "description": "능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…", "datePublished": "2026-08-11", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_10628v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Kaican Li"}, {"@type": "Person", "name": "Weiyan Xie"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_10628v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_10628v1"});gtag('event', 'paper_view', {"paper_id": "2608_10628v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-11</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>InSight-doc: 긴 문서 이해를 위한 에이전트 기반 시각 인식 프레임워크</h1><p class="subtitle">능동적 시각 인식: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는…</p><a class="desk-cta" href="/?p=2608_10628v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> InSight-doc: Agentic Visual Perception for Long-Document Understanding</p>
+<p>- <strong>저자:</strong> Kaican Li, Weiyan Xie, Lewei Yao, Jiannan Wu, Lanqing Hong, Yongxiang Huang, Nevin L. Zhang</p>
+<p>- <strong>발행일:</strong> 2026-08-11</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.10628v1" target="_blank" rel="noopener noreferrer">InSight-doc: Agentic Visual Perception for Long-Document Understanding</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>능동적 시각 인식</strong>: 모델이 처음에 낮은 해상도로 문서를 탐색하다가, 필요한 정보가 있는 영역을 선택적으로 확대(Zoom-in)하여 정밀하게 파악하는 프레임워크입니다.</li>
+<li><strong>성능 및 효율성 향상</strong>: 긴 문서 처리 시 환각(Hallucination) 현상을 40% 이상 줄이고, 추론 지연 시간(Latency)을 41%~68% 감소시켰습니다.</li>
+<li><strong>학습 데이터 구축</strong>: 17.9K 규모의 SFT(Supervised Fine-Tuning) 데이터셋과 19.2K의 강화학습(RL) 예제를 구축하여 모델의 에이전트적 추론 능력을 극대화했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 다중 페이지 문서 처리 방식은 전체 문서를 고해상도로 처리해야 해서 비용이 비싸고 긴 문맥에서 성능이 떨어지는 문제가 있었습니다. <strong>InSight-doc</strong>은 마치 사람이 책을 읽을 때 훑어보다가 필요한 부분만 자세히 들여다보는 것처럼 작동합니다. 외부 도구 없이 모델 스스로 필요한 영역을 지정해 고해상도로 확대하는 방식으로, 훨씬 빠르고 정확하게 긴 문서에서 정보를 찾아냅니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>문맥 부패(Context Rot)</strong>: 긴 문서를 처리할 때 프롬프트가 길어질수록 성능이 급격히 저하되는 현상이 발생합니다.</li>
+<li><strong>비효율적인 계산</strong>: 전체 문서를 고해상도로 읽는 방식은 연산 비용이 기하급수적으로 증가하여 추론 속도가 느려집니다.</li>
+<li><strong>기존 파이프라인의 한계</strong>: 레이아웃 감지나 OCR 등 여러 단계를 거치는 전통적인 방식은 단계별 오류가 쌓이기 쉽고 복잡한 문서에 대응하기 어렵습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>가변 해상도 추론</strong>: 시각적 해상도를 추론 과정에서 활용하는 &#x27;자원&#x27;으로 간주하여, 필요한 순간에만 선택적으로 확대합니다.</li>
+<li><strong>에이전트 구조</strong>: 별도의 외부 검색기 없이 모델 스스로 어떤 영역을 확대할지 결정하고 추론하는 능동적 인식(Active Perception) 방식을 채택했습니다.</li>
+<li><strong>학습 전략</strong>: 영역별 확대 경로가 포함된 고품질 SFT 예제와 강화학습(RL)을 결합하여 긴 문서 이해에 최적화된 에이전트를 훈련했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>정확도</strong>: 벤치마크 테스트에서 기존 베이스라인 모델 대비 4.3~16.4 정확도 포인트(accuracy points) 향상을 보였습니다.</li>
+<li><strong>환각 감소</strong>: 긴 문서 처리 시 발생하는 환각 현상을 40% 이상 줄였습니다.</li>
+<li><strong>속도 개선</strong>: 추론 시 지연 시간을 41%~68% 단축하여 계산 효율성을 크게 높였습니다.</li>
+<li>*수치 근거: 본 논문 초록 및 Figure 1의 결과 차트.*</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>금융 및 연구 문서 처리</strong>: 방대한 양의 금융 보고서나 긴 연구 논문에서 필요한 정보를 빠르게 추출하여 의사결정을 지원할 수 있습니다.</li>
+<li><strong>복잡한 레이아웃 문서</strong>: 표, 그림, 차트가 섞인 복잡한 문서에서도 정확한 정보를 찾아낼 수 있어 문서 자동화 분야의 신뢰성을 높입니다.</li>
+<li><strong>범용 MLLM 발전</strong>: 시각적 정보를 단계적으로 처리하는 이 방식은 향후 더 긴 문맥과 고해상도가 필요한 멀티모달 시스템 설계의 중요한 참고 모델이 될 것입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/pdf/2608.10628" target="_blank" rel="noopener noreferrer">InSight-doc: Agentic Visual Perception for Long-Document...</a></p>
+<p>- <a href="https://arxiv.org/abs/2608.10628" target="_blank" rel="noopener noreferrer">2608.10628 InSight-doc: Agentic Visual Perception for...</a></p>
+<p>- <a href="https://arxiv.org/html/2608.10628" target="_blank" rel="noopener noreferrer">InSight-doc: Agentic Visual Perception for Long-Document...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;Active Perception 개념을 문서 이해에 도입한 건 흥미롭지만, &#x27;확대(Zoom-in)&#x27;를 결정하는 정책(Policy)이 과연 가변적인 레이아웃 환경에서도 일반화 성능을 보장할 수 있을지 의문이군요. 에이전트가 잘못된 영역을 선택했을 때 발생하는 비용을 어떻게 보정하는지, 그에 대한 견고한 이론적 근거가 부족해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 일단 Latency를 68%까지 잡았다는 점에 주목해야 합니다. 실무에서는 환각이 조금 줄어드는 것보다 추론 속도 개선이 서비스 단가와 직결되거든요. 다만, 저 에이전트 추론 루프가 실제 프로덕션 환경의 병렬 연산 구조에서 얼마나 오버헤드 없이 돌아갈지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님들, 역시 실무랑 이론 관점이 다르시네요! 저는 이 논문이 &#x27;SFT+RL&#x27; 조합으로 에이전트적 추론 능력을 훈련했다는 점이 핵심이라고 봅니다. 이제 정적인 VLM 시대는 가고, 모델이 스스로 시각적 주의를 제어하는 &#x27;능동적 시각 모델&#x27;이 SOTA를 갈아치울 것 같아요. 바로 다음 프로젝트에 바로 벤치마킹 들어갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

@@ -1,71 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화 | ArXiv Research Desk</title><meta name="description" content="월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"><meta property="og:type" content="article"><meta property="og:title" content="EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화"><meta property="og:description" content="월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화"><meta name="twitter:description" content="월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_06197v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화", "description": "월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 '월드 리허설' 방식을 제안합니다.", "datePublished": "2026-08-06", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_06197v1", "author": [{"@type": "Person", "name": "Zishan Xu"}, {"@type": "Person", "name": "Zhiyuan Yao"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_06197v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"});gtag('event', 'paper_view', {"paper_id": "2608_06197v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화</h1><p>월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다.</p><pre>EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** EnvACE: Internalizing Environment Dynamics via World Rehearsal for Agentic Reinforcement Learning
-&gt; - **저자:** Zishan Xu, Zhiyuan Yao, Yuxin Chen, Yifu Guo, Zhengxi Lu, Yuquan Lu, Jinyang Huang, Yan Xu, Yasheng Wang, Weinan Zhang, Xingshan Zeng, Weiwen Liu
-&gt; - **발행일:** 2026-08-06
-&gt; - **PDF 링크:** [EnvACE: Internalizing Environment Dynamics via World Rehearsal for Agentic Reinforcement Learning](https://arxiv.org/pdf/2608.06197v1)
-
-
-✨ 3줄 핵심 요약
-- **월드 리허설 도입:** 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다.
-- **내재화된 세계 모델:** 단일 정책 모델이 &#x27;행동(Act)&#x27;과 &#x27;리허설(Rehearse)&#x27; 역할을 동시에 수행하며 환경의 작동 원리를 모델 파라미터 내부에 내재화합니다.
-- **추론 시간 확장:** 실제 환경과 통신하지 않고도, 학습된 세계 모델을 활용해 실행 전 자체적으로 예행연습을 수행함으로써 최종 성능을 향상합니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존의 AI 에이전트는 도구를 사용하거나 환경과 상호작용하기 위해 반드시 실제 외부 서버나 복잡한 시뮬레이터가 필요했습니다. 이는 구축 비용이 많이 들고 속도가 느리다는 단점이 있습니다. **EnvACE**는 에이전트가 &quot;내가 이 도구를 쓰면 환경은 어떻게 반응할까?&quot;를 스스로 시뮬레이션하도록 훈련합니다. 마치 사람이 시험 전에 혼자 예상 질문과 답변을 떠올리며 연습하는 것과 같습니다. 이 과정을 통해 에이전트는 환경에 의존하지 않고도 강력한 도구 사용 능력을 갖추게 되며, 실제 현장에 투입되기 전 스스로 &#x27;비공개 예행연습&#x27;을 거쳐 실수를 줄일 수 있습니다.
-
-🎯 배경 및 문제점
-- **환경 의존성:** 기존 에이전트 훈련은 실행 가능한 환경이나 외부 시뮬레이터에 의존하는데, 이를 구축하고 검증하는 데 비용이 큽니다.
-- **확장성의 한계:** 외부 환경과의 상호작용 속도가 훈련 효율을 제한하며, 환경을 모델링하는 능력이 에이전트 자체에 통합되어 있지 않습니다.
-- **grounding의 어려움:** 외부 시뮬레이터를 기반으로 훈련할 경우, 모델이 실제 환경의 복잡한 역학 관계를 제대로 학습하기 어렵습니다.
-
-💡 핵심 기술 및 아키텍처
-- **역할 공유 정책(Shared Policy):** 하나의 정책 모델이 &#x27;행동자(Acting)&#x27;와 &#x27;리허설 담당자(Rehearsal)&#x27;라는 두 가지 역할을 수행합니다.
-- **역할별 GRPO 최적화:** 두 역할에서 생성된 출력에 대해 독립적인 보상 기준(Baseline)을 설정하여, 결과적으로 정책 전체를 통합적으로 업데이트합니다.
-- **환경 역학 내재화:** 행동과 그에 따른 환경 반응의 관계를 모델의 파라미터에 흡수시켜, 별도의 시뮬레이터 없이도 내부적으로 환경 모델을 운용합니다.
-- **테스트 타임 스케일링(TTS):** 병렬(Parallel) 혹은 순차(Sequential) 모드를 통해, 실제 환경과 통신하기 전 모델 내부에서 비공개 예행연습을 수행하여 최적의 경로를 찾습니다.
-
-📊 실험 결과 분석
-- **성능 우수성:** BFCL-v4, τ2-Bench, VitaBench, FinMCP-Bench 등 다양한 벤치마크에서 기존의 환경 스케일링 방식보다 뛰어난 성능을 보였습니다.
-- **학습 효과:** 모델의 크기에 관계없이 월드 리허설이 정책 학습을 일관되게 개선함을 확인했습니다.
-- **리허설 예산의 영향:** N=1에서 N=2로 리허설 횟수를 늘릴 때 성능이 향상되었으나, N=3에서는 긴 입력 길이로 인해 성능이 다소 하락하는 경향이 관찰되었습니다. 이는 최적의 리허설 예산 설정이 중요함을 시사합니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **훈련 비용 절감:** 고가의 복잡한 외부 시뮬레이터 없이도 에이전트를 고도로 훈련할 수 있어, 실무 현장에서 에이전트 개발 비용과 진입 장벽을 대폭 낮출 수 있습니다.
-- **데이터 독립성:** 실제 외부 환경과의 연결이 차단된 폐쇄형 시스템이나 보안이 중요한 환경에서도 에이전트가 스스로 환경 역학을 학습하고 의사결정을 최적화할 수 있습니다.
-- **실시간 실행 최적화:** 실제 도구를 호출하기 전 내부 시뮬레이션을 통해 더 나은 결과를 생성할 수 있어, 도구 사용의 성공률과 안정성을 높일 수 있습니다.
-
-*참고: 본 연구는 8B(80억) 파라미터 모델 규모까지 평가되었으며, 더 큰 모델에 대한 효과는 향후 과제로 남겨두었습니다.*
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [EnvRL: Learn from Environment Dynamics in Agentic Reinforcement Learning](https://arxiv.org/html/2606.17680v1)
-&gt; - [2606.17680 EnvRL: Learn from Environment Dynamics in Agentic Reinforcement Learning](https://arxiv.org/abs/2606.17680)
-&gt; - [Internalizing World Models via Self-Play Finetuning for Agentic RL](https://arxiv.org/html/2510.15047v1)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문을 훑어봤는데, World Rehearsal이라는 개념 자체는 흥미로우나 &#x27;환경 역학을 파라미터 내부에 내재화한다&#x27;는 표현이 과하게 포장된 느낌입니다. 결국 모델의 환각(hallucination)을 활용한 일종의 자기 암시 아닌가요? 훈련 데이터의 분포를 벗어나는 Out-of-Distribution 환경에서 이 모델이 얼마나 견고할지 의문이 드는군요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 환각 리스크는 분명히 있죠. 하지만 실무자 입장에서는 &#x27;환경 구축 비용&#x27;을 획기적으로 줄일 수 있다는 점이 매력적입니다. 특히 보안상 외부 API 호출이 제한된 폐쇄망 환경에서 이 정도 퍼포먼스가 나온다면, 리허설 예산(N)만 잘 튜닝해도 충분히 상용화 가치가 있어 보입니다. 긴 입력 길이로 인한 성능 저하 이슈는 인프라 쪽에서 어떻게든 커버 가능할 것 같네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 다 너무 진지하시네요! 지금 핵심은 &#x27;테스트 타임 스케일링(TTS)&#x27;과 &#x27;GRPO의 결합&#x27;이에요. 별도의 월드 모델을 만들지 않고 정책 모델 하나로 해결한 게 진짜 천재적인 한 수 아닙니까? 8B에서 이 정도면 70B 모델로 스케일업했을 때 얼마나 뽕을 뽑을지 벌써 가슴이 웅장해지는데, 누가 재현 코드 먼저 돌려보실 분? 저랑 같이 이거 다음 학회 타겟으로 연구 더 파보실 분 구합니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화 | ArXiv Research Desk</title><meta name="description" content="월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"><meta property="og:type" content="article"><meta property="og:title" content="EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화"><meta property="og:description" content="월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화"><meta name="twitter:description" content="월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화", "description": "월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 '월드 리허설' 방식을 제안합니다.", "datePublished": "2026-08-06", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_06197v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zishan Xu"}, {"@type": "Person", "name": "Zhiyuan Yao"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_06197v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_06197v1"});gtag('event', 'paper_view', {"paper_id": "2608_06197v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-06</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>EnvACE: 에이전트 강화학습을 위한 월드 리허설 기반 환경 역학 내재화</h1><p class="subtitle">월드 리허설 도입: 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다.</p><a class="desk-cta" href="/?p=2608_06197v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> EnvACE: Internalizing Environment Dynamics via World Rehearsal for Agentic Reinforcement Learning</p>
+<p>- <strong>저자:</strong> Zishan Xu, Zhiyuan Yao, Yuxin Chen, Yifu Guo, Zhengxi Lu, Yuquan Lu, Jinyang Huang, Yan Xu, Yasheng Wang, Weinan Zhang, Xingshan Zeng, Weiwen Liu</p>
+<p>- <strong>발행일:</strong> 2026-08-06</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.06197v1" target="_blank" rel="noopener noreferrer">EnvACE: Internalizing Environment Dynamics via World Rehearsal for Agentic Reinforcement Learning</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>월드 리허설 도입:</strong> 에이전트가 외부 환경과 상호작용하는 대신, 스스로 환경의 반응을 생성하고 학습하는 &#x27;월드 리허설&#x27; 방식을 제안합니다.</li>
+<li><strong>내재화된 세계 모델:</strong> 단일 정책 모델이 &#x27;행동(Act)&#x27;과 &#x27;리허설(Rehearse)&#x27; 역할을 동시에 수행하며 환경의 작동 원리를 모델 파라미터 내부에 내재화합니다.</li>
+<li><strong>추론 시간 확장:</strong> 실제 환경과 통신하지 않고도, 학습된 세계 모델을 활용해 실행 전 자체적으로 예행연습을 수행함으로써 최종 성능을 향상합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존의 AI 에이전트는 도구를 사용하거나 환경과 상호작용하기 위해 반드시 실제 외부 서버나 복잡한 시뮬레이터가 필요했습니다. 이는 구축 비용이 많이 들고 속도가 느리다는 단점이 있습니다. <strong>EnvACE</strong>는 에이전트가 &quot;내가 이 도구를 쓰면 환경은 어떻게 반응할까?&quot;를 스스로 시뮬레이션하도록 훈련합니다. 마치 사람이 시험 전에 혼자 예상 질문과 답변을 떠올리며 연습하는 것과 같습니다. 이 과정을 통해 에이전트는 환경에 의존하지 않고도 강력한 도구 사용 능력을 갖추게 되며, 실제 현장에 투입되기 전 스스로 &#x27;비공개 예행연습&#x27;을 거쳐 실수를 줄일 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>환경 의존성:</strong> 기존 에이전트 훈련은 실행 가능한 환경이나 외부 시뮬레이터에 의존하는데, 이를 구축하고 검증하는 데 비용이 큽니다.</li>
+<li><strong>확장성의 한계:</strong> 외부 환경과의 상호작용 속도가 훈련 효율을 제한하며, 환경을 모델링하는 능력이 에이전트 자체에 통합되어 있지 않습니다.</li>
+<li><strong>grounding의 어려움:</strong> 외부 시뮬레이터를 기반으로 훈련할 경우, 모델이 실제 환경의 복잡한 역학 관계를 제대로 학습하기 어렵습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>역할 공유 정책(Shared Policy):</strong> 하나의 정책 모델이 &#x27;행동자(Acting)&#x27;와 &#x27;리허설 담당자(Rehearsal)&#x27;라는 두 가지 역할을 수행합니다.</li>
+<li><strong>역할별 GRPO 최적화:</strong> 두 역할에서 생성된 출력에 대해 독립적인 보상 기준(Baseline)을 설정하여, 결과적으로 정책 전체를 통합적으로 업데이트합니다.</li>
+<li><strong>환경 역학 내재화:</strong> 행동과 그에 따른 환경 반응의 관계를 모델의 파라미터에 흡수시켜, 별도의 시뮬레이터 없이도 내부적으로 환경 모델을 운용합니다.</li>
+<li><strong>테스트 타임 스케일링(TTS):</strong> 병렬(Parallel) 혹은 순차(Sequential) 모드를 통해, 실제 환경과 통신하기 전 모델 내부에서 비공개 예행연습을 수행하여 최적의 경로를 찾습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 우수성:</strong> BFCL-v4, τ2-Bench, VitaBench, FinMCP-Bench 등 다양한 벤치마크에서 기존의 환경 스케일링 방식보다 뛰어난 성능을 보였습니다.</li>
+<li><strong>학습 효과:</strong> 모델의 크기에 관계없이 월드 리허설이 정책 학습을 일관되게 개선함을 확인했습니다.</li>
+<li><strong>리허설 예산의 영향:</strong> N=1에서 N=2로 리허설 횟수를 늘릴 때 성능이 향상되었으나, N=3에서는 긴 입력 길이로 인해 성능이 다소 하락하는 경향이 관찰되었습니다. 이는 최적의 리허설 예산 설정이 중요함을 시사합니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>훈련 비용 절감:</strong> 고가의 복잡한 외부 시뮬레이터 없이도 에이전트를 고도로 훈련할 수 있어, 실무 현장에서 에이전트 개발 비용과 진입 장벽을 대폭 낮출 수 있습니다.</li>
+<li><strong>데이터 독립성:</strong> 실제 외부 환경과의 연결이 차단된 폐쇄형 시스템이나 보안이 중요한 환경에서도 에이전트가 스스로 환경 역학을 학습하고 의사결정을 최적화할 수 있습니다.</li>
+<li><strong>실시간 실행 최적화:</strong> 실제 도구를 호출하기 전 내부 시뮬레이션을 통해 더 나은 결과를 생성할 수 있어, 도구 사용의 성공률과 안정성을 높일 수 있습니다.</li>
+</ul>
+<p>*참고: 본 연구는 8B(80억) 파라미터 모델 규모까지 평가되었으며, 더 큰 모델에 대한 효과는 향후 과제로 남겨두었습니다.*</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2606.17680v1" target="_blank" rel="noopener noreferrer">EnvRL: Learn from Environment Dynamics in Agentic Reinforcement Learning</a></p>
+<p>- <a href="https://arxiv.org/abs/2606.17680" target="_blank" rel="noopener noreferrer">2606.17680 EnvRL: Learn from Environment Dynamics in Agentic Reinforcement Learning</a></p>
+<p>- <a href="https://arxiv.org/html/2510.15047v1" target="_blank" rel="noopener noreferrer">Internalizing World Models via Self-Play Finetuning for Agentic RL</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문을 훑어봤는데, World Rehearsal이라는 개념 자체는 흥미로우나 &#x27;환경 역학을 파라미터 내부에 내재화한다&#x27;는 표현이 과하게 포장된 느낌입니다. 결국 모델의 환각(hallucination)을 활용한 일종의 자기 암시 아닌가요? 훈련 데이터의 분포를 벗어나는 Out-of-Distribution 환경에서 이 모델이 얼마나 견고할지 의문이 드는군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 환각 리스크는 분명히 있죠. 하지만 실무자 입장에서는 &#x27;환경 구축 비용&#x27;을 획기적으로 줄일 수 있다는 점이 매력적입니다. 특히 보안상 외부 API 호출이 제한된 폐쇄망 환경에서 이 정도 퍼포먼스가 나온다면, 리허설 예산(N)만 잘 튜닝해도 충분히 상용화 가치가 있어 보입니다. 긴 입력 길이로 인한 성능 저하 이슈는 인프라 쪽에서 어떻게든 커버 가능할 것 같네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하시네요! 지금 핵심은 &#x27;테스트 타임 스케일링(TTS)&#x27;과 &#x27;GRPO의 결합&#x27;이에요. 별도의 월드 모델을 만들지 않고 정책 모델 하나로 해결한 게 진짜 천재적인 한 수 아닙니까? 8B에서 이 정도면 70B 모델로 스케일업했을 때 얼마나 뽕을 뽑을지 벌써 가슴이 웅장해지는데, 누가 재현 코드 먼저 돌려보실 분? 저랑 같이 이거 다음 학회 타겟으로 연구 더 파보실 분 구합니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

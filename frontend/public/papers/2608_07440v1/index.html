@@ -1,66 +1,62 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리 | ArXiv Research Desk</title><meta name="description" content="에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"><meta property="og:type" content="article"><meta property="og:title" content="블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리"><meta property="og:description" content="에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리"><meta name="twitter:description" content="에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_07440v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리", "description": "에이전트 코딩 시 불필요하게 누적되는 '죽은 문맥(dead context)'을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다.", "datePublished": "2026-08-07", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_07440v1", "author": [{"@type": "Person", "name": "MY Pitsane"}, {"@type": "Person", "name": "Hope Mogale"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_07440v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"});gtag('event', 'paper_view', {"paper_id": "2608_07440v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리</h1><p>에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다.</p><pre>블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Blast Radius
-&gt; - **저자:** MY Pitsane, Hope Mogale
-&gt; - **발행일:** 2026-08-07
-&gt; - **PDF 링크:** [Blast Radius](https://arxiv.org/pdf/2608.07440v1)
-
-
-✨ 3줄 핵심 요약
-- 에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다.
-- 삭제된 데이터를 완전하게 복구 가능한 형태로 보관(NECROPHORESIS)하여 정보 손실 위험을 방지합니다.
-- 7종의 OpenAI 모델 테스트 결과, 토큰 소비량을 17~26% 절감하고 오버플로우 발생률을 최소화했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-AI 에이전트가 코딩을 수행할 때, 이전 작업에 사용된 파일이나 로그 등 더 이상 필요 없는 정보들이 문맥에 계속 남아 토큰 비용을 낭비합니다. &#x27;Blast Radius&#x27;는 어떤 정보가 미래의 작업에 영향을 미칠지 예측하여, 불필요한 데이터를 &#x27;죽은 문맥&#x27;으로 간주해 일시적으로 제거합니다. 만약 나중에 해당 정보가 다시 필요해지면 즉시 복구(exhumation)할 수 있도록 구조화했기 때문에, 무작정 데이터를 지우는 방식보다 훨씬 안전하고 경제적입니다.
-
-🎯 배경 및 문제점
-에이전트 코딩 방식은 매 작업 단계마다 시스템 프롬프트, 도구 스키마, 기존 파일 읽기, Diff 등을 반복적으로 제출합니다. 이로 인해 작업이 진행될수록 이전의 모든 정보가 쌓여 토큰 비용이 선형적으로 증가합니다. 특히 이미 해결된 문제와 관련된 파일조차 메모리를 차지하여 모델의 주의력(Attention) 자원을 낭비하고, 에피스테믹 엔트로피(epistemic entropy)를 불필요하게 높이는 문제를 야기합니다.
-
-💡 핵심 기술 및 아키텍처
-- **Blast Radius**: 프롬프트의 영향 범위를 예측하여 적절한 삭제 예산(eviction budget)을 할당합니다.
-- **NECROPHORESIS**: 삭제된 데이터를 삭제하지 않고 압축된 골격 형태로 아카이빙하여, 필요시 언제든 완벽하게 복구(byte-exact reversible)합니다.
-- **RDM(Recurring Dead Matter)**: 코딩 루프에서 반복적으로 삽입되는 중복 데이터를 &#x27;라플라스 계승 법칙&#x27;을 통해 식별하고 우선적으로 제거합니다.
-- **이중 채널 구조**: 문맥 채널(보존 가능성 기반)과 코드 채널(코드 변경량 및 의존성 기반)을 결합하여 삭제 대상을 정밀하게 결정합니다.
-
-📊 실험 결과 분석
-- **토큰 절감**: 7종의 OpenAI 모델에서 토큰 소비량을 17~26% 줄였습니다.
-- **복구 안정성**: 총 450개의 데이터 항목을 매립(삭제)했으나, 이 중 복구(exhumation)된 건수는 0건으로 기록되어 삭제 판단의 정확성을 입증했습니다.
-- **오버플로우**: 테스트된 정책 중 가장 낮은 오버플로우 발생률을 기록했습니다.
-- **중복 처리**: 450개의 매립 항목 중 378개가 반복적인 죽은 데이터(RDM)였으며, 이는 시스템이 중복 문맥을 효과적으로 처리하고 있음을 보여줍니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-Blast Radius는 대규모 언어 모델(LLM) 기반의 에이전트 코딩을 더욱 지속 가능하고 재사용 가능한 형태로 발전시키는 &#x27;알고소피(Algosophy)&#x27;의 일환입니다. 이 기술을 실무에 적용하면 기업은 고가의 토큰 비용을 절감하면서도, 데이터 손실에 대한 불안감 없이 에이전트의 문맥 창을 최적화할 수 있습니다. 특히 복잡한 코드베이스를 다루는 대규모 프로젝트에서 토큰 오버플로우를 예방하고 비용 효율적인 자동화를 구현하는 데 크게 기여할 것으로 기대됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Blast Radius](https://en.wikipedia.org/wiki/Blast_Radius)
-&gt; - [Blast radius - Wikipedia](https://en.wikipedia.org/wiki/Blast_radius)
-&gt; - [Blast radius](https://grokipedia.com/page/Blast_radius)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;NECROPHORESIS라는 용어 선택이 다소 자극적이긴 하지만, &#x27;라플라스 계승 법칙&#x27;을 문맥 식별에 도입한 아이디어는 꽤 흥미롭군. 다만, 삭제 판단의 정확성이 100%라고 주장하는 것은 실험 환경이 지나치게 통제된 것 아닌가? 복잡한 엔터프라이즈 코드베이스에서의 에피스테믹 엔트로피는 이론보다 훨씬 더 비선형적으로 작용할 텐데 말이야.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;복구(Exhumation)&#x27;가 0건이라는 점이 오히려 불안 요소입니다. 실제 프로덕션 환경에선 에이전트가 엉뚱한 맥락을 불러와야 할 때가 있거든요. 그래도 토큰 26% 절감은 경영진 보고용으로 아주 매력적인 수치네요. 당장 우리 파이프라인에 RDM 모듈만이라도 떼서 붙여볼 가치는 있어 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 님들 이거 벌써 깃헙 스타 찍히는 속도 보셨나요? &#x27;알고소피&#x27; 키워드 붙인 거 보니까 저자들도 마케팅을 아는 듯. 복구 0건이라는 게 좀 의심스럽긴 하지만, 일단 문맥 창 관리 자동화가 된다는 것만으로도 에이전트 춘추전국시대에 꿀템 하나 나온 거죠. 내일 세미나 발표 주제는 이걸로 정했다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리 | ArXiv Research Desk</title><meta name="description" content="에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"><meta property="og:type" content="article"><meta property="og:title" content="블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리"><meta property="og:description" content="에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리"><meta name="twitter:description" content="에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리", "description": "에이전트 코딩 시 불필요하게 누적되는 '죽은 문맥(dead context)'을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다.", "datePublished": "2026-08-07", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_07440v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "MY Pitsane"}, {"@type": "Person", "name": "Hope Mogale"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_07440v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_07440v1"});gtag('event', 'paper_view', {"paper_id": "2608_07440v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-07</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>블래스트 래디어스(Blast Radius): 에이전트 코딩의 지속 가능한 문맥 관리</h1><p class="subtitle">에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다.</p><a class="desk-cta" href="/?p=2608_07440v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Blast Radius</p>
+<p>- <strong>저자:</strong> MY Pitsane, Hope Mogale</p>
+<p>- <strong>발행일:</strong> 2026-08-07</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.07440v1" target="_blank" rel="noopener noreferrer">Blast Radius</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>에이전트 코딩 시 불필요하게 누적되는 &#x27;죽은 문맥(dead context)&#x27;을 효율적으로 식별하고 관리하는 예측형 메모리 관리 레이어입니다.</li>
+<li>삭제된 데이터를 완전하게 복구 가능한 형태로 보관(NECROPHORESIS)하여 정보 손실 위험을 방지합니다.</li>
+<li>7종의 OpenAI 모델 테스트 결과, 토큰 소비량을 17~26% 절감하고 오버플로우 발생률을 최소화했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 에이전트가 코딩을 수행할 때, 이전 작업에 사용된 파일이나 로그 등 더 이상 필요 없는 정보들이 문맥에 계속 남아 토큰 비용을 낭비합니다. &#x27;Blast Radius&#x27;는 어떤 정보가 미래의 작업에 영향을 미칠지 예측하여, 불필요한 데이터를 &#x27;죽은 문맥&#x27;으로 간주해 일시적으로 제거합니다. 만약 나중에 해당 정보가 다시 필요해지면 즉시 복구(exhumation)할 수 있도록 구조화했기 때문에, 무작정 데이터를 지우는 방식보다 훨씬 안전하고 경제적입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>에이전트 코딩 방식은 매 작업 단계마다 시스템 프롬프트, 도구 스키마, 기존 파일 읽기, Diff 등을 반복적으로 제출합니다. 이로 인해 작업이 진행될수록 이전의 모든 정보가 쌓여 토큰 비용이 선형적으로 증가합니다. 특히 이미 해결된 문제와 관련된 파일조차 메모리를 차지하여 모델의 주의력(Attention) 자원을 낭비하고, 에피스테믹 엔트로피(epistemic entropy)를 불필요하게 높이는 문제를 야기합니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>Blast Radius</strong>: 프롬프트의 영향 범위를 예측하여 적절한 삭제 예산(eviction budget)을 할당합니다.</li>
+<li><strong>NECROPHORESIS</strong>: 삭제된 데이터를 삭제하지 않고 압축된 골격 형태로 아카이빙하여, 필요시 언제든 완벽하게 복구(byte-exact reversible)합니다.</li>
+<li><strong>RDM(Recurring Dead Matter)</strong>: 코딩 루프에서 반복적으로 삽입되는 중복 데이터를 &#x27;라플라스 계승 법칙&#x27;을 통해 식별하고 우선적으로 제거합니다.</li>
+<li><strong>이중 채널 구조</strong>: 문맥 채널(보존 가능성 기반)과 코드 채널(코드 변경량 및 의존성 기반)을 결합하여 삭제 대상을 정밀하게 결정합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>토큰 절감</strong>: 7종의 OpenAI 모델에서 토큰 소비량을 17~26% 줄였습니다.</li>
+<li><strong>복구 안정성</strong>: 총 450개의 데이터 항목을 매립(삭제)했으나, 이 중 복구(exhumation)된 건수는 0건으로 기록되어 삭제 판단의 정확성을 입증했습니다.</li>
+<li><strong>오버플로우</strong>: 테스트된 정책 중 가장 낮은 오버플로우 발생률을 기록했습니다.</li>
+<li><strong>중복 처리</strong>: 450개의 매립 항목 중 378개가 반복적인 죽은 데이터(RDM)였으며, 이는 시스템이 중복 문맥을 효과적으로 처리하고 있음을 보여줍니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>Blast Radius는 대규모 언어 모델(LLM) 기반의 에이전트 코딩을 더욱 지속 가능하고 재사용 가능한 형태로 발전시키는 &#x27;알고소피(Algosophy)&#x27;의 일환입니다. 이 기술을 실무에 적용하면 기업은 고가의 토큰 비용을 절감하면서도, 데이터 손실에 대한 불안감 없이 에이전트의 문맥 창을 최적화할 수 있습니다. 특히 복잡한 코드베이스를 다루는 대규모 프로젝트에서 토큰 오버플로우를 예방하고 비용 효율적인 자동화를 구현하는 데 크게 기여할 것으로 기대됩니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://en.wikipedia.org/wiki/Blast_Radius" target="_blank" rel="noopener noreferrer">Blast Radius</a></p>
+<p>- <a href="https://en.wikipedia.org/wiki/Blast_radius" target="_blank" rel="noopener noreferrer">Blast radius - Wikipedia</a></p>
+<p>- <a href="https://grokipedia.com/page/Blast_radius" target="_blank" rel="noopener noreferrer">Blast radius</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;NECROPHORESIS라는 용어 선택이 다소 자극적이긴 하지만, &#x27;라플라스 계승 법칙&#x27;을 문맥 식별에 도입한 아이디어는 꽤 흥미롭군. 다만, 삭제 판단의 정확성이 100%라고 주장하는 것은 실험 환경이 지나치게 통제된 것 아닌가? 복잡한 엔터프라이즈 코드베이스에서의 에피스테믹 엔트로피는 이론보다 훨씬 더 비선형적으로 작용할 텐데 말이야.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;복구(Exhumation)&#x27;가 0건이라는 점이 오히려 불안 요소입니다. 실제 프로덕션 환경에선 에이전트가 엉뚱한 맥락을 불러와야 할 때가 있거든요. 그래도 토큰 26% 절감은 경영진 보고용으로 아주 매력적인 수치네요. 당장 우리 파이프라인에 RDM 모듈만이라도 떼서 붙여볼 가치는 있어 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 님들 이거 벌써 깃헙 스타 찍히는 속도 보셨나요? &#x27;알고소피&#x27; 키워드 붙인 거 보니까 저자들도 마케팅을 아는 듯. 복구 0건이라는 게 좀 의심스럽긴 하지만, 일단 문맥 창 관리 자동화가 된다는 것만으로도 에이전트 춘추전국시대에 꿀템 하나 나온 거죠. 내일 세미나 발표 주제는 이걸로 정했다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

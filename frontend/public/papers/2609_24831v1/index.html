@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화 | ArXiv Research Desk</title><meta name="description" content="에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"><meta property="og:type" content="article"><meta property="og:title" content="GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화"><meta property="og:description" content="에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화"><meta name="twitter:description" content="에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_24831v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화", "description": "에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 '궤적 수준의 불확실성'을 해결하기 위한 GRUET 기법을 제안합니다.", "datePublished": "2026-09-21", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_24831v1", "author": [{"@type": "Person", "name": "Shuang Liang"}, {"@type": "Person", "name": "Xin-Yu Hu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_24831v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"});gtag('event', 'paper_view', {"paper_id": "2609_24831v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화</h1><p>에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다.</p><pre>GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** GRUET: Quantifying Uncertainty of Agentic Reasoning-and-Acting Processes
-&gt; - **저자:** Shuang Liang, Xin-Yu Hu, Shao-Qun Zhang
-&gt; - **발행일:** 2026-09-21
-&gt; - **PDF 링크:** [GRUET: Quantifying Uncertainty of Agentic Reasoning-and-Acting Processes](https://arxiv.org/pdf/2609.24831v1)
-
-
-✨ 3줄 핵심 요약
-* 에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다.
-* 추론 과정을 그래프로 모델링하여 복잡도를 측정하는 &#x27;턴 단위 추론 불확실성 정량화&#x27;와 이를 종합하는 &#x27;궤적 단위 통합&#x27; 방식을 사용합니다.
-* 9개 대규모 언어 모델과 5개 벤치마크 실험을 통해 기존 방법론 대비 우수한 성능(AUROC, AUPRC, AUARC 지표)을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-최근 AI 에이전트는 복잡한 환경에서 스스로 생각(Reasoning)하고 행동(Acting)하는 능력을 갖췄습니다. 하지만 같은 문제라도 에이전트마다 매번 다른 경로로 답을 내놓는 &#x27;불확실성&#x27; 때문에 신뢰도가 떨어지는 문제가 있었습니다. 연구진은 이 불확실성이 각 단계에서 발생하는 추론의 다양성에서 기인한다고 보고, 추론 과정을 그래프로 그려 그 복잡도를 수치화하는 **GRUET** 방법을 개발했습니다. 이 방법은 에이전트가 내놓은 답이 얼마나 믿을 만한지 사전에 판단함으로써, AI의 신뢰성을 높이는 데 기여합니다.
-
-🎯 배경 및 문제점
-* **문제점:** 에이전트가 동일한 작업에 대해 서로 다른 궤적(trajectory)을 생성하여 에이전트의 신뢰도를 저해함.
-* **원인 추론:** 궤적 전체의 불확실성은 각 턴(turn)에서 발생하는 누적된 추론 불확실성 때문이며, 이는 다양한 추론 경로와 그에 따른 행동의 차이로 나타남.
-* **한계:** 기존의 반사 기반, 정보 기반, 다양성 기반 불확실성 정량화 방법들은 통계적 기준(3σ 법칙)을 충족하지 못해 무작위 수준의 성능을 보임.
-
-💡 핵심 기술 및 아키텍처
-* **그래프 기반 모델링:** 잠재적인 추론 분기들을 그래프로 표현하고, 그래프의 복잡도를 계산하여 턴 단위의 추론 불확실성을 정밀하게 측정함.
-* **계층적 접근:** &#x27;턴 단위 추론 불확실성 정량화&#x27;와 &#x27;궤적 단위 불확실성 통합&#x27;이라는 두 단계로 구성됨.
-* **행동의 포함:** 실행 가능한 행동(tool-calling 등)은 추론 과정 내의 텍스트로부터 도출되므로, 추론 불확실성을 측정하는 것만으로도 행동의 불확실성을 효과적으로 포착 가능함.
-
-📊 실험 결과 분석
-* **성능 지표:** AUROC, AUPRC, AUARC 지표를 사용하여 측정.
-* **비교 우위:** 기존 방법론들은 3σ 법칙을 만족하지 못했으나, GRUET는 이를 모두 만족함.
-* **정량적 향상:** 가장 성능이 좋았던 기존 방법론과 비교했을 때, AUROC에서 평균 17.11, AUPRC에서 16.42, AUARC에서 11.78만큼 향상됨.
-* **민감도 분석:** 샘플링 횟수(K=10), 온도(T=1.0), 임계값(τ=0.94) 등 권장 설정값을 도출하여 모델의 안정성과 효율성을 확인함.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **신뢰성 향상:** 에이전트 기반 자율 시스템의 결과값이 신뢰할 수 있는지 판단하는 표준 지표로 활용되어, 기업용 AI 에이전트의 도입 장벽을 낮출 수 있음.
-* **실무 적용:** 에이전트가 불확실한 결과를 낼 때 인간의 개입을 요청하거나, 더 신뢰도 높은 추론 경로를 우선적으로 선택하도록 제어하는 등 고성능 에이전트 서비스 구현에 활용 가능함.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Latest 15 Papers - September 22, 2026 · Issue #334 · somewordstoolate/DailyArXiv](https://github.com/somewordstoolate/DailyArXiv/issues/334)
-&gt; - [Latest 15 Papers - September 22, 2026 · Issue #295 · ZCjenny549/DailyArXiv](https://github.com/ZCjenny549/DailyArXiv/issues/295)
-&gt; - [Artificial Intelligence - arXiv.org](https://arxiv.org/list/cs.AI/recent?skip=0)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문 제목을 보고 혹해서 들어왔는데, 그래프 복잡도를 통해 불확실성을 정량화한다는 아이디어 자체는 나쁘지 않군요. 다만, K=10 샘플링만으로 궤적의 다양성을 충분히 포착했다고 단정할 수 있을까요? 3σ 법칙을 만족한다고는 하지만, 에이전트의 상태 공간이 복잡해질수록 그래프 모델링의 연산 비용이 지수적으로 증가할 텐데 실용성에 의문이 듭니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실시간 추론 서비스에 넣기엔 오버헤드가 좀 있겠네요. 하지만 우리 같은 실무자 입장에선 &#x27;에이전트가 헛소리할 때 인간이 개입할 타이밍&#x27;을 잡는 지표가 절실합니다. 기존에 대충 confidence 점수 보던 것보다 훨씬 나아요. AUROC 17점 향상이면 현업에선 &#x27;이거 당장 프로덕션에 올려봐&#x27; 소리 나올 수치거든요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 엄격하신 거 아니에요? ㅋㅋㅋ 일단 기존 방법론들이 3σ도 못 맞추던 걸 깼다는 게 핵심이죠! 지금 우리 랩에서도 에이전트 불확실성 때문에 골머리 앓고 있는데, 이거 구현해서 바로 실험 돌려보려고요. 그래프 구조화 방식만 잘 튜닝하면 로컬 에이전트 신뢰도 검증용으로 완전 &#x27;갓&#x27; 논문 될 것 같은데요?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화 | ArXiv Research Desk</title><meta name="description" content="에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"><meta property="og:type" content="article"><meta property="og:title" content="GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화"><meta property="og:description" content="에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화"><meta name="twitter:description" content="에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화", "description": "에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 '궤적 수준의 불확실성'을 해결하기 위한 GRUET 기법을 제안합니다.", "datePublished": "2026-09-21", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_24831v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Shuang Liang"}, {"@type": "Person", "name": "Xin-Yu Hu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_24831v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_24831v1"});gtag('event', 'paper_view', {"paper_id": "2609_24831v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-21</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>GRUET: 에이전트의 추론 및 행동 과정에 대한 불확실성 정량화</h1><p class="subtitle">에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다.</p><a class="desk-cta" href="/?p=2609_24831v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> GRUET: Quantifying Uncertainty of Agentic Reasoning-and-Acting Processes</p>
+<p>- <strong>저자:</strong> Shuang Liang, Xin-Yu Hu, Shao-Qun Zhang</p>
+<p>- <strong>발행일:</strong> 2026-09-21</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.24831v1" target="_blank" rel="noopener noreferrer">GRUET: Quantifying Uncertainty of Agentic Reasoning-and-Acting Processes</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>에이전트가 동일한 작업에 대해 매번 다른 결과를 도출하는 &#x27;궤적 수준의 불확실성&#x27;을 해결하기 위한 GRUET 기법을 제안합니다.</li>
+<li>추론 과정을 그래프로 모델링하여 복잡도를 측정하는 &#x27;턴 단위 추론 불확실성 정량화&#x27;와 이를 종합하는 &#x27;궤적 단위 통합&#x27; 방식을 사용합니다.</li>
+<li>9개 대규모 언어 모델과 5개 벤치마크 실험을 통해 기존 방법론 대비 우수한 성능(AUROC, AUPRC, AUARC 지표)을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 AI 에이전트는 복잡한 환경에서 스스로 생각(Reasoning)하고 행동(Acting)하는 능력을 갖췄습니다. 하지만 같은 문제라도 에이전트마다 매번 다른 경로로 답을 내놓는 &#x27;불확실성&#x27; 때문에 신뢰도가 떨어지는 문제가 있었습니다. 연구진은 이 불확실성이 각 단계에서 발생하는 추론의 다양성에서 기인한다고 보고, 추론 과정을 그래프로 그려 그 복잡도를 수치화하는 <strong>GRUET</strong> 방법을 개발했습니다. 이 방법은 에이전트가 내놓은 답이 얼마나 믿을 만한지 사전에 판단함으로써, AI의 신뢰성을 높이는 데 기여합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>문제점:</strong> 에이전트가 동일한 작업에 대해 서로 다른 궤적(trajectory)을 생성하여 에이전트의 신뢰도를 저해함.</li>
+<li><strong>원인 추론:</strong> 궤적 전체의 불확실성은 각 턴(turn)에서 발생하는 누적된 추론 불확실성 때문이며, 이는 다양한 추론 경로와 그에 따른 행동의 차이로 나타남.</li>
+<li><strong>한계:</strong> 기존의 반사 기반, 정보 기반, 다양성 기반 불확실성 정량화 방법들은 통계적 기준(3σ 법칙)을 충족하지 못해 무작위 수준의 성능을 보임.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>그래프 기반 모델링:</strong> 잠재적인 추론 분기들을 그래프로 표현하고, 그래프의 복잡도를 계산하여 턴 단위의 추론 불확실성을 정밀하게 측정함.</li>
+<li><strong>계층적 접근:</strong> &#x27;턴 단위 추론 불확실성 정량화&#x27;와 &#x27;궤적 단위 불확실성 통합&#x27;이라는 두 단계로 구성됨.</li>
+<li><strong>행동의 포함:</strong> 실행 가능한 행동(tool-calling 등)은 추론 과정 내의 텍스트로부터 도출되므로, 추론 불확실성을 측정하는 것만으로도 행동의 불확실성을 효과적으로 포착 가능함.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 지표:</strong> AUROC, AUPRC, AUARC 지표를 사용하여 측정.</li>
+<li><strong>비교 우위:</strong> 기존 방법론들은 3σ 법칙을 만족하지 못했으나, GRUET는 이를 모두 만족함.</li>
+<li><strong>정량적 향상:</strong> 가장 성능이 좋았던 기존 방법론과 비교했을 때, AUROC에서 평균 17.11, AUPRC에서 16.42, AUARC에서 11.78만큼 향상됨.</li>
+<li><strong>민감도 분석:</strong> 샘플링 횟수(K=10), 온도(T=1.0), 임계값(τ=0.94) 등 권장 설정값을 도출하여 모델의 안정성과 효율성을 확인함.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>신뢰성 향상:</strong> 에이전트 기반 자율 시스템의 결과값이 신뢰할 수 있는지 판단하는 표준 지표로 활용되어, 기업용 AI 에이전트의 도입 장벽을 낮출 수 있음.</li>
+<li><strong>실무 적용:</strong> 에이전트가 불확실한 결과를 낼 때 인간의 개입을 요청하거나, 더 신뢰도 높은 추론 경로를 우선적으로 선택하도록 제어하는 등 고성능 에이전트 서비스 구현에 활용 가능함.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://github.com/somewordstoolate/DailyArXiv/issues/334" target="_blank" rel="noopener noreferrer">Latest 15 Papers - September 22, 2026 · Issue #334 · somewordstoolate/DailyArXiv</a></p>
+<p>- <a href="https://github.com/ZCjenny549/DailyArXiv/issues/295" target="_blank" rel="noopener noreferrer">Latest 15 Papers - September 22, 2026 · Issue #295 · ZCjenny549/DailyArXiv</a></p>
+<p>- <a href="https://arxiv.org/list/cs.AI/recent?skip=0" target="_blank" rel="noopener noreferrer">Artificial Intelligence - arXiv.org</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문 제목을 보고 혹해서 들어왔는데, 그래프 복잡도를 통해 불확실성을 정량화한다는 아이디어 자체는 나쁘지 않군요. 다만, K=10 샘플링만으로 궤적의 다양성을 충분히 포착했다고 단정할 수 있을까요? 3σ 법칙을 만족한다고는 하지만, 에이전트의 상태 공간이 복잡해질수록 그래프 모델링의 연산 비용이 지수적으로 증가할 텐데 실용성에 의문이 듭니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실시간 추론 서비스에 넣기엔 오버헤드가 좀 있겠네요. 하지만 우리 같은 실무자 입장에선 &#x27;에이전트가 헛소리할 때 인간이 개입할 타이밍&#x27;을 잡는 지표가 절실합니다. 기존에 대충 confidence 점수 보던 것보다 훨씬 나아요. AUROC 17점 향상이면 현업에선 &#x27;이거 당장 프로덕션에 올려봐&#x27; 소리 나올 수치거든요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 엄격하신 거 아니에요? ㅋㅋㅋ 일단 기존 방법론들이 3σ도 못 맞추던 걸 깼다는 게 핵심이죠! 지금 우리 랩에서도 에이전트 불확실성 때문에 골머리 앓고 있는데, 이거 구현해서 바로 실험 돌려보려고요. 그래프 구조화 방식만 잘 튜닝하면 로컬 에이전트 신뢰도 검증용으로 완전 &#x27;갓&#x27; 논문 될 것 같은데요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

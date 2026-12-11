@@ -1,74 +1,74 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론 | ArXiv Research Desk</title><meta name="description" content="COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"><meta property="og:type" content="article"><meta property="og:title" content="레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론"><meta property="og:description" content="COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론"><meta name="twitter:description" content="COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28271v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론", "description": "COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 '락스미스 루프(Locksmith…", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28271v1", "author": [{"@type": "Person", "name": "Andras Ferenczi"}, {"@type": "Person", "name": "Jordan Docherty"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28271v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"});gtag('event', 'paper_view', {"paper_id": "2607_28271v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론</h1><p>COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…</p><pre>레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Agentic Method for Deterministic Validation of Legacy Code Migration
-&gt; - **저자:** Andras Ferenczi, Jordan Docherty, Mariya Bessonov, Matthew Findlay, Krishna Lingamneni
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [Agentic Method for Deterministic Validation of Legacy Code Migration](https://arxiv.org/pdf/2607.28271v1)
-
-
-✨ 3줄 핵심 요약
-*   COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith Loop)&#x27; 방법론을 제안합니다.
-*   기존 입력값 검색으로 도달 불가능한 영역을 &#x27;패리티 보존 돌연변이(Parity-preserving mutation)&#x27; 기술로 강제 돌파하여 실행 경로를 확장합니다.
-*   실제 사례 연구 결과, 오픈 소스 프로그램에서는 거의 100%의 커버리지를, 내부 운영 프로그램에서는 91.90%의 브랜치 커버리지를 달성했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-오래된 시스템인 COBOL을 최신 Java 언어로 바꿀 때는 두 시스템이 완전히 동일하게 작동하는지 검증하는 것이 가장 어렵습니다. 기존의 자동 테스트 도구들은 입력값만 요리조리 바꿔가며 테스트하다가 특정 지점에서 더 이상 새로운 코드를 실행하지 못하는 &#x27;한계점&#x27;에 부딪힙니다. 본 논문은 이 한계점을 &#x27;잠긴 문&#x27;으로 정의하고, 이를 열기 위한 &#x27;락스미스(자물쇠 수리공)&#x27; 개념을 도입했습니다. AI 에이전트가 코드를 똑똑하게 변형하여 잠긴 경로를 강제로 열고, 이 과정에서 COBOL과 Java가 동일한 결과를 내는지 확인하는 방식으로 더 완벽한 검증을 수행합니다.
-
-🎯 배경 및 문제점
-*   **테스트 데이터 부족:** 레거시 시스템은 실제 운영 환경의 복잡한 사례(corner cases)를 모두 포함하는 테스트 데이터를 확보하기 어렵습니다.
-*   **검증의 한계:** 기존의 검색 기반 테스트 생성(Search-based test generation) 도구들은 검색 범위를 넓히는 데는 효율적이나, 구조적으로 도달하기 어려운 영역에서는 성능이 정체(Plateau)되는 문제를 겪습니다.
-*   **패리티 확인의 어려움:** 마이그레이션 과정에서 발생할 수 있는 행동 불일치(Behavioral drift)를 수정 단계 이전에 포착하는 것이 필수적입니다.
-
-💡 핵심 기술 및 아키텍처
-*   **락스미스 루프(Locksmith Loop):** 6가지 검색 알고리즘을 활용한 &#x27;증인 검색(Witness Search)&#x27;과 AI 에이전트가 수행하는 &#x27;돌연변이(Mutation)&#x27; 과정을 반복 수행합니다.
-*   **패리티 보존 돌연변이:** 기존 코드의 기능을 손상하지 않으면서, 도달 불가능한 경로를 열기 위해 코드나 테스트 환경(Harness)을 변경합니다.
-*   **스킬 기반 돌연변이:**
-    *   **디스패처-암 스킬(Dispatcher-arm skill):** 외부 입력을 제어하여 실행 경로를 확장합니다.
-    *   **호출 삽입 스킬(Call-injection skill):** 접근하기 어려운 특정 코드 블록을 강제로 실행하도록 합니다.
-*   **결정론적 분석기:** 코드 변경 후 COBOL과 Java의 호출 추적(Call traces), 외부 작업, 최종 상태를 비교하여 행동 일치 여부를 확정적으로 검증합니다.
-
-📊 실험 결과 분석
-*   **연구 대상:** 오픈 소스 COBOL 프로그램 2개 및 내부 운영 수준의 COBOL 프로그램 1개 (소스 코드 라인 수 430~4,114줄).
-*   **커버리지 성과:** 
-    *   오픈 소스 프로그램: 거의 완전한 커버리지 도달.
-    *   내부 운영 프로그램: 91.90%의 브랜치 커버리지 달성.
-*   **정합성:** 모든 검증된 테스트 케이스에서 변환된 Java 코드는 COBOL 원본과 결정론적 패리티 검사를 통과했습니다.
-*   **비교:** 이 결과는 동일한 마이그레이션 환경에서 기존의 그 어떤 방법보다 높은 커버리지를 기록한 것입니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-*   **실무 적용:** 마이그레이션된 코드에서 행동 불일치 버그를 통합 테스트 이전에 조기에 식별할 수 있어, 레거시 시스템 현대화의 리스크를 줄입니다.
-*   **확장 가능성:** 본 방법론은 C#에서 Java로의 전환이나 SQL 등 다른 도메인의 pairwise 변환 검증에도 적용될 잠재력을 가지고 있습니다.
-*   **미래 방향:** 향후 연구를 통해 에이전트의 개입을 최적화하고, 토큰 비용을 절감하며, 인간의 개입을 최소화하여 더 넓은 범위의 마이그레이션 검증을 수행할 계획입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2607.28271 Agentic Method for Deterministic Validation of ...](https://arxiv.org/abs/2607.28271)
-&gt; - [Agentic Method for Deterministic Validation of Legacy Code ...](https://arxiv.org/html/2607.28271v1)
-&gt; - [Agentic Method for Deterministic Validation of Legacy Code...](https://arxiv.org/pdf/2607.28271)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문의 &#x27;패리티 보존 돌연변이&#x27;는 흥미롭지만, 학술적으로는 그 &#x27;보존&#x27;의 엄밀함이 우려되는군요. 프로그램 의미론(Program Semantics) 측면에서 변환 과정 중 발생하는 잠재적 사이드 이펙트를 완벽히 통제할 수 있다고 보장할 수 있을까요? 특히 COBOL의 특정 명령어가 Java의 정밀도와 다르게 동작할 때 이를 &#x27;돌연변이&#x27;로 해결하려는 시도가 검증의 근간을 흔들지는 않을지 검토가 필요합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업에서는 일단 91% 커버리지 찍어준다는 것 자체가 기적입니다. 매번 레거시 뜯어고칠 때마다 &#x27;이게 진짜 똑같이 도는 건가?&#x27; 싶어서 밤새 로그 까보던 입장에서는, 락스미스 루프가 자동화 효율을 극적으로 높여줄 것 같네요. 다만, 에이전트가 생성하는 호출 삽입 스킬의 토큰 비용이 실제 비즈니스 ROI를 상회하지 않을지가 실무 도입의 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 무겁게 보시는 거 아니에요? ㅋㅋ 지금 핵심은 &#x27;에이전트가 코드의 잠긴 문을 연다&#x27;는 개념 그 자체잖아요. 이제 LLM한테 &#x27;알아서 테스트 케이스 생성해&#x27;라고 시키는 수준을 넘어서, 시스템 내부를 해킹하듯 파고드는 에이전트라니... 이거 조만간 마이그레이션 시장 다 먹겠는데요? 당장 내일 세미나 발표 주제는 이걸로 정했습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론 | ArXiv Research Desk</title><meta name="description" content="COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"><meta property="og:type" content="article"><meta property="og:title" content="레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론"><meta property="og:description" content="COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론"><meta name="twitter:description" content="COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론", "description": "COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 '락스미스 루프(Locksmith…", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28271v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Andras Ferenczi"}, {"@type": "Person", "name": "Jordan Docherty"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28271v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28271v1"});gtag('event', 'paper_view', {"paper_id": "2607_28271v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>레거시 코드 마이그레이션을 위한 결정론적 검증의 에이전트 기반 방법론</h1><p class="subtitle">COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith…</p><a class="desk-cta" href="/?p=2607_28271v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Agentic Method for Deterministic Validation of Legacy Code Migration</p>
+<p>- <strong>저자:</strong> Andras Ferenczi, Jordan Docherty, Mariya Bessonov, Matthew Findlay, Krishna Lingamneni</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28271v1" target="_blank" rel="noopener noreferrer">Agentic Method for Deterministic Validation of Legacy Code Migration</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>COBOL에서 Java로의 코드 전환 시 발생하는 테스트 데이터 부족과 코드 커버리지 한계를 해결하기 위한 &#x27;락스미스 루프(Locksmith Loop)&#x27; 방법론을 제안합니다.</li>
+<li>기존 입력값 검색으로 도달 불가능한 영역을 &#x27;패리티 보존 돌연변이(Parity-preserving mutation)&#x27; 기술로 강제 돌파하여 실행 경로를 확장합니다.</li>
+<li>실제 사례 연구 결과, 오픈 소스 프로그램에서는 거의 100%의 커버리지를, 내부 운영 프로그램에서는 91.90%의 브랜치 커버리지를 달성했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>오래된 시스템인 COBOL을 최신 Java 언어로 바꿀 때는 두 시스템이 완전히 동일하게 작동하는지 검증하는 것이 가장 어렵습니다. 기존의 자동 테스트 도구들은 입력값만 요리조리 바꿔가며 테스트하다가 특정 지점에서 더 이상 새로운 코드를 실행하지 못하는 &#x27;한계점&#x27;에 부딪힙니다. 본 논문은 이 한계점을 &#x27;잠긴 문&#x27;으로 정의하고, 이를 열기 위한 &#x27;락스미스(자물쇠 수리공)&#x27; 개념을 도입했습니다. AI 에이전트가 코드를 똑똑하게 변형하여 잠긴 경로를 강제로 열고, 이 과정에서 COBOL과 Java가 동일한 결과를 내는지 확인하는 방식으로 더 완벽한 검증을 수행합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>테스트 데이터 부족:</strong> 레거시 시스템은 실제 운영 환경의 복잡한 사례(corner cases)를 모두 포함하는 테스트 데이터를 확보하기 어렵습니다.</li>
+<li><strong>검증의 한계:</strong> 기존의 검색 기반 테스트 생성(Search-based test generation) 도구들은 검색 범위를 넓히는 데는 효율적이나, 구조적으로 도달하기 어려운 영역에서는 성능이 정체(Plateau)되는 문제를 겪습니다.</li>
+<li><strong>패리티 확인의 어려움:</strong> 마이그레이션 과정에서 발생할 수 있는 행동 불일치(Behavioral drift)를 수정 단계 이전에 포착하는 것이 필수적입니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>락스미스 루프(Locksmith Loop):</strong> 6가지 검색 알고리즘을 활용한 &#x27;증인 검색(Witness Search)&#x27;과 AI 에이전트가 수행하는 &#x27;돌연변이(Mutation)&#x27; 과정을 반복 수행합니다.</li>
+<li><strong>패리티 보존 돌연변이:</strong> 기존 코드의 기능을 손상하지 않으면서, 도달 불가능한 경로를 열기 위해 코드나 테스트 환경(Harness)을 변경합니다.</li>
+<li><strong>스킬 기반 돌연변이:</strong></li>
+<li><strong>디스패처-암 스킬(Dispatcher-arm skill):</strong> 외부 입력을 제어하여 실행 경로를 확장합니다.</li>
+<li><strong>호출 삽입 스킬(Call-injection skill):</strong> 접근하기 어려운 특정 코드 블록을 강제로 실행하도록 합니다.</li>
+<li><strong>결정론적 분석기:</strong> 코드 변경 후 COBOL과 Java의 호출 추적(Call traces), 외부 작업, 최종 상태를 비교하여 행동 일치 여부를 확정적으로 검증합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>연구 대상:</strong> 오픈 소스 COBOL 프로그램 2개 및 내부 운영 수준의 COBOL 프로그램 1개 (소스 코드 라인 수 430~4,114줄).</li>
+<li><strong>커버리지 성과:</strong></li>
+<li>오픈 소스 프로그램: 거의 완전한 커버리지 도달.</li>
+<li>내부 운영 프로그램: 91.90%의 브랜치 커버리지 달성.</li>
+<li><strong>정합성:</strong> 모든 검증된 테스트 케이스에서 변환된 Java 코드는 COBOL 원본과 결정론적 패리티 검사를 통과했습니다.</li>
+<li><strong>비교:</strong> 이 결과는 동일한 마이그레이션 환경에서 기존의 그 어떤 방법보다 높은 커버리지를 기록한 것입니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용:</strong> 마이그레이션된 코드에서 행동 불일치 버그를 통합 테스트 이전에 조기에 식별할 수 있어, 레거시 시스템 현대화의 리스크를 줄입니다.</li>
+<li><strong>확장 가능성:</strong> 본 방법론은 C#에서 Java로의 전환이나 SQL 등 다른 도메인의 pairwise 변환 검증에도 적용될 잠재력을 가지고 있습니다.</li>
+<li><strong>미래 방향:</strong> 향후 연구를 통해 에이전트의 개입을 최적화하고, 토큰 비용을 절감하며, 인간의 개입을 최소화하여 더 넓은 범위의 마이그레이션 검증을 수행할 계획입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2607.28271" target="_blank" rel="noopener noreferrer">2607.28271 Agentic Method for Deterministic Validation of ...</a></p>
+<p>- <a href="https://arxiv.org/html/2607.28271v1" target="_blank" rel="noopener noreferrer">Agentic Method for Deterministic Validation of Legacy Code ...</a></p>
+<p>- <a href="https://arxiv.org/pdf/2607.28271" target="_blank" rel="noopener noreferrer">Agentic Method for Deterministic Validation of Legacy Code...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문의 &#x27;패리티 보존 돌연변이&#x27;는 흥미롭지만, 학술적으로는 그 &#x27;보존&#x27;의 엄밀함이 우려되는군요. 프로그램 의미론(Program Semantics) 측면에서 변환 과정 중 발생하는 잠재적 사이드 이펙트를 완벽히 통제할 수 있다고 보장할 수 있을까요? 특히 COBOL의 특정 명령어가 Java의 정밀도와 다르게 동작할 때 이를 &#x27;돌연변이&#x27;로 해결하려는 시도가 검증의 근간을 흔들지는 않을지 검토가 필요합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 맞지만, 현업에서는 일단 91% 커버리지 찍어준다는 것 자체가 기적입니다. 매번 레거시 뜯어고칠 때마다 &#x27;이게 진짜 똑같이 도는 건가?&#x27; 싶어서 밤새 로그 까보던 입장에서는, 락스미스 루프가 자동화 효율을 극적으로 높여줄 것 같네요. 다만, 에이전트가 생성하는 호출 삽입 스킬의 토큰 비용이 실제 비즈니스 ROI를 상회하지 않을지가 실무 도입의 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 무겁게 보시는 거 아니에요? ㅋㅋ 지금 핵심은 &#x27;에이전트가 코드의 잠긴 문을 연다&#x27;는 개념 그 자체잖아요. 이제 LLM한테 &#x27;알아서 테스트 케이스 생성해&#x27;라고 시키는 수준을 넘어서, 시스템 내부를 해킹하듯 파고드는 에이전트라니... 이거 조만간 마이그레이션 시장 다 먹겠는데요? 당장 내일 세미나 발표 주제는 이걸로 정했습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

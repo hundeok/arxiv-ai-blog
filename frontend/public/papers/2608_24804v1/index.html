@@ -1,65 +1,61 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화 | ArXiv Research Desk</title><meta name="description" content="StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"><meta property="og:type" content="article"><meta property="og:title" content="StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화"><meta property="og:description" content="StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화"><meta name="twitter:description" content="StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_24804v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화", "description": "StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 '하네스(Harness)'를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…", "datePublished": "2026-08-25", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_24804v1", "author": [{"@type": "Person", "name": "Esakkivel Esakkiraja"}, {"@type": "Person", "name": "Denis Akhiyarov"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_24804v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"});gtag('event', 'paper_view', {"paper_id": "2608_24804v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화</h1><p>StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…</p><pre>StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments
-&gt; - **저자:** Esakkivel Esakkiraja, Denis Akhiyarov, Vikas Yadav, Sai Rajeswar, Patrice Bechard, Sridhar Nemala, Sagar Davasam
-&gt; - **발행일:** 2026-08-25
-&gt; - **PDF 링크:** [StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments](https://arxiv.org/pdf/2608.24804v1)
-
-
-✨ 3줄 핵심 요약
-* **StarHarness**는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는 프레임워크입니다.
-* 작업 실패 패턴을 계층화하여 탐색하는 방식으로 하네스를 최적화하며, 평가 결과 벤치마크 성능이 20~35%p 향상되었습니다.
-* 최적화된 하네스는 학습에 사용되지 않은 작업으로 일반화될 뿐만 아니라, 별도의 재학습 없이 다른 모델(GPT, Qwen) 계열로도 전이 가능합니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기업 업무(IT 서비스 관리, 재무 등)는 도구 활용이 복잡하고 규칙이 까다로워 AI 에이전트가 수행하기 어렵습니다. 보통 이를 해결하려면 모델 자체를 훈련해야 하지만, 이는 비용이 많이 듭니다. StarHarness는 모델은 그대로 두고, 에이전트가 도구를 사용하거나 환경과 상호작용하는 &#x27;연결 통로(하네스)&#x27;를 자동으로 개선합니다. 에이전트가 반복적으로 실패하는 유형을 분석해 이를 바로잡는 코드를 제안하고 검증하는 과정을 거치며, 결과적으로 AI는 더 적은 단계로 더 정확한 업무 처리가 가능해집니다.
-
-🎯 배경 및 문제점
-기업용 에이전트는 복잡한 데이터베이스 상태 변경, 도구 사용 규칙, 도메인 관습 등을 준수해야 합니다. 기존에는 이러한 문제를 해결하기 위해 모델 가중치를 수정해야 했으나, StarHarness는 하네스 설계만으로 모델의 행동과 작업 성공률을 개선할 수 있음에 주목했습니다. 논문은 하네스 진화가 특정 작업군에 과적합되지 않고 일반화될 수 있는지, 다른 모델로도 지식이 전이되는지를 검증하고자 합니다.
-
-💡 핵심 기술 및 아키텍처
-* **계층적 탐색(Stratified Search):** 작업들을 기본 실패 행동에 따라 계층화하여, 모델이 실패를 극복할 수 있도록 효율적인 탐색 공간을 구성합니다.
-* **진화 루프:** 탐색용 작업(proposer-visible)과 선택용 작업(proposer-hidden)을 엄격히 분리하여 성능 향상의 일반화를 보장합니다.
-* **가드레일:** 하네스 수정 시 작업 ID나 정답을 직접 삽입하는 것을 금지하고, 재사용 가능한 환경적 동작(인터페이스 보수, 환경 관습 학습 등)만을 개선하도록 제한합니다.
-* **점진적 발전:** 단순한 탐색뿐만 아니라 트리 탐색과 언덕 오르기 기법을 결합하여, 여러 후보 중 더 나은 하네스 구조를 채택합니다.
-
-📊 실험 결과 분석
-ITBench SRE, EnterpriseOps-Gym, AutomationBench Finance 3개 벤치마크에서 4~12회의 진화 과정을 거친 후 다음과 같은 개선이 확인되었습니다.
-* **성능 향상:** 전체 벤치마크 점수가 기본 하네스 대비 20~35%p 상승했습니다.
-* **효율성:** 에이전트가 업무를 수행하는 턴 수와 도구 호출 횟수가 줄었으며, API 호출 비용 또한 크게 절감되었습니다. (엔터프라이즈 환경에서는 최대 53% 비용 절감 기록)
-* **품질:** 오진(False-positive) 발생률이 낮아지고, 작업 수행 과정에서의 안전하지 않은 실행(Guardrail violation) 건수가 현저히 감소했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-StarHarness는 고비용의 모델 재훈련 없이도 실무 현장의 특수한 도메인 요구사항을 에이전트에 이식할 수 있는 실용적인 방법론을 제시합니다. 특히 기업 내 복잡한 워크플로우를 처리해야 하는 에이전트 시스템에서 모델의 성능을 극대화하고 운영 비용을 최적화하는 데 기여할 수 있습니다. 향후에는 이 하네스 진화 기술과 모델 가중치 최적화를 결합하여 더 작고 효율적인 엔터프라이즈 모델을 구축하는 연구로 이어질 전망입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.24804 StarHarness: Evolving Harnesses with Stratified ...](https://arxiv.org/abs/2608.24804)
-&gt; - [Paper page - StarHarness: Evolving Harnesses with Stratified ...](https://huggingface.co/papers/2608.24804)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문의 아이디어 자체는 흥미롭지만, &#x27;계층적 탐색&#x27;을 통한 하네스 진화가 실제 프로덕션 환경의 복잡한 도메인 시맨틱을 얼마나 견고하게 일반화할지 의문이 드는군요. 특히 가드레일이 하드코딩된 규칙 이상의 창의적 문제 해결을 방해하지 않을지, 실험 결과의 20~35%p 향상이 벤치마크 편향은 아닌지 엄밀한 검증이 필요합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 현장에서는 모델 가중치 수정하는 게 비용이랑 운영 리스크가 너무 커서 이런 접근이 훨씬 매력적입니다. 특히 API 호출 비용 53% 절감은 당장 경영진 설득하기 딱 좋은 수치네요. 다만, 환경별로 하네스를 자동으로 진화시키는 과정에서 생기는 &#x27;기술 부채&#x27;나 디버깅 복잡도를 어떻게 관리할지가 실무 적용의 핵심이 될 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;아니, 다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 모델 재학습 없이 벤치마크 30%p 펌핑이라니, 이건 그냥 &#x27;LLM 튜닝 시대&#x27;가 아니라 &#x27;프롬프트 엔지니어링의 시스템화&#x27; 시대가 왔다는 증거죠. 저 이거 바로 코랩 켜서 저희 팀 에이전트에도 적용해 볼 건데, 혹시 이 하네스 진화 루프를 멀티 에이전트 환경으로 확장하면 더 대박 나지 않을까요?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화 | ArXiv Research Desk</title><meta name="description" content="StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"><meta property="og:type" content="article"><meta property="og:title" content="StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화"><meta property="og:description" content="StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화"><meta name="twitter:description" content="StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화", "description": "StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 '하네스(Harness)'를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…", "datePublished": "2026-08-25", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_24804v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Esakkivel Esakkiraja"}, {"@type": "Person", "name": "Denis Akhiyarov"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_24804v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_24804v1"});gtag('event', 'paper_view', {"paper_id": "2608_24804v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-08-25</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>StarHarness: 기업 환경을 위한 계층적 탐색 기반 하네스 진화</h1><p class="subtitle">StarHarness는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는…</p><a class="desk-cta" href="/?p=2608_24804v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments</p>
+<p>- <strong>저자:</strong> Esakkivel Esakkiraja, Denis Akhiyarov, Vikas Yadav, Sai Rajeswar, Patrice Bechard, Sridhar Nemala, Sagar Davasam</p>
+<p>- <strong>발행일:</strong> 2026-08-25</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.24804v1" target="_blank" rel="noopener noreferrer">StarHarness: Evolving Harnesses with Stratified Search for Enterprise Environments</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>StarHarness</strong>는 LLM 모델 가중치 변경 없이, 환경별 최적화된 &#x27;하네스(Harness)&#x27;를 진화시켜 기업용 AI 에이전트의 성능을 향상하는 프레임워크입니다.</li>
+<li>작업 실패 패턴을 계층화하여 탐색하는 방식으로 하네스를 최적화하며, 평가 결과 벤치마크 성능이 20~35%p 향상되었습니다.</li>
+<li>최적화된 하네스는 학습에 사용되지 않은 작업으로 일반화될 뿐만 아니라, 별도의 재학습 없이 다른 모델(GPT, Qwen) 계열로도 전이 가능합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기업 업무(IT 서비스 관리, 재무 등)는 도구 활용이 복잡하고 규칙이 까다로워 AI 에이전트가 수행하기 어렵습니다. 보통 이를 해결하려면 모델 자체를 훈련해야 하지만, 이는 비용이 많이 듭니다. StarHarness는 모델은 그대로 두고, 에이전트가 도구를 사용하거나 환경과 상호작용하는 &#x27;연결 통로(하네스)&#x27;를 자동으로 개선합니다. 에이전트가 반복적으로 실패하는 유형을 분석해 이를 바로잡는 코드를 제안하고 검증하는 과정을 거치며, 결과적으로 AI는 더 적은 단계로 더 정확한 업무 처리가 가능해집니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기업용 에이전트는 복잡한 데이터베이스 상태 변경, 도구 사용 규칙, 도메인 관습 등을 준수해야 합니다. 기존에는 이러한 문제를 해결하기 위해 모델 가중치를 수정해야 했으나, StarHarness는 하네스 설계만으로 모델의 행동과 작업 성공률을 개선할 수 있음에 주목했습니다. 논문은 하네스 진화가 특정 작업군에 과적합되지 않고 일반화될 수 있는지, 다른 모델로도 지식이 전이되는지를 검증하고자 합니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>계층적 탐색(Stratified Search):</strong> 작업들을 기본 실패 행동에 따라 계층화하여, 모델이 실패를 극복할 수 있도록 효율적인 탐색 공간을 구성합니다.</li>
+<li><strong>진화 루프:</strong> 탐색용 작업(proposer-visible)과 선택용 작업(proposer-hidden)을 엄격히 분리하여 성능 향상의 일반화를 보장합니다.</li>
+<li><strong>가드레일:</strong> 하네스 수정 시 작업 ID나 정답을 직접 삽입하는 것을 금지하고, 재사용 가능한 환경적 동작(인터페이스 보수, 환경 관습 학습 등)만을 개선하도록 제한합니다.</li>
+<li><strong>점진적 발전:</strong> 단순한 탐색뿐만 아니라 트리 탐색과 언덕 오르기 기법을 결합하여, 여러 후보 중 더 나은 하네스 구조를 채택합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>ITBench SRE, EnterpriseOps-Gym, AutomationBench Finance 3개 벤치마크에서 4~12회의 진화 과정을 거친 후 다음과 같은 개선이 확인되었습니다.</p>
+<ul>
+<li><strong>성능 향상:</strong> 전체 벤치마크 점수가 기본 하네스 대비 20~35%p 상승했습니다.</li>
+<li><strong>효율성:</strong> 에이전트가 업무를 수행하는 턴 수와 도구 호출 횟수가 줄었으며, API 호출 비용 또한 크게 절감되었습니다. (엔터프라이즈 환경에서는 최대 53% 비용 절감 기록)</li>
+<li><strong>품질:</strong> 오진(False-positive) 발생률이 낮아지고, 작업 수행 과정에서의 안전하지 않은 실행(Guardrail violation) 건수가 현저히 감소했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>StarHarness는 고비용의 모델 재훈련 없이도 실무 현장의 특수한 도메인 요구사항을 에이전트에 이식할 수 있는 실용적인 방법론을 제시합니다. 특히 기업 내 복잡한 워크플로우를 처리해야 하는 에이전트 시스템에서 모델의 성능을 극대화하고 운영 비용을 최적화하는 데 기여할 수 있습니다. 향후에는 이 하네스 진화 기술과 모델 가중치 최적화를 결합하여 더 작고 효율적인 엔터프라이즈 모델을 구축하는 연구로 이어질 전망입니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.24804" target="_blank" rel="noopener noreferrer">2608.24804 StarHarness: Evolving Harnesses with Stratified ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2608.24804" target="_blank" rel="noopener noreferrer">Paper page - StarHarness: Evolving Harnesses with Stratified ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 아이디어 자체는 흥미롭지만, &#x27;계층적 탐색&#x27;을 통한 하네스 진화가 실제 프로덕션 환경의 복잡한 도메인 시맨틱을 얼마나 견고하게 일반화할지 의문이 드는군요. 특히 가드레일이 하드코딩된 규칙 이상의 창의적 문제 해결을 방해하지 않을지, 실험 결과의 20~35%p 향상이 벤치마크 편향은 아닌지 엄밀한 검증이 필요합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 현장에서는 모델 가중치 수정하는 게 비용이랑 운영 리스크가 너무 커서 이런 접근이 훨씬 매력적입니다. 특히 API 호출 비용 53% 절감은 당장 경영진 설득하기 딱 좋은 수치네요. 다만, 환경별로 하네스를 자동으로 진화시키는 과정에서 생기는 &#x27;기술 부채&#x27;나 디버깅 복잡도를 어떻게 관리할지가 실무 적용의 핵심이 될 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;아니, 다들 너무 진지하신 거 아니에요? ㅋㅋㅋ 모델 재학습 없이 벤치마크 30%p 펌핑이라니, 이건 그냥 &#x27;LLM 튜닝 시대&#x27;가 아니라 &#x27;프롬프트 엔지니어링의 시스템화&#x27; 시대가 왔다는 증거죠. 저 이거 바로 코랩 켜서 저희 팀 에이전트에도 적용해 볼 건데, 혹시 이 하네스 진화 루프를 멀티 에이전트 환경으로 확장하면 더 대박 나지 않을까요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

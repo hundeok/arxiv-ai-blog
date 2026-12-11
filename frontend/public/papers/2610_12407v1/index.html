@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델 | ArXiv Research Desk</title><meta name="description" content="디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"><meta property="og:type" content="article"><meta property="og:title" content="LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델"><meta property="og:description" content="디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델"><meta name="twitter:description" content="디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_12407v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델", "description": "디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함.", "datePublished": "2026-10-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_12407v1", "author": [{"@type": "Person", "name": "Shashank Hegde"}, {"@type": "Person", "name": "Alexander Popov"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_12407v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"});gtag('event', 'paper_view', {"paper_id": "2610_12407v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델</h1><p>디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함.</p><pre>LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** LeWAM: A JEPA World Action Model with Diffusion-Steering-Based MPC
-&gt; - **저자:** Shashank Hegde, Alexander Popov, Elie Aljalbout, Nikolai Smolyanskiy
-&gt; - **발행일:** 2026-10-08
-&gt; - **PDF 링크:** [LeWAM: A JEPA World Action Model with Diffusion-Steering-Based MPC](https://arxiv.org/pdf/2610.12407v1)
-
-
-✨ 3줄 핵심 요약
-* **디코더 없는 설계:** 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함.
-* **통합형 다중 모드:** 전방, 후방, 역방향 역학 및 정책 예측을 하나의 양방향 트랜스포머에서 처리하여 모델 성능을 극대화함.
-* **확산 조향(Diffusion Steering):** 기존의 불안정한 행동 공간 계획 대신, 정책의 노이즈 공간에서 샘플링하는 방식으로 MPC의 제어 성능을 대폭 개선함.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존 로봇 제어 모델들은 이미지를 재구성하는 데 너무 많은 자원을 낭비했습니다. 연구진이 제안한 **LeWAM**은 이미지를 복원하는 대신, 오직 &#x27;움직임의 원리&#x27;와 &#x27;행동의 결과&#x27;에만 집중하도록 설계되었습니다. 마치 사람이 복잡한 배경보다 현재 수행해야 할 작업의 핵심 정보만 파악하는 것과 같습니다. 또한, 로봇이 미래를 계획할 때 직접적인 행동 값을 추측하는 대신 &#x27;행동을 생성하는 확률적 노이즈&#x27;를 조절(확산 조향)함으로써, 훨씬 더 정확하고 안정적인 의사결정이 가능하게 만들었습니다.
-
-🎯 배경 및 문제점
-* **기존의 한계:** 많은 월드 액션 모델(WAM)이 픽셀 수준의 재구성에 의존하여, 작업과 무관한 배경 정보까지 잠재 공간에 포함하는 비효율을 보임.
-* **데이터 부족 시 오차 누적:** 기존의 행동 공간 기반 MPC(모델 예측 제어)는 데이터가 적은 환경에서 동역학 모델의 작은 오차를 크게 증폭시켜, 계획 실패를 초래하는 문제가 있었음.
-* **통합의 부재:** 기존 모델들은 동역학 모델과 정책이 분리되어 있거나, 재구성을 위해 복잡한 디코더를 사용하는 등 아키텍처의 비효율성이 존재함.
-
-💡 핵심 기술 및 아키텍처
-* **JEPA 기반 아키텍처:** 픽셀 디코더와 토크나이저를 완전히 제거한 JEPA(Joint-Embedding Predictive Architecture)를 채택하여, 시각적 노이즈로부터 자유로운 표현 학습을 수행함.
-* **4가지 모드 통합:** 하나의 양방향 트랜스포머가 전방 역학(forward), 후방 역학(backward), 역방향 역학(inverse), 정책 예측(policy) 등 4가지 기능을 마스킹 기법을 통해 동시에 수행함.
-* **확산 조향(Diffusion Steering):** 계획 알고리즘의 탐색 변수를 원본 행동(action)이 아닌, 정책의 노이즈 공간(noise space)으로 전환하여 동역학 모델의 불완전함을 보완함.
-
-📊 실험 결과 분석
-* **잠재 공간 품질:** 선형 탐지(linear probe) 결과, LeWAM은 기존 월드 모델(LeWM)보다 로봇과 물체의 상태 정보를 더 잘 인지하며, 시각적 방해 요소를 효과적으로 무시함.
-* **제어 성능:** 확산 조향을 적용한 MPC는 &#x27;Lift&#x27;, &#x27;Can&#x27;, &#x27;Square&#x27; 작업에서 기존 행동 공간 MPC 방식이 3~8%의 낮은 성공률을 보인 것과 대조적으로, 유의미한 성능 향상을 달성함(단, 상세 수치는 논문 내 표 5 참고).
-* **구성 요소 효과:** 모든 4가지 모드를 사용할 때 가장 우수한 상태 정보 표현력과 성공률을 보였으며, 특히 &#x27;확산 조향&#x27; 적용 시 모든 태스크에서 성공률이 크게 개선됨(예: Can 작업의 경우 투영(projection) 적용 여부에 따라 23.0%에서 78.8%로 대폭 개선).
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **데이터 효율성:** 불필요한 이미지 복원 과정을 삭제함으로써, 시각적으로 복잡한 환경에서도 핵심 작업 위주로 모델을 학습시킬 수 있어 로봇 학습의 효율성이 높아짐.
-* **로봇 공학 적용:** 본 기술은 데이터가 부족한 현실 세계의 로봇 제어 문제에 즉각적인 해결책을 제시할 수 있음.
-* **향후 과제:** 현재의 계획 알고리즘은 계산 시간이 길고 추론 시 목표 상태를 미리 알아야 하는 제약이 있어, 이를 최적화하는 연구가 향후 과제로 지목됨.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [LeWAM: A JEPA World Action Model with Diffusion-Steering ...](https://arxiv.org/abs/2610.12407)
-&gt; - [LeWAM: End-to-End World and Action Modeling with JEPAs](https://le-wam.github.io/)
-&gt; - [LeWAM: End-to-End World and Action Modeling with JEPAs](https://le-wam.github.io/static/paper/lewam.pdf)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;JEPA 아키텍처에서 디코더를 과감히 제거하고 표현 학습(Representation Learning)의 본질에 집중한 점은 높게 평가함. 하지만 확산 조향(Diffusion Steering)을 MPC에 결합할 때 발생하는 계산 복잡도 문제는 실무 적용 시 치명적인 병목이 될 수 있어. 추론 속도와 최적화 알고리즘의 수렴성 측면에서 엄밀한 증명이 더 필요해 보이네.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 추론 시간이 문제긴 한데, 현업 입장에선 픽셀 재구성에 GPU 자원 낭비 안 한다는 것만으로도 일단 박수칩니다. 특히 Can 작업에서 성공률이 23%에서 78%까지 뛴 건 임팩트가 크네요. 다만, 실제 로봇 현장에 배포하려면 이놈의 확산 모델 추론 지연(latency)을 경량화하는 게 당장 제 숙제가 되겠군요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 보수적이시네요! 4가지 모드를 하나의 트랜스포머에 때려 박은 통합 아키텍처 자체가 이미 SOTA 냄새 진동하지 않나요? 시각적 노이즈를 latent에서 완전히 쳐낸 건 신의 한 수인 듯. 당장 내일 랩미팅 때 이 논문으로 밸류 제안 발표하겠습니다. 근데 계산량은... 일단 깃허브 코드부터 뜯어봐야겠네요.&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델 | ArXiv Research Desk</title><meta name="description" content="디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"><meta property="og:type" content="article"><meta property="og:title" content="LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델"><meta property="og:description" content="디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델"><meta name="twitter:description" content="디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델", "description": "디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함.", "datePublished": "2026-10-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_12407v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Shashank Hegde"}, {"@type": "Person", "name": "Alexander Popov"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_12407v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_12407v1"});gtag('event', 'paper_view', {"paper_id": "2610_12407v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-10-08</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>LeWAM: 확산 기반 MPC를 활용한 JEPA 월드 액션 모델</h1><p class="subtitle">디코더 없는 설계: 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함.</p><a class="desk-cta" href="/?p=2610_12407v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> LeWAM: A JEPA World Action Model with Diffusion-Steering-Based MPC</p>
+<p>- <strong>저자:</strong> Shashank Hegde, Alexander Popov, Elie Aljalbout, Nikolai Smolyanskiy</p>
+<p>- <strong>발행일:</strong> 2026-10-08</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.12407v1" target="_blank" rel="noopener noreferrer">LeWAM: A JEPA World Action Model with Diffusion-Steering-Based MPC</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>디코더 없는 설계:</strong> 픽셀 재구성 대신 역학 예측과 행동 생성에 집중하여, 불필요한 시각적 노이즈를 제거한 효율적인 잠재 공간을 구축함.</li>
+<li><strong>통합형 다중 모드:</strong> 전방, 후방, 역방향 역학 및 정책 예측을 하나의 양방향 트랜스포머에서 처리하여 모델 성능을 극대화함.</li>
+<li><strong>확산 조향(Diffusion Steering):</strong> 기존의 불안정한 행동 공간 계획 대신, 정책의 노이즈 공간에서 샘플링하는 방식으로 MPC의 제어 성능을 대폭 개선함.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존 로봇 제어 모델들은 이미지를 재구성하는 데 너무 많은 자원을 낭비했습니다. 연구진이 제안한 <strong>LeWAM</strong>은 이미지를 복원하는 대신, 오직 &#x27;움직임의 원리&#x27;와 &#x27;행동의 결과&#x27;에만 집중하도록 설계되었습니다. 마치 사람이 복잡한 배경보다 현재 수행해야 할 작업의 핵심 정보만 파악하는 것과 같습니다. 또한, 로봇이 미래를 계획할 때 직접적인 행동 값을 추측하는 대신 &#x27;행동을 생성하는 확률적 노이즈&#x27;를 조절(확산 조향)함으로써, 훨씬 더 정확하고 안정적인 의사결정이 가능하게 만들었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>기존의 한계:</strong> 많은 월드 액션 모델(WAM)이 픽셀 수준의 재구성에 의존하여, 작업과 무관한 배경 정보까지 잠재 공간에 포함하는 비효율을 보임.</li>
+<li><strong>데이터 부족 시 오차 누적:</strong> 기존의 행동 공간 기반 MPC(모델 예측 제어)는 데이터가 적은 환경에서 동역학 모델의 작은 오차를 크게 증폭시켜, 계획 실패를 초래하는 문제가 있었음.</li>
+<li><strong>통합의 부재:</strong> 기존 모델들은 동역학 모델과 정책이 분리되어 있거나, 재구성을 위해 복잡한 디코더를 사용하는 등 아키텍처의 비효율성이 존재함.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>JEPA 기반 아키텍처:</strong> 픽셀 디코더와 토크나이저를 완전히 제거한 JEPA(Joint-Embedding Predictive Architecture)를 채택하여, 시각적 노이즈로부터 자유로운 표현 학습을 수행함.</li>
+<li><strong>4가지 모드 통합:</strong> 하나의 양방향 트랜스포머가 전방 역학(forward), 후방 역학(backward), 역방향 역학(inverse), 정책 예측(policy) 등 4가지 기능을 마스킹 기법을 통해 동시에 수행함.</li>
+<li><strong>확산 조향(Diffusion Steering):</strong> 계획 알고리즘의 탐색 변수를 원본 행동(action)이 아닌, 정책의 노이즈 공간(noise space)으로 전환하여 동역학 모델의 불완전함을 보완함.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>잠재 공간 품질:</strong> 선형 탐지(linear probe) 결과, LeWAM은 기존 월드 모델(LeWM)보다 로봇과 물체의 상태 정보를 더 잘 인지하며, 시각적 방해 요소를 효과적으로 무시함.</li>
+<li><strong>제어 성능:</strong> 확산 조향을 적용한 MPC는 &#x27;Lift&#x27;, &#x27;Can&#x27;, &#x27;Square&#x27; 작업에서 기존 행동 공간 MPC 방식이 3~8%의 낮은 성공률을 보인 것과 대조적으로, 유의미한 성능 향상을 달성함(단, 상세 수치는 논문 내 표 5 참고).</li>
+<li><strong>구성 요소 효과:</strong> 모든 4가지 모드를 사용할 때 가장 우수한 상태 정보 표현력과 성공률을 보였으며, 특히 &#x27;확산 조향&#x27; 적용 시 모든 태스크에서 성공률이 크게 개선됨(예: Can 작업의 경우 투영(projection) 적용 여부에 따라 23.0%에서 78.8%로 대폭 개선).</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>데이터 효율성:</strong> 불필요한 이미지 복원 과정을 삭제함으로써, 시각적으로 복잡한 환경에서도 핵심 작업 위주로 모델을 학습시킬 수 있어 로봇 학습의 효율성이 높아짐.</li>
+<li><strong>로봇 공학 적용:</strong> 본 기술은 데이터가 부족한 현실 세계의 로봇 제어 문제에 즉각적인 해결책을 제시할 수 있음.</li>
+<li><strong>향후 과제:</strong> 현재의 계획 알고리즘은 계산 시간이 길고 추론 시 목표 상태를 미리 알아야 하는 제약이 있어, 이를 최적화하는 연구가 향후 과제로 지목됨.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2610.12407" target="_blank" rel="noopener noreferrer">LeWAM: A JEPA World Action Model with Diffusion-Steering ...</a></p>
+<p>- <a href="https://le-wam.github.io/" target="_blank" rel="noopener noreferrer">LeWAM: End-to-End World and Action Modeling with JEPAs</a></p>
+<p>- <a href="https://le-wam.github.io/static/paper/lewam.pdf" target="_blank" rel="noopener noreferrer">LeWAM: End-to-End World and Action Modeling with JEPAs</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;JEPA 아키텍처에서 디코더를 과감히 제거하고 표현 학습(Representation Learning)의 본질에 집중한 점은 높게 평가함. 하지만 확산 조향(Diffusion Steering)을 MPC에 결합할 때 발생하는 계산 복잡도 문제는 실무 적용 시 치명적인 병목이 될 수 있어. 추론 속도와 최적화 알고리즘의 수렴성 측면에서 엄밀한 증명이 더 필요해 보이네.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 추론 시간이 문제긴 한데, 현업 입장에선 픽셀 재구성에 GPU 자원 낭비 안 한다는 것만으로도 일단 박수칩니다. 특히 Can 작업에서 성공률이 23%에서 78%까지 뛴 건 임팩트가 크네요. 다만, 실제 로봇 현장에 배포하려면 이놈의 확산 모델 추론 지연(latency)을 경량화하는 게 당장 제 숙제가 되겠군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 보수적이시네요! 4가지 모드를 하나의 트랜스포머에 때려 박은 통합 아키텍처 자체가 이미 SOTA 냄새 진동하지 않나요? 시각적 노이즈를 latent에서 완전히 쳐낸 건 신의 한 수인 듯. 당장 내일 랩미팅 때 이 논문으로 밸류 제안 발표하겠습니다. 근데 계산량은... 일단 깃허브 코드부터 뜯어봐야겠네요.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

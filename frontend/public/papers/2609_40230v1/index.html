@@ -1,67 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화 | ArXiv Research Desk</title><meta name="description" content="기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"><meta property="og:type" content="article"><meta property="og:title" content="EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화"><meta property="og:description" content="기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화"><meta name="twitter:description" content="기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_40230v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화", "description": "기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 '지각 에이전트' 프레임워크인…", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_40230v1", "author": [{"@type": "Person", "name": "Kaixuan Fan"}, {"@type": "Person", "name": "Kaituo Feng"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_40230v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"});gtag('event', 'paper_view', {"paper_id": "2609_40230v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화</h1><p>기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…</p><pre>EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** EviRover: Reinforcing Agentic Perception Beyond a Glance
-&gt; - **저자:** Kaixuan Fan, Kaituo Feng, Tianshuo Peng, Yilei Jiang, Manyuan Zhang, Junke Wang, Xiangyu Yue
-&gt; - **발행일:** 2026-09-30
-&gt; - **PDF 링크:** [EviRover: Reinforcing Agentic Perception Beyond a Glance](https://arxiv.org/pdf/2609.40230v1)
-
-
-✨ 3줄 핵심 요약
-* 기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인 EviRover를 제안합니다.
-* 연구진은 이를 학습시키기 위한 데이터셋(EviRover-SFT-5K, EviRover-RL-12K)과 성능 평가를 위한 벤치마크(EviLens)를 새롭게 구축했습니다.
-* EviRover는 일반적인 멀티모달 모델 대비 주요 벤치마크에서 뛰어난 성능 향상을 보였으며, 특히 복잡한 시각적 질문 해결 능력을 입증했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-우리가 무언가를 볼 때 한 번 훑어보는 것만으로는 모든 정보를 파악하기 어렵습니다. 인공지능도 마찬가지입니다. 기존의 시각 모델들은 이미지 한 장을 보고 바로 답을 내리려 하기 때문에 세밀한 정보가 필요하거나 외부 지식이 결합되어야 하는 상황에서 자주 틀립니다. EviRover는 &#x27;궁금한 점이 있으면 직접 더 자세히 들여다보고, 도구를 사용해 확인한다&#x27;는 원칙을 가진 에이전트입니다. 이 모델은 사진 속 작은 차이를 찾거나 복잡한 정보를 파악해야 할 때, 단번에 판단하지 않고 여러 번의 상호작용을 거쳐 정확한 결론에 도달합니다.
-
-🎯 배경 및 문제점
-대부분의 멀티모달 모델은 시각 지각을 &#x27;이미지 한 장을 입력받아 즉시 예측하는 작업&#x27;으로 정의합니다. 하지만 다음과 같은 상황에서는 이런 방식이 작동하지 않습니다.
-* **불충분한 증거 기반의 지각:** 이미지 내 세밀한 부분 확인이 필요하거나, 모델 내부에 저장된 지식만으로는 답변하기 어려운 경우.
-* **한계점:** 모델이 더 조사할 기회 없이 바로 결과(위치, 경계, 개수 등)를 내놓아야 하므로, 증거가 부족한 상황에서 오류가 발생하기 쉽습니다.
-
-💡 핵심 기술 및 아키텍처
-EviRover는 시각 지각을 단순 예측이 아닌 &#x27;증거 수집 과정&#x27;으로 재정의합니다.
-* **데이터 생성 파이프라인:** 모델 학습을 위해 자체적인 데이터 생성 파이프라인을 구축하여 EviRover-SFT-5K와 EviRover-RL-12K를 제작했습니다.
-* **학습 방식:** 지도 미세 조정(SFT)을 거친 후, 에이전트형 강화 학습(Reinforcement Learning)을 적용하여 복잡한 시각적 질문을 해결하도록 훈련되었습니다.
-* **상호작용 도구:** 영역 확대, 세그멘테이션(SAM3), 좌우 비교(spot-the-difference), 파이썬 코드 실행 등 정밀한 정보 확인이 가능한 도구들을 활용합니다.
-
-📊 실험 결과 분석
-* **EviLens 벤치마크:** 4B(40억) 파라미터 규모의 EviRover는 기존 백본 모델 대비 평균 30점의 성능 향상을 기록하며, 상용 모델과 견줄만한 성과를 보였습니다.
-* **일반화 성능:** EviLens뿐만 아니라 WebEyes, 기타 전통적인 지각 벤치마크 및 멀티모달 벤치마크에서도 성능 향상이 확인되었습니다. 특히 BrowseComp-VL 벤치마크에서는 15점 개선되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **지각의 재정의:** AI가 시각 정보를 처리하는 방식을 &#x27;단순 응시&#x27;에서 &#x27;능동적 탐색&#x27;으로 전환함으로써, 정밀도가 필수적인 산업 현장에 적용할 수 있는 길을 열었습니다.
-* **실무 적용:** 고도의 정확도가 필요한 의료 영상 분석, 복잡한 설계 도면 검사, 대조 분석이 필요한 보안 모니터링 등 인간의 심층적인 시각적 분석이 필요한 영역에 AI를 효과적으로 도입할 수 있는 기반이 됩니다. (코드, 모델, 데이터는 모두 공개됨)
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [EviRover: Reinforcing Agentic Perception Beyond a Glance](https://arxiv.org/html/2609.40230v1)
-&gt; - [EviRover: Reinforcing Agentic Perception Beyond a Glance](https://huggingface.co/papers/2609.40230)
-&gt; - [evirover/README.md at main · kxfan2002/evirover · GitHub](https://github.com/kxfan2002/evirover/blob/main/README.md)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;시각 지각을 단순히 입력을 처리하는 &#x27;단일 패스(Single-pass)&#x27; 모델에서 &#x27;능동적 탐색&#x27; 에이전트로 전환하겠다는 아이디어 자체는 고무적입니다. 하지만 RL 기반의 에이전트가 매번 도구 사용(SAM3, 확대 등)을 결정할 때 발생하는 지연 시간(Latency) 이슈를 어떻게 감당할 것인가요? 학술적 성능 향상은 인정하지만, 실시간성이 중요한 환경에서 이 오버헤드는 치명적인 결함이 될 수 있습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실시간 서비스에는 쥐약이죠. 매번 파이썬 코드 실행하고 세그멘테이션 도구 돌리면 API 비용은 둘째치고 추론 시간 때문에 사용자 다 떠납니다. 다만, 이 논문이 내놓은 EviRover-RL-12K 데이터셋은 꽤 잘 뽑힌 것 같아요. 굳이 에이전트 프레임워크를 안 쓰더라도, VLM 파인튜닝용 학습 데이터로 증류(Distillation)해서 쓰면 경량 모델에서도 꽤 쏠쏠한 성능 개선이 나올 것 같은데요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님 말씀처럼 증류도 좋지만, 저는 &#x27;지각을 증거 수집 과정으로 재정의했다&#x27;는 점에 꽂혔습니다! 이거 완전 시스템 2 사고(System 2 thinking) 흐름 아닌가요? 지금 당장 깃허브 클론해서 제 실험 모델에 붙여볼 생각입니다. 벤치마크 30점 향상이면 사실상 SOTA급인데, 다들 실시간성 걱정할 때 저는 이걸로 논문 한 편 더 뽑을 궁리 중입니다. 교수님, 저 이거 랩 세미나에서 발표해도 될까요?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화 | ArXiv Research Desk</title><meta name="description" content="기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"><meta property="og:type" content="article"><meta property="og:title" content="EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화"><meta property="og:description" content="기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화"><meta name="twitter:description" content="기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화", "description": "기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 '지각 에이전트' 프레임워크인…", "datePublished": "2026-09-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_40230v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Kaixuan Fan"}, {"@type": "Person", "name": "Kaituo Feng"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_40230v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_40230v1"});gtag('event', 'paper_view', {"paper_id": "2609_40230v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>EviRover: 단 한 번의 눈길을 넘어선 에이전트 기반 지각 강화</h1><p class="subtitle">기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인…</p><a class="desk-cta" href="/?p=2609_40230v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> EviRover: Reinforcing Agentic Perception Beyond a Glance</p>
+<p>- <strong>저자:</strong> Kaixuan Fan, Kaituo Feng, Tianshuo Peng, Yilei Jiang, Manyuan Zhang, Junke Wang, Xiangyu Yue</p>
+<p>- <strong>발행일:</strong> 2026-09-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.40230v1" target="_blank" rel="noopener noreferrer">EviRover: Reinforcing Agentic Perception Beyond a Glance</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존의 시각 지각 방식(한 번의 이미지 확인으로 결론 도출)이 가진 한계를 극복하기 위해, 정보를 능동적으로 탐색하는 &#x27;지각 에이전트&#x27; 프레임워크인 EviRover를 제안합니다.</li>
+<li>연구진은 이를 학습시키기 위한 데이터셋(EviRover-SFT-5K, EviRover-RL-12K)과 성능 평가를 위한 벤치마크(EviLens)를 새롭게 구축했습니다.</li>
+<li>EviRover는 일반적인 멀티모달 모델 대비 주요 벤치마크에서 뛰어난 성능 향상을 보였으며, 특히 복잡한 시각적 질문 해결 능력을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>우리가 무언가를 볼 때 한 번 훑어보는 것만으로는 모든 정보를 파악하기 어렵습니다. 인공지능도 마찬가지입니다. 기존의 시각 모델들은 이미지 한 장을 보고 바로 답을 내리려 하기 때문에 세밀한 정보가 필요하거나 외부 지식이 결합되어야 하는 상황에서 자주 틀립니다. EviRover는 &#x27;궁금한 점이 있으면 직접 더 자세히 들여다보고, 도구를 사용해 확인한다&#x27;는 원칙을 가진 에이전트입니다. 이 모델은 사진 속 작은 차이를 찾거나 복잡한 정보를 파악해야 할 때, 단번에 판단하지 않고 여러 번의 상호작용을 거쳐 정확한 결론에 도달합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>대부분의 멀티모달 모델은 시각 지각을 &#x27;이미지 한 장을 입력받아 즉시 예측하는 작업&#x27;으로 정의합니다. 하지만 다음과 같은 상황에서는 이런 방식이 작동하지 않습니다.</p>
+<ul>
+<li><strong>불충분한 증거 기반의 지각:</strong> 이미지 내 세밀한 부분 확인이 필요하거나, 모델 내부에 저장된 지식만으로는 답변하기 어려운 경우.</li>
+<li><strong>한계점:</strong> 모델이 더 조사할 기회 없이 바로 결과(위치, 경계, 개수 등)를 내놓아야 하므로, 증거가 부족한 상황에서 오류가 발생하기 쉽습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>EviRover는 시각 지각을 단순 예측이 아닌 &#x27;증거 수집 과정&#x27;으로 재정의합니다.</p>
+<ul>
+<li><strong>데이터 생성 파이프라인:</strong> 모델 학습을 위해 자체적인 데이터 생성 파이프라인을 구축하여 EviRover-SFT-5K와 EviRover-RL-12K를 제작했습니다.</li>
+<li><strong>학습 방식:</strong> 지도 미세 조정(SFT)을 거친 후, 에이전트형 강화 학습(Reinforcement Learning)을 적용하여 복잡한 시각적 질문을 해결하도록 훈련되었습니다.</li>
+<li><strong>상호작용 도구:</strong> 영역 확대, 세그멘테이션(SAM3), 좌우 비교(spot-the-difference), 파이썬 코드 실행 등 정밀한 정보 확인이 가능한 도구들을 활용합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>EviLens 벤치마크:</strong> 4B(40억) 파라미터 규모의 EviRover는 기존 백본 모델 대비 평균 30점의 성능 향상을 기록하며, 상용 모델과 견줄만한 성과를 보였습니다.</li>
+<li><strong>일반화 성능:</strong> EviLens뿐만 아니라 WebEyes, 기타 전통적인 지각 벤치마크 및 멀티모달 벤치마크에서도 성능 향상이 확인되었습니다. 특히 BrowseComp-VL 벤치마크에서는 15점 개선되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>지각의 재정의:</strong> AI가 시각 정보를 처리하는 방식을 &#x27;단순 응시&#x27;에서 &#x27;능동적 탐색&#x27;으로 전환함으로써, 정밀도가 필수적인 산업 현장에 적용할 수 있는 길을 열었습니다.</li>
+<li><strong>실무 적용:</strong> 고도의 정확도가 필요한 의료 영상 분석, 복잡한 설계 도면 검사, 대조 분석이 필요한 보안 모니터링 등 인간의 심층적인 시각적 분석이 필요한 영역에 AI를 효과적으로 도입할 수 있는 기반이 됩니다. (코드, 모델, 데이터는 모두 공개됨)</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2609.40230v1" target="_blank" rel="noopener noreferrer">EviRover: Reinforcing Agentic Perception Beyond a Glance</a></p>
+<p>- <a href="https://huggingface.co/papers/2609.40230" target="_blank" rel="noopener noreferrer">EviRover: Reinforcing Agentic Perception Beyond a Glance</a></p>
+<p>- <a href="https://github.com/kxfan2002/evirover/blob/main/README.md" target="_blank" rel="noopener noreferrer">evirover/README.md at main · kxfan2002/evirover · GitHub</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;시각 지각을 단순히 입력을 처리하는 &#x27;단일 패스(Single-pass)&#x27; 모델에서 &#x27;능동적 탐색&#x27; 에이전트로 전환하겠다는 아이디어 자체는 고무적입니다. 하지만 RL 기반의 에이전트가 매번 도구 사용(SAM3, 확대 등)을 결정할 때 발생하는 지연 시간(Latency) 이슈를 어떻게 감당할 것인가요? 학술적 성능 향상은 인정하지만, 실시간성이 중요한 환경에서 이 오버헤드는 치명적인 결함이 될 수 있습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실시간 서비스에는 쥐약이죠. 매번 파이썬 코드 실행하고 세그멘테이션 도구 돌리면 API 비용은 둘째치고 추론 시간 때문에 사용자 다 떠납니다. 다만, 이 논문이 내놓은 EviRover-RL-12K 데이터셋은 꽤 잘 뽑힌 것 같아요. 굳이 에이전트 프레임워크를 안 쓰더라도, VLM 파인튜닝용 학습 데이터로 증류(Distillation)해서 쓰면 경량 모델에서도 꽤 쏠쏠한 성능 개선이 나올 것 같은데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님 말씀처럼 증류도 좋지만, 저는 &#x27;지각을 증거 수집 과정으로 재정의했다&#x27;는 점에 꽂혔습니다! 이거 완전 시스템 2 사고(System 2 thinking) 흐름 아닌가요? 지금 당장 깃허브 클론해서 제 실험 모델에 붙여볼 생각입니다. 벤치마크 30점 향상이면 사실상 SOTA급인데, 다들 실시간성 걱정할 때 저는 이걸로 논문 한 편 더 뽑을 궁리 중입니다. 교수님, 저 이거 랩 세미나에서 발표해도 될까요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

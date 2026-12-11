@@ -1,70 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping) | ArXiv Research Desk</title><meta name="description" content="강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"><meta property="og:type" content="article"><meta property="og:title" content="검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)"><meta property="og:description" content="강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)"><meta name="twitter:description" content="강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2608_00220v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)", "description": "강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…", "datePublished": "2026-07-31", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_00220v1", "author": [{"@type": "Person", "name": "Shaohang Wei"}, {"@type": "Person", "name": "Zikun Su"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_00220v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"});gtag('event', 'paper_view', {"paper_id": "2608_00220v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)</h1><p>강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…</p><pre>검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Verifier-Induced Support Reshaping in On-Policy Optimization
-&gt; - **저자:** Shaohang Wei, Zikun Su, Feifan Song, Wen Luo, Wei Li, Guangyue Peng, Houfeng Wang
-&gt; - **발행일:** 2026-07-31
-&gt; - **PDF 링크:** [Verifier-Induced Support Reshaping in On-Policy Optimization](https://arxiv.org/pdf/2608.00220v1)
-
-
-✨ 3줄 핵심 요약
-- 강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이 표본 추출하기 어려운 상태가 됩니다.
-- 실험 결과, 수학적 추론 학습은 지시 이행 성공률을 높이나 샘플링 효율을 저하시켰고, 반대로 지시 이행 학습은 수학적 추론의 응답 패턴을 변화시켜 학습 효율을 낮췄습니다.
-- 이러한 현상은 모델의 초기 토큰 분포 변화에 집중되어 있으며, 엔드포인트(최종 결과) 개선이 미래의 학습 가능성이나 복합적인 능력을 보장하지 않음을 시사합니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-강화학습을 통해 모델을 특정 방향(예: 수학 문제 풀이)으로 개선하면, 정작 다른 과제(예: 복잡한 지시 이행)를 수행할 때 필요한 지식이나 방식이 모델 내에서 희소해지는 현상이 발생합니다. 이를 저자들은 &#x27;검증기 기반 지원 재구성&#x27;이라고 정의합니다. 즉, 수학을 잘하게 만든 모델은 지시 사항을 따르는 법을 잊어버리는 것이 아니라, 지시를 수행하기 위한 성공적인 경로를 너무 드물게 생성하여 강화학습 과정에서 다시 학습하기 어렵게 만드는 것입니다.
-
-🎯 배경 및 문제점
-- 기존의 강화학습(RLVR) 연구는 사후 평가를 통해 성능 유지 여부(망각)를 측정하는 데 치중했습니다.
-- 저자들은 미래의 학습 가능성을 고려하여, 현재 정책 내에서 성공적인 행동이 여전히 &#x27;샘플링 가능한 수준&#x27;으로 유지되는지를 핵심 문제로 지적합니다.
-- 특정 목표를 위한 학습이 성공적인 행동들의 분포를 한쪽으로 쏠리게 만들어, 다음 학습 단계에서 모델이 성공 사례를 경험하기 어렵게 만드는 현상을 규명하고자 했습니다.
-
-💡 핵심 기술 및 아키텍처
-- **유효 보상 지원(Effective Rewardable Support)**: 주어진 예산(rollout budget) 내에서 샘플링 가능한 성공적인 경로를 의미합니다.
-- **분석 방법**: 수학적 추론과 지시 이행(IFEval) 과제를 대상으로 반복적인 검증기 점수 부여 및 쌍방향 학습을 수행했습니다.
-- **개입 분석**: 토큰 분포 분석 및 초기 응답 토큰에 대한 강제 개입을 통해, 이러한 지원 재구성이 응답의 첫 몇 토큰에서 집중적으로 발생함을 확인했습니다.
-
-📊 실험 결과 분석
-- **Qwen3-8B-Base 모델 기준**:
-  - 수학 중심 학습 시 지시 이행 과제의 `pass@1`은 6.5%p 상승했으나, `best@32`는 9.8%p 하락했습니다.
-- **상호 영향**: 
-  - 수학 학습은 지시 이행 성공률을 높이지만, 반복 샘플링 시 성공 사례의 빈도를 낮춥니다.
-  - 지시 이행 학습은 수학 응답을 단계별 추론 방식에서 직접 정답을 제시하는 방식으로 변화시켜, 후속 수학 학습의 효율을 저해했습니다.
-- 엔드포인트 성능 개선이 반드시 복합적인 과제 수행이나 후속 학습의 원활함을 보장하지 않음을 입증했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **지속 학습의 재정의**: 모델을 단계별로 미세 조정할 때, 현재 과제의 성능뿐만 아니라 미래 과제를 위해 모델의 잠재적 성공 경로를 어떻게 보호할지에 대한 새로운 평가 기준이 필요합니다.
-- **실무 가이드**: 단순히 최종 정답률(pass@k)만 보고 모델을 최적화하면, 모델의 탐색 범위가 특정 패턴에 고착되어 이후 단계에서 학습 정체 현상을 겪을 수 있습니다.
-- **정책 설계**: 온-폴리시 최적화 시 다양한 과제 간의 지원(support) 공유를 위해 라우팅 우선순위나 참조 정책 제약 조건을 설정해야 할 필요성을 제시합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2608.00220 Verifier-Induced Support Reshaping in On-Policy Optimization](https://arxiv.org/abs/2608.00220)
-&gt; - [Verifier-Induced Support Reshaping in On-Policy Optimization](https://arxiv.org/html/2608.00220)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;RLVR(강화학습 기반 검증)이 단순히 망각(Catastrophic Forgetting)의 문제를 넘어, 분포의 지원(support) 자체를 뒤틀어버린다는 분석은 꽤 통찰력이 있군요. 결국 우리가 최적화하고 있는 것이 모델의 지능이 아니라, 특정 보상 함수에 최적화된 &#x27;편향된 샘플링 경로&#x27;일 수 있다는 점을 수리적으로 시사합니다. 다음 단계 연구에서는 과연 이 &#x27;재구성된 지원&#x27;을 다시 복원할 수 있는 정규화 기법이 핵심이 되겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 이게 정말 골치 아픈 문제입니다. 대시보드상 `pass@1`은 올라가는데, 현업에서 쓰려고 하면 갑자기 특정 프롬프트 패턴에서 응답이 뻣뻣해지거든요. 매번 &#x27;왜 모델이 맛이 갔지?&#x27; 했는데, 이게 초기 토큰 분포에 고착화되면서 탐색 공간이 죽어버린 거였네요. RL 돌릴 때 베이스라인 정책과의 KL divergence 제약만으로는 부족하고, 데이터 믹싱 비율을 동적으로 조절하는 로직이 필수적이겠는데요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 이 논문 진짜 미쳤네요! 다들 당장 SFT만 하느라 바쁜데, 온-폴리시 최적화의 &#x27;고착화&#x27;를 이렇게 깔끔하게 정의하다니. 우리 랩에서도 수학 문제 풀이 시키면 코딩 능력 떨어지는 거 보고 다들 &#x27;데이터 오염&#x27;이나 &#x27;망각&#x27; 탓만 했거든요. 근데 이게 단순 망각이 아니라 &#x27;샘플링 효율의 저하&#x27;라는 거잖아요? 이거 구현해서 우리 연구에도 당장 적용해봐야겠어요. 튜토리얼 올라오면 바로 공유하겠습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping) | ArXiv Research Desk</title><meta name="description" content="강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"><meta property="og:type" content="article"><meta property="og:title" content="검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)"><meta property="og:description" content="강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)"><meta name="twitter:description" content="강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)", "description": "강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…", "datePublished": "2026-07-31", "url": "https://arxiv-ai-blog.vercel.app/papers/2608_00220v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Shaohang Wei"}, {"@type": "Person", "name": "Zikun Su"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "추론", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)", "item": "https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2608_00220v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2608_00220v1"});gtag('event', 'paper_view', {"paper_id": "2608_00220v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">추론</span><span>2026-07-31</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>검증기 기반 온-폴리시 최적화에서의 지원 재구성(Support Reshaping)</h1><p class="subtitle">강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이…</p><a class="desk-cta" href="/?p=2608_00220v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Verifier-Induced Support Reshaping in On-Policy Optimization</p>
+<p>- <strong>저자:</strong> Shaohang Wei, Zikun Su, Feifan Song, Wen Luo, Wei Li, Guangyue Peng, Houfeng Wang</p>
+<p>- <strong>발행일:</strong> 2026-07-31</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2608.00220v1" target="_blank" rel="noopener noreferrer">Verifier-Induced Support Reshaping in On-Policy Optimization</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>강화학습(RLVR) 시 특정 목적을 최적화하면, 해당 목적에 성공하기 위한 경로(support)가 재구성되어 이후의 다른 목적 달성에 필요한 행동들이 표본 추출하기 어려운 상태가 됩니다.</li>
+<li>실험 결과, 수학적 추론 학습은 지시 이행 성공률을 높이나 샘플링 효율을 저하시켰고, 반대로 지시 이행 학습은 수학적 추론의 응답 패턴을 변화시켜 학습 효율을 낮췄습니다.</li>
+<li>이러한 현상은 모델의 초기 토큰 분포 변화에 집중되어 있으며, 엔드포인트(최종 결과) 개선이 미래의 학습 가능성이나 복합적인 능력을 보장하지 않음을 시사합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>강화학습을 통해 모델을 특정 방향(예: 수학 문제 풀이)으로 개선하면, 정작 다른 과제(예: 복잡한 지시 이행)를 수행할 때 필요한 지식이나 방식이 모델 내에서 희소해지는 현상이 발생합니다. 이를 저자들은 &#x27;검증기 기반 지원 재구성&#x27;이라고 정의합니다. 즉, 수학을 잘하게 만든 모델은 지시 사항을 따르는 법을 잊어버리는 것이 아니라, 지시를 수행하기 위한 성공적인 경로를 너무 드물게 생성하여 강화학습 과정에서 다시 학습하기 어렵게 만드는 것입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li>기존의 강화학습(RLVR) 연구는 사후 평가를 통해 성능 유지 여부(망각)를 측정하는 데 치중했습니다.</li>
+<li>저자들은 미래의 학습 가능성을 고려하여, 현재 정책 내에서 성공적인 행동이 여전히 &#x27;샘플링 가능한 수준&#x27;으로 유지되는지를 핵심 문제로 지적합니다.</li>
+<li>특정 목표를 위한 학습이 성공적인 행동들의 분포를 한쪽으로 쏠리게 만들어, 다음 학습 단계에서 모델이 성공 사례를 경험하기 어렵게 만드는 현상을 규명하고자 했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>유효 보상 지원(Effective Rewardable Support)</strong>: 주어진 예산(rollout budget) 내에서 샘플링 가능한 성공적인 경로를 의미합니다.</li>
+<li><strong>분석 방법</strong>: 수학적 추론과 지시 이행(IFEval) 과제를 대상으로 반복적인 검증기 점수 부여 및 쌍방향 학습을 수행했습니다.</li>
+<li><strong>개입 분석</strong>: 토큰 분포 분석 및 초기 응답 토큰에 대한 강제 개입을 통해, 이러한 지원 재구성이 응답의 첫 몇 토큰에서 집중적으로 발생함을 확인했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>Qwen3-8B-Base 모델 기준</strong>:</li>
+<li>수학 중심 학습 시 지시 이행 과제의 <code>pass@1</code>은 6.5%p 상승했으나, <code>best@32</code>는 9.8%p 하락했습니다.</li>
+<li><strong>상호 영향</strong>:</li>
+<li>수학 학습은 지시 이행 성공률을 높이지만, 반복 샘플링 시 성공 사례의 빈도를 낮춥니다.</li>
+<li>지시 이행 학습은 수학 응답을 단계별 추론 방식에서 직접 정답을 제시하는 방식으로 변화시켜, 후속 수학 학습의 효율을 저해했습니다.</li>
+<li>엔드포인트 성능 개선이 반드시 복합적인 과제 수행이나 후속 학습의 원활함을 보장하지 않음을 입증했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>지속 학습의 재정의</strong>: 모델을 단계별로 미세 조정할 때, 현재 과제의 성능뿐만 아니라 미래 과제를 위해 모델의 잠재적 성공 경로를 어떻게 보호할지에 대한 새로운 평가 기준이 필요합니다.</li>
+<li><strong>실무 가이드</strong>: 단순히 최종 정답률(pass@k)만 보고 모델을 최적화하면, 모델의 탐색 범위가 특정 패턴에 고착되어 이후 단계에서 학습 정체 현상을 겪을 수 있습니다.</li>
+<li><strong>정책 설계</strong>: 온-폴리시 최적화 시 다양한 과제 간의 지원(support) 공유를 위해 라우팅 우선순위나 참조 정책 제약 조건을 설정해야 할 필요성을 제시합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2608.00220" target="_blank" rel="noopener noreferrer">2608.00220 Verifier-Induced Support Reshaping in On-Policy Optimization</a></p>
+<p>- <a href="https://arxiv.org/html/2608.00220" target="_blank" rel="noopener noreferrer">Verifier-Induced Support Reshaping in On-Policy Optimization</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;RLVR(강화학습 기반 검증)이 단순히 망각(Catastrophic Forgetting)의 문제를 넘어, 분포의 지원(support) 자체를 뒤틀어버린다는 분석은 꽤 통찰력이 있군요. 결국 우리가 최적화하고 있는 것이 모델의 지능이 아니라, 특정 보상 함수에 최적화된 &#x27;편향된 샘플링 경로&#x27;일 수 있다는 점을 수리적으로 시사합니다. 다음 단계 연구에서는 과연 이 &#x27;재구성된 지원&#x27;을 다시 복원할 수 있는 정규화 기법이 핵심이 되겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 이게 정말 골치 아픈 문제입니다. 대시보드상 <code>pass@1</code>은 올라가는데, 현업에서 쓰려고 하면 갑자기 특정 프롬프트 패턴에서 응답이 뻣뻣해지거든요. 매번 &#x27;왜 모델이 맛이 갔지?&#x27; 했는데, 이게 초기 토큰 분포에 고착화되면서 탐색 공간이 죽어버린 거였네요. RL 돌릴 때 베이스라인 정책과의 KL divergence 제약만으로는 부족하고, 데이터 믹싱 비율을 동적으로 조절하는 로직이 필수적이겠는데요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 이 논문 진짜 미쳤네요! 다들 당장 SFT만 하느라 바쁜데, 온-폴리시 최적화의 &#x27;고착화&#x27;를 이렇게 깔끔하게 정의하다니. 우리 랩에서도 수학 문제 풀이 시키면 코딩 능력 떨어지는 거 보고 다들 &#x27;데이터 오염&#x27;이나 &#x27;망각&#x27; 탓만 했거든요. 근데 이게 단순 망각이 아니라 &#x27;샘플링 효율의 저하&#x27;라는 거잖아요? 이거 구현해서 우리 연구에도 당장 적용해봐야겠어요. 튜토리얼 올라오면 바로 공유하겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(추론) 추천 해설</h2><ul><li><a href="/papers/2610_22321v1"><strong>AVC-Reward: 이벤트 중심의 오디오-비디오 일관성 평가</strong><span>복잡한 오디오-비디오 생성 모델을 평가하기 위해, 이벤트를 단위별로 분해하여 분석하는 &#x27;이벤트 중심(Event-Centric)&#x27; 평가 프레임워크를…</span></a></li><li><a href="/papers/2610_21581v1"><strong>ClaimScope: 라벨 없는 증인 검증을 통한 수학적 주장 감사</strong><span>ClaimScope는 수학적 주장의 타당성, 범위, 반례, 수정안을 체계적으로 감사(Audit)하기 위한 72개 과제 벤치마크입니다.</span></a></li><li><a href="/papers/2610_20609v1"><strong>SafeDriveVLA: 충돌 인지를 위한 내비게이션 조건부 월드 모델 드리밍 기반 종단간 자율주행</strong><span>VLA(Vision-Language-Action) 모델의 언어 지시 수행과 안전 사이의 충돌 문제를 해결하기 위해, 내비게이션 준수 모드를 명시적으로…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

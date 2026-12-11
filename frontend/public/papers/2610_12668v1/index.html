@@ -1,67 +1,67 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트형 지속 학습을 위한 순환형 하니스 | ArXiv Research Desk</title><meta name="description" content="한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"><meta property="og:type" content="article"><meta property="og:title" content="에이전트형 지속 학습을 위한 순환형 하니스"><meta property="og:description" content="한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트형 지속 학습을 위한 순환형 하니스"><meta name="twitter:description" content="한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2610_12668v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트형 지속 학습을 위한 순환형 하니스", "description": "한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…", "datePublished": "2026-10-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_12668v1", "author": [{"@type": "Person", "name": "Yuxin Xiao"}, {"@type": "Person", "name": "Zhiyun Lu"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_12668v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"});gtag('event', 'paper_view', {"paper_id": "2610_12668v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>에이전트형 지속 학습을 위한 순환형 하니스</h1><p>한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…</p><pre>에이전트형 지속 학습을 위한 순환형 하니스
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Recurrent Harness for Agentic Continual Learning
-&gt; - **저자:** Yuxin Xiao, Zhiyun Lu, Jianyu Wang, Yangtian Zhang, Yang Song, Qifan Wang, Bailin Wang
-&gt; - **발행일:** 2026-10-08
-&gt; - **PDF 링크:** [Recurrent Harness for Agentic Continual Learning](https://arxiv.org/pdf/2610.12668v1)
-
-
-✨ 3줄 핵심 요약
-* **한계 극복**: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에 취약했습니다.
-* **기술 제안**: 제안 모델인 &#x27;ReHarness&#x27;는 전방향 정보 흐름에 &#x27;후방향 수정(Backward Revision)&#x27; 메커니즘을 더해, 에이전트가 경험한 결과를 바탕으로 과거의 반성을 능동적으로 업데이트합니다.
-* **성과 확인**: 세 가지 지속 학습 벤치마크와 세 가지 거대 언어 모델(LLM) 환경에서 기존 방식들보다 뛰어난 성능을 보이며 안정성과 유연성을 모두 확보했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-우리가 무언가를 배울 때 과거의 실수를 고쳐 나가는 것처럼, 인공지능 에이전트도 자신의 과거 &#x27;기억(하니스)&#x27;을 실시간으로 수정할 수 있어야 합니다. 지금까지의 에이전트는 정보를 계속 쌓기만 했지만, 환경이 바뀌면 과거의 기억이 오히려 발목을 잡는 경우가 많았습니다. &#x27;ReHarness&#x27;는 새로운 작업을 수행한 후, 그 결과가 과거의 어떤 기억과 연결되는지 분석하여 틀린 기억을 수정합니다. 이를 통해 변화하는 환경에 빠르게 적응하고 더 지능적인 판단을 내릴 수 있게 합니다.
-
-🎯 배경 및 문제점
-* **지속 학습의 어려움**: 에이전트는 고정된 LLM 위에서 작동하며 긴 흐름을 처리해야 하는데, 시간이 지나 데이터 분포가 달라지면 기존에 저장된 기억이 쓸모없어지거나 잘못된 판단을 유도하는 문제가 발생합니다.
-* **기존 방식의 한계**: 많은 시스템이 오직 &#x27;전방향(forward)&#x27;으로 정보를 쌓기만 합니다. 별도의 학습 데이터나 검증 세트를 사용해 하니스를 최적화하려는 시도도 있으나, 이는 엄격한 &#x27;온라인 스트리밍&#x27; 환경(학습 데이터가 주어지지 않는 환경)에서는 불가능합니다.
-
-💡 핵심 기술 및 아키텍처
-* **후방향 수정(Backward Revision)**: 각 작업 단계(instance)가 끝나면, 그 궤적을 피드백으로 활용하여 이전에 저장해둔 반성(reflection) 내용을 수정합니다.
-* **순환형 구조**: 정보를 단순히 읽고 쓰는 것을 넘어, 현재의 수행 결과를 바탕으로 과거의 기억을 재해석하고 업데이트하는 순환 루프를 구축했습니다.
-* **소스 기반의 수정**: 수정 과정에서 근거가 되는 원본 궤적을 참조함으로써, 의미 있고 근거가 확실한 방식의 기억 교정을 수행합니다.
-
-📊 실험 결과 분석
-* **우수성 입증**: Mem0, RBank, DoT, ACE, GEPA-Online 등 여러 강력한 기준 모델들과 비교했을 때, ReHarness는 CL-Bench, MemoryBench, MemoryArena 세 가지 벤치마크에서 일관되게 높은 &#x27;정규화된 이득(Normalized Gain)&#x27;을 기록했습니다.
-* **수치적 특이사항**: 하니스의 수정 빈도는 데이터 분포가 변화할 때 상승하고 안정화될 때는 줄어들며, 이는 시스템이 안정성과 유연성 사이에서 균형을 잡고 있음을 보여줍니다. 
-* **설계 최적화**: 실험 결과, 수정할 기억의 개수(k)를 5개로 설정했을 때 가장 효율적인 성능을 보였으며, 지나치게 많은 기억을 수정하려 할 경우 오히려 성능이 저하되는 현상이 발견되었습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **실무 적용**: 외부 학습 데이터 없이 실시간으로 변화하는 환경에 적응해야 하는 복잡한 에이전트 서비스(예: 코드 관리, 업무 계획, 온라인 쇼핑 어시스턴트 등)에 즉각 활용 가능합니다.
-* **기술적 제언**: 모델 파라미터를 직접 업데이트하지 않고도 하니스(harness) 구조를 개선하는 것만으로 에이전트의 지능을 지속적으로 고도화할 수 있음을 입증했습니다.
-* **한계**: 포커 게임과 같이 보상 신호가 매우 불확실(noisy)한 작업에서는 수정 기능이 제한적일 수 있으며, 과거의 원본 궤적을 저장해야 하므로 추가적인 저장 공간이 필요하다는 점은 향후 해결해야 할 과제입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Recurrent Harness for Agentic Continual Learning - arXiv.org](https://arxiv.org/html/2610.12668v1)
-&gt; - [Paper page - Recurrent Harness for Agentic Continual Learning](https://huggingface.co/papers/2610.12668)
-&gt; - [Recurrent Harness for Agentic Continual Learning - OpenReview](https://openreview.net/forum?id=2LFnFGV58m)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문에서 제안한 &#x27;후방향 수정&#x27; 메커니즘은 흥미롭지만, 학술적 관점에서는 데이터의 정합성 문제를 어떻게 해결했는지 의문이 드네. 특히 &#x27;기억의 수정&#x27;이 단순한 환각(hallucination)을 유도할 위험은 없는가? 근거 기반 수정이라 하더라도, 이전의 맥락을 반복적으로 덮어쓰다 보면 정보의 엔트로피가 급격히 낮아져 심각한 망각 현상이 발생할 텐데 말이야.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;기억 오염&#x27;이 제일 무섭죠. 하지만 이 논문의 &#x27;수정 빈도 제어&#x27; 전략은 꽤 영리합니다. 안정화되면 수정이 줄어드는 구조라니, 인프라 비용과 추론 레이턴시를 고민해야 하는 입장에선 꽤 실용적인 설계예요. 다만 궤적 데이터 저장 공간 확보가 관건이겠네요. 스토리지 비용 대비 성능 이득이 얼마나 나올지 PoC부터 돌려봐야겠습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님, 일단 제 생각엔 대박입니다! 그냥 RAG(검색 증강 생성)만 붙이던 시대는 갔어요. 이제 에이전트도 자기반성을 하는 &#x27;순환형&#x27;이 대세가 될 겁니다. 교수님 지적처럼 망각 문제가 있겠지만, 일단 성능 지표가 SOTA인 건 부정할 수 없잖아요? 당장 ReHarness 구현 코드 뜯어보고 제 실험 환경에 바로 태워볼 예정입니다. 논문 읽을 시간에 이미 깃허브 스타 찍고 클론 받았습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트형 지속 학습을 위한 순환형 하니스 | ArXiv Research Desk</title><meta name="description" content="한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"><meta property="og:type" content="article"><meta property="og:title" content="에이전트형 지속 학습을 위한 순환형 하니스"><meta property="og:description" content="한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트형 지속 학습을 위한 순환형 하니스"><meta name="twitter:description" content="한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트형 지속 학습을 위한 순환형 하니스", "description": "한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…", "datePublished": "2026-10-08", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_12668v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yuxin Xiao"}, {"@type": "Person", "name": "Zhiyun Lu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "에이전트형 지속 학습을 위한 순환형 하니스", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_12668v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_12668v1"});gtag('event', 'paper_view', {"paper_id": "2610_12668v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-08</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>에이전트형 지속 학습을 위한 순환형 하니스</h1><p class="subtitle">한계 극복: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에…</p><a class="desk-cta" href="/?p=2610_12668v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Recurrent Harness for Agentic Continual Learning</p>
+<p>- <strong>저자:</strong> Yuxin Xiao, Zhiyun Lu, Jianyu Wang, Yangtian Zhang, Yang Song, Qifan Wang, Bailin Wang</p>
+<p>- <strong>발행일:</strong> 2026-10-08</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.12668v1" target="_blank" rel="noopener noreferrer">Recurrent Harness for Agentic Continual Learning</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>한계 극복</strong>: 기존의 에이전트 시스템은 과거의 경험을 일방향으로 축적할 뿐, 이후의 성과를 반영해 과거의 기억을 수정하지 못해 데이터 분포 변화에 취약했습니다.</li>
+<li><strong>기술 제안</strong>: 제안 모델인 &#x27;ReHarness&#x27;는 전방향 정보 흐름에 &#x27;후방향 수정(Backward Revision)&#x27; 메커니즘을 더해, 에이전트가 경험한 결과를 바탕으로 과거의 반성을 능동적으로 업데이트합니다.</li>
+<li><strong>성과 확인</strong>: 세 가지 지속 학습 벤치마크와 세 가지 거대 언어 모델(LLM) 환경에서 기존 방식들보다 뛰어난 성능을 보이며 안정성과 유연성을 모두 확보했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>우리가 무언가를 배울 때 과거의 실수를 고쳐 나가는 것처럼, 인공지능 에이전트도 자신의 과거 &#x27;기억(하니스)&#x27;을 실시간으로 수정할 수 있어야 합니다. 지금까지의 에이전트는 정보를 계속 쌓기만 했지만, 환경이 바뀌면 과거의 기억이 오히려 발목을 잡는 경우가 많았습니다. &#x27;ReHarness&#x27;는 새로운 작업을 수행한 후, 그 결과가 과거의 어떤 기억과 연결되는지 분석하여 틀린 기억을 수정합니다. 이를 통해 변화하는 환경에 빠르게 적응하고 더 지능적인 판단을 내릴 수 있게 합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>지속 학습의 어려움</strong>: 에이전트는 고정된 LLM 위에서 작동하며 긴 흐름을 처리해야 하는데, 시간이 지나 데이터 분포가 달라지면 기존에 저장된 기억이 쓸모없어지거나 잘못된 판단을 유도하는 문제가 발생합니다.</li>
+<li><strong>기존 방식의 한계</strong>: 많은 시스템이 오직 &#x27;전방향(forward)&#x27;으로 정보를 쌓기만 합니다. 별도의 학습 데이터나 검증 세트를 사용해 하니스를 최적화하려는 시도도 있으나, 이는 엄격한 &#x27;온라인 스트리밍&#x27; 환경(학습 데이터가 주어지지 않는 환경)에서는 불가능합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>후방향 수정(Backward Revision)</strong>: 각 작업 단계(instance)가 끝나면, 그 궤적을 피드백으로 활용하여 이전에 저장해둔 반성(reflection) 내용을 수정합니다.</li>
+<li><strong>순환형 구조</strong>: 정보를 단순히 읽고 쓰는 것을 넘어, 현재의 수행 결과를 바탕으로 과거의 기억을 재해석하고 업데이트하는 순환 루프를 구축했습니다.</li>
+<li><strong>소스 기반의 수정</strong>: 수정 과정에서 근거가 되는 원본 궤적을 참조함으로써, 의미 있고 근거가 확실한 방식의 기억 교정을 수행합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>우수성 입증</strong>: Mem0, RBank, DoT, ACE, GEPA-Online 등 여러 강력한 기준 모델들과 비교했을 때, ReHarness는 CL-Bench, MemoryBench, MemoryArena 세 가지 벤치마크에서 일관되게 높은 &#x27;정규화된 이득(Normalized Gain)&#x27;을 기록했습니다.</li>
+<li><strong>수치적 특이사항</strong>: 하니스의 수정 빈도는 데이터 분포가 변화할 때 상승하고 안정화될 때는 줄어들며, 이는 시스템이 안정성과 유연성 사이에서 균형을 잡고 있음을 보여줍니다.</li>
+<li><strong>설계 최적화</strong>: 실험 결과, 수정할 기억의 개수(k)를 5개로 설정했을 때 가장 효율적인 성능을 보였으며, 지나치게 많은 기억을 수정하려 할 경우 오히려 성능이 저하되는 현상이 발견되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용</strong>: 외부 학습 데이터 없이 실시간으로 변화하는 환경에 적응해야 하는 복잡한 에이전트 서비스(예: 코드 관리, 업무 계획, 온라인 쇼핑 어시스턴트 등)에 즉각 활용 가능합니다.</li>
+<li><strong>기술적 제언</strong>: 모델 파라미터를 직접 업데이트하지 않고도 하니스(harness) 구조를 개선하는 것만으로 에이전트의 지능을 지속적으로 고도화할 수 있음을 입증했습니다.</li>
+<li><strong>한계</strong>: 포커 게임과 같이 보상 신호가 매우 불확실(noisy)한 작업에서는 수정 기능이 제한적일 수 있으며, 과거의 원본 궤적을 저장해야 하므로 추가적인 저장 공간이 필요하다는 점은 향후 해결해야 할 과제입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2610.12668v1" target="_blank" rel="noopener noreferrer">Recurrent Harness for Agentic Continual Learning - arXiv.org</a></p>
+<p>- <a href="https://huggingface.co/papers/2610.12668" target="_blank" rel="noopener noreferrer">Paper page - Recurrent Harness for Agentic Continual Learning</a></p>
+<p>- <a href="https://openreview.net/forum?id=2LFnFGV58m" target="_blank" rel="noopener noreferrer">Recurrent Harness for Agentic Continual Learning - OpenReview</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문에서 제안한 &#x27;후방향 수정&#x27; 메커니즘은 흥미롭지만, 학술적 관점에서는 데이터의 정합성 문제를 어떻게 해결했는지 의문이 드네. 특히 &#x27;기억의 수정&#x27;이 단순한 환각(hallucination)을 유도할 위험은 없는가? 근거 기반 수정이라 하더라도, 이전의 맥락을 반복적으로 덮어쓰다 보면 정보의 엔트로피가 급격히 낮아져 심각한 망각 현상이 발생할 텐데 말이야.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무에선 &#x27;기억 오염&#x27;이 제일 무섭죠. 하지만 이 논문의 &#x27;수정 빈도 제어&#x27; 전략은 꽤 영리합니다. 안정화되면 수정이 줄어드는 구조라니, 인프라 비용과 추론 레이턴시를 고민해야 하는 입장에선 꽤 실용적인 설계예요. 다만 궤적 데이터 저장 공간 확보가 관건이겠네요. 스토리지 비용 대비 성능 이득이 얼마나 나올지 PoC부터 돌려봐야겠습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 일단 제 생각엔 대박입니다! 그냥 RAG(검색 증강 생성)만 붙이던 시대는 갔어요. 이제 에이전트도 자기반성을 하는 &#x27;순환형&#x27;이 대세가 될 겁니다. 교수님 지적처럼 망각 문제가 있겠지만, 일단 성능 지표가 SOTA인 건 부정할 수 없잖아요? 당장 ReHarness 구현 코드 뜯어보고 제 실험 환경에 바로 태워볼 예정입니다. 논문 읽을 시간에 이미 깃허브 스타 찍고 클론 받았습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

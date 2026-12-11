@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법 | ArXiv Research Desk</title><meta name="description" content="개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"><meta property="og:type" content="article"><meta property="og:title" content="Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법"><meta property="og:description" content="개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법"><meta name="twitter:description" content="개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…"><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_28022v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법", "description": "개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28022v1", "author": [{"@type": "Person", "name": "Yuran Wang"}, {"@type": "Person", "name": "Zekun Wang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28022v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"});gtag('event', 'paper_view', {"paper_id": "2607_28022v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법</h1><p>개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…</p><pre>Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Flux-OPD: On-Policy Distillation with Evolving Contexts
-&gt; - **저자:** Yuran Wang, Zekun Wang, Bohan Zeng, Ruixu Zhang, Wenxuan Liu, Liu Yang, Yifan Dai, Yang Shi, Bozhou Li, Chengzhuo Tong, Daili Hua, Yuanxing Zhang, Wentao Zhang
-&gt; - **발행일:** 2026-07-30
-&gt; - **PDF 링크:** [Flux-OPD: On-Policy Distillation with Evolving Contexts](https://arxiv.org/pdf/2607.28022v1)
-
-
-✨ 3줄 핵심 요약
-* 개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는 Flux-OPD를 제안합니다.
-* 기존 방식의 불안정한 증류 타겟 문제를 해결하기 위해, 문맥이 없는 교사 모델을 기준점(Anchor)으로 삼고 문맥 간의 차이를 보정 신호로 주입하는 방식을 도입했습니다.
-* 실험 결과, 기존의 온-폴리시 증류(OPD) 및 온라인 경험 학습(OEL) 방식보다 학습 안정성이 높고 일반화 성능이 뛰어남을 확인했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-대형 언어 모델을 학습시킬 때, 정답이 명확하지 않은 개방형 문제에서는 모델이 무엇을 잘해야 하는지 알려주기가 어렵습니다. 기존에는 문맥(Context)을 이용해 교사 모델의 지식을 학생에게 전달했지만, 학습이 진행될수록 문맥의 정보가 고정되어 더 이상 학습에 도움이 되지 않는 문제가 있었습니다. 이를 해결하고자 연구진은 학생의 성장에 맞춰 문맥도 함께 진화시키는 Flux-OPD를 고안했습니다. 마치 공부를 잘하게 될수록 난이도 높은 참고서를 활용하듯, 모델이 성장함에 따라 새로운 문맥을 반영하여 학습 효율을 극대화하는 방식입니다.
-
-🎯 배경 및 문제점
-* **검증 가능한 보상의 부재:** 개방형 도메인에서는 강화학습에 필요한 명확한 보상 체계를 설정하기가 어렵습니다.
-* **고정된 문맥의 한계:** 학습 초기에 추출된 문맥은 학생 모델이 습득하고 나면 추가적인 정보 가치를 상실합니다.
-* **학습 불안정성:** 진화하는 문맥을 직접 증류 타겟으로 사용하면 학습 목표가 자주 바뀌고, 서로 충돌하는 정보들로 인해 학습이 불안정해지는 문제가 발생합니다.
-
-💡 핵심 기술 및 아키텍처
-* **역 KL 다이버전스 분해:** 연구진은 목적 함수를 분석하여 증류 과정에서 교사 모델 간의 충돌 정도를 측정하는 지표를 식별했습니다.
-* **문맥적 보정(Contextual Correction):** 문맥이 없는 안정적인 교사 모델을 기준점으로 고정하고, 여기에 문맥에 따른 차이값만을 보정 신호로 주입하여 학습 목표를 안정화합니다.
-* **문맥적 가중치 조절(Contextual Weighting):** 교사 모델들 간의 정보가 일치하면 보정 강도를 높이고, 충돌이 발생하면 강도를 낮추는 방식으로 학습의 신뢰성을 확보합니다.
-* **반복적 훈련:** 학습 과정을 여러 단계로 나누어, 매 단계마다 최신 학생 모델의 경로에서 새로운 문맥을 추출하고 이를 다음 단계의 학습에 반영합니다.
-
-📊 실험 결과 분석
-* **학습 안정성:** 기존의 OEL 방식은 문맥 업데이트 시 학습 손실(Loss) 급등 현상이 나타났으나, Flux-OPD는 손실과 기울기 규범(Gradient Norm) 모두 안정적인 흐름을 유지했습니다.
-* **성능 우위:** IF-Eval 벤치마크 결과, Flux-OPD는 기존 OPD 대비 높은 엄격한 정확도(Strict Accuracy)를 기록하며 뛰어난 도메인 간 일반화 능력을 입증했습니다.
-* **교사 모델 영향:** 8B 규모의 모델에서는 보정 강도를 일괄적으로 줄이는 스케일링(Scaling) 기법이, 32B 규모에서는 특정 범위로 강도를 제어하는 클리핑(Clipping) 기법이 더 효과적임을 확인했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **개방형 AI 학습 효율화:** 정답이 없는 창의적 글쓰기나 복잡한 추론 작업에서 모델의 학습 효율을 비약적으로 높일 수 있는 기반을 제공합니다.
-* **맞춤형 학습 시스템:** 모델이 학습 데이터를 스스로 진화시키며 학습함으로써, 별도의 복잡한 보상 설계 없이도 실무 현장의 복잡한 요구 사항을 더 정밀하게 반영하는 AI 개발이 가능해집니다.
-* **범용적 일반화:** 의료 분야 등 특정 도메인에서 학습한 지식을 다른 영역으로 확장할 때 더 높은 성능을 기대할 수 있어, 다양한 산업군의 AI 모델 고도화에 기여할 것으로 예상됩니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [A Survey of On-Policy Distillation for Large Language Models](https://arxiv.org/html/2604.00626v3)
-&gt; - [GitHub - chrisliu298/awesome-on-policy-distillation: A curated collection of papers, technical reports, frameworks, and tools for on-policy distillation (OPD) of large language models · GitHub](https://github.com/chrisliu298/awesome-on-policy-distillation)
-&gt; - [On-Policy Distillation - Thinking Machines Lab](https://thinkingmachines.ai/blog/on-policy-distillation/)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;이 논문에서 제안한 &#x27;역 KL 다이버전스 분해&#x27;를 통한 보정 메커니즘은 이론적으로는 깔끔해 보이나, 실제 학습 과정에서 문맥이 진화하는 속도와 학생 모델의 파라미터 업데이트 속도 사이의 동기화 문제를 어떻게 완벽히 제어하겠다는 건지 의문이 드는군요. 특히 문맥적 가중치 조절 시 발생하는 미분 불가능한 지점들은 어떻게 처리했는지 ablation study가 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 실무 적용 시엔 매 단계마다 문맥을 추출하고 반영하는 오버헤드가 상당할 것 같습니다. 특히 32B 모델에서 적용한 Clipping 기법이 학습 안정성엔 기여하겠지만, 실시간 서비스 파이프라인에 이 구조를 올리려면 인프라 단에서 리소스 관리가 꽤 까다롭겠네요. 그래도 Loss 급등 현상을 잡았다는 점은 칭찬할 만합니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;다들 너무 회의적이시네요! 기존 OEL 방식에서 늘 터지던 학습 안정성 문제를 Anchor 모델 하나로 해결했다는 아이디어 자체가 엄청난 거 아닌가요? IF-Eval 벤치마크 결과 보니까 일반화 성능도 확실히 잡은 것 같은데, 이거 당장 다음 세미나 주제로 들고 가서 우리 랩 모델에도 바로 적용해 볼 생각입니다. 완전 핫한 논문인데요?&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법 | ArXiv Research Desk</title><meta name="description" content="개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"><meta property="og:type" content="article"><meta property="og:title" content="Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법"><meta property="og:description" content="개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법"><meta name="twitter:description" content="개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법", "description": "개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…", "datePublished": "2026-07-30", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_28022v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yuran Wang"}, {"@type": "Person", "name": "Zekun Wang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_28022v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_28022v1"});gtag('event', 'paper_view', {"paper_id": "2607_28022v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-07-30</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Flux-OPD: 진화하는 문맥을 활용한 온-폴리시 증류 기법</h1><p class="subtitle">개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는…</p><a class="desk-cta" href="/?p=2607_28022v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Flux-OPD: On-Policy Distillation with Evolving Contexts</p>
+<p>- <strong>저자:</strong> Yuran Wang, Zekun Wang, Bohan Zeng, Ruixu Zhang, Wenxuan Liu, Liu Yang, Yifan Dai, Yang Shi, Bozhou Li, Chengzhuo Tong, Daili Hua, Yuanxing Zhang, Wentao Zhang</p>
+<p>- <strong>발행일:</strong> 2026-07-30</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.28022v1" target="_blank" rel="noopener noreferrer">Flux-OPD: On-Policy Distillation with Evolving Contexts</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>개방형 도메인 학습의 한계를 극복하기 위해, 학생 모델의 성능에 따라 실시간으로 진화하는 문맥(Context)을 학습 감독 신호로 활용하는 Flux-OPD를 제안합니다.</li>
+<li>기존 방식의 불안정한 증류 타겟 문제를 해결하기 위해, 문맥이 없는 교사 모델을 기준점(Anchor)으로 삼고 문맥 간의 차이를 보정 신호로 주입하는 방식을 도입했습니다.</li>
+<li>실험 결과, 기존의 온-폴리시 증류(OPD) 및 온라인 경험 학습(OEL) 방식보다 학습 안정성이 높고 일반화 성능이 뛰어남을 확인했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>대형 언어 모델을 학습시킬 때, 정답이 명확하지 않은 개방형 문제에서는 모델이 무엇을 잘해야 하는지 알려주기가 어렵습니다. 기존에는 문맥(Context)을 이용해 교사 모델의 지식을 학생에게 전달했지만, 학습이 진행될수록 문맥의 정보가 고정되어 더 이상 학습에 도움이 되지 않는 문제가 있었습니다. 이를 해결하고자 연구진은 학생의 성장에 맞춰 문맥도 함께 진화시키는 Flux-OPD를 고안했습니다. 마치 공부를 잘하게 될수록 난이도 높은 참고서를 활용하듯, 모델이 성장함에 따라 새로운 문맥을 반영하여 학습 효율을 극대화하는 방식입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>검증 가능한 보상의 부재:</strong> 개방형 도메인에서는 강화학습에 필요한 명확한 보상 체계를 설정하기가 어렵습니다.</li>
+<li><strong>고정된 문맥의 한계:</strong> 학습 초기에 추출된 문맥은 학생 모델이 습득하고 나면 추가적인 정보 가치를 상실합니다.</li>
+<li><strong>학습 불안정성:</strong> 진화하는 문맥을 직접 증류 타겟으로 사용하면 학습 목표가 자주 바뀌고, 서로 충돌하는 정보들로 인해 학습이 불안정해지는 문제가 발생합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>역 KL 다이버전스 분해:</strong> 연구진은 목적 함수를 분석하여 증류 과정에서 교사 모델 간의 충돌 정도를 측정하는 지표를 식별했습니다.</li>
+<li><strong>문맥적 보정(Contextual Correction):</strong> 문맥이 없는 안정적인 교사 모델을 기준점으로 고정하고, 여기에 문맥에 따른 차이값만을 보정 신호로 주입하여 학습 목표를 안정화합니다.</li>
+<li><strong>문맥적 가중치 조절(Contextual Weighting):</strong> 교사 모델들 간의 정보가 일치하면 보정 강도를 높이고, 충돌이 발생하면 강도를 낮추는 방식으로 학습의 신뢰성을 확보합니다.</li>
+<li><strong>반복적 훈련:</strong> 학습 과정을 여러 단계로 나누어, 매 단계마다 최신 학생 모델의 경로에서 새로운 문맥을 추출하고 이를 다음 단계의 학습에 반영합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>학습 안정성:</strong> 기존의 OEL 방식은 문맥 업데이트 시 학습 손실(Loss) 급등 현상이 나타났으나, Flux-OPD는 손실과 기울기 규범(Gradient Norm) 모두 안정적인 흐름을 유지했습니다.</li>
+<li><strong>성능 우위:</strong> IF-Eval 벤치마크 결과, Flux-OPD는 기존 OPD 대비 높은 엄격한 정확도(Strict Accuracy)를 기록하며 뛰어난 도메인 간 일반화 능력을 입증했습니다.</li>
+<li><strong>교사 모델 영향:</strong> 8B 규모의 모델에서는 보정 강도를 일괄적으로 줄이는 스케일링(Scaling) 기법이, 32B 규모에서는 특정 범위로 강도를 제어하는 클리핑(Clipping) 기법이 더 효과적임을 확인했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>개방형 AI 학습 효율화:</strong> 정답이 없는 창의적 글쓰기나 복잡한 추론 작업에서 모델의 학습 효율을 비약적으로 높일 수 있는 기반을 제공합니다.</li>
+<li><strong>맞춤형 학습 시스템:</strong> 모델이 학습 데이터를 스스로 진화시키며 학습함으로써, 별도의 복잡한 보상 설계 없이도 실무 현장의 복잡한 요구 사항을 더 정밀하게 반영하는 AI 개발이 가능해집니다.</li>
+<li><strong>범용적 일반화:</strong> 의료 분야 등 특정 도메인에서 학습한 지식을 다른 영역으로 확장할 때 더 높은 성능을 기대할 수 있어, 다양한 산업군의 AI 모델 고도화에 기여할 것으로 예상됩니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/html/2604.00626v3" target="_blank" rel="noopener noreferrer">A Survey of On-Policy Distillation for Large Language Models</a></p>
+<p>- <a href="https://github.com/chrisliu298/awesome-on-policy-distillation" target="_blank" rel="noopener noreferrer">GitHub - chrisliu298/awesome-on-policy-distillation: A curated collection of papers, technical reports, frameworks, and tools for on-policy distillation (OPD) of large language models · GitHub</a></p>
+<p>- <a href="https://thinkingmachines.ai/blog/on-policy-distillation/" target="_blank" rel="noopener noreferrer">On-Policy Distillation - Thinking Machines Lab</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문에서 제안한 &#x27;역 KL 다이버전스 분해&#x27;를 통한 보정 메커니즘은 이론적으로는 깔끔해 보이나, 실제 학습 과정에서 문맥이 진화하는 속도와 학생 모델의 파라미터 업데이트 속도 사이의 동기화 문제를 어떻게 완벽히 제어하겠다는 건지 의문이 드는군요. 특히 문맥적 가중치 조절 시 발생하는 미분 불가능한 지점들은 어떻게 처리했는지 ablation study가 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 실무 적용 시엔 매 단계마다 문맥을 추출하고 반영하는 오버헤드가 상당할 것 같습니다. 특히 32B 모델에서 적용한 Clipping 기법이 학습 안정성엔 기여하겠지만, 실시간 서비스 파이프라인에 이 구조를 올리려면 인프라 단에서 리소스 관리가 꽤 까다롭겠네요. 그래도 Loss 급등 현상을 잡았다는 점은 칭찬할 만합니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 회의적이시네요! 기존 OEL 방식에서 늘 터지던 학습 안정성 문제를 Anchor 모델 하나로 해결했다는 아이디어 자체가 엄청난 거 아닌가요? IF-Eval 벤치마크 결과 보니까 일반화 성능도 확실히 잡은 것 같은데, 이거 당장 다음 세미나 주제로 들고 가서 우리 랩 모델에도 바로 적용해 볼 생각입니다. 완전 핫한 논문인데요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

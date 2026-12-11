@@ -1,73 +1,73 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지 | ArXiv Research Desk</title><meta name="description" content="LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"><meta property="og:type" content="article"><meta property="og:title" content="LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지"><meta property="og:description" content="LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지"><meta name="twitter:description" content="LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_38108v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지", "description": "LLM 에이전트의 실패는 '잘못된 계획 수립'뿐만 아니라 '계획과 실행 간의 불일치'에서 발생합니다.", "datePublished": "2026-09-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_38108v1", "author": [{"@type": "Person", "name": "Subba Reddy Oota"}, {"@type": "Person", "name": "Francisco Herrera"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_38108v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"});gtag('event', 'paper_view', {"paper_id": "2609_38108v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지</h1><p>LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다.</p><pre>LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Do LLM Agents Execute the Plans They Declare? From Planning-Mode Declaration to Pattern-Specific Execution
-&gt; - **저자:** Subba Reddy Oota, Francisco Herrera, Jordi Cabot Sagrera, Marcos López de Prado, Shadab Khan
-&gt; - **발행일:** 2026-09-29
-&gt; - **PDF 링크:** [Do LLM Agents Execute the Plans They Declare? From Planning-Mode Declaration to Pattern-Specific Execution](https://arxiv.org/pdf/2609.38108v1)
-
-
-✨ 3줄 핵심 요약
-*   LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다.
-*   기존의 일반적인 방식(Plan+ReAct)은 계획 구조를 유지하지 못하는 경우가 많으나, 구조에 특화된 실행기(Executor)를 사용하면 성공률이 대폭 향상됩니다.
-*   에이전트가 최적의 계획 모드를 스스로 선택하는 능력은 아직 부족하며, 이를 위한 라우팅 기술과 실행기 매칭이 필수적입니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-AI 에이전트가 복잡한 문제를 해결할 때, 보통 계획을 먼저 세우고 이를 실행합니다. 하지만 연구 결과, 많은 에이전트가 계획을 세워놓고 정작 실행 단계에서는 원래 세웠던 계획의 구조를 지키지 않는다는 사실이 밝혀졌습니다. 논문에서는 이를 &#x27;계획 선언-실행 간격(Plan Declaration-Execution Gap)&#x27;이라고 명명했습니다. 에이전트가 계획한 구조(순차적, 계층적 등)에 맞춰 전용 실행기를 연결해주었을 때, 단순히 행동만 나열하는 방식보다 작업 성공률이 훨씬 높게 나타났습니다.
-
-🎯 배경 및 문제점
-LLM 에이전트는 복잡한 장기 작업을 위해 계획을 수립합니다. 그러나 기존 시스템은 두 가지 주요 지점에서 실패합니다.
-1. **실행 불일치:** 에이전트가 실행 도중 원래 계획에서 이탈하는 경우.
-2. **계획 오류:** 에이전트가 작업 환경에 맞지 않는 계획을 수립하고 이를 충실히 실행하여 실패하는 경우.
-기존 시스템은 결과만 보고는 무엇 때문에 실패했는지 구분할 수 없다는 한계가 있습니다.
-
-💡 핵심 기술 및 아키텍처
-연구진은 &#x27;PLANNING-AS-ROUTING&#x27;이라는 진단 프레임워크를 제안합니다.
-*   **4가지 계획 모드:** Predefined(사전 정의), Sequential(순차적), Hierarchical(계층적), Search(탐색).
-*   **결정론적 라우터:** LLM이 위 4가지 중 하나를 선택하면, 시스템은 그에 최적화된 전용 실행기(Pattern-specific executor)로 작업을 전달합니다. 
-*   이를 통해 에이전트가 계획한 &#x27;구조&#x27;를 실행 단계에서도 강제로 보존하도록 설계했습니다.
-
-📊 실험 결과 분석
-4개의 벤치마크와 3개의 LLM 모델을 사용하여 분석한 결과는 다음과 같습니다.
-*   **구조 유지 실패:** 기존 Plan+ReAct 방식은 긴 계획일수록 구조를 유지하지 못하며, 벤치마크에 따라 22~45%의 경로만이 의도된 구조를 유지했습니다.
-*   **성능 향상:** 패턴 전용 실행기를 도입하자 ALFWorld 벤치마크에서 성공률이 0.48에서 0.92로, SWE-bench Verified에서는 0.36에서 0.44로 크게 상승했습니다.
-*   **선택의 한계:** 실행기는 효과적이지만, 현재 LLM 모델들은 작업에 가장 적합한 계획 모드를 스스로 선택하는 데 여전히 어려움을 겪고 있습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-이번 연구는 AI 에이전트의 신뢰성과 효율성을 높이는 중요한 이정표를 제시합니다. 
-*   **실무적 적용:** 웹 브라우징, 컴퓨터 자동화, 임베디드 제어와 같이 복잡한 단계가 필요한 작업에서, 에이전트가 수립한 전략을 실제 행동으로 일관성 있게 옮길 수 있는 시스템 구축이 가능해집니다. 
-*   **기술적 시사점:** 단순히 모델의 크기를 키우는 것보다, 계획 모드와 이를 강제할 수 있는 실행 아키텍처의 결합이 에이전트 성능을 극대화하는 핵심 요소임을 입증했습니다. 앞으로의 과제는 모델이 스스로 상황에 맞는 최적의 계획 모드를 고를 수 있도록 만드는 것입니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2609.38108 Do LLM Agents Execute the Plans They Declare ...](https://arxiv.org/abs/2609.38108)
-&gt; - [Do LLM Agents Execute the Plans They Declare? From Planning ...](https://arxiv.deeppaper.ai/papers/2609.38108v1)
-&gt; - [Do LLM Agents Execute the Plans They Declare? From Planning ...](https://papers.cool/arxiv/2609.38108)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문을 읽어보니 &#x27;계획-실행 간격(Plan-Execution Gap)&#x27;이라는 용어로 에이전트의 구조적 결함을 잘 짚어냈더군요. 하지만 결정론적 라우터를 통한 강제적 실행기 매칭이 과연 에이전트의 유연성을 저해하지 않을지 의문입니다. 에이전트가 상황에 따라 계획을 수정해야 하는 &#x27;동적 환경&#x27;에서도 이 아키텍처가 범용성을 가질 수 있을까요?&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 유연성은 문제지만, 현업 입장에선 &#x27;성공률이 0.48에서 0.92로 뛴다&#x27;는 지표가 눈에 들어옵니다. 사실 에이전트가 헛짓거리하면서 토큰 태우는 걸 막으려면, 런타임에 구조를 강제하는 이런 &#x27;가드레일&#x27; 접근법이 훨씬 실무적이죠. 라우팅 로직을 고도화하면 충분히 상용 서비스에 녹일 수 있을 것 같습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, ALFWorld 성공률 2배 가까이 찍는 거 실화인가요? 다들 모델 파라미터 키우기에만 목맬 때 이렇게 시스템 아키텍처 건드려서 성능 뽑아내는 거 진짜 낭만 있습니다. 근데 결국 &#x27;어떤 모드를 고를지&#x27; 결정하는 건 여전히 LLM 몫인데, 이 부분만 어떻게 해결하면 에이전트 에러율은 획기적으로 줄어들겠네요. 당장 다음 프로젝트에 이 구조 도입해봐야겠습니다!&quot;
-  }
-]
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지 | ArXiv Research Desk</title><meta name="description" content="LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"><meta property="og:type" content="article"><meta property="og:title" content="LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지"><meta property="og:description" content="LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지"><meta name="twitter:description" content="LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지", "description": "LLM 에이전트의 실패는 '잘못된 계획 수립'뿐만 아니라 '계획과 실행 간의 불일치'에서 발생합니다.", "datePublished": "2026-09-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_38108v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Subba Reddy Oota"}, {"@type": "Person", "name": "Francisco Herrera"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_38108v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_38108v1"});gtag('event', 'paper_view', {"paper_id": "2609_38108v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-29</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>LLM 에이전트는 자신이 선언한 계획을 충실히 실행하는가? 계획 모드 선언에서 패턴별 실행까지</h1><p class="subtitle">LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다.</p><a class="desk-cta" href="/?p=2609_38108v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Do LLM Agents Execute the Plans They Declare? From Planning-Mode Declaration to Pattern-Specific Execution</p>
+<p>- <strong>저자:</strong> Subba Reddy Oota, Francisco Herrera, Jordi Cabot Sagrera, Marcos López de Prado, Shadab Khan</p>
+<p>- <strong>발행일:</strong> 2026-09-29</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.38108v1" target="_blank" rel="noopener noreferrer">Do LLM Agents Execute the Plans They Declare? From Planning-Mode Declaration to Pattern-Specific Execution</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>LLM 에이전트의 실패는 &#x27;잘못된 계획 수립&#x27;뿐만 아니라 &#x27;계획과 실행 간의 불일치&#x27;에서 발생합니다.</li>
+<li>기존의 일반적인 방식(Plan+ReAct)은 계획 구조를 유지하지 못하는 경우가 많으나, 구조에 특화된 실행기(Executor)를 사용하면 성공률이 대폭 향상됩니다.</li>
+<li>에이전트가 최적의 계획 모드를 스스로 선택하는 능력은 아직 부족하며, 이를 위한 라우팅 기술과 실행기 매칭이 필수적입니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 에이전트가 복잡한 문제를 해결할 때, 보통 계획을 먼저 세우고 이를 실행합니다. 하지만 연구 결과, 많은 에이전트가 계획을 세워놓고 정작 실행 단계에서는 원래 세웠던 계획의 구조를 지키지 않는다는 사실이 밝혀졌습니다. 논문에서는 이를 &#x27;계획 선언-실행 간격(Plan Declaration-Execution Gap)&#x27;이라고 명명했습니다. 에이전트가 계획한 구조(순차적, 계층적 등)에 맞춰 전용 실행기를 연결해주었을 때, 단순히 행동만 나열하는 방식보다 작업 성공률이 훨씬 높게 나타났습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>LLM 에이전트는 복잡한 장기 작업을 위해 계획을 수립합니다. 그러나 기존 시스템은 두 가지 주요 지점에서 실패합니다.</p>
+<ol>
+<li><strong>실행 불일치:</strong> 에이전트가 실행 도중 원래 계획에서 이탈하는 경우.</li>
+<li><strong>계획 오류:</strong> 에이전트가 작업 환경에 맞지 않는 계획을 수립하고 이를 충실히 실행하여 실패하는 경우.</li>
+</ol>
+<p>기존 시스템은 결과만 보고는 무엇 때문에 실패했는지 구분할 수 없다는 한계가 있습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>연구진은 &#x27;PLANNING-AS-ROUTING&#x27;이라는 진단 프레임워크를 제안합니다.</p>
+<ul>
+<li><strong>4가지 계획 모드:</strong> Predefined(사전 정의), Sequential(순차적), Hierarchical(계층적), Search(탐색).</li>
+<li><strong>결정론적 라우터:</strong> LLM이 위 4가지 중 하나를 선택하면, 시스템은 그에 최적화된 전용 실행기(Pattern-specific executor)로 작업을 전달합니다.</li>
+<li>이를 통해 에이전트가 계획한 &#x27;구조&#x27;를 실행 단계에서도 강제로 보존하도록 설계했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>4개의 벤치마크와 3개의 LLM 모델을 사용하여 분석한 결과는 다음과 같습니다.</p>
+<ul>
+<li><strong>구조 유지 실패:</strong> 기존 Plan+ReAct 방식은 긴 계획일수록 구조를 유지하지 못하며, 벤치마크에 따라 22~45%의 경로만이 의도된 구조를 유지했습니다.</li>
+<li><strong>성능 향상:</strong> 패턴 전용 실행기를 도입하자 ALFWorld 벤치마크에서 성공률이 0.48에서 0.92로, SWE-bench Verified에서는 0.36에서 0.44로 크게 상승했습니다.</li>
+<li><strong>선택의 한계:</strong> 실행기는 효과적이지만, 현재 LLM 모델들은 작업에 가장 적합한 계획 모드를 스스로 선택하는 데 여전히 어려움을 겪고 있습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이번 연구는 AI 에이전트의 신뢰성과 효율성을 높이는 중요한 이정표를 제시합니다.</p>
+<ul>
+<li><strong>실무적 적용:</strong> 웹 브라우징, 컴퓨터 자동화, 임베디드 제어와 같이 복잡한 단계가 필요한 작업에서, 에이전트가 수립한 전략을 실제 행동으로 일관성 있게 옮길 수 있는 시스템 구축이 가능해집니다.</li>
+<li><strong>기술적 시사점:</strong> 단순히 모델의 크기를 키우는 것보다, 계획 모드와 이를 강제할 수 있는 실행 아키텍처의 결합이 에이전트 성능을 극대화하는 핵심 요소임을 입증했습니다. 앞으로의 과제는 모델이 스스로 상황에 맞는 최적의 계획 모드를 고를 수 있도록 만드는 것입니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.38108" target="_blank" rel="noopener noreferrer">2609.38108 Do LLM Agents Execute the Plans They Declare ...</a></p>
+<p>- <a href="https://arxiv.deeppaper.ai/papers/2609.38108v1" target="_blank" rel="noopener noreferrer">Do LLM Agents Execute the Plans They Declare? From Planning ...</a></p>
+<p>- <a href="https://papers.cool/arxiv/2609.38108" target="_blank" rel="noopener noreferrer">Do LLM Agents Execute the Plans They Declare? From Planning ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문을 읽어보니 &#x27;계획-실행 간격(Plan-Execution Gap)&#x27;이라는 용어로 에이전트의 구조적 결함을 잘 짚어냈더군요. 하지만 결정론적 라우터를 통한 강제적 실행기 매칭이 과연 에이전트의 유연성을 저해하지 않을지 의문입니다. 에이전트가 상황에 따라 계획을 수정해야 하는 &#x27;동적 환경&#x27;에서도 이 아키텍처가 범용성을 가질 수 있을까요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 유연성은 문제지만, 현업 입장에선 &#x27;성공률이 0.48에서 0.92로 뛴다&#x27;는 지표가 눈에 들어옵니다. 사실 에이전트가 헛짓거리하면서 토큰 태우는 걸 막으려면, 런타임에 구조를 강제하는 이런 &#x27;가드레일&#x27; 접근법이 훨씬 실무적이죠. 라우팅 로직을 고도화하면 충분히 상용 서비스에 녹일 수 있을 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, ALFWorld 성공률 2배 가까이 찍는 거 실화인가요? 다들 모델 파라미터 키우기에만 목맬 때 이렇게 시스템 아키텍처 건드려서 성능 뽑아내는 거 진짜 낭만 있습니다. 근데 결국 &#x27;어떤 모드를 고를지&#x27; 결정하는 건 여전히 LLM 몫인데, 이 부분만 어떻게 해결하면 에이전트 에러율은 획기적으로 줄어들겠네요. 당장 다음 프로젝트에 이 구조 도입해봐야겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

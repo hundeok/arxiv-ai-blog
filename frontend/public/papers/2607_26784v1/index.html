@@ -1,68 +1,68 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습 | ArXiv Research Desk</title><meta name="description" content="SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"><meta property="og:type" content="article"><meta property="og:title" content="SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습"><meta property="og:description" content="SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습"><meta name="twitter:description" content="SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2607_26784v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습", "description": "SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다.", "datePublished": "2026-07-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_26784v1", "author": [{"@type": "Person", "name": "Zhiyuan Yao"}, {"@type": "Person", "name": "Yuxin Chen"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_26784v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"});gtag('event', 'paper_view', {"paper_id": "2607_26784v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습</h1><p>SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다.</p><pre>SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** SkillRise: Agentic Reinforcement Learning for Cross-Task Skill Evolution
-&gt; - **저자:** Zhiyuan Yao, Yuxin Chen, Zhengxi Lu, Zishan Xu, Yueqing Sun, Yifu Guo, Yuquan Lu, Zhengzhou Cai, Kangning Zhang, Zhuowen Han, Zi-Han Wang, Ziang Ye, Qi Gu, Xunliang Cai, Weiwen Liu, Yongliang Shen
-&gt; - **발행일:** 2026-07-29
-&gt; - **PDF 링크:** [SkillRise: Agentic Reinforcement Learning for Cross-Task Skill Evolution](https://arxiv.org/pdf/2607.26784v1)
-
-
-✨ 3줄 핵심 요약
-- SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다.
-- 단일 정책이 태스크 해결과 기술 문서 관리(curation)를 병행하며, 태스크 결과에 따른 분리된 신용 할당(decoupled credit assignment)을 사용합니다.
-- ALFWorld, WebShop, ScienceWorld 벤치마크에서 기존 최고 모델 대비 최대 8.5%p 향상된 Pass@1 성능을 기록했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-기존 AI 에이전트는 각 태스크를 독립적으로 해결하려 노력할 뿐, 과거의 경험을 보편적인 &#x27;기술(skill)&#x27;로 체계화하는 데 어려움을 겪었습니다. SkillRise는 유사한 태스크들을 하나의 흐름으로 묶어, 에이전트가 문제를 해결하는 동시에 그 과정에서 얻은 노하우를 &#x27;기술 문서&#x27;로 정리하게 합니다. 이 문서는 다음 태스크로 전달되어 에이전트의 수행 능력을 지속적으로 향상합니다. 특히 복잡한 다단계 파이프라인 없이 단일 모델로 이를 처리하여, 학습 효율을 높이고 연산 시간은 대폭 절감했습니다.
-
-🎯 배경 및 문제점
-- **경험 파편화:** 표준 강화학습은 각 태스크를 독립적인 에피소드로 간주하여, 이전 태스크에서 배운 핵심 패턴을 다음 태스크에 전이하지 못하고 매번 처음부터 다시 학습합니다.
-- **복잡한 파이프라인:** 기존의 기술 학습 방식은 기술 추출, 저장, 검색, 실행 단계가 복잡하게 분리되어 있어, 성과가 어느 단계에서 기인했는지 파악하기 어렵고 연산 오버헤드가 큽니다.
-- **비효율적 전이:** 특정 태스크를 반복 학습하는 방식은 태스크 맞춤형 지식에 매몰되기 쉬우며, 태스크 간 범용적인 기술 습득에는 한계가 있습니다.
-
-💡 핵심 기술 및 아키텍처
-- **통합 강화학습 구조:** 단일 정책 모델이 &#x27;태스크 해결(Solving)&#x27;과 &#x27;기술 관리(Curation)&#x27; 두 단계를 번갈아 수행합니다.
-- **분리된 신용 할당:** 현재 태스크의 성공 여부는 해결 단계에, 미래 태스크에서의 성과(downstream outcomes)는 기술 관리 단계에 보상으로 할당하여 학습 신호를 정교하게 구분합니다.
-- **태스크 시퀀스 구성:** 관련성 있는 태스크들을 점진적으로 난이도가 높아지는 순서로 배치하여 에이전트가 기술을 내재화하도록 유도합니다.
-
-📊 실험 결과 분석
-- **성능 우위:** ALFWorld에서 85.9%, WebShop에서 84.4%, ScienceWorld에서 54.6%의 Pass@1 성공률을 기록했습니다. 이는 기존 최강 모델(GiGPO) 대비 각각 2.3~8.5%p 높은 수치입니다.
-- **확장성:** 테스트 단계에서 관련 태스크 시퀀스가 길어질수록 성능이 향상되는 경향을 보였으며, 이는 모델이 단순 반복이 아닌 &#x27;전이 가능한 기술&#x27;을 습득했음을 시사합니다.
-- **효율성:** 기존 다단계 기술 학습 파이프라인과 비교했을 때, 성능은 유지하면서도 실행 시간을 약 6분의 1 수준으로 단축했습니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-- **범용적 에이전트 개발:** 특정 도메인에 국한되지 않고 새로운 환경에서도 이전 지식을 활용해 빠르게 적응하는 자가 진화형 AI 에이전트 구현의 토대를 마련했습니다.
-- **운영 효율성:** 기술 관리 과정을 통합함으로써 연산 자원 소모를 줄여, 자원이 제한된 환경에서도 고성능 에이전트 배포가 가능해졌습니다.
-- **한계점:** 논문에서는 태스크 간 관계를 파악하기 위한 메타데이터가 사전에 필요하다는 점과, 4B 이하 규모의 모델로 실험이 진행되었다는 점을 한계로 명시했습니다. 향후 더 큰 규모의 모델과 다중 모달 환경으로의 확장이 과제로 남아 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [2605.09359 Skill-R1: Agent Skill Evolution via Reinforcement Learning](https://arxiv.org/abs/2605.09359)
-&gt; - [Skill-R1: Agent Skill Evolution via Reinforcement Learning](https://arxiv.org/html/2605.09359v1)
-&gt; - [2602.08234 SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning](https://arxiv.org/abs/2602.08234)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;분리된 신용 할당(Decoupled Credit Assignment) 아이디어 자체는 흥미로우나, 결국 태스크 간 관계를 정의하는 메타데이터 의존성이 크다는 게 치명적이군요. 실제 비정형 환경에서도 이 구조가 견고하게 작동할지 의문입니다. 4B 모델에서의 성공이 100B 단위의 LLM에서도 재현될지, 혹은 오히려 지식 충돌(Interference)을 일으키진 않을지 검증이 더 필요해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀대로 스케일링은 숙제겠지만, 현업 입장에선 &#x27;실행 시간 1/6 단축&#x27;이라는 수치가 너무 매력적인데요? 기존에 파이프라인 덕지덕지 붙여서 오버헤드 터지던 거 생각하면, 단일 정책 모델로 이 정도 성능 뽑는 건 운영 비용 측면에서 엄청난 이득입니다. 일단 바로 프로덕션 테스트 큐에 올려봐야겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;선배님, 이건 그냥 파라미터 최적화 문제가 아니라 &#x27;에이전트가 기술을 스스로 문서화한다&#x27;는 개념 자체가 힙한 거예요! Skill-R1이랑 비교해서 메타데이터 의존도를 어떻게 낮추느냐가 다음 SOTA가 될 포인트 같은데, 저랑 이거 커스텀 데이터셋으로 실험해 보실 분? 벌써 논문 제목 몇 개 생각났습니다!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습 | ArXiv Research Desk</title><meta name="description" content="SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"><meta property="og:type" content="article"><meta property="og:title" content="SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습"><meta property="og:description" content="SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습"><meta name="twitter:description" content="SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습", "description": "SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다.", "datePublished": "2026-07-29", "url": "https://arxiv-ai-blog.vercel.app/papers/2607_26784v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zhiyuan Yao"}, {"@type": "Person", "name": "Yuxin Chen"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습", "item": "https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2607_26784v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2607_26784v1"});gtag('event', 'paper_view', {"paper_id": "2607_26784v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-07-29</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>SkillRise: 태스크 간 기술 진화를 위한 에이전트 강화학습</h1><p class="subtitle">SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다.</p><a class="desk-cta" href="/?p=2607_26784v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> SkillRise: Agentic Reinforcement Learning for Cross-Task Skill Evolution</p>
+<p>- <strong>저자:</strong> Zhiyuan Yao, Yuxin Chen, Zhengxi Lu, Zishan Xu, Yueqing Sun, Yifu Guo, Yuquan Lu, Zhengzhou Cai, Kangning Zhang, Zhuowen Han, Zi-Han Wang, Ziang Ye, Qi Gu, Xunliang Cai, Weiwen Liu, Yongliang Shen</p>
+<p>- <strong>발행일:</strong> 2026-07-29</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2607.26784v1" target="_blank" rel="noopener noreferrer">SkillRise: Agentic Reinforcement Learning for Cross-Task Skill Evolution</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>SkillRise는 태스크 간 공통된 해결 패턴을 추출하고 이를 정제하여 재사용하는 통합 강화학습 프레임워크입니다.</li>
+<li>단일 정책이 태스크 해결과 기술 문서 관리(curation)를 병행하며, 태스크 결과에 따른 분리된 신용 할당(decoupled credit assignment)을 사용합니다.</li>
+<li>ALFWorld, WebShop, ScienceWorld 벤치마크에서 기존 최고 모델 대비 최대 8.5%p 향상된 Pass@1 성능을 기록했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>기존 AI 에이전트는 각 태스크를 독립적으로 해결하려 노력할 뿐, 과거의 경험을 보편적인 &#x27;기술(skill)&#x27;로 체계화하는 데 어려움을 겪었습니다. SkillRise는 유사한 태스크들을 하나의 흐름으로 묶어, 에이전트가 문제를 해결하는 동시에 그 과정에서 얻은 노하우를 &#x27;기술 문서&#x27;로 정리하게 합니다. 이 문서는 다음 태스크로 전달되어 에이전트의 수행 능력을 지속적으로 향상합니다. 특히 복잡한 다단계 파이프라인 없이 단일 모델로 이를 처리하여, 학습 효율을 높이고 연산 시간은 대폭 절감했습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>경험 파편화:</strong> 표준 강화학습은 각 태스크를 독립적인 에피소드로 간주하여, 이전 태스크에서 배운 핵심 패턴을 다음 태스크에 전이하지 못하고 매번 처음부터 다시 학습합니다.</li>
+<li><strong>복잡한 파이프라인:</strong> 기존의 기술 학습 방식은 기술 추출, 저장, 검색, 실행 단계가 복잡하게 분리되어 있어, 성과가 어느 단계에서 기인했는지 파악하기 어렵고 연산 오버헤드가 큽니다.</li>
+<li><strong>비효율적 전이:</strong> 특정 태스크를 반복 학습하는 방식은 태스크 맞춤형 지식에 매몰되기 쉬우며, 태스크 간 범용적인 기술 습득에는 한계가 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>통합 강화학습 구조:</strong> 단일 정책 모델이 &#x27;태스크 해결(Solving)&#x27;과 &#x27;기술 관리(Curation)&#x27; 두 단계를 번갈아 수행합니다.</li>
+<li><strong>분리된 신용 할당:</strong> 현재 태스크의 성공 여부는 해결 단계에, 미래 태스크에서의 성과(downstream outcomes)는 기술 관리 단계에 보상으로 할당하여 학습 신호를 정교하게 구분합니다.</li>
+<li><strong>태스크 시퀀스 구성:</strong> 관련성 있는 태스크들을 점진적으로 난이도가 높아지는 순서로 배치하여 에이전트가 기술을 내재화하도록 유도합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 우위:</strong> ALFWorld에서 85.9%, WebShop에서 84.4%, ScienceWorld에서 54.6%의 Pass@1 성공률을 기록했습니다. 이는 기존 최강 모델(GiGPO) 대비 각각 2.3~8.5%p 높은 수치입니다.</li>
+<li><strong>확장성:</strong> 테스트 단계에서 관련 태스크 시퀀스가 길어질수록 성능이 향상되는 경향을 보였으며, 이는 모델이 단순 반복이 아닌 &#x27;전이 가능한 기술&#x27;을 습득했음을 시사합니다.</li>
+<li><strong>효율성:</strong> 기존 다단계 기술 학습 파이프라인과 비교했을 때, 성능은 유지하면서도 실행 시간을 약 6분의 1 수준으로 단축했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>범용적 에이전트 개발:</strong> 특정 도메인에 국한되지 않고 새로운 환경에서도 이전 지식을 활용해 빠르게 적응하는 자가 진화형 AI 에이전트 구현의 토대를 마련했습니다.</li>
+<li><strong>운영 효율성:</strong> 기술 관리 과정을 통합함으로써 연산 자원 소모를 줄여, 자원이 제한된 환경에서도 고성능 에이전트 배포가 가능해졌습니다.</li>
+<li><strong>한계점:</strong> 논문에서는 태스크 간 관계를 파악하기 위한 메타데이터가 사전에 필요하다는 점과, 4B 이하 규모의 모델로 실험이 진행되었다는 점을 한계로 명시했습니다. 향후 더 큰 규모의 모델과 다중 모달 환경으로의 확장이 과제로 남아 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2605.09359" target="_blank" rel="noopener noreferrer">2605.09359 Skill-R1: Agent Skill Evolution via Reinforcement Learning</a></p>
+<p>- <a href="https://arxiv.org/html/2605.09359v1" target="_blank" rel="noopener noreferrer">Skill-R1: Agent Skill Evolution via Reinforcement Learning</a></p>
+<p>- <a href="https://arxiv.org/abs/2602.08234" target="_blank" rel="noopener noreferrer">2602.08234 SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;분리된 신용 할당(Decoupled Credit Assignment) 아이디어 자체는 흥미로우나, 결국 태스크 간 관계를 정의하는 메타데이터 의존성이 크다는 게 치명적이군요. 실제 비정형 환경에서도 이 구조가 견고하게 작동할지 의문입니다. 4B 모델에서의 성공이 100B 단위의 LLM에서도 재현될지, 혹은 오히려 지식 충돌(Interference)을 일으키진 않을지 검증이 더 필요해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 스케일링은 숙제겠지만, 현업 입장에선 &#x27;실행 시간 1/6 단축&#x27;이라는 수치가 너무 매력적인데요? 기존에 파이프라인 덕지덕지 붙여서 오버헤드 터지던 거 생각하면, 단일 정책 모델로 이 정도 성능 뽑는 건 운영 비용 측면에서 엄청난 이득입니다. 일단 바로 프로덕션 테스트 큐에 올려봐야겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 이건 그냥 파라미터 최적화 문제가 아니라 &#x27;에이전트가 기술을 스스로 문서화한다&#x27;는 개념 자체가 힙한 거예요! Skill-R1이랑 비교해서 메타데이터 의존도를 어떻게 낮추느냐가 다음 SOTA가 될 포인트 같은데, 저랑 이거 커스텀 데이터셋으로 실험해 보실 분? 벌써 논문 제목 몇 개 생각났습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

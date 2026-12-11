@@ -1,65 +1,61 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트 | ArXiv Research Desk</title><meta name="description" content="기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"><meta property="og:type" content="article"><meta property="og:title" content="장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트"><meta property="og:description" content="기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트"><meta name="twitter:description" content="기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_20822v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트", "description": "기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다.", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20822v1", "author": [{"@type": "Person", "name": "Bingxin Xu"}, {"@type": "Person", "name": "Yuzhang Shang"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20822v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"});gtag('event', 'paper_view', {"paper_id": "2609_20822v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트</h1><p>기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다.</p><pre>장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Coding Agents with an Obstacle-Aware Harness for Safe Robot Manipulation
-&gt; - **저자:** Bingxin Xu, Yuzhang Shang, Zhen Dong, Emilio Ferrara
-&gt; - **발행일:** 2026-09-17
-&gt; - **PDF 링크:** [Coding Agents with an Obstacle-Aware Harness for Safe Robot Manipulation](https://arxiv.org/pdf/2609.20822v1)
-
-
-✨ 3줄 핵심 요약
-*   기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다.
-*   본 논문은 조작 과정을 경로 계획과 접촉 실행 단계로 분리하고, 각각에 장애물 인지 하네스(SafeHarness)를 도입하여 안전성을 높였습니다.
-*   실험 결과, SafeHarness를 적용했을 때 작업 성공률 71.9%와 충돌 회피율 87.5%를 기록하며 이전 최고 성능(SOTA)을 크게 상회했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-최근 로봇은 거대 언어 모델이 작성한 코드를 실행하여 복잡한 동작을 수행합니다. 하지만 이 로봇들은 &quot;장애물을 피하라&quot;는 지시를 받아도, 막상 움직일 때는 목표 달성에만 몰두하여 장애물과 부딪히곤 합니다. 이는 지시 사항을 &#x27;우선순위&#x27;로 인식하지 못하는 계획 능력의 문제 때문입니다. 연구진은 로봇이 움직이기 전 경로를 미리 검증하고, 장애물이 있을 경우 경로를 수정하거나 접촉 방식을 바꾸는 &#x27;SafeHarness&#x27; 기술을 개발했습니다. 결과적으로 로봇은 더 똑똑하고 안전하게 작업을 완수하게 되었습니다.
-
-🎯 배경 및 문제점
-로봇 조작을 위한 코딩 에이전트는 로봇별 특화 학습 없이도 제어 코드를 작성할 수 있는 혁신적인 방식입니다. 그러나 기존 연구들은 목표 달성 여부만을 평가할 뿐, 작업 수행 도중 발생하는 충돌 위험을 간과해 왔습니다. 단순히 프롬프트(지시어)에 안전 제약을 추가하는 것만으로는 로봇이 실제 움직임 과정에서 이를 우선순위로 두지 않아 사고 예방에 한계가 있었습니다.
-
-💡 핵심 기술 및 아키텍처
-연구진은 로봇 조작을 &#x27;경로 단계&#x27;와 &#x27;접촉 단계&#x27;로 나누어 제어하는 **SafeHarness**를 제안했습니다.
-*   **장애물 인지 경로 계획:** 주변 사물을 박스 형태로 인식(Bounding Box)합니다. 로봇은 경로를 계획한 후, 장애물과 충돌하지 않는지 검증하고, 실패 시 재계획을 거쳐 실행합니다. 또한, 실행 중에도 상황에 따라 능동적으로 재계획을 수행합니다.
-*   **장애물 인지 접촉 실행:** 물체를 집거나 놓을 때 장애물이 근처에 있다면, 충돌을 피할 수 있는 안전한 방향과 위치를 선택하여 접촉 동작을 수행합니다.
-
-📊 실험 결과 분석
-SafeLIBERO 벤치마크 환경에서 평가한 결과는 다음과 같습니다.
-*   **성공률:** 71.9%를 달성하여 기존 SOTA 대비 6.5% 향상되었습니다.
-*   **충돌 회피율:** 87.5%를 달성하여 기존 SOTA 대비 27.0% 향상되었습니다.
-*   **성능 향상 폭:** 하네스가 없는 동일한 에이전트와 비교했을 때, 작업 성공률은 2.3배, 충돌 회피율은 1.5배 개선되었습니다. 
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-본 연구는 안전이 보장되어야 하는 실제 작업 환경(제조, 물류, 가정용 로봇 등)에서 코딩 에이전트가 현실적으로 사용될 수 있는 기술적 토대를 마련했습니다. 특히 별도의 로봇 특화 학습 없이도 기존 모델의 안전성을 비약적으로 높일 수 있음을 입증했습니다. 다만, 현재는 시뮬레이션 위주로 평가되었으며, 복잡한 다중 장애물 환경에 대응하기 위해서는 더 정교한 계획 모델이 뒷받침되어야 한다는 제한 사항이 있습니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [📚 ArXiv AI 研究日报 2026-09-18 · Issue #532 · howe12/agents-radar](https://github.com/howe12/agents-radar/issues/532)
-&gt; - [📚 ArXiv AI 研究日报 2026-09-18 · Issue #1261 · rollysys/agents-radar](https://github.com/rollysys/agents-radar/issues/1261)
-&gt; - [📚 ArXiv AI Research Digest 2026-09-18 · Issue #510 · datnguyenquy94/news-radar](https://github.com/datnguyenquy94/news-radar/issues/510)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;논문의 아이디어 자체는 실용적이나, &#x27;장애물 인지 하네스&#x27;가 정적 환경에서의 Bounding Box 추론에 지나치게 의존하고 있군요. 실제 다이내믹한 환경이나 비정형 객체들이 얽힌 복잡한 현장에서 이 87.5%의 충돌 회피율이 과연 유지될지 의문입니다. 단순한 경로 계획 분리만으로 &#x27;안전&#x27;을 담보했다고 보기엔 수학적 엄밀함이 부족해 보입니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님, 학구적인 한계 지적도 좋지만 현업 입장에선 일단 돌아가는 게 중요합니다. 프롬프트 엔지니어링으로 퉁치던 안전 문제를 모듈화해서 &#x27;하네스&#x27; 형태로 떼어낸 건 굉장히 영리한 설계예요. 실제 필드에서 코드 생성 모델이 엉뚱한 짓 안 하게 가이드레일 치는 게 얼마나 빡센데, 이 정도 성능 향상이면 당장 파이프라인에 태워볼 만한 가치가 있습니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;두 분 의견 다 일리 있는데, 핵심은 &#x27;코드 생성 에이전트&#x27;의 한계를 제어 이론으로 땜질했다는 점이죠! 요즘 LLM 기반 에이전트들 환각 때문에 로봇 팔 부서먹는 게 일상인데, 이걸 SafeHarness로 제어하는 건 정말 핫한 접근입니다. 다음 논문은 아마 VLM(Vision-Language Model)으로 장애물을 실시간 세그멘테이션해서 임베딩하는 방식이 나올 것 같은데, 벌써부터 벤치마크 갱신 경쟁이 기대되네요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트 | ArXiv Research Desk</title><meta name="description" content="기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"><meta property="og:type" content="article"><meta property="og:title" content="장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트"><meta property="og:description" content="기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트"><meta name="twitter:description" content="기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트", "description": "기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다.", "datePublished": "2026-09-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_20822v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Bingxin Xu"}, {"@type": "Person", "name": "Yuzhang Shang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_20822v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_20822v1"});gtag('event', 'paper_view', {"paper_id": "2609_20822v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-09-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>장애물 인지 하네스를 활용한 안전한 로봇 조작을 위한 코딩 에이전트</h1><p class="subtitle">기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다.</p><a class="desk-cta" href="/?p=2609_20822v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Coding Agents with an Obstacle-Aware Harness for Safe Robot Manipulation</p>
+<p>- <strong>저자:</strong> Bingxin Xu, Yuzhang Shang, Zhen Dong, Emilio Ferrara</p>
+<p>- <strong>발행일:</strong> 2026-09-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.20822v1" target="_blank" rel="noopener noreferrer">Coding Agents with an Obstacle-Aware Harness for Safe Robot Manipulation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 코딩 에이전트는 로봇 조작 과업 수행에만 집중하여 작업 중 주변 장애물과의 충돌을 방지하는 데 한계가 있었습니다.</li>
+<li>본 논문은 조작 과정을 경로 계획과 접촉 실행 단계로 분리하고, 각각에 장애물 인지 하네스(SafeHarness)를 도입하여 안전성을 높였습니다.</li>
+<li>실험 결과, SafeHarness를 적용했을 때 작업 성공률 71.9%와 충돌 회피율 87.5%를 기록하며 이전 최고 성능(SOTA)을 크게 상회했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 로봇은 거대 언어 모델이 작성한 코드를 실행하여 복잡한 동작을 수행합니다. 하지만 이 로봇들은 &quot;장애물을 피하라&quot;는 지시를 받아도, 막상 움직일 때는 목표 달성에만 몰두하여 장애물과 부딪히곤 합니다. 이는 지시 사항을 &#x27;우선순위&#x27;로 인식하지 못하는 계획 능력의 문제 때문입니다. 연구진은 로봇이 움직이기 전 경로를 미리 검증하고, 장애물이 있을 경우 경로를 수정하거나 접촉 방식을 바꾸는 &#x27;SafeHarness&#x27; 기술을 개발했습니다. 결과적으로 로봇은 더 똑똑하고 안전하게 작업을 완수하게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>로봇 조작을 위한 코딩 에이전트는 로봇별 특화 학습 없이도 제어 코드를 작성할 수 있는 혁신적인 방식입니다. 그러나 기존 연구들은 목표 달성 여부만을 평가할 뿐, 작업 수행 도중 발생하는 충돌 위험을 간과해 왔습니다. 단순히 프롬프트(지시어)에 안전 제약을 추가하는 것만으로는 로봇이 실제 움직임 과정에서 이를 우선순위로 두지 않아 사고 예방에 한계가 있었습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>연구진은 로봇 조작을 &#x27;경로 단계&#x27;와 &#x27;접촉 단계&#x27;로 나누어 제어하는 <strong>SafeHarness</strong>를 제안했습니다.</p>
+<ul>
+<li><strong>장애물 인지 경로 계획:</strong> 주변 사물을 박스 형태로 인식(Bounding Box)합니다. 로봇은 경로를 계획한 후, 장애물과 충돌하지 않는지 검증하고, 실패 시 재계획을 거쳐 실행합니다. 또한, 실행 중에도 상황에 따라 능동적으로 재계획을 수행합니다.</li>
+<li><strong>장애물 인지 접촉 실행:</strong> 물체를 집거나 놓을 때 장애물이 근처에 있다면, 충돌을 피할 수 있는 안전한 방향과 위치를 선택하여 접촉 동작을 수행합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<p>SafeLIBERO 벤치마크 환경에서 평가한 결과는 다음과 같습니다.</p>
+<ul>
+<li><strong>성공률:</strong> 71.9%를 달성하여 기존 SOTA 대비 6.5% 향상되었습니다.</li>
+<li><strong>충돌 회피율:</strong> 87.5%를 달성하여 기존 SOTA 대비 27.0% 향상되었습니다.</li>
+<li><strong>성능 향상 폭:</strong> 하네스가 없는 동일한 에이전트와 비교했을 때, 작업 성공률은 2.3배, 충돌 회피율은 1.5배 개선되었습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>본 연구는 안전이 보장되어야 하는 실제 작업 환경(제조, 물류, 가정용 로봇 등)에서 코딩 에이전트가 현실적으로 사용될 수 있는 기술적 토대를 마련했습니다. 특히 별도의 로봇 특화 학습 없이도 기존 모델의 안전성을 비약적으로 높일 수 있음을 입증했습니다. 다만, 현재는 시뮬레이션 위주로 평가되었으며, 복잡한 다중 장애물 환경에 대응하기 위해서는 더 정교한 계획 모델이 뒷받침되어야 한다는 제한 사항이 있습니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://github.com/howe12/agents-radar/issues/532" target="_blank" rel="noopener noreferrer">📚 ArXiv AI 研究日报 2026-09-18 · Issue #532 · howe12/agents-radar</a></p>
+<p>- <a href="https://github.com/rollysys/agents-radar/issues/1261" target="_blank" rel="noopener noreferrer">📚 ArXiv AI 研究日报 2026-09-18 · Issue #1261 · rollysys/agents-radar</a></p>
+<p>- <a href="https://github.com/datnguyenquy94/news-radar/issues/510" target="_blank" rel="noopener noreferrer">📚 ArXiv AI Research Digest 2026-09-18 · Issue #510 · datnguyenquy94/news-radar</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 아이디어 자체는 실용적이나, &#x27;장애물 인지 하네스&#x27;가 정적 환경에서의 Bounding Box 추론에 지나치게 의존하고 있군요. 실제 다이내믹한 환경이나 비정형 객체들이 얽힌 복잡한 현장에서 이 87.5%의 충돌 회피율이 과연 유지될지 의문입니다. 단순한 경로 계획 분리만으로 &#x27;안전&#x27;을 담보했다고 보기엔 수학적 엄밀함이 부족해 보입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님, 학구적인 한계 지적도 좋지만 현업 입장에선 일단 돌아가는 게 중요합니다. 프롬프트 엔지니어링으로 퉁치던 안전 문제를 모듈화해서 &#x27;하네스&#x27; 형태로 떼어낸 건 굉장히 영리한 설계예요. 실제 필드에서 코드 생성 모델이 엉뚱한 짓 안 하게 가이드레일 치는 게 얼마나 빡센데, 이 정도 성능 향상이면 당장 파이프라인에 태워볼 만한 가치가 있습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 의견 다 일리 있는데, 핵심은 &#x27;코드 생성 에이전트&#x27;의 한계를 제어 이론으로 땜질했다는 점이죠! 요즘 LLM 기반 에이전트들 환각 때문에 로봇 팔 부서먹는 게 일상인데, 이걸 SafeHarness로 제어하는 건 정말 핫한 접근입니다. 다음 논문은 아마 VLM(Vision-Language Model)으로 장애물을 실시간 세그멘테이션해서 임베딩하는 방식이 나올 것 같은데, 벌써부터 벤치마크 갱신 경쟁이 기대되네요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_13254v2"><strong>Spec2Repo: 행동 명세 기반 소프트웨어 생성을 위한 코딩 에이전트 벤치마크</strong><span>빈 작업 공간에서 자연어 명세만으로 소프트웨어 전체를 설계하고 구현하는 코딩 에이전트의 능력을 150개 과제와 16,597개 테스트 케이스로 정밀…</span></a></li><li><a href="/papers/2612_06141v1"><strong>USC AIHub: 고등 교육을 위한 공유 생성형 AI 인프라의 설계 및 실증적 특성 분석</strong><span>대학 내 생성형 AI 인프라 구축 사례를 통해 모델별 성능, 지연 시간, RAG 및 에이전트 워크로드의 효율성을 실증적으로 분석하고 운영 지침을…</span></a></li><li><a href="/papers/2612_06137v1"><strong>신호, 판단이 아닌: 도구 사용 에이전트를 위한 상태 기반 런타임 보호</strong><span>도구 사용 에이전트의 복잡한 실행 흐름을 &#x27;상태 추적&#x27;과 &#x27;다차원 위험 신호&#x27;로 분리하여 오탐은 줄이고 보안 검사 속도는 획기적으로 높인 프레임워크입니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>

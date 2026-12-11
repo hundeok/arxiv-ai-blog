@@ -1,69 +1,69 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화 | ArXiv Research Desk</title><meta name="description" content="LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"><meta property="og:type" content="article"><meta property="og:title" content="전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화"><meta property="og:description" content="LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화"><meta name="twitter:description" content="LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다."><script>if(!navigator.userAgent.toLowerCase().includes('bot')) window.location.replace("/?p=" + "2609_11542v1");</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화", "description": "LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 '전력 유연성 지수(PFI)'를 개발했습니다.", "datePublished": "2026-09-10", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_11542v1", "author": [{"@type": "Person", "name": "Philip Colangelo"}, {"@type": "Person", "name": "Charles Dawson"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_11542v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"});gtag('event', 'paper_view', {"paper_id": "2609_11542v1", "content_type": "paper"});</script></head><body><main><a href="/">← 전체 논문</a><article><h1>전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화</h1><p>LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다.</p><pre>전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화
-
-&gt; **원본 논문 정보**
-&gt; - **제목:** Characterizing Job Power Elasticity for Power-Flexible AI Training
-&gt; - **저자:** Philip Colangelo, Charles Dawson, Shayan Sengupta, Ayse Coskun, Varun Sivaram
-&gt; - **발행일:** 2026-09-10
-&gt; - **PDF 링크:** [Characterizing Job Power Elasticity for Power-Flexible AI Training](https://arxiv.org/pdf/2609.11542v1)
-
-
-✨ 3줄 핵심 요약
-* LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다.
-* 실험 결과, 모델 아키텍처와 학습 작업에 따라 전력 탄력성이 크게 다르며, GPU 원격 측정(telemetry) 데이터로 이를 예측 가능함을 확인했습니다.
-* PFI 기반 전력 할당을 통해 전력 제약 환경에서도 학습 처리량 손실을 최소화하고 효율적인 자원 운영이 가능함을 증명했습니다.
-
-📖 쉽게 풀어쓴 1분 핵심
-최근 AI 인프라 확장의 가장 큰 걸림돌 중 하나는 전력 부족입니다. 데이터 센터가 전력망 상황에 맞춰 유연하게 전력을 소비해야 하지만, 무작정 전력을 줄이면 AI 모델 학습 속도가 느려지는 문제가 발생합니다. 이 연구는 특정 AI 학습 작업이 전력을 줄였을 때 얼마나 성능이 저하되는지를 수치화한 &#x27;전력 유연성 지수(PFI)&#x27;를 제안합니다. 이를 활용하면 전력이 부족할 때 성능 하락이 적은 작업부터 전력을 할당하여, 전체 시스템의 처리량을 극대화할 수 있습니다.
-
-🎯 배경 및 문제점
-* **전력 병목 현상:** 데이터 센터의 전력 수요 급증으로 인해 신규 AI 인프라 확장이 지연되는 문제가 발생하고 있습니다.
-* **유연한 전력 소비의 필요성:** 데이터 센터가 유연한 부하(flexible load)로 작동하여 전력 피크 시간대에 소비를 줄이면, 전력망 용량을 확보할 수 있습니다.
-* **성능 보존의 난제:** 서비스 수준 협약(SLA)을 준수하면서 전력을 줄이려면, 전력 감소가 학습 처리량에 미치는 영향(전력 탄력성)을 정확히 이해해야 하는데, 이에 대한 체계적인 연구가 부족했습니다.
-
-💡 핵심 기술 및 아키텍처
-* **PFI(Power Flexibility Index):** 전력 감소에 따른 처리량 저하를 정량화하는 지표입니다.
-* **실시간 예측:** DCGM(Data Center GPU Manager)에서 얻을 수 있는 메모리 사용량, 텐서 파이프 가동률 등 GPU 원격 측정 신호를 통해 실행 중인 작업의 PFI를 예측합니다.
-* **PFI 기반 스케줄링:** 작업별 PFI를 계산하고 이를 바탕으로 전력을 지능적으로 할당하여, 제한된 전력 환경 하에서 &#x27;토큰/초&#x27; 단위의 전체 처리량을 최대화합니다.
-
-📊 실험 결과 분석
-* **데이터 규모:** H200 및 H100 GPU를 사용하여 총 131개의 LLM 학습 실행 데이터를 분석했습니다.
-* **상당한 변동성:** PFI 값은 1.10에서 2.67 사이로, 학습 작업마다 전력 탄력성이 크게 다름을 확인했습니다. (Dense 모델보다 MoE 미세 조정 작업의 PFI가 상대적으로 높음)
-* **상관관계:** 메모리 관련 신호(DRAM 가동률 등)는 PFI와 양의 상관관계를, 텐서 파이프 가동률은 음의 상관관계를 보였습니다.
-* **성능 향상:** 전력을 30% 줄이는 상황에서 PFI 기반 전력 할당을 적용했을 때, 작업당 약 1.5k 토큰/초의 처리량을 회복했으며, 이는 이상적인 정보(Oracle)를 가진 경우와 균등 배분 방식 사이 성능 격차의 63%를 메우는 수치입니다.
-
-🌍 세상에 미치는 영향 &amp; 실무 적용 사례
-* **전력망 친화적 인프라:** AI 데이터 센터가 전력망 운영에 협조적인 자원으로 변모하여 전력망 안정성에 기여할 수 있습니다.
-* **비용 절감 및 효율화:** 전력 제약 상황에서도 SLA를 준수하며 학습을 지속할 수 있어 인프라 비용을 최적화하고 AI 배포 속도를 높일 수 있습니다.
-* **실무적 적용:** 전용 하드웨어 제어 없이도 기존의 원격 측정 데이터로 PFI를 예측할 수 있어, 실제 데이터 센터 환경에 즉시 적용 가능한 실용적인 솔루션을 제공합니다.
-
-&gt; **🔗 함께 읽어볼 만한 관련 문서**
-&gt; - [Characterizing Job Power Elasticity for Power-Flexible AI Training](https://arxiv.org/abs/2609.11542)
-&gt; - [Characterizing Job Power Elasticity for Power-Flexible AI Training](https://arxiv.org/html/2609.11542v1)
-&gt; - [Literature Review Characterizing Job Power Elasticity for ...](https://www.themoonlight.io/review/characterizing-job-power-elasticity-for-power-flexible-ai-training)
-
-
-
-&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;
-[
-  {
-    &quot;author&quot;: &quot;깐깐한 교수님&quot;,
-    &quot;avatar&quot;: &quot;🧑‍🔬&quot;,
-    &quot;role&quot;: &quot;AI Researcher&quot;,
-    &quot;content&quot;: &quot;PFI라는 지표 자체는 흥미로우나, 131개의 실험 데이터로 일반화하기엔 통계적 유의성이 부족해 보입니다. 특히 MoE 아키텍처에서 전력 탄력성이 높게 나온 이유를 단순히 메모리 대역폭 상관관계로만 설명하는 건 너무 단편적이지 않나요? 전력 제한이 커널 런타임의 Jitter에 미치는 영향까지 고려했어야 논문의 완성도가 살았을 겁니다.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,
-    &quot;avatar&quot;: &quot;👨‍💻&quot;,
-    &quot;role&quot;: &quot;ML Engineer&quot;,
-    &quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 현업 입장에선 &#x27;실시간 예측 가능성&#x27; 하나만으로도 이 논문은 가치가 큽니다. 당장 DCGM 지표로 오케스트레이터단에서 전력 제한(Power Cap) 정책을 동적으로 변경할 수 있다는 거니까요. 다만, 하이퍼스케일 환경에서 수천 대의 GPU에 이 로직을 실시간으로 물렸을 때 발생하는 제어 오버헤드는 어떻게 감당할지가 관건이겠네요.&quot;
-  },
-  {
-    &quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,
-    &quot;avatar&quot;: &quot;🎓&quot;,
-    &quot;role&quot;: &quot;Ph.D Student&quot;,
-    &quot;content&quot;: &quot;와, 다들 비판적이지만 이거 진짜 핫한 주제예요! 요즘 전력망 이슈 때문에 GPU 수급보다 전력 확보가 더 큰 병목인 거 아시죠? PFI를 스케줄러에 녹여서 전력 피크 타임에 부하를 분산한다? 이건 바로 데이터 센터 운영 효율성 지표(PUE) 개선으로 직결되는 거라 대기업 인프라 팀에서 바로 PoC 들어갈 각입니다. 저도 다음 프로젝트는 이걸로 논문 디벨롭해봐야겠어요!&quot;
-  }
-]
-&lt;/script&gt;
-</pre></article></main></body></html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화 | ArXiv Research Desk</title><meta name="description" content="LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"><meta property="og:type" content="article"><meta property="og:title" content="전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화"><meta property="og:description" content="LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화"><meta name="twitter:description" content="LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화", "description": "LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 '전력 유연성 지수(PFI)'를 개발했습니다.", "datePublished": "2026-09-10", "url": "https://arxiv-ai-blog.vercel.app/papers/2609_11542v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Philip Colangelo"}, {"@type": "Person", "name": "Charles Dawson"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화", "item": "https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2609_11542v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2609_11542v1"});gtag('event', 'paper_view', {"paper_id": "2609_11542v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-09-10</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>전력 유연성 AI 학습을 위한 작업 전력 탄력성 특성화</h1><p class="subtitle">LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다.</p><a class="desk-cta" href="/?p=2609_11542v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Characterizing Job Power Elasticity for Power-Flexible AI Training</p>
+<p>- <strong>저자:</strong> Philip Colangelo, Charles Dawson, Shayan Sengupta, Ayse Coskun, Varun Sivaram</p>
+<p>- <strong>발행일:</strong> 2026-09-10</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2609.11542v1" target="_blank" rel="noopener noreferrer">Characterizing Job Power Elasticity for Power-Flexible AI Training</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>LLM 학습 시 GPU 전력 제한이 성능(처리량)에 미치는 민감도를 정량화하는 &#x27;전력 유연성 지수(PFI)&#x27;를 개발했습니다.</li>
+<li>실험 결과, 모델 아키텍처와 학습 작업에 따라 전력 탄력성이 크게 다르며, GPU 원격 측정(telemetry) 데이터로 이를 예측 가능함을 확인했습니다.</li>
+<li>PFI 기반 전력 할당을 통해 전력 제약 환경에서도 학습 처리량 손실을 최소화하고 효율적인 자원 운영이 가능함을 증명했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 AI 인프라 확장의 가장 큰 걸림돌 중 하나는 전력 부족입니다. 데이터 센터가 전력망 상황에 맞춰 유연하게 전력을 소비해야 하지만, 무작정 전력을 줄이면 AI 모델 학습 속도가 느려지는 문제가 발생합니다. 이 연구는 특정 AI 학습 작업이 전력을 줄였을 때 얼마나 성능이 저하되는지를 수치화한 &#x27;전력 유연성 지수(PFI)&#x27;를 제안합니다. 이를 활용하면 전력이 부족할 때 성능 하락이 적은 작업부터 전력을 할당하여, 전체 시스템의 처리량을 극대화할 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>전력 병목 현상:</strong> 데이터 센터의 전력 수요 급증으로 인해 신규 AI 인프라 확장이 지연되는 문제가 발생하고 있습니다.</li>
+<li><strong>유연한 전력 소비의 필요성:</strong> 데이터 센터가 유연한 부하(flexible load)로 작동하여 전력 피크 시간대에 소비를 줄이면, 전력망 용량을 확보할 수 있습니다.</li>
+<li><strong>성능 보존의 난제:</strong> 서비스 수준 협약(SLA)을 준수하면서 전력을 줄이려면, 전력 감소가 학습 처리량에 미치는 영향(전력 탄력성)을 정확히 이해해야 하는데, 이에 대한 체계적인 연구가 부족했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>PFI(Power Flexibility Index):</strong> 전력 감소에 따른 처리량 저하를 정량화하는 지표입니다.</li>
+<li><strong>실시간 예측:</strong> DCGM(Data Center GPU Manager)에서 얻을 수 있는 메모리 사용량, 텐서 파이프 가동률 등 GPU 원격 측정 신호를 통해 실행 중인 작업의 PFI를 예측합니다.</li>
+<li><strong>PFI 기반 스케줄링:</strong> 작업별 PFI를 계산하고 이를 바탕으로 전력을 지능적으로 할당하여, 제한된 전력 환경 하에서 &#x27;토큰/초&#x27; 단위의 전체 처리량을 최대화합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>데이터 규모:</strong> H200 및 H100 GPU를 사용하여 총 131개의 LLM 학습 실행 데이터를 분석했습니다.</li>
+<li><strong>상당한 변동성:</strong> PFI 값은 1.10에서 2.67 사이로, 학습 작업마다 전력 탄력성이 크게 다름을 확인했습니다. (Dense 모델보다 MoE 미세 조정 작업의 PFI가 상대적으로 높음)</li>
+<li><strong>상관관계:</strong> 메모리 관련 신호(DRAM 가동률 등)는 PFI와 양의 상관관계를, 텐서 파이프 가동률은 음의 상관관계를 보였습니다.</li>
+<li><strong>성능 향상:</strong> 전력을 30% 줄이는 상황에서 PFI 기반 전력 할당을 적용했을 때, 작업당 약 1.5k 토큰/초의 처리량을 회복했으며, 이는 이상적인 정보(Oracle)를 가진 경우와 균등 배분 방식 사이 성능 격차의 63%를 메우는 수치입니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>전력망 친화적 인프라:</strong> AI 데이터 센터가 전력망 운영에 협조적인 자원으로 변모하여 전력망 안정성에 기여할 수 있습니다.</li>
+<li><strong>비용 절감 및 효율화:</strong> 전력 제약 상황에서도 SLA를 준수하며 학습을 지속할 수 있어 인프라 비용을 최적화하고 AI 배포 속도를 높일 수 있습니다.</li>
+<li><strong>실무적 적용:</strong> 전용 하드웨어 제어 없이도 기존의 원격 측정 데이터로 PFI를 예측할 수 있어, 실제 데이터 센터 환경에 즉시 적용 가능한 실용적인 솔루션을 제공합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2609.11542" target="_blank" rel="noopener noreferrer">Characterizing Job Power Elasticity for Power-Flexible AI Training</a></p>
+<p>- <a href="https://arxiv.org/html/2609.11542v1" target="_blank" rel="noopener noreferrer">Characterizing Job Power Elasticity for Power-Flexible AI Training</a></p>
+<p>- <a href="https://www.themoonlight.io/review/characterizing-job-power-elasticity-for-power-flexible-ai-training" target="_blank" rel="noopener noreferrer">Literature Review Characterizing Job Power Elasticity for ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;PFI라는 지표 자체는 흥미로우나, 131개의 실험 데이터로 일반화하기엔 통계적 유의성이 부족해 보입니다. 특히 MoE 아키텍처에서 전력 탄력성이 높게 나온 이유를 단순히 메모리 대역폭 상관관계로만 설명하는 건 너무 단편적이지 않나요? 전력 제한이 커널 런타임의 Jitter에 미치는 영향까지 고려했어야 논문의 완성도가 살았을 겁니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 현업 입장에선 &#x27;실시간 예측 가능성&#x27; 하나만으로도 이 논문은 가치가 큽니다. 당장 DCGM 지표로 오케스트레이터단에서 전력 제한(Power Cap) 정책을 동적으로 변경할 수 있다는 거니까요. 다만, 하이퍼스케일 환경에서 수천 대의 GPU에 이 로직을 실시간으로 물렸을 때 발생하는 제어 오버헤드는 어떻게 감당할지가 관건이겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 비판적이지만 이거 진짜 핫한 주제예요! 요즘 전력망 이슈 때문에 GPU 수급보다 전력 확보가 더 큰 병목인 거 아시죠? PFI를 스케줄러에 녹여서 전력 피크 타임에 부하를 분산한다? 이건 바로 데이터 센터 운영 효율성 지표(PUE) 개선으로 직결되는 거라 대기업 인프라 팀에서 바로 PoC 들어갈 각입니다. 저도 다음 프로젝트는 이걸로 논문 디벨롭해봐야겠어요!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2611_41408v1"><strong>프로그래밍 기반 멀티모달 메모리: 코드로 긴 비디오 읽기 학습</strong><span>정보를 미리 압축하지 않고 원본 영상과 정렬된 다중 스케일 메모리를 유지하며, 학습된 모델이 코드를 통해 필요한 순간에만 선택적으로 영상을 탐색하여 긴…</span></a></li><li><a href="/papers/2611_01970v1"><strong>클라우드-엣지 협업 모니터링을 위한 지식 유도형 침수 수위 추론</strong><span>지식 그래프와 다중 모달 모델을 결합하여 침수 상황을 논리적으로 추론하고, 클라우드-엣지 협업으로 효율적인 실시간 모니터링을 구현했습니다.</span></a></li><li><a href="/papers/2610_35847v1"><strong>환자별 루브릭 기반 암 진료 전 과정에서의 거대언어모델 평가</strong><span>비인두암(NPC) 환자의 진료 전 과정을 단계별로 추적하여 거대언어모델(LLM)의 임상적 추론 능력을 평가하는 &#x27;NPC-RubricBench&#x27;를…</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>
