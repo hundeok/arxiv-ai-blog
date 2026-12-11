@@ -177,7 +177,7 @@ function App() {
           </section>
         </main>
       )}
-      <footer className="site-footer"><div><strong>ArXiv Research Desk</strong><p>AI 연구를 더 멀리, 더 정확하게 읽기 위한 한국어 아카이브.</p></div><div><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보</a><a href="/ai-policy/">AI·저작권 고지</a></div></footer>
+      <footer className="site-footer"><div><strong>ArXiv Research Desk</strong><p>AI 연구를 더 멀리, 더 정확하게 읽기 위한 한국어 아카이브.</p></div><div><a href="/briefing/">주간 브리핑</a><a href="/about/">소개</a><a href="/contact/">문의</a><a href="/privacy/">개인정보</a><a href="/ai-policy/">AI·저작권 고지</a></div></footer>
     </div>
   );
 }

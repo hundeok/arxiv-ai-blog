@@ -185,6 +185,45 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(insights["performance"]["site_28d"]["page_views"], 5000)
         self.assertEqual(insights["performance"]["popular_papers"][0]["id"], "2612_00001v1")
 
+    def test_static_paper_html_renders_semantic_markup_without_cloaking_or_raw_json(self):
+        md = (
+            "# 테스트 논문 제목\n\n"
+            "> **원본 논문 정보**\n"
+            "> - **PDF 링크:** [PDF](https://arxiv.org/pdf/2612_00001v1)\n\n"
+            "## ✨ 3줄 핵심 요약\n"
+            "* **핵심:** 매우 중요한 결과입니다.\n\n"
+            "## 💬 AI 패널 토론\n"
+            "```json\n"
+            '[{"author":"김교수","avatar":"🎓","role":"AI Lab","content":"실무 가치가 높습니다."}]\n'
+            "```\n"
+        )
+        rendered = pipeline.render_markdown_to_semantic_html(md)
+        self.assertIn("<h2>✨ 3줄 핵심 요약</h2>", rendered)
+        self.assertIn("<li><strong>핵심:</strong> 매우 중요한 결과입니다.</li>", rendered)
+        self.assertIn("panel-card", rendered)
+        self.assertIn("실무 가치가 높습니다.", rendered)
+        self.assertNotIn('"author"', rendered)
+        self.assertNotIn("<pre>", rendered)
+
+        page = pipeline.build_static_paper_page(
+            {
+                "id": "2612_00001v1",
+                "korean_title": "테스트 논문 제목",
+                "korean_subtitle": "핵심 요약 문장입니다.",
+                "topic": "AI 에이전트",
+                "published": "2026-12-11",
+                "authors": ["Alice Kim"],
+                "reading_minutes": 4,
+                "quality": {"score": 92},
+            },
+            md,
+            [{"id": "2612_00002v1", "korean_title": "관련 논문", "korean_subtitle": "관련 요약"}],
+        )
+        self.assertNotIn("window.location.replace", page)
+        self.assertIn("ca-pub-8295877269663675", page)
+        self.assertIn("/briefing/", page)
+        self.assertIn("/papers/2612_00002v1", page)
+
 
 if __name__ == "__main__":
     unittest.main()
