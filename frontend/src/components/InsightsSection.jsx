@@ -1,6 +1,22 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, BarChart3, Flame, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
 
+function formatPublishedKST(iso) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date) + ' KST';
+}
+
 export default function InsightsSection({ insights, briefings = [], papers = [], onSelectPaper, onSelectTopic, onSelectKeyword }) {
   const [briefingIndex, setBriefingIndex] = useState(0);
   const paperById = new Map(papers.map((paper) => [paper.id, paper]));
@@ -49,7 +65,14 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
           <>
             <div className="briefing-header">
               <div>
-                <p className="briefing-period">{activeBriefing.week_id} · {activeBriefing.period_start} ~ {activeBriefing.period_end} · 대표 논문 {activeBriefing.paper_count}편 종합</p>
+                <p className="briefing-period">
+                  <strong>{activeBriefing.week_id}</strong>
+                  {activeBriefing.generated_at ? ` · 발행 ${formatPublishedKST(activeBriefing.generated_at)}` : ''}
+                  {' · 매주 월요일 자동 발행'}
+                </p>
+                <p className="briefing-period" style={{ opacity: 0.78, marginTop: '2px' }}>
+                  수록 논문 기간 {activeBriefing.period_start} ~ {activeBriefing.period_end} · 대표 논문 {activeBriefing.paper_count}편 종합
+                </p>
                 <h3>{activeBriefing.headline}</h3>
                 <p className="briefing-deck">{activeBriefing.deck}</p>
               </div>

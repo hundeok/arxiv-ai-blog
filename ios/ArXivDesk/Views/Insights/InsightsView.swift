@@ -111,9 +111,14 @@ struct InsightsView: View {
             }
 
             if let briefing = store.briefings[safe: selectedWeekIndex] {
-                Text("\(briefing.weekId) · \(briefing.periodStart) ~ \(briefing.periodEnd) · 대표 \(briefing.paperCount)편")
-                    .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(palette.muted)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(briefing.weekId) · 발행 \(DeskDateFormat.kstShort(briefing.generatedAt)) · 매주 월요일 자동 발행")
+                        .font(.system(.caption2, design: .monospaced).weight(.bold))
+                        .foregroundStyle(palette.indigo)
+                    Text("수록 논문 \(briefing.periodStart) ~ \(briefing.periodEnd) · 대표 \(briefing.paperCount)편")
+                        .font(.system(.caption2, design: .monospaced))
+                        .foregroundStyle(palette.muted)
+                }
 
                 Text(briefing.headline)
                     .font(.title3.weight(.heavy))

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hundeok.arxivdesk.data.DeskUiState
+import com.hundeok.arxivdesk.model.DeskDateFormat
 import com.hundeok.arxivdesk.theme.EditorialCard
 import com.hundeok.arxivdesk.theme.LocalDeskPalette
 
@@ -125,9 +126,17 @@ fun InsightsScreen(
                     Spacer(Modifier.height(10.dp))
 
                     Text(
-                        text = "${latestBriefing.weekId} · ${latestBriefing.periodStart} ~ ${latestBriefing.periodEnd} · 대표 ${latestBriefing.paperCount}편",
+                        text = "${latestBriefing.weekId} · 발행 ${DeskDateFormat.kstShort(latestBriefing.generatedAt)} · 매주 월요일 자동 발행",
                         fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 11.5.sp,
+                        color = palette.indigo,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "수록 논문 ${latestBriefing.periodStart} ~ ${latestBriefing.periodEnd} · 대표 ${latestBriefing.paperCount}편",
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
                         color = palette.muted,
                     )
 

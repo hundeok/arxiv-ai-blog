@@ -1292,6 +1292,8 @@ def build_static_briefing_page(items: list[dict[str, Any]], insights: dict[str, 
     briefing_sections = []
     for b in briefings[:4]:
         week_id = html.escape(str(b.get("week_id", "")))
+        gen_iso = str(b.get("generated_at", ""))
+        gen_date = html.escape(gen_iso[:10]) if len(gen_iso) >= 10 else ""
         period = f'{html.escape(str(b.get("period_start", "")))} ~ {html.escape(str(b.get("period_end", "")))}'
         headline = html.escape(str(b.get("headline", "")))
         deck = html.escape(str(b.get("deck", "")))
@@ -1322,7 +1324,9 @@ def build_static_briefing_page(items: list[dict[str, Any]], insights: dict[str, 
 
         briefing_sections.append(
             f'<section class="article-card" style="margin-bottom:24px">'
-            f'<div class="meta-row"><span class="badge">WEEKLY BRIEFING · {week_id}</span><span>{period}</span></div>'
+            f'<div class="meta-row"><span class="badge">WEEKLY BRIEFING · {week_id}</span>'
+            f'{f"<span>발행 {gen_date} (매주 월요일 자동 발행)</span>" if gen_date else "<span>매주 월요일 자동 발행</span>"}'
+            f'<span>· 수록 논문 {period}</span></div>'
             f'<h2 style="border-top:none;padding-top:0;margin-top:6px">{headline}</h2>'
             f'<p>{deck}</p>'
             f'<h3>이번 주 3대 핵심 트렌드</h3><div class="panel-list">{"".join(themes_html)}</div>'
@@ -1589,6 +1593,13 @@ def run() -> dict[str, Any]:
                 notify_telegram_error(f"결제/크레딧 오류로 배치를 즉시 중단합니다:\n{record['last_error'][:800]}")
                 break
 
+    if not report.get("fatal_error") and os.environ.get("GEMINI_API_KEY"):
+        try:
+            # Fail-safe catch-up: if Monday's cron was dropped by GitHub Actions, generate this ISO week's briefing once.
+            generate_weekly_briefing(force=False, state_override=state)
+        except Exception as briefing_err:
+            print("Weekly briefing catch-up skipped/failed:", briefing_err)
+
     rebuild_metadata(state)
     report["finished_at"] = now_iso()
     if report.get("fatal_error"):
@@ -1617,9 +1628,9 @@ def _extract_three_line_summary(markdown: str) -> str:
     return " / ".join(lines[:3])[:360]
 
 
-def generate_weekly_briefing(force: bool = False) -> dict[str, Any]:
+def generate_weekly_briefing(force: bool = False, state_override: dict[str, Any] | None = None) -> dict[str, Any]:
     """Generate one high-signal Korean editorial weekly briefing via a single Gemini call."""
-    state = load_state()
+    state = state_override if state_override is not None else load_state()
     state.setdefault("usage_total", empty_usage())
     state.setdefault("last_publication_run", state.get("last_run"))
 
@@ -1750,12 +1761,21 @@ themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
     }
 
     briefings = [entry] + [b for b in briefings if b.get("week_id") != week_id]
-    atomic_json_write(WEEKLY_BRIEFINGS_PATH, {
+    new_briefings_doc = {
         "algorithm_version": "weekly-briefing-v1",
         "updated_at": now_iso(),
         "briefings": briefings,
-    })
-    atomic_json_write(STATE_PATH, state)
+    }
+    atomic_json_write(WEEKLY_BRIEFINGS_PATH, new_briefings_doc)
+    insights_existing = load_json(INSIGHTS_PATH, {})
+    if items and insights_existing:
+        atomic_text_write(
+            CONTENT_DIR.parent / "briefing" / "index.html",
+            build_static_briefing_page(items, insights_existing, new_briefings_doc),
+        )
+    if state_override is None:
+        atomic_json_write(STATE_PATH, state)
+    notify_telegram(f"[주간 브리핑 {week_id}] {entry['headline']}", f"{SITE_URL}/briefing/")
     print("Weekly briefing generated:", week_id, json.dumps(usage, ensure_ascii=False))
     return entry
 
