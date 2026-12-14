@@ -1,0 +1,334 @@
+package com.hundeok.arxivdesk.data
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.hundeok.arxivdesk.model.HFTrendingEntry
+import com.hundeok.arxivdesk.model.InsightsData
+import com.hundeok.arxivdesk.model.PaperArticle
+import com.hundeok.arxivdesk.model.PaperMetadata
+import com.hundeok.arxivdesk.model.PipelineStatus
+import com.hundeok.arxivdesk.model.WeeklyBriefing
+import com.hundeok.arxivdesk.theme.AppThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+enum class DeskTab(val label: String) {
+    DESK("데스크"),
+    INSIGHTS("인사이트"),
+    LIBRARY("서재"),
+    ARCHIVE("아카이브"),
+}
+
+data class DeskUiState(
+    val papers: List<PaperMetadata> = emptyList(),
+    val filteredPapers: List<PaperMetadata> = emptyList(),
+    val topicCounts: List<Pair<String, Int>> = emptyList(),
+    val activeTopic: String = "전체",
+    val searchQuery: String = "",
+    val isSearchOpen: Boolean = false,
+    val status: PipelineStatus? = null,
+    val insights: InsightsData? = null,
+    val briefings: List<WeeklyBriefing> = emptyList(),
+    val hfTrending: List<HFTrendingEntry> = emptyList(),
+    val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
+    val errorMessage: String? = null,
+    val bookmarkedIds: Set<String> = emptySet(),
+    val readIds: Set<String> = emptySet(),
+    val cachedArticleIds: Set<String> = emptySet(),
+    val themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    val readerFontScale: Float = 1.0f,
+    val selectedTab: DeskTab = DeskTab.DESK,
+    val activePaper: PaperMetadata? = null,
+    val activeArticle: PaperArticle? = null,
+    val isArticleLoading: Boolean = false,
+    val articleError: String? = null,
+    val isOwnerUnlocked: Boolean = false,
+    val hasOwnerToken: Boolean = false,
+    val isTriggeringWorkflow: Boolean = false,
+    val ownerFeedback: String? = null,
+)
+
+class DeskViewModel(application: Application) : AndroidViewModel(application) {
+    private val prefs = application.getSharedPreferences("arxiv_desk_prefs", Context.MODE_PRIVATE)
+    private val securePrefs = application.getSharedPreferences("arxiv_desk_owner_vault", Context.MODE_PRIVATE)
+    private val cacheDir = File(application.cacheDir, "articles").apply { mkdirs() }
+
+    private val _uiState = MutableStateFlow(
+        DeskUiState(
+            bookmarkedIds = prefs.getStringSet("bookmarks", emptySet())?.toSet() ?: emptySet(),
+            readIds = prefs.getStringSet("read_ids", emptySet())?.toSet() ?: emptySet(),
+            cachedArticleIds = cacheDir.listFiles()?.map { it.nameWithoutExtension }?.toSet() ?: emptySet(),
+            themeMode = AppThemeMode.fromKey(prefs.getString("theme_mode", AppThemeMode.LIGHT.prefKey)),
+            readerFontScale = prefs.getFloat("reader_font_scale", 1.0f),
+            hasOwnerToken = !securePrefs.getString("github_pat", "").isNullOrBlank(),
+        )
+    )
+    val uiState: StateFlow<DeskUiState> = _uiState.asStateFlow()
+
+    init {
+        refreshAll(initial = true)
+    }
+
+    fun refreshAll(initial: Boolean = false) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoading = initial && it.papers.isEmpty(),
+                    isRefreshing = !initial,
+                    errorMessage = null,
+                )
+            }
+            runCatching {
+                coroutineScope {
+                    val papersDef = async { ArXivApi.fetchMetadata() }
+                    val statusDef = async { runCatching { ArXivApi.fetchPipelineStatus() }.getOrNull() }
+                    val insightsDef = async { runCatching { ArXivApi.fetchInsights() }.getOrNull() }
+                    val briefingsDef = async { runCatching { ArXivApi.fetchWeeklyBriefings() }.getOrNull() }
+                    val hfDef = async { ArXivApi.fetchHFTrending() }
+
+                    val papers = papersDef.await()
+                    val status = statusDef.await()
+                    val insights = insightsDef.await()
+                    val briefings = briefingsDef.await()?.briefings ?: emptyList()
+                    val hf = hfDef.await()
+
+                    val topicCounts = papers.groupingBy { it.topic }.eachCount()
+                        .entries.sortedByDescending { it.value }
+                        .map { it.key to it.value }
+
+                    _uiState.update { state ->
+                        val filtered = computeFiltered(papers, state.activeTopic, state.searchQuery)
+                        state.copy(
+                            papers = papers,
+                            filteredPapers = filtered,
+                            topicCounts = topicCounts,
+                            status = status ?: state.status,
+                            insights = insights ?: state.insights,
+                            briefings = if (briefings.isNotEmpty()) briefings else state.briefings,
+                            hfTrending = if (hf.isNotEmpty()) hf else state.hfTrending,
+                            isLoading = false,
+                            isRefreshing = false,
+                            errorMessage = null,
+                        )
+                    }
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isRefreshing = false,
+                        errorMessage = err.message ?: "네트워크 연결을 확인해 주세요.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun computeFiltered(
+        papers: List<PaperMetadata>,
+        topic: String,
+        query: String,
+    ): List<PaperMetadata> {
+        val q = query.trim().lowercase()
+        return papers.filter { p ->
+            val topicOk = topic == "전체" || p.topic == topic || p.tags.contains(topic)
+            if (!topicOk) return@filter false
+            if (q.isEmpty()) return@filter true
+            p.koreanTitle.lowercase().contains(q) ||
+                p.originalTitle.lowercase().contains(q) ||
+                p.koreanSubtitle.lowercase().contains(q) ||
+                p.topic.lowercase().contains(q) ||
+                p.authors.any { it.lowercase().contains(q) } ||
+                p.tags.any { it.lowercase().contains(q) }
+        }
+    }
+
+    fun selectTab(tab: DeskTab) {
+        _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    fun selectTopic(topic: String) {
+        _uiState.update { state ->
+            state.copy(
+                activeTopic = topic,
+                filteredPapers = computeFiltered(state.papers, topic, state.searchQuery),
+            )
+        }
+    }
+
+    fun updateSearchQuery(query: String) {
+        _uiState.update { state ->
+            state.copy(
+                searchQuery = query,
+                filteredPapers = computeFiltered(state.papers, state.activeTopic, query),
+            )
+        }
+    }
+
+    fun toggleSearchBar() {
+        _uiState.update { state ->
+            val nextOpen = !state.isSearchOpen
+            val nextQuery = if (nextOpen) state.searchQuery else ""
+            state.copy(
+                isSearchOpen = nextOpen,
+                searchQuery = nextQuery,
+                filteredPapers = computeFiltered(state.papers, state.activeTopic, nextQuery),
+            )
+        }
+    }
+
+    fun toggleLightDark() {
+        val next = if (_uiState.value.themeMode == AppThemeMode.DARK) AppThemeMode.LIGHT else AppThemeMode.DARK
+        prefs.edit().putString("theme_mode", next.prefKey).apply()
+        _uiState.update { it.copy(themeMode = next) }
+    }
+
+    fun cycleFontScale() {
+        val next = when {
+            _uiState.value.readerFontScale < 1.05f -> 1.12f
+            _uiState.value.readerFontScale < 1.18f -> 1.24f
+            else -> 0.94f
+        }
+        prefs.edit().putFloat("reader_font_scale", next).apply()
+        _uiState.update { it.copy(readerFontScale = next) }
+    }
+
+    fun openPaperById(paperId: String) {
+        val paper = _uiState.value.papers.firstOrNull { it.id == paperId } ?: return
+        openPaper(paper)
+    }
+
+    fun openPaper(paper: PaperMetadata) {
+        val updatedReads = _uiState.value.readIds + paper.id
+        prefs.edit().putStringSet("read_ids", updatedReads).apply()
+        _uiState.update {
+            it.copy(
+                activePaper = paper,
+                activeArticle = null,
+                isArticleLoading = true,
+                articleError = null,
+                readIds = updatedReads,
+            )
+        }
+        viewModelScope.launch {
+            val cacheFile = File(cacheDir, "${paper.id}.md")
+            val cachedMd = withContext(Dispatchers.IO) {
+                if (cacheFile.exists()) runCatching { cacheFile.readText(Charsets.UTF_8) }.getOrNull() else null
+            }
+            if (cachedMd != null) {
+                val parsed = withContext(Dispatchers.Default) {
+                    MarkdownArticleParser.parse(cachedMd, paper.koreanTitle)
+                }
+                _uiState.update {
+                    it.copy(activeArticle = parsed, isArticleLoading = false, articleError = null)
+                }
+                return@launch
+            }
+            runCatching {
+                val md = ArXivApi.fetchPaperMarkdown(paper.filename)
+                withContext(Dispatchers.IO) {
+                    runCatching { cacheFile.writeText(md, Charsets.UTF_8) }
+                }
+                val parsed = withContext(Dispatchers.Default) {
+                    MarkdownArticleParser.parse(md, paper.koreanTitle)
+                }
+                _uiState.update {
+                    it.copy(
+                        activeArticle = parsed,
+                        isArticleLoading = false,
+                        articleError = null,
+                        cachedArticleIds = it.cachedArticleIds + paper.id,
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isArticleLoading = false,
+                        articleError = err.message ?: "논문 본문을 불러오지 못했습니다.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun closePaper() {
+        _uiState.update { it.copy(activePaper = null, activeArticle = null, articleError = null) }
+    }
+
+    fun toggleBookmark(paper: PaperMetadata) {
+        val current = _uiState.value.bookmarkedIds
+        val adding = !current.contains(paper.id)
+        val next = if (adding) current + paper.id else current - paper.id
+        prefs.edit().putStringSet("bookmarks", next).apply()
+        _uiState.update { it.copy(bookmarkedIds = next) }
+
+        if (adding) {
+            // Auto-cache Markdown for guaranteed offline reading
+            viewModelScope.launch(Dispatchers.IO) {
+                val cacheFile = File(cacheDir, "${paper.id}.md")
+                if (!cacheFile.exists()) {
+                    runCatching {
+                        val md = ArXivApi.fetchPaperMarkdown(paper.filename)
+                        cacheFile.writeText(md, Charsets.UTF_8)
+                        _uiState.update { it.copy(cachedArticleIds = it.cachedArticleIds + paper.id) }
+                    }
+                }
+            }
+        }
+    }
+
+    // Owner Control Room (hidden 5-tap + biometric auth)
+    fun unlockOwnerMode() {
+        _uiState.update { it.copy(isOwnerUnlocked = true, ownerFeedback = null) }
+    }
+
+    fun lockOwnerMode() {
+        _uiState.update { it.copy(isOwnerUnlocked = false) }
+    }
+
+    fun saveOwnerToken(token: String) {
+        val cleaned = token.trim()
+        securePrefs.edit().putString("github_pat", cleaned).apply()
+        _uiState.update {
+            it.copy(
+                hasOwnerToken = cleaned.isNotEmpty(),
+                ownerFeedback = if (cleaned.isNotEmpty()) "GitHub PAT가 기기 보안 저장소에 저장되었습니다." else "저장된 토큰이 삭제되었습니다.",
+            )
+        }
+    }
+
+    fun triggerOwnerWorkflow(file: String, inputs: Map<String, String>, label: String) {
+        val token = securePrefs.getString("github_pat", "") ?: ""
+        viewModelScope.launch {
+            _uiState.update { it.copy(isTriggeringWorkflow = true, ownerFeedback = null) }
+            runCatching {
+                ArXivApi.triggerWorkflow(file, inputs, token)
+            }.onSuccess {
+                _uiState.update {
+                    it.copy(
+                        isTriggeringWorkflow = false,
+                        ownerFeedback = "✅ [$label] 워크플로우 실행 요청을 보냈습니다.",
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isTriggeringWorkflow = false,
+                        ownerFeedback = "⚠️ 실패: ${err.message}",
+                    )
+                }
+            }
+        }
+    }
+}
