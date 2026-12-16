@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>모든 추론 시간 연산이 증거는 아니다: LLM 추론에서의 모델별 편향 | ArXiv Research Desk</title><meta name="description" content="동일 모델의 추가 연산은 편향된 오류를 반복할 뿐이므로, 중간 단계와 최종 단계의 불일치를 감지하여 이기종 모델 패널이 독립적으로 검증하는 DIA…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_23213v1"><meta property="og:type" content="article"><meta property="og:title" content="모든 추론 시간 연산이 증거는 아니다: LLM 추론에서의 모델별 편향"><meta property="og:description" content="동일 모델의 추가 연산은 편향된 오류를 반복할 뿐이므로, 중간 단계와 최종 단계의 불일치를 감지하여 이기종 모델 패널이 독립적으로 검증하는 DIA…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_23213v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="모든 추론 시간 연산이 증거는 아니다: LLM 추론에서의 모델별 편향"><meta name="twitter:description" content="동일 모델의 추가 연산은 편향된 오류를 반복할 뿐이므로, 중간 단계와 최종 단계의 불일치를 감지하여 이기종 모델 패널이 독립적으로 검증하는 DIA…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "모든 추론 시간 연산이 증거는 아니다: LLM 추론에서의 모델별 편향", "description": "동일 모델의 추가 연산은 편향된 오류를 반복할 뿐이므로, 중간 단계와 최종 단계의 불일치를 감지하여 이기종 모델 패널이 독립적으로 검증하는 DIA…", "datePublished": "2026-10-16", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_23213v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Ming Shen"}, {"@type": "Person", "name": "Tianjun Yao"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "모든 추론 시간 연산이 증거는 아니다: LLM 추론에서의 모델별 편향", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_23213v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_23213v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_23213v1"});gtag('event', 'paper_view', {"paper_id": "2610_23213v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-16</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>모든 추론 시간 연산이 증거는 아니다: LLM 추론에서의 모델별 편향</h1><p class="subtitle">동일 모델의 추가 연산은 편향된 오류를 반복할 뿐이므로, 중간 단계와 최종 단계의 불일치를 감지하여 이기종 모델 패널이 독립적으로 검증하는 DIA…</p><a class="desk-cta" href="/?p=2610_23213v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Not All Test-Time Compute Is Evidence: Model-Specific Bias in LLM Reasoning</p>
+<p>- <strong>저자:</strong> Ming Shen, Tianjun Yao</p>
+<p>- <strong>발행일:</strong> 2026-10-16</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.23213v1" target="_blank" rel="noopener noreferrer">Not All Test-Time Compute Is Evidence: Model-Specific Bias in LLM Reasoning</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>LLM은 반복 샘플링이나 심층 추론 시 동일한 모델 고유의 편향이 반복되어, 추가적인 추론 시간 연산이 반드시 독립적인 증거가 되지는 않음.</li>
+<li>중간 단계의 예측과 최종 단계의 예측이 불일치할 경우 이를 불안정성 신호로 보고, 외부의 이기종 모델 패널에게 독립적 해결을 맡기는 &#x27;DIA(Disagreement-triggered Independent Arbitration)&#x27; 기법을 도입함.</li>
+<li>7개 벤치마크 실험 결과, DIA는 전체 CoT(Chain-of-Thought) 대비 14개 환경 중 12개에서 더 높은 성능을 보였으며, 토큰 사용량은 최대 47.2% 절감함.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 거대언어모델(LLM)의 성능을 높이기 위해 추론 시간을 늘리는 기법들이 유행하고 있습니다. 하지만 저자들은 같은 모델에게 여러 번 생각을 시켜도 결국 같은 실수를 반복하는 &#x27;모델 고유의 편향&#x27;이 존재함을 밝혀냈습니다. 이는 모델이 스스로 생성한 답변에 갇혀(자기 확신 등) 오류를 수정하지 못하기 때문입니다. 이를 해결하기 위해 저자들은 모델이 자신의 추론 과정에서 불일치를 보일 때만 외부의 다양한 다른 모델들에게 정답을 묻는 &#x27;DIA&#x27; 방식을 제안합니다. 마치 혼자 고민하다 풀리지 않을 때 전문가 집단에게 각각 독립적으로 의견을 묻는 방식입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>추론 시간 확장 전략(CoT, 반복 샘플링 등)은 추가적인 연산이 보완적인 증거를 제공한다고 가정합니다. 그러나 논문은 다음 세 가지 편향으로 인해 이 가정이 깨진다고 지적합니다.</p>
+<ol>
+<li><strong>생성 편향</strong>: 반복 샘플링을 해도 오류의 양상이 다양해지지 않고 동일한 오답으로 수렴함.</li>
+<li><strong>초기 답변 고착 편향</strong>: 처음 제시한 틀린 답변이 이후 추론 과정에서도 수정되지 않고 유지됨.</li>
+<li><strong>긴 추론 선호 편향</strong>: 모델이 자신의 추론 단계들을 평가할 때, 논리적 정합성보다 단순히 더 길고 상세한 답변을 정답으로 선호함.</li>
+</ol>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p><strong>DIA (Disagreement-triggered Independent Arbitration)</strong></p>
+<ul>
+<li><strong>불일치 감지</strong>: 중간 단계(intermediate-stage)의 예측과 최종 단계(final-stage)의 예측을 비교함.</li>
+<li><strong>이기종 중재</strong>: 불일치가 발생하면, 원래 모델의 답변을 보지 못한 상태에서 다른 여러 종류의 모델(heterogeneous models) 패널이 독립적으로 문제를 해결하게 함.</li>
+<li><strong>결과 통합</strong>: 패널의 답변을 직접 종합하여 최종 결과를 도출함. 이 방식은 독립적인 해결과 모델의 이질성(heterogeneity)을 모두 활용하는 것이 핵심입니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능</strong>: 7개 벤치마크 및 2개 기반 모델에서 테스트한 결과, 14개 설정 중 12개에서 기존의 전체 CoT 방식보다 우수한 성능을 보임.</li>
+<li><strong>구체적 수치</strong>: MuSiQue 벤치마크에서 7.00%의 성능 향상을 기록함.</li>
+<li><strong>효율성</strong>: 전체 사례의 약 17%에서만 DIA를 활성화함. 기존 다중 에이전트(multi-agent) 기반 모델 대비 토큰 사용량을 최대 47.2%까지 줄임.</li>
+<li><strong>검증</strong>: 독립적인 해결과 이기종 모델 패널 구성이 모두 성능 향상에 필수적임을 절제 실험(Ablation)으로 입증함.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 연구는 LLM의 추론 성능을 높이기 위해 단순히 연산량을 늘리는 것이 능사가 아님을 시사합니다. 실무적으로는 특정 모델의 오류 편향에 의존하지 않는 &#x27;독립적 검증 체계&#x27;를 구축하는 것이 중요함을 보여줍니다.</p>
+<ul>
+<li><strong>실무 적용</strong>: 신뢰성이 중요한 도메인(법률, 의료, 복잡한 논리 분석)에서 시스템이 스스로 정답의 확신도가 낮거나 추론 단계 간 충돌을 감지할 때, 별도의 검증 모델 패널을 호출하여 결정을 교차 검증하는 시스템 아키텍처 설계에 직접적으로 적용될 수 있습니다.</li>
+</ul>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;논문의 핵심인 &#x27;모델 고유 편향&#x27;에 대한 분석은 매우 타당합니다. 사실 RLHF 과정에서 모델들이 특정 추론 패턴에 과적합되는 경향이 있는데, 이를 다중 샘플링으로 해결하려는 시도는 애초에 독립성 가정을 위반한 것이죠. 다만, DIA 방식에서 &#x27;이기종 모델 패널&#x27;을 구성할 때 모델 간의 아키텍처적 다양성을 어떻게 정량화하고 최적의 조합을 찾을지가 연구의 성패를 가를 것 같군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 모델 조합이 고민이긴 한데, 실무 입장에서는 &#x27;토큰 47% 절감&#x27;이라는 수치가 더 눈에 들어오네요. 모든 추론에 비용을 태우는 건 비즈니스적으로 말이 안 되거든요. DIA가 트리거 기반으로만 동작한다는 건 배포 단계에서 Latency 관리 측면에서 꽤 영리한 아키텍처 같습니다. 이제 우리 서비스에 어떤 경량 모델들을 패널로 붙일지 고민해봐야겠네요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 님들 이거 보셨음? 이제 &#x27;더 큰 모델이 정답이다&#x27;라는 시대가 가고 &#x27;얼마나 똑똑하게 모델들을 엮느냐&#x27;의 싸움이 된 거 같아요. 근데 솔직히 중간 단계랑 최종 단계 불일치 감지하는 로직, 프롬프트 엔지니어링으로 대충 퉁치려다가 엣지 케이스에서 터질 것 같은데... 혹시 이거 구현하다가 hallucination 오면 누가 책임지나요? 벌써부터 논문 저자들 깃허브 오픈만 기다리는 중입니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2612_17347v1"><strong>MI-MMSearch: 다중 이미지 기반 멀티모달 에이전트 검색을 위한 비전 중심 벤치마크</strong><span>339개의 질문으로 구성된 MI-MMSearch는 여러 이미지에 분산된 정보를 종합적으로 추론해야 하는 멀티모달 에이전트의 한계를 평가하기 위해…</span></a></li><li><a href="/papers/2612_17241v1"><strong>FM-Pochi-32B: 수학적 추론 능력 연구를 위한 완전 공개형 IMO 메달급 언어 모델</strong><span>가중치, 데이터, 코드 및 중간 체크포인트를 모두 공개하여 수학적 추론 능력의 발현 과정을 상세히 분석할 수 있도록 설계된 최초의 완전 오픈 IMO…</span></a></li><li><a href="/papers/2612_17181v1"><strong>3D 코딩: 기초, 표현, 방법론, 벤치마크 및 응용</strong><span>3D 모델링을 실행 가능한 코드로 정의하여 생성, 편집, 시뮬레이션의 효율성과 정밀도를 높이는 통합 프레임워크와 평가 표준을 제시합니다.</span></a></li></ul></section><footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer></main></body></html>
