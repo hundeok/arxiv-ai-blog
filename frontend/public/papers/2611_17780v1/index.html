@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LuthorSQL: 느린 LLM 에이전트를 위한 시스템 1으로서의 단일 패스 Text-to-SQL 모델 | ArXiv Research Desk</title><meta name="description" content="고성능 LLM 에이전트의 효율성을 높이기 위해, 로컬에서 빠르게 작동하며 확신이 없는 경우에만 상위 모델로 작업을 넘기는 7B 파라미터 기반의 보조…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2611_17780v1"><meta property="og:type" content="article"><meta property="og:title" content="LuthorSQL: 느린 LLM 에이전트를 위한 시스템 1으로서의 단일 패스 Text-to-SQL 모델"><meta property="og:description" content="고성능 LLM 에이전트의 효율성을 높이기 위해, 로컬에서 빠르게 작동하며 확신이 없는 경우에만 상위 모델로 작업을 넘기는 7B 파라미터 기반의 보조…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2611_17780v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="LuthorSQL: 느린 LLM 에이전트를 위한 시스템 1으로서의 단일 패스 Text-to-SQL 모델"><meta name="twitter:description" content="고성능 LLM 에이전트의 효율성을 높이기 위해, 로컬에서 빠르게 작동하며 확신이 없는 경우에만 상위 모델로 작업을 넘기는 7B 파라미터 기반의 보조…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "LuthorSQL: 느린 LLM 에이전트를 위한 시스템 1으로서의 단일 패스 Text-to-SQL 모델", "description": "고성능 LLM 에이전트의 효율성을 높이기 위해, 로컬에서 빠르게 작동하며 확신이 없는 경우에만 상위 모델로 작업을 넘기는 7B 파라미터 기반의 보조…", "datePublished": "2026-11-13", "url": "https://arxiv-ai-blog.vercel.app/papers/2611_17780v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Ibrahim Memon"}, {"@type": "Person", "name": "Armin Karamzade"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "LuthorSQL: 느린 LLM 에이전트를 위한 시스템 1으로서의 단일 패스 Text-to-SQL 모델", "item": "https://arxiv-ai-blog.vercel.app/papers/2611_17780v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2611_17780v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2611_17780v1"});gtag('event', 'paper_view', {"paper_id": "2611_17780v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-11-13</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>LuthorSQL: 느린 LLM 에이전트를 위한 시스템 1으로서의 단일 패스 Text-to-SQL 모델</h1><p class="subtitle">고성능 LLM 에이전트의 효율성을 높이기 위해, 로컬에서 빠르게 작동하며 확신이 없는 경우에만 상위 모델로 작업을 넘기는 7B 파라미터 기반의 보조…</p><a class="desk-cta" href="/?p=2611_17780v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> LuthorSQL: A One-Pass Text-to-SQL Model as System 1 for a Slower LLM Agent</p>
+<p>- <strong>저자:</strong> Ibrahim Memon, Armin Karamzade, M. Hanif Jhaveri, Roy Fox</p>
+<p>- <strong>발행일:</strong> 2026-11-13</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2611.17780v1" target="_blank" rel="noopener noreferrer">LuthorSQL: A One-Pass Text-to-SQL Model as System 1 for a Slower LLM Agent</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>시스템 1/2 전략:</strong> 빠르고 가벼운 로컬 모델(LuthorSQL)이 일상적인 쿼리를 처리하고, 불확실할 때만 느리고 비싼 고성능 LLM(Claude Opus 5.5)을 호출합니다.</li>
+<li><strong>성능 및 효율성:</strong> 단일 GPU에서 0.84초 만에 BIRD 벤치마크 기준 68.03%의 실행 정확도를 기록하며, API 비용을 33.3% 절감했습니다.</li>
+<li><strong>운영 안정성:</strong> 민감한 데이터를 외부 API로 전송하지 않아도 되며, 8비트 양자화 시 9GB 메모리로 작동하여 기존 사내 하드웨어 활용이 가능합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>대규모 기업 환경에서 데이터를 조회할 때 매번 클라우드 기반의 거대 AI(LLM)를 사용하는 것은 속도가 느리고 비용이 많이 듭니다. LuthorSQL은 이러한 고성능 모델 앞에 배치되는 ‘빠른 일꾼(시스템 1)’ 역할을 합니다. 이 모델은 사내에 이미 보유한 로컬 하드웨어에서 즉각적으로 SQL을 생성합니다. 스스로 처리하기 어려운 복잡한 질문만 상위 모델로 보내기 때문에, 전체 시스템의 비용은 줄이면서도 정확도는 유지할 수 있습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>비용 문제:</strong> Claude Opus 5.5와 같은 프런티어 모델을 사용 시, 하루 1만 건의 쿼리 처리에 연간 7만 달러(한화 약 9천만 원 이상)의 비용이 발생합니다.</li>
+<li><strong>보안 우려:</strong> 조직의 민감한 데이터와 쿼리를 외부 API로 전송해야 하는 위험이 있습니다.</li>
+<li><strong>성능 및 속도:</strong> 매번 거대 모델을 호출하는 방식은 반응 속도가 느리고 비효율적입니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>비자기회귀(Non-autoregressive) 방식:</strong> 토큰을 하나씩 생성하는 기존 방식 대신, 한 번의 추론으로 모든 슬롯 점수를 예측하여 속도를 획기적으로 높였습니다.</li>
+<li><strong>슬롯 채우기(Slot Filling):</strong> OmniSQL-7B를 백본으로 사용하며, 쿼리 계획을 위한 고정된 문법 내에서 슬롯을 채우고 후보군(최대 32개)을 생성합니다.</li>
+<li><strong>검증기 활용:</strong> 학습된 검증기가 생성된 후보군 중 최적의 결과를 선택합니다.</li>
+<li><strong>유연한 호환성:</strong> MySQL, PostgreSQL, DuckDB 등 다양한 데이터베이스 엔진으로 제로샷(Zero-shot) 전환이 가능합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>단일 성능:</strong> BIRD 벤치마크 테스트셋에서 0.84초/질문 속도로 68.03%의 정확도를 달성했습니다.</li>
+<li><strong>비용 절감:</strong> Claude Opus 5.5와 연동 시, 전체 질의의 절반을 로컬에서 처리하여 API 호출 비용을 33.3% 절감했습니다.</li>
+<li><strong>견고성:</strong> 데이터베이스 스키마 이름을 변경하거나 새로운 데이터베이스 환경에서도 높은 성능을 유지했습니다.</li>
+<li>*참고: 본문에는 LuthorSQL의 8비트 양자화 시 정확도 유지 수치에 대한 구체적인 퍼센트 단위 데이터는 명시되어 있지 않습니다.*</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>기업용 인프라 최적화:</strong> 기업은 고가의 API 비용 없이도 내부 하드웨어를 활용해 실시간 SQL 인터페이스를 운영할 수 있습니다.</li>
+<li><strong>데이터 프라이버시 강화:</strong> 로컬 실행을 통해 데이터 유출 가능성을 원천 차단하여 보안 규정이 엄격한 산업군(금융, 의료 등) 적용이 용이합니다.</li>
+<li><strong>하이브리드 AI 구조 확산:</strong> 성능이 낮은 모델을 시스템 1로 활용하고 고성능 모델을 시스템 2로 연결하는 &#x27;계층형 AI 에이전트&#x27; 설계의 실질적인 표준을 제시합니다.</li>
+</ul>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;시스템 1/2 아키텍처 자체는 신선할 게 없지만, 비자기회귀(Non-autoregressive) 방식을 Text-to-SQL에 도입해 0.84초라는 Latency를 뽑아낸 건 학술적으로 꽤 흥미롭군요. 다만, 복잡한 Join이 얽힌 엔터프라이즈급 쿼리에서도 이 &#x27;검증기&#x27;가 Claude Opus 수준의 추론을 대체할 수 있을지는 의문입니다. 결국 에지 케이스에서 시스템 2로 넘어가는 빈도가 잦아지면 오버헤드만 늘어날 텐데요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 엣지 케이스가 문제죠. 근데 실무에선 &#x27;어느 정도 정확도&#x27;만 보장되면 API 비용 33% 절감이 훨씬 매력적입니다. 특히 보안 부서에서 &#x27;민감 데이터 외부 반출&#x27; 이슈로 클라우드 LLM 도입 막을 때, 이 7B 모델 로컬에 띄워서 1차 방어선 치는 전략은 바로 도입 각이네요. 인프라 팀 입장에선 9GB 메모리 점유면 사내 서버에 올리기 아주 쾌적한 사이즈입니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 보수적이신 거 아님?ㅋㅋ 이미 커뮤니티에선 이거 바로 파인튜닝 돌려서 특정 도메인 성능 극한으로 끌어올리겠다는 팀들 벌써 나왔는데요? 특히 0.84초 속도면 대화형 BI 툴에 붙였을 때 사용자 경험이 차원이 다를 듯. Claude Opus 5.5가 비싼 건 사실인데, 이런 가성비 모델이 계속 나오면 결국 &#x27;지능의 계층화&#x27;가 엔터프라이즈 AI의 표준이 되겠네요. 내일 당장 깃허브 리포지토리 스타 찍으러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2609_00834v1"><strong>메모리로 훈련을 대체하다: Text-to-SQL을 위한 리스트 단위 선택 기법</strong><span>학습 없는 효율성: 비용이 많이 드는 리스트 단위 선택(Listwise selection) 모델의 파인튜닝 없이, 추론 시 메모리 검색과 전략적 순열을…</span></a></li><li><a href="/papers/2608_28432v1"><strong>이 모듈들은 비용을 지불할 가치가 있는가? 상황 내 학습(ICL) 텍스트-투-SQL의 패러다임 수준 정확도-비용 분석</strong><span>Text-to-SQL 파이프라인의 17가지 구성 방식을 4가지 거대언어모델(LLM) 기반으로 분석하여, 각 모듈의 정확도 향상 대비 비용 효율성을…</span></a></li><li><a href="/papers/2610_18272v1"><strong>JevGPT: 자율 연구를 위한 빠르고 느린 사고 방식</strong><span>JevGPT는 자율 연구 에이전트의 효율성을 높이기 위해 &#x27;빠른 시스템(System One)&#x27;과 &#x27;느린 시스템(System Two)&#x27;을 결합한 이중…</span></a></li></ul></section><footer><span>© <span class="hdc-year">2026</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
