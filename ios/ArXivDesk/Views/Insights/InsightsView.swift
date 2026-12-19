@@ -235,7 +235,7 @@ struct InsightsView: View {
     private func paperShowdownSection(_ showdown: PaperShowdown) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("AI PAPER VS · \(showdown.topic)", systemImage: "bolt.horizontal.fill")
+                Label("논문 대조 분석 · \(showdown.topic)", systemImage: "arrow.left.arrow.right")
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

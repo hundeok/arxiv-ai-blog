@@ -333,7 +333,7 @@ fun InsightsScreen(
                                 .padding(horizontal = 11.dp, vertical = 5.dp)
                         ) {
                             Text(
-                                text = "⚔️ AI PAPER VS · ${latestShowdown.topic}",
+                                text = "⚖️ 논문 대조 분석 · ${latestShowdown.topic}",
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 11.sp,

@@ -131,7 +131,7 @@ function App() {
           <button onClick={goHome}>최신 해설</button>
           <button onClick={() => { goHome(); setTimeout(() => scrollTo('insights'), 30); }}>인사이트</button>
           {showdowns.length > 0 && (
-            <button onClick={() => { goHome(); setTimeout(() => scrollTo('showdowns'), 30); }}>VS 비교전</button>
+            <button onClick={() => { goHome(); setTimeout(() => scrollTo('showdowns'), 30); }}>대조 분석</button>
           )}
           <button onClick={() => { goHome(); setTimeout(() => scrollTo('archive'), 30); }}>논문 아카이브</button>
           <button onClick={() => { goHome(); setTimeout(() => scrollTo('download-hub'), 30); }}>앱 다운로드</button>

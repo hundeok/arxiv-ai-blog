@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Scale, Swords } from 'lucide-react';
+import { ArrowUpRight, GitCompareArrows, Scale } from 'lucide-react';
 
 function formatKstDate(iso) {
   if (!iso) return '';
@@ -27,20 +27,20 @@ export default function ShowdownSection({ showdowns = [], papers = [], onSelectP
     <section id="showdowns" className="showdown-section section-block" aria-labelledby="showdown-heading">
       <div className="section-heading">
         <div>
-          <p className="eyebrow"><Swords size={14} /> PAPER VERSUS · RESEARCH SHOWDOWN</p>
-          <h2 id="showdown-heading">AI 논문 VS 비교전</h2>
+          <p className="eyebrow"><GitCompareArrows size={14} /> RESEARCH CROSS-CHECK · COMPARATIVE BRIEF</p>
+          <h2 id="showdown-heading">논문 대조 분석</h2>
         </div>
-        <p>같은 문제를 서로 다른 해법으로 푼 최신 논문 2편을 원문 아키텍처·실험 근거 중심으로 1:1 정밀 비교합니다.</p>
+        <p>같은 문제를 서로 다른 해법으로 푼 최신 논문 2편을 원문 아키텍처·실험 근거 중심으로 1:1 정밀 대조합니다.</p>
       </div>
 
       <div className="showdown-card">
         <div className="showdown-top-bar">
           <div className="showdown-badges">
-            <span className="showdown-badge"><Scale size={14} /> HEAD-TO-HEAD · {active.topic}</span>
+            <span className="showdown-badge"><Scale size={14} /> CROSS-CHECK · {active.topic}</span>
             <span className="showdown-date">발행 {formatKstDate(active.generated_at)} · 매주 화/금 자동 발행</span>
           </div>
           {showdowns.length > 1 && (
-            <div className="briefing-switcher" aria-label="비교전 선택">
+            <div className="briefing-switcher" aria-label="대조 분석 호수 선택">
               {showdowns.slice(0, 5).map((item, idx) => (
                 <button
                   key={item.id}
