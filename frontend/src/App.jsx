@@ -7,6 +7,7 @@ import ArchiveMode from './components/ArchiveMode';
 import TrendingTicker from './components/TrendingTicker';
 import InsightsSection from './components/InsightsSection';
 import ShowdownSection from './components/ShowdownSection';
+import ResearchLabSection from './components/ResearchLabSection';
 import MorningBriefModal, { readBriefStreak } from './components/MorningBriefModal';
 import PlatformHubFooter from './components/PlatformHubFooter';
 import Analytics, { track } from './components/Analytics';
@@ -45,6 +46,8 @@ function App() {
   const [insights, setInsights] = useState(null);
   const [briefings, setBriefings] = useState([]);
   const [showdowns, setShowdowns] = useState([]);
+  const [researchLab, setResearchLab] = useState(null);
+  const [dossiers, setDossiers] = useState([]);
   const [activeTopic, setActiveTopic] = useState('전체');
   const [roleLens, setRoleLens] = useState(() => window.localStorage.getItem('arxiv-role-lens') || 'all');
   const [onlyWithCode, setOnlyWithCode] = useState(false);
@@ -67,6 +70,8 @@ function App() {
     fetch('/content/insights.json').then((res) => res.ok ? res.json() : null).then(setInsights).catch(() => setInsights(null));
     fetch('/content/weekly-briefings.json').then((res) => res.ok ? res.json() : null).then((data) => setBriefings(data?.briefings || [])).catch(() => setBriefings([]));
     fetch('/content/paper-showdowns.json').then((res) => res.ok ? res.json() : null).then((data) => setShowdowns(data?.showdowns || [])).catch(() => setShowdowns([]));
+    fetch('/content/research-lab.json').then((res) => res.ok ? res.json() : null).then(setResearchLab).catch(() => setResearchLab(null));
+    fetch('/content/deep-dossiers.json').then((res) => res.ok ? res.json() : null).then((data) => setDossiers(data?.dossiers || [])).catch(() => setDossiers([]));
   }, []);
 
   useEffect(() => {
@@ -133,6 +138,7 @@ function App() {
           {showdowns.length > 0 && (
             <button onClick={() => { goHome(); setTimeout(() => scrollTo('showdowns'), 30); }}>대조 분석</button>
           )}
+          <button onClick={() => { goHome(); setTimeout(() => scrollTo('lab'), 30); }}>리서치 랩</button>
           <button onClick={() => { goHome(); setTimeout(() => scrollTo('archive'), 30); }}>논문 아카이브</button>
           <button onClick={() => { goHome(); setTimeout(() => scrollTo('download-hub'), 30); }}>앱 다운로드</button>
           <a href="/about/">운영 원칙</a>
@@ -209,6 +215,13 @@ function App() {
 
           <ShowdownSection
             showdowns={showdowns}
+            papers={papers}
+            onSelectPaper={selectPaper}
+          />
+
+          <ResearchLabSection
+            lab={researchLab}
+            dossiers={dossiers}
             papers={papers}
             onSelectPaper={selectPaper}
           />

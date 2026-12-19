@@ -1,0 +1,64 @@
+name: Editorial Deep Dossier (Special Issue)
+
+on:
+  schedule:
+    # Twice monthly: 1st & 15th at 02:13 UTC (11:13 KST) -> ~$0.004/month (~5 KRW/month).
+    - cron: '13 2 1,15 * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force generation even if a dossier was created recently'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arxiv-publisher
+  cancel-in-progress: false
+
+jobs:
+  deep-dossier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Generate Editorial Deep Dossier
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          cd backend
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            python process_content.py --deep-dossier --force
+          else
+            python process_content.py --deep-dossier
+          fi
+
+      - name: Commit and push deep dossier
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add frontend/public/content/deep-dossiers.json backend/state/pipeline-state.json
+          if git diff --staged --quiet; then
+            echo "No dossier changes to commit."
+            exit 0
+          fi
+          git commit -m "docs: publish editorial deep dossier"
+          git pull --rebase origin main
+          git push

@@ -40,6 +40,8 @@ EDITORIAL_CANDIDATES_PATH = CONTENT_DIR / "editorial-candidates.json"
 INSIGHTS_PATH = CONTENT_DIR / "insights.json"
 WEEKLY_BRIEFINGS_PATH = CONTENT_DIR / "weekly-briefings.json"
 SHOWDOWNS_PATH = CONTENT_DIR / "paper-showdowns.json"
+RESEARCH_LAB_PATH = CONTENT_DIR / "research-lab.json"
+DOSSIERS_PATH = CONTENT_DIR / "deep-dossiers.json"
 SITE_URL = "https://arxiv-ai-blog.vercel.app"
 ADSENSE_CLIENT = "ca-pub-8295877269663675"
 GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "G-V4G2FBSDMG").strip()
@@ -1718,8 +1720,336 @@ def generate_paper_showdown(force: bool = False) -> dict[str, Any]:
         "showdowns": updated_list[:24],
     })
     atomic_json_write(STATE_PATH, state)
-    notify_telegram(f"⚔️ [논문 VS 비교전] {entry['title']}", f"{SITE_URL}/#showdowns")
+    notify_telegram(f"⚖️ [논문 대조 분석] {entry['title']}", f"{SITE_URL}/#showdowns")
     print("Paper showdown generated:", showdown_id, json.dumps(usage, ensure_ascii=False))
+    return entry
+
+
+# Curated high-signal AI concept catalog for zero-token live glossary generation.
+GLOSSARY_CATALOG: tuple[dict[str, Any], ...] = (
+    {"slug": "ai-agent", "term": "AI Agent", "korean_name": "자율 AI 에이전트", "category": "에이전트", "definition": "환경을 관찰하고 계획·도구 호출·피드백 루프를 자율적으로 수행해 장기 목표를 달성하는 AI 시스템입니다.", "pattern": r"\bagent(?:s|ic)?\b|에이전트"},
+    {"slug": "reasoning", "term": "Reasoning Model", "korean_name": "추론 특화 모델", "category": "추론", "definition": "단순 패턴 생성이 아니라 단계적 사고, 검증, 탐색을 통해 수학·코딩·논리 난제를 해결하는 모델 계열입니다.", "pattern": r"\breasoning\b|\bo1\b|\br1\b|추론"},
+    {"slug": "multimodal", "term": "Multimodal AI", "korean_name": "멀티모달 AI", "category": "멀티모달", "definition": "텍스트·이미지·오디오·비디오·3D 등 이질적 모달리티를 단일 표현 공간에서 통합 이해·생성하는 기술입니다.", "pattern": r"\bmultimodal\b|\bmllm\b|멀티모달"},
+    {"slug": "vlm", "term": "VLM", "korean_name": "비전-언어 모델", "category": "멀티모달", "definition": "시각 인코더와 대형 언어 모델을 결합해 이미지·영상 속 맥락을 읽고 질의응답 및 추론을 수행합니다.", "pattern": r"\bvlm(?:s)?\b|\bvision-language\b|비전-?언어"},
+    {"slug": "diffusion", "term": "Diffusion Model", "korean_name": "확산 생성 모델", "category": "생성 모델", "definition": "노이즈를 점진적으로 제거하는 역확산 과정을 학습해 고해상도 이미지·영상·오디오·3D를 생성합니다.", "pattern": r"\bdiffusion\b|\bflow matching\b|확산\s*모델"},
+    {"slug": "rl", "term": "Reinforcement Learning", "korean_name": "강화학습 (RL)", "category": "학습", "definition": "보상 신호를 극대화하도록 정책을 반복 개선하는 학습 패러다임으로, 최신 추론·에이전트 학습의 핵심입니다.", "pattern": r"\breinforcement learning\b|\brl\b|\bppo\b|\brlvr\b|강화학습"},
+    {"slug": "grpo", "term": "GRPO", "korean_name": "그룹 상대 정책 최적화", "category": "학습", "definition": "별도의 가치 모델(Critic) 없이 동일 프롬프트의 그룹 내 상대 보상으로 정책을 최적화해 RL 메모리 비용을 크게 줄입니다.", "pattern": r"\bgrpo\b|그룹\s*상대\s*정책"},
+    {"slug": "rlhf-dpo", "term": "RLHF / DPO", "korean_name": "선호도 정렬 학습", "category": "정렬", "definition": "인간 또는 AI의 선호 피드백 데이터를 바탕으로 모델 응답을 더 유용하고 안전하게 정렬하는 사후 학습 기법입니다.", "pattern": r"\brlhf\b|\bdpo\b|\bpreference optimization\b|선호도\s*정렬"},
+    {"slug": "benchmark", "term": "Benchmark", "korean_name": "평가 벤치마크", "category": "평가", "definition": "모델의 추론·코딩·안전성·장기 수행력을 객관적이고 재현 가능한 지표로 측정하는 표준 시험 체계입니다.", "pattern": r"\bbenchmark(?:ing|s)?\b|벤치마크"},
+    {"slug": "rag", "term": "RAG", "korean_name": "검색 증강 생성", "category": "지식·메모리", "definition": "외부 지식 베이스에서 관련 문서를 실시간 검색해 프롬프트에 주입함으로써 환각을 줄이고 최신성을 확보합니다.", "pattern": r"\brag\b|\bretrieval-augmented\b|검색\s*증강"},
+    {"slug": "memory", "term": "Agent Memory", "korean_name": "장기 메모리 아키텍처", "category": "지식·메모리", "definition": "에이전트가 과거 상호작용·경험·사실을 구조화해 저장·회상함으로써 장기 과제 일관성을 유지하게 합니다.", "pattern": r"\bmemory\b|\bepisodic\b|장기\s*메모리"},
+    {"slug": "moe", "term": "MoE", "korean_name": "전문가 혼합 (Mixture of Experts)", "category": "아키텍처", "definition": "입력 토큰마다 전체 파라미터 중 일부 전문가 서브네트워크만 활성화해 초거대 용량과 빠른 추론을 동시에 달성합니다.", "pattern": r"\bmoe\b|\bmixture of experts\b|전문가\s*혼합"},
+    {"slug": "kv-cache", "term": "KV Cache", "korean_name": "키-값 캐시 최적화", "category": "효율·인프라", "definition": "어텐션 연산의 Key/Value 텐서를 재사용하고 압축·오프로딩해 장문 추론 지연 시간과 GPU 메모리를 절감합니다.", "pattern": r"\bkv[- ]cache\b|키-?값\s*캐시"},
+    {"slug": "quantization", "term": "Quantization", "korean_name": "모델 양자화", "category": "효율·인프라", "definition": "가중치와 활성값을 FP8·INT4 등 저정밀도로 압축해 정확도 손실을 최소화하면서 추론 속도와 VRAM 효율을 높입니다.", "pattern": r"\bquantization\b|\bfp4\b|\bfp8\b|\bint4\b|양자화"},
+    {"slug": "distillation", "term": "Knowledge Distillation", "korean_name": "지식 증류", "category": "효율·인프라", "definition": "대형 교사 모델의 추론 궤적과 출력 분포를 경량 학생 모델로 전이해 저비용 고성능 모델을 구축합니다.", "pattern": r"\bdistillation\b|\bdistill\b|지식\s*증류"},
+    {"slug": "lora", "term": "LoRA / PEFT", "korean_name": "저랭크 적응 파인튜닝", "category": "학습", "definition": "원본 가중치를 동결한 채 소규모 저랭크 행렬만 학습해 최소 GPU 자원으로 도메인 특화 성능을 끌어올립니다.", "pattern": r"\blora\b|\bpeft\b|\blow-rank adaptation\b"},
+    {"slug": "cot", "term": "Chain-of-Thought", "korean_name": "사고의 사슬 (CoT)", "category": "추론", "definition": "최종 답을 바로 출력하지 않고 중간 추론 단계를 명시적으로 전개하도록 유도해 복합 문제 해결 정확도를 높입니다.", "pattern": r"\bchain-of-thought\b|\bcot\b|사고의\s*사슬"},
+    {"slug": "test-time", "term": "Test-Time Compute", "korean_name": "추론 시점 연산 확장", "category": "추론", "definition": "학습 크기를 키우는 대신 답변 생성 시 더 많은 탐색·검증·자기수정 연산을 투입해 지능을 끌어올리는 전략입니다.", "pattern": r"\btest-time\b|\binference-time\b|추론\s*시점"},
+    {"slug": "world-model", "term": "World Model", "korean_name": "월드 모델", "category": "로보틱스·3D", "definition": "물리 세계의 역학과 인과관계를 내부 잠재 공간에 시뮬레이션해 미래 상태와 행동 결과를 예측하는 모델입니다.", "pattern": r"\bworld model(?:s)?\b|월드\s*모델"},
+    {"slug": "robotics-vla", "term": "Robotics / VLA", "korean_name": "로보틱스 · 비전-언어-행동", "category": "로보틱스·3D", "definition": "시각 인식과 언어 지시를 로봇 관절·제어 액션으로 직접 매핑해 물리 환경 작업을 수행하는 체화 지능(Embodied AI)입니다.", "pattern": r"\brobot(?:ic|ics|s)?\b|\bvla\b|\bembodied\b|로보틱스|체화"},
+    {"slug": "3d-gen", "term": "3D & Gaussian Splatting", "korean_name": "3D 생성 · 가우시안 스플래팅", "category": "로보틱스·3D", "definition": "단일/다중 시점 이미지나 텍스트에서 실시간 렌더링 가능한 3D 메시·가우시안 장면을 복원하거나 생성합니다.", "pattern": r"\b3d\b|\bgaussian splatting\b|\bnerf\b|3d\s*생성"},
+    {"slug": "video-gen", "term": "Video Understanding & Gen", "korean_name": "비디오 이해 · 생성", "category": "멀티모달", "definition": "시간 축 일관성과 물리적 움직임을 유지하며 긴 영상을 분석하거나 고화질 비디오를 합성하는 연구 영역입니다.", "pattern": r"\bvideo\b|비디오"},
+    {"slug": "code-gen", "term": "Code & SWE Agent", "korean_name": "코딩 · 소프트웨어 에이전트", "category": "에이전트", "definition": "저장소 탐색, 패치 작성, 테스트 실행, 디버깅까지 실제 소프트웨어 엔지니어링 파이프라인을 자동화합니다.", "pattern": r"\bcode generation\b|\bcoding agent\b|\bswe-bench\b|\bprogram synthesis\b|코드\s*생성|코딩\s*에이전트"},
+    {"slug": "gui-agent", "term": "GUI / Computer-Use Agent", "korean_name": "컴퓨터·GUI 제어 에이전트", "category": "에이전트", "definition": "화면 스크린샷과 접근성 트리를 이해하고 클릭·타이핑·스크롤로 웹·OS 앱을 직접 조작하는 에이전트입니다.", "pattern": r"\bgui\b|\bcomputer[- ]use\b|\bweb agent\b|\bmobile agent\b|gui\s*에이전트"},
+    {"slug": "tool-use", "term": "Tool Use / Function Calling", "korean_name": "도구 호출 · MCP 연동", "category": "에이전트", "definition": "언어 모델이 검색엔진, 코드 인터프리터, 데이터베이스, 외부 API를 구조화된 스키마로 호출해 한계를 확장합니다.", "pattern": r"\btool[- ]use\b|\bfunction calling\b|\bmcp\b|도구\s*호출"},
+    {"slug": "multi-agent", "term": "Multi-Agent System", "korean_name": "멀티 에이전트 협업", "category": "에이전트", "definition": "역할이 분화된 다수의 에이전트가 토론·검증·분업 프로토콜로 협력해 단일 모델보다 높은 신뢰성을 달성합니다.", "pattern": r"\bmulti-agent\b|멀티\s*에이전트"},
+    {"slug": "hallucination", "term": "Hallucination Mitigation", "korean_name": "환각 탐지 · 완화", "category": "정렬", "definition": "근거 없는 사실 생성을 탐지·교정하고 출처 기반 응답과 불확실성 보정(Calibration)을 강화하는 기술입니다.", "pattern": r"\bhallucination(?:s)?\b|환각"},
+    {"slug": "safety", "term": "AI Safety & Red-Teaming", "korean_name": "AI 안전 · 레드티밍", "category": "정렬", "definition": "탈옥(Jailbreak)·프롬프트 인젝션·유해 출력을 사전에 공격 테스트하고 가드레일을 설계하는 보안·안전 분야입니다.", "pattern": r"\bsafety\b|\bjailbreak\b|\bred[- ]team\b|\bguardrail\b|안전성|레드티밍"},
+    {"slug": "long-context", "term": "Long Context", "korean_name": "초장문 컨텍스트 처리", "category": "아키텍처", "definition": "수십만~수백만 토큰 입력에서도 정보 손실 없이 핵심을 찾아내는 위치 인코딩·희소 어텐션 기법입니다.", "pattern": r"\blong[- ]context\b|장문\s*컨텍스트"},
+    {"slug": "attention", "term": "Efficient Attention", "korean_name": "어텐션 메커니즘 혁신", "category": "아키텍처", "definition": "선형·희소·플래시 어텐션 및 상태공간모델(SSM/Mamba)로 시퀀스 길이에 따른 제곱 복잡도 병목을 해소합니다.", "pattern": r"\battention\b|\bflashattention\b|\bmamba\b|\bstate space\b|어텐션"},
+    {"slug": "synthetic-data", "term": "Synthetic Data", "korean_name": "합성 학습 데이터", "category": "학습", "definition": "강력한 모델이나 시뮬레이터로 고품질 문제·풀이·궤적 데이터를 생성해 인간 데이터 고갈 문제를 돌파합니다.", "pattern": r"\bsynthetic data\b|\bdata synthesis\b|합성\s*데이터"},
+    {"slug": "verification", "term": "Verifier / Reward Model", "korean_name": "검증기 · 보상 모델", "category": "추론", "definition": "모델의 중간 추론 과정(PRM)이나 최종 결과(ORM)의 정오를 채점해 탐색 효율과 정확도를 끌어올립니다.", "pattern": r"\breward model\b|\bverifier\b|\bprocess reward\b|보상\s*모델|검증기"},
+    {"slug": "speculative", "term": "Speculative Decoding", "korean_name": "추측 디코딩 가속", "category": "효율·인프라", "definition": "작은 초안 모델이 여러 토큰을 미리 제안하고 대형 모델이 한 번에 병렬 검증해 품질 저하 없이 생성 속도를 2~3배 높입니다.", "pattern": r"\bspeculative decoding\b|추측\s*디코딩"},
+    {"slug": "audio-speech", "term": "Audio & Speech AI", "korean_name": "음성 · 오디오 AI", "category": "멀티모달", "definition": "저지연 음성 인식·합성·실시간 대화형 보이스 모델을 통합해 자연스러운 청각 인터페이스를 구현합니다.", "pattern": r"\bspeech\b|\baudio\b|\btts\b|\basr\b|음성\s*인식|오디오"},
+    {"slug": "medical-bio", "term": "Medical & Bio AI", "korean_name": "의료 · 바이오 AI", "category": "응용", "definition": "임상 진단, 의료 영상 판독, 단백질·신약 설계 등 생명과학 난제에 특화된 도메인 파운데이션 모델 연구입니다.", "pattern": r"\bmedical\b|\bclinical\b|\bprotein\b|\bdrug discovery\b|의료|임상"},
+    {"slug": "scaling", "term": "Scaling Laws", "korean_name": "스케일링 법칙", "category": "아키텍처", "definition": "모델 크기·데이터 양·연산량 증가에 따른 성능 향상을 수학적으로 예측해 최적의 학습 예산 배분을 설계합니다.", "pattern": r"\bscaling law\b|\bscaling\b|스케일링"},
+)
+
+
+def build_research_lab(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Build zero-token Research Lab bundle: Open Code Lab, Tech Lineage, and AI Glossary."""
+    now_dt = datetime.now(timezone.utc)
+    cutoff_30d = (now_dt - timedelta(days=30)).strftime("%Y-%m-%d")
+    total_papers = max(1, len(items))
+    recent_30d_total = max(1, sum(1 for it in items if str(it.get("published", "")) >= cutoff_30d))
+
+    # 1. Open Code Lab (papers with verified GitHub URLs)
+    code_papers = [it for it in items if it.get("github_url")]
+    code_topic_counts: dict[str, int] = {}
+    for cp in code_papers:
+        t = str(cp.get("topic", "AI 연구"))
+        code_topic_counts[t] = code_topic_counts.get(t, 0) + 1
+    code_topics = [
+        {"topic": t, "count": c}
+        for t, c in sorted(code_topic_counts.items(), key=lambda x: (-x[1], x[0]))[:10]
+    ]
+
+    # 2. Tech Lineage (chronological monthly evolution by topic + top research institutions)
+    topic_groups: dict[str, list[dict[str, Any]]] = {}
+    inst_groups: dict[str, list[dict[str, Any]]] = {}
+    for it in items:
+        topic_groups.setdefault(str(it.get("topic", "AI 연구")), []).append(it)
+        inst = str(it.get("institution", "")).strip()
+        if inst:
+            inst_groups.setdefault(inst, []).append(it)
+
+    lineage_by_topic = []
+    for topic, grp in sorted(topic_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:8]:
+        by_month: dict[str, list[dict[str, Any]]] = {}
+        for p in grp:
+            m = str(p.get("published", ""))[:7]
+            if len(m) == 7:
+                by_month.setdefault(m, []).append(p)
+        months_list = []
+        for m in sorted(by_month.keys(), reverse=True)[:6]:
+            mp = by_month[m]
+            ranked = sorted(
+                mp,
+                key=lambda x: (
+                    1 if x.get("github_url") else 0,
+                    1 if x.get("institution") else 0,
+                    int((x.get("quality") or {}).get("score", 85)),
+                    str(x.get("published", "")),
+                ),
+                reverse=True,
+            )
+            months_list.append({
+                "month": m,
+                "count": len(mp),
+                "paper_ids": [p["id"] for p in ranked[:3]],
+            })
+        lineage_by_topic.append({
+            "topic": topic,
+            "total": len(grp),
+            "months": months_list,
+        })
+
+    lineage_by_institution = [
+        {
+            "institution": inst,
+            "count": len(grp),
+            "paper_ids": [p["id"] for p in grp[:6]],
+        }
+        for inst, grp in sorted(inst_groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))[:12]
+    ]
+
+    # 3. Live AI Glossary (curated definitions matched across all 1,800+ papers)
+    searchable = [
+        (
+            it,
+            f"{it.get('original_title', '')} {it.get('korean_title', '')} {it.get('korean_subtitle', '')} {' '.join(it.get('tags', []))}".lower(),
+        )
+        for it in items
+    ]
+    glossary_entries = []
+    for spec in GLOSSARY_CATALOG:
+        pat = re.compile(spec["pattern"], re.IGNORECASE)
+        matched = [it for it, blob in searchable if pat.search(blob)]
+        if len(matched) < 3:
+            continue
+        recent_cnt = sum(1 for it in matched if str(it.get("published", "")) >= cutoff_30d)
+        overall_share = len(matched) / total_papers
+        recent_share = recent_cnt / recent_30d_total
+        momentum = "rising" if (recent_cnt >= 3 and recent_share >= overall_share * 1.15) else "steady"
+        top_matches = sorted(
+            matched,
+            key=lambda x: (
+                str(x.get("published", ""))[:7],
+                1 if x.get("github_url") else 0,
+                int((x.get("quality") or {}).get("score", 85)),
+            ),
+            reverse=True,
+        )
+        glossary_entries.append({
+            "slug": spec["slug"],
+            "term": spec["term"],
+            "korean_name": spec["korean_name"],
+            "category": spec["category"],
+            "definition": spec["definition"],
+            "count": len(matched),
+            "recent_30d_count": recent_cnt,
+            "momentum": momentum,
+            "paper_ids": [p["id"] for p in top_matches[:4]],
+        })
+
+    glossary_entries.sort(key=lambda e: (-e["recent_30d_count"], -e["count"], e["term"]))
+
+    return {
+        "algorithm_version": "research-lab-v1",
+        "generated_at": now_iso(),
+        "total_papers": len(items),
+        "code_lab": {
+            "total": len(code_papers),
+            "topics": code_topics,
+            "paper_ids": [p["id"] for p in code_papers],
+        },
+        "lineage": {
+            "by_topic": lineage_by_topic,
+            "by_institution": lineage_by_institution,
+        },
+        "glossary": glossary_entries,
+    }
+
+
+def generate_deep_dossier(force: bool = False) -> dict[str, Any] | None:
+    """Generate a biweekly Deep Dossier special issue synthesizing 6-8 papers on one surging topic."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is required for deep dossier generation.")
+
+    state = load_state()
+    state.setdefault("usage_total", empty_usage())
+    items = load_json(METADATA_PATH, [])
+    if len(items) < 8:
+        print("Not enough papers for deep dossier.")
+        return None
+
+    existing_doc = load_json(DOSSIERS_PATH, {"algorithm_version": "deep-dossier-v1", "dossiers": []})
+    dossiers = existing_doc.get("dossiers", [])
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if not force and dossiers and str(dossiers[0].get("generated_at", "")).startswith(today_str[:7]):
+        # Biweekly guard: skip if one was generated in the last 10 days
+        try:
+            last_dt = datetime.fromisoformat(str(dossiers[0]["generated_at"]).replace("Z", "+00:00"))
+            if (datetime.now(timezone.utc) - last_dt).days < 10:
+                print(f"Recent deep dossier already exists ({dossiers[0].get('id')}); skipping.")
+                return dossiers[0]
+        except Exception:
+            pass
+
+    recent_topics = {d.get("topic") for d in dossiers[:3]}
+    recent_pool = items[:120]
+    topic_buckets: dict[str, list[dict[str, Any]]] = {}
+    for p in recent_pool:
+        t = str(p.get("topic", "AI 연구"))
+        topic_buckets.setdefault(t, []).append(p)
+
+    ranked_topics = sorted(
+        topic_buckets.items(),
+        key=lambda kv: (0 if kv[0] in recent_topics else 1, len(kv[1])),
+        reverse=True,
+    )
+    chosen_topic, bucket = ranked_topics[0]
+    selected = sorted(
+        bucket,
+        key=lambda x: (
+            1 if x.get("github_url") else 0,
+            1 if x.get("institution") else 0,
+            int((x.get("quality") or {}).get("score", 85)),
+            str(x.get("published", "")),
+        ),
+        reverse=True,
+    )[:7]
+
+    snippets = []
+    for p in selected:
+        md_path = CONTENT_DIR / p["filename"]
+        excerpt = md_path.read_text(encoding="utf-8")[:1200] if md_path.exists() else p.get("korean_subtitle", "")
+        snippets.append(f"=== id={p['id']} | 제목={p['korean_title']} | 발행={p.get('published')} ===\n{excerpt}")
+
+    issue_no = len(dossiers) + 1
+    dossier_id = f"dossier-{today_str}-{issue_no:02d}"
+    joined_snippets = "\n\n".join(snippets)
+
+    prompt = f"""너는 한국어 AI 리서치 매거진 'ArXiv Research Desk'의 편집장이다.
+아래 '{chosen_topic}' 분야의 최신 대표 논문 {len(selected)}편을 종합해, 독자가 5분 만에 이 분야의 구조적 지형도를 꿰뚫을 수 있는 **에디토리얼 특집 리포트(Deep Dossier)**를 작성하라.
+
+[엄격 규칙]
+1. 반드시 아래 제공된 {len(selected)}편의 논문 id와 실제 내용만 근거로 작성한다. 없는 수치나 논문을 지어내지 말 것.
+2. 단순 나열 금지. 논문들 사이의 구조적 흐름(3대 전환점)과 실무 팀의 도입 체크리스트, 입문→최전선 4단계 필독 코스를 설계하라.
+3. JSON만 출력하라.
+
+[출력 JSON 스키마]
+{{
+  "title": "특집호 메인 제목 (28자 이내, 매거진 헤드라인 톤)",
+  "subtitle": "부제 (55자 이내)",
+  "executive_summary": "편집장 총평 3~4문장 (이 주제가 지금 왜 중요한지, 핵심 전환점이 무엇인지)",
+  "three_shifts": [
+    {{"title": "구조적 변화 1 제목", "detail": "구체적 근거 포함 2~3문장", "paper_ids": ["id1", "id2"]}},
+    {{"title": "구조적 변화 2 제목", "detail": "구체적 근거 포함 2~3문장", "paper_ids": ["id3", "id4"]}},
+    {{"title": "구조적 변화 3 제목", "detail": "구체적 근거 포함 2~3문장", "paper_ids": ["id5"]}}
+  ],
+  "adoption_checklist": [
+    "실무 팀 도입 체크포인트 1 (구체적 행동 지침)",
+    "실무 팀 도입 체크포인트 2",
+    "실무 팀 도입 체크포인트 3",
+    "실무 팀 도입 체크포인트 4"
+  ],
+  "reading_course": [
+    {{"step_label": "01 입문", "paper_id": "id", "note": "이 논문부터 읽어야 하는 이유 1문장"}},
+    {{"step_label": "02 핵심 구조", "paper_id": "id", "note": "핵심 아키텍처 포인트 1문장"}},
+    {{"step_label": "03 실전 검증", "paper_id": "id", "note": "벤치마크/성능 확인 포인트 1문장"}},
+    {{"step_label": "04 최전선", "paper_id": "id", "note": "향후 확장 가능성 1문장"}}
+  ]
+}}
+
+[대상 논문 {len(selected)}편]
+{joined_snippets}
+"""
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            max_output_tokens=2400,
+            temperature=0.35,
+            response_mime_type="application/json",
+        ),
+    )
+    usage = read_usage(response)
+    add_usage(state["usage_total"], usage)
+
+    raw = json.loads(response.text or "{}")
+    valid_ids = {p["id"] for p in selected}
+    shifts = []
+    for sh in raw.get("three_shifts", [])[:3]:
+        pids = [pid for pid in sh.get("paper_ids", []) if pid in valid_ids]
+        if sh.get("title") and sh.get("detail"):
+            shifts.append({
+                "title": str(sh["title"]).strip(),
+                "detail": str(sh["detail"]).strip(),
+                "paper_ids": pids or [selected[0]["id"]],
+            })
+    course = []
+    for step in raw.get("reading_course", [])[:4]:
+        pid = str(step.get("paper_id", "")).strip()
+        if pid in valid_ids and step.get("note"):
+            course.append({
+                "step_label": str(step.get("step_label", f"0{len(course) + 1}")).strip(),
+                "paper_id": pid,
+                "note": str(step["note"]).strip(),
+            })
+    checklist = [str(c).strip() for c in raw.get("adoption_checklist", [])[:4] if str(c).strip()]
+
+    if not raw.get("title") or len(shifts) < 2:
+        raise RuntimeError("deep dossier response missing required fields")
+
+    entry = {
+        "id": dossier_id,
+        "issue_no": issue_no,
+        "generated_at": now_iso(),
+        "topic": chosen_topic,
+        "paper_count": len(selected),
+        "paper_ids": [p["id"] for p in selected],
+        "title": str(raw["title"]).strip(),
+        "subtitle": str(raw.get("subtitle", "")).strip(),
+        "executive_summary": str(raw.get("executive_summary", "")).strip(),
+        "three_shifts": shifts,
+        "adoption_checklist": checklist,
+        "reading_course": course,
+        "usage": usage,
+    }
+
+    updated = [entry] + [d for d in dossiers if d.get("id") != dossier_id]
+    atomic_json_write(DOSSIERS_PATH, {
+        "algorithm_version": "deep-dossier-v1",
+        "updated_at": now_iso(),
+        "dossiers": updated[:18],
+    })
+    atomic_json_write(STATE_PATH, state)
+    notify_telegram(f"🗞️ [특집 리포트 #{issue_no}] {entry['title']}", f"{SITE_URL}/#lab")
+    print("Deep dossier generated:", dossier_id, json.dumps(usage, ensure_ascii=False))
     return entry
 
 
@@ -1820,6 +2150,13 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             "algorithm_version": "paper-showdown-v1",
             "updated_at": now_iso(),
             "showdowns": [],
+        })
+    atomic_json_write(RESEARCH_LAB_PATH, build_research_lab(items))
+    if not DOSSIERS_PATH.exists():
+        atomic_json_write(DOSSIERS_PATH, {
+            "algorithm_version": "deep-dossier-v1",
+            "updated_at": now_iso(),
+            "dossiers": [],
         })
     item_by_id = {item["id"]: item for item in items}
     by_topic: dict[str, list[dict[str, Any]]] = {}
