@@ -39,6 +39,7 @@ REPORTING_METRICS_PATH = STATE_DIR / "reporting-metrics.json"
 EDITORIAL_CANDIDATES_PATH = CONTENT_DIR / "editorial-candidates.json"
 INSIGHTS_PATH = CONTENT_DIR / "insights.json"
 WEEKLY_BRIEFINGS_PATH = CONTENT_DIR / "weekly-briefings.json"
+SHOWDOWNS_PATH = CONTENT_DIR / "paper-showdowns.json"
 SITE_URL = "https://arxiv-ai-blog.vercel.app"
 ADSENSE_CLIENT = "ca-pub-8295877269663675"
 GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "G-V4G2FBSDMG").strip()
@@ -1276,8 +1277,9 @@ def build_static_paper_page(item: dict[str, Any], source: str, related_items: li
         f'<div class="article-card">{body_html}</div>'
         f'</article>'
         f'{related_html}'
-        f'<footer><span>원 논문 저작권은 원 저자에게 있으며 본 글은 한국어 요약 해설입니다.</span>'
+        f'<footer><span>© <span class="hdc-year">{datetime.now(timezone.utc).year}</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span>'
         f'<span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer>'
+        f'<script>document.querySelectorAll(".hdc-year").forEach(function(e){{e.textContent=new Date().getFullYear();}});</script>'
         f'</main></body></html>'
     )
 
@@ -1384,10 +1386,341 @@ def build_static_briefing_page(items: list[dict[str, Any]], insights: dict[str, 
         f'{"".join(briefing_sections)}'
         f'<section class="related" aria-label="에디터 추천 해설"><h2>주제별 에디터 추천 심화 해설</h2><ul>{picks_lis}</ul></section>'
         f'<section class="article-card" style="margin-top:24px"><h2 style="border-top:none;padding-top:0;margin-top:0">13개 AI 연구 축 아카이브 현황</h2><ul>{topics_rows}</ul></section>'
-        f'<footer><span>© 2026 ArXiv Research Desk</span>'
+        f'<footer><span>© <span class="hdc-year">{datetime.now(timezone.utc).year}</span> HDC Company · ArXiv Research Desk</span>'
         f'<span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer>'
+        f'<script>document.querySelectorAll(".hdc-year").forEach(function(e){{e.textContent=new Date().getFullYear();}});</script>'
         f'</main></body></html>'
     )
+
+
+INSTITUTION_PATTERNS: tuple[tuple[str, str], ...] = (
+    ("Google DeepMind", r"\bgoogle\s+deepmind\b|\bdeepmind\b"),
+    ("OpenAI", r"\bopenai\b"),
+    ("Anthropic", r"\banthropic\b"),
+    ("Meta AI", r"\bmeta\s+ai\b|\bfair\b"),
+    ("NVIDIA", r"\bnvidia\b"),
+    ("Microsoft", r"\bmicrosoft\s+research\b"),
+    ("Google", r"\bgoogle\s+research\b"),
+    ("Apple", r"\bapple\s+machine\s+learning\b"),
+    ("Stanford", r"\bstanford\s+university\b|\bstanford\b"),
+    ("MIT", r"\bmassachusetts\s+institute\s+of\s+technology\b|\bmit\s+csail\b"),
+    ("UC Berkeley", r"\buc\s+berkeley\b|\bberkeley\b"),
+    ("CMU", r"\bcarnegie\s+mellon\b|\bcmu\b"),
+    ("ETH Zurich", r"\beth\s+zurich\b|\beth\s+zürich\b"),
+    ("ByteDance", r"\bbytedance\b"),
+    ("Alibaba", r"\balibaba\b|\bqwen\s+team\b"),
+    ("Tsinghua", r"\btsinghua\b"),
+    ("KAIST", r"\bkaist\b"),
+    ("Seoul National Univ.", r"\bseoul\s+national\s+university\b"),
+)
+
+_GITHUB_URL_RE = re.compile(r"https?://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
+_SHOWDOWN_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "from", "that", "this", "into", "using", "via", "towards",
+    "toward", "over", "under", "based", "large", "language", "model", "models", "llm", "llms",
+    "neural", "deep", "learning", "machine", "artificial", "intelligence", "paper", "study",
+    "framework", "method", "approach", "system", "systems", "analysis", "evaluation", "survey",
+    "data", "task", "tasks", "training", "improving", "efficient", "better", "new", "novel",
+    "beyond", "through", "across", "multi", "high", "real", "world", "open", "unified",
+})
+
+
+def extract_github_url(source: str) -> str | None:
+    """Return the first real repository GitHub URL mentioned in the paper Markdown."""
+    for match in _GITHUB_URL_RE.finditer(source):
+        repo_path = match.group(1).rstrip(".,);:]'\"")
+        lowered = repo_path.lower()
+        if lowered.startswith("hundeok/arxiv-ai-blog") or "/issues" in lowered:
+            continue
+        return f"https://github.com/{repo_path}"
+    return None
+
+
+def extract_institution(source: str) -> str | None:
+    """Conservatively detect a prominent lab/university mentioned in the paper body."""
+    # Check the top ~3,500 chars (metadata + intro/background) to avoid false matches in AI panel banter.
+    head = source[:3500]
+    for label, pattern in INSTITUTION_PATTERNS:
+        if re.search(pattern, head, flags=re.IGNORECASE):
+            return label
+    return None
+
+
+def _extract_section_first_line(source: str, section_keyword: str, max_len: int = 96) -> str:
+    pattern = rf"##[^\n]*{re.escape(section_keyword)}[^\n]*\n(.*?)(?=\n##\s|\Z)"
+    match = re.search(pattern, source, flags=re.DOTALL)
+    if not match:
+        return ""
+    for raw_line in match.group(1).splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("###") or line.startswith("```"):
+            continue
+        cleaned = _clean_markdown_inline(re.sub(r"^(?:[-*•]|\d+[.)])\s+", "", line))
+        if len(cleaned) >= 14:
+            if len(cleaned) > max_len:
+                return cleaned[: max_len - 1].rstrip() + "…"
+            return cleaned
+    return ""
+
+
+def extract_role_lenses(source: str, fallback_subtitle: str) -> dict[str, str]:
+    """Deterministically extract crisp 1-line Engineer & PM/Founder highlights (0 API calls)."""
+    eng = (
+        _extract_section_first_line(source, "핵심 기술")
+        or _extract_section_first_line(source, "실험 결과")
+        or fallback_subtitle
+    )
+    pm = (
+        _extract_section_first_line(source, "세상에 미치는 영향")
+        or _extract_section_first_line(source, "1분 핵심")
+        or fallback_subtitle
+    )
+    return {"eng": eng, "pm": pm}
+
+
+def _tokenize_for_similarity(item: dict[str, Any]) -> list[str]:
+    text = f"{item.get('original_title', '')} {item.get('korean_title', '')} {' '.join(item.get('tags', []))}"
+    raw_tokens = re.findall(r"[a-zA-Z][a-zA-Z0-9-]{2,}|[가-힣]{2,}", text.lower())
+    return [tok for tok in raw_tokens if tok not in _SHOWDOWN_STOPWORDS]
+
+
+def compute_tfidf_related_map(items: list[dict[str, Any]], top_k: int = 3) -> dict[str, list[str]]:
+    """Compute top-K semantically related archive paper IDs for every paper using pure-Python TF-IDF."""
+    n = len(items)
+    if n <= 1:
+        return {item["id"]: [] for item in items}
+
+    doc_tokens: list[list[str]] = [_tokenize_for_similarity(item) for item in items]
+    df: dict[str, int] = {}
+    for tokens in doc_tokens:
+        for tok in set(tokens):
+            df[tok] = df.get(tok, 0) + 1
+
+    idf = {tok: math.log((n + 1) / (count + 1)) + 1.0 for tok, count in df.items() if count < n * 0.45}
+
+    vectors: list[dict[str, float]] = []
+    norms: list[float] = []
+    inv_index: dict[str, list[int]] = {}
+    for idx, tokens in enumerate(doc_tokens):
+        tf: dict[str, float] = {}
+        for tok in tokens:
+            if tok in idf:
+                tf[tok] = tf.get(tok, 0.0) + 1.0
+        vec = {tok: freq * idf[tok] for tok, freq in tf.items()}
+        norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
+        vectors.append(vec)
+        norms.append(norm)
+        # Index top 12 highest-weight tokens per paper for fast candidate retrieval
+        for tok, _ in sorted(vec.items(), key=lambda kv: kv[1], reverse=True)[:12]:
+            inv_index.setdefault(tok, []).append(idx)
+
+    related_map: dict[str, list[str]] = {}
+    for idx, item in enumerate(items):
+        vec_a = vectors[idx]
+        norm_a = norms[idx]
+        candidate_dots: dict[int, float] = {}
+        for tok, wa in vec_a.items():
+            postings = inv_index.get(tok)
+            if not postings or len(postings) > 220:
+                continue
+            for j in postings:
+                if j != idx:
+                    candidate_dots[j] = candidate_dots.get(j, 0.0) + wa * vectors[j].get(tok, 0.0)
+
+        scored: list[tuple[float, str]] = []
+        topic_a = item.get("topic")
+        for j, dot in candidate_dots.items():
+            cos = dot / (norm_a * norms[j])
+            if items[j].get("topic") == topic_a:
+                cos += 0.04
+            scored.append((cos, items[j]["id"]))
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        picked = [pid for _, pid in scored[:top_k]]
+        if len(picked) < top_k:
+            for cand in items:
+                cid = cand["id"]
+                if cid != item["id"] and cid not in picked and cand.get("topic") == topic_a:
+                    picked.append(cid)
+                    if len(picked) == top_k:
+                        break
+        related_map[item["id"]] = picked
+    return related_map
+
+
+def select_best_showdown_pair(
+    items: list[dict[str, Any]],
+    existing_showdowns: list[dict[str, Any]],
+    pool_size: int = 80,
+) -> tuple[dict[str, Any], dict[str, Any], list[str]] | None:
+    """Select the highest-signal pair of recent papers solving the same concrete problem (0 API calls)."""
+    pool = [it for it in items[:pool_size] if it.get("quality", {}).get("score", 0) >= 80]
+    if len(pool) < 2:
+        pool = items[:pool_size]
+    if len(pool) < 2:
+        return None
+
+    used_pairs = {
+        tuple(sorted((str(s.get("paper_a_id", "")), str(s.get("paper_b_id", "")))))
+        for s in existing_showdowns
+    }
+    recently_used_ids = set()
+    for s in existing_showdowns[:4]:
+        recently_used_ids.add(str(s.get("paper_a_id", "")))
+        recently_used_ids.add(str(s.get("paper_b_id", "")))
+
+    token_sets = [set(_tokenize_for_similarity(it)) for it in pool]
+    best: tuple[float, int, int, list[str]] | None = None
+    for i in range(len(pool)):
+        for j in range(i + 1, len(pool)):
+            pair_key = tuple(sorted((pool[i]["id"], pool[j]["id"])))
+            if pair_key in used_pairs:
+                continue
+            shared = sorted(token_sets[i] & token_sets[j])
+            if len(shared) < 2:
+                continue
+            # Require genuine overlap, not identical title revisions
+            union_size = len(token_sets[i] | token_sets[j]) or 1
+            jaccard = len(shared) / union_size
+            if jaccard > 0.72:
+                continue
+            score = jaccard * 10.0 + min(len(shared), 5) * 0.6
+            if pool[i].get("topic") == pool[j].get("topic"):
+                score += 1.2
+            if pool[i]["id"] in recently_used_ids or pool[j]["id"] in recently_used_ids:
+                score -= 2.5
+            if best is None or score > best[0]:
+                best = (score, i, j, shared[:5])
+
+    if best is None:
+        return None
+    _, i, j, shared_kw = best
+    return pool[i], pool[j], shared_kw
+
+
+def generate_paper_showdown(force: bool = False) -> dict[str, Any]:
+    """Generate a deeply grounded head-to-head VS comparison between two matched recent papers."""
+    state = load_state()
+    state.setdefault("usage_total", empty_usage())
+    items = load_json(METADATA_PATH, [])
+    if not items:
+        rebuild_metadata(state)
+        items = load_json(METADATA_PATH, [])
+
+    existing_doc = load_json(SHOWDOWNS_PATH, {
+        "algorithm_version": "paper-showdown-v1",
+        "updated_at": now_iso(),
+        "showdowns": [],
+    })
+    showdowns: list[dict[str, Any]] = existing_doc.get("showdowns", [])
+    today_str = datetime.now(timezone.utc).date().isoformat()
+    if not force and showdowns and str(showdowns[0].get("generated_at", ""))[:10] == today_str:
+        print("Showdown already generated today; skipping.")
+        return {"skipped": True}
+
+    match = select_best_showdown_pair(items, showdowns)
+    if not match:
+        print("No suitable showdown pair found.")
+        return {"skipped": True, "reason": "no_pair"}
+    paper_a, paper_b, shared_kw = match
+
+    md_a = (CONTENT_DIR / paper_a["filename"]).read_text(encoding="utf-8")[:4600]
+    md_b = (CONTENT_DIR / paper_b["filename"]).read_text(encoding="utf-8")[:4600]
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured")
+
+    prompt = f"""너는 한국어 AI 리서치 매거진 'ArXiv Research Desk'의 수석 ML 아키텍트 겸 에디터다.
+아래 두 편의 최신 AI 논문 해설 전문을 읽고, 실무 엔지니어와 연구자가 **"둘 중 무엇이 어떻게 다르고, 우리 팀에는 어떤 접근법이 맞는지"** 1분 만에 판단할 수 있는 **심층 VS 비교전**을 작성해라.
+
+[엄격한 규칙]
+1. 반드시 아래 제공된 두 논문 본문에 실제로 등장한 기법·구조·실험 수치·한계만 근거로 작성해라.
+2. 본문에 없는 수치나 벤치마크 결과를 절대 지어내지 마라. 한쪽 논문에 해당 항목 수치가 없으면 솔직하게 "원문 미기재" 또는 정성적 차이로 표기해라.
+3. 겉핥기 일반론을 피하고, 두 논문의 **구체적 설계 갈림길과 실무 트레이드오프**를 날카롭게 대비시켜라.
+
+순수 JSON 객체만 출력해라:
+{{
+  "title": "두 논문의 핵심 대결 구도를 한눈에 보여주는 임팩트 있는 한국어 제목 (38자 이내)",
+  "question": "실무자·연구자가 실제로 부딪히는 핵심 딜레마 질문 1문장",
+  "paper_a_pitch": "논문 A의 핵심 설계 철학과 승부수 1문장",
+  "paper_b_pitch": "논문 B의 핵심 설계 철학과 승부수 1문장",
+  "matrix": [
+    {{"criterion": "핵심 접근법", "paper_a": "구체적 기술 요약 (60자 내외)", "paper_b": "구체적 기술 요약 (60자 내외)"}},
+    {{"criterion": "성능·효율성 근거", "paper_a": "본문 실험 근거 (60자 내외)", "paper_b": "본문 실험 근거 (60자 내외)"}},
+    {{"criterion": "구현·도입 난이도", "paper_a": "실무 적용 관점 (60자 내외)", "paper_b": "실무 적용 관점 (60자 내외)"}},
+    {{"criterion": "결정적 한계·주의점", "paper_a": "약점/리스크 (60자 내외)", "paper_b": "약점/리스크 (60자 내외)"}}
+  ],
+  "verdict_a": "논문 A 접근법을 선택해야 하는 구체적 팀/상황 1~2문장",
+  "verdict_b": "논문 B 접근법을 선택해야 하는 구체적 팀/상황 1~2문장",
+  "synthesis": "두 논문이 나란히 보여주는 이 분야의 다음 진화 방향 2문장"
+}}
+
+공통 키워드: {", ".join(shared_kw)}
+
+=== [논문 A] id={paper_a['id']} / 제목={paper_a['korean_title']} ===
+{md_a}
+
+=== [논문 B] id={paper_b['id']} / 제목={paper_b['korean_title']} ===
+{md_b}
+"""
+
+    client = genai.Client(api_key=api_key)
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            max_output_tokens=2048,
+            temperature=0.35,
+            response_mime_type="application/json",
+        ),
+    )
+    usage = read_usage(response)
+    add_usage(state["usage_total"], usage)
+
+    raw = json.loads(response.text or "{}")
+    matrix = [
+        {
+            "criterion": str(row.get("criterion", "")).strip(),
+            "paper_a": str(row.get("paper_a", "")).strip(),
+            "paper_b": str(row.get("paper_b", "")).strip(),
+        }
+        for row in raw.get("matrix", [])[:5]
+        if row.get("criterion") and row.get("paper_a") and row.get("paper_b")
+    ]
+    if not raw.get("title") or len(matrix) < 3:
+        raise RuntimeError("paper showdown response missing required comparison fields")
+
+    showdown_id = f"vs-{today_str}-{len(showdowns) + 1:02d}"
+    entry = {
+        "id": showdown_id,
+        "generated_at": now_iso(),
+        "topic": paper_a.get("topic", "AI 연구"),
+        "shared_keywords": shared_kw,
+        "title": str(raw["title"]).strip(),
+        "question": str(raw.get("question", "")).strip(),
+        "paper_a_id": paper_a["id"],
+        "paper_b_id": paper_b["id"],
+        "paper_a_title": paper_a["korean_title"],
+        "paper_b_title": paper_b["korean_title"],
+        "paper_a_pitch": str(raw.get("paper_a_pitch", "")).strip(),
+        "paper_b_pitch": str(raw.get("paper_b_pitch", "")).strip(),
+        "matrix": matrix,
+        "verdict_a": str(raw.get("verdict_a", "")).strip(),
+        "verdict_b": str(raw.get("verdict_b", "")).strip(),
+        "synthesis": str(raw.get("synthesis", "")).strip(),
+        "usage": usage,
+    }
+
+    updated_list = [entry] + [s for s in showdowns if s.get("id") != showdown_id]
+    atomic_json_write(SHOWDOWNS_PATH, {
+        "algorithm_version": "paper-showdown-v1",
+        "updated_at": now_iso(),
+        "showdowns": updated_list[:24],
+    })
+    atomic_json_write(STATE_PATH, state)
+    notify_telegram(f"⚔️ [논문 VS 비교전] {entry['title']}", f"{SITE_URL}/#showdowns")
+    print("Paper showdown generated:", showdown_id, json.dumps(usage, ensure_ascii=False))
+    return entry
 
 
 def rebuild_metadata(state: dict[str, Any]) -> None:
@@ -1413,6 +1746,9 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             effective_subtitle = stored_subtitle
         effective_record = {**record, "korean_title": korean_title, "korean_subtitle": effective_subtitle}
         quality = assess_content_quality(effective_record, source)
+        github_url = extract_github_url(source)
+        institution = extract_institution(source)
+        lens = extract_role_lenses(source, effective_subtitle)
         item = {
             "id": record["id"],
             "filename": record["filename"],
@@ -1427,7 +1763,12 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             # The detailed checks live in quality-report.json. Keep the UI
             # index compact because it is downloaded by every archive visitor.
             "quality": {"score": quality["score"], "status": quality["status"]},
+            "lens": lens,
         }
+        if github_url:
+            item["github_url"] = github_url
+        if institution:
+            item["institution"] = institution
         items.append(item)
         quality_items.append({
             "id": item["id"],
@@ -1436,6 +1777,9 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             "topic": item["topic"],
             **quality,
         })
+    related_map = compute_tfidf_related_map(items, top_k=3)
+    for item in items:
+        item["related_ids"] = related_map.get(item["id"], [])
     atomic_json_write(METADATA_PATH, items)
     quality_summary = {
         "total": len(quality_items),
@@ -1471,6 +1815,13 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         build_static_briefing_page(items, insights_doc, briefings_doc),
     )
 
+    if not SHOWDOWNS_PATH.exists():
+        atomic_json_write(SHOWDOWNS_PATH, {
+            "algorithm_version": "paper-showdown-v1",
+            "updated_at": now_iso(),
+            "showdowns": [],
+        })
+    item_by_id = {item["id"]: item for item in items}
     by_topic: dict[str, list[dict[str, Any]]] = {}
     for item in items:
         by_topic.setdefault(item.get("topic", "AI 연구"), []).append(item)
@@ -1486,8 +1837,10 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         slug = item["id"]
         source = (CONTENT_DIR / item["filename"]).read_text(encoding="utf-8")
         canonical = f"{SITE_URL}/papers/{slug}"
-        same_topic = [cand for cand in by_topic.get(item.get("topic", "AI 연구"), []) if cand["id"] != slug][:3]
-        page = build_static_paper_page(item, source, same_topic)
+        related_items = [item_by_id[rid] for rid in item.get("related_ids", []) if rid in item_by_id][:3]
+        if not related_items:
+            related_items = [cand for cand in by_topic.get(item.get("topic", "AI 연구"), []) if cand["id"] != slug][:3]
+        page = build_static_paper_page(item, source, related_items)
         atomic_text_write(CONTENT_DIR.parent / "papers" / slug / "index.html", page)
         urls.append(f"  <url><loc>{canonical}</loc><lastmod>{item['published']}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>")
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE_URL + '/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n' + "\n".join(urls) + "\n</urlset>\n"

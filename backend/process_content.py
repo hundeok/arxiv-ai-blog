@@ -5,6 +5,7 @@ import traceback
 
 from pipeline import (
     audit_existing_cards,
+    generate_paper_showdown,
     generate_weekly_briefing,
     notify_telegram_error,
     rebuild_only,
@@ -25,6 +26,8 @@ if __name__ == "__main__":
             audit_existing_cards()
         elif "--weekly-briefing" in sys.argv:
             generate_weekly_briefing(force="--force" in sys.argv)
+        elif "--paper-showdown" in sys.argv:
+            generate_paper_showdown(force="--force" in sys.argv)
         elif "--rebuild-only" in sys.argv:
             rebuild_only()
         else:

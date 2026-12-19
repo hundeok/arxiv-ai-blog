@@ -224,6 +224,56 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertIn("/briefing/", page)
         self.assertIn("/papers/2612_00002v1", page)
 
+    def test_v11_enrichment_badges_tfidf_lineage_and_showdown_pairing(self):
+        md = (
+            "# GUI 에이전트 속도 벤치마크\n\n"
+            "> **원본 논문 정보**\n"
+            "> - Stanford University 연구진이 공개한 코드: https://github.com/stanford-nlp/gui-bench\n\n"
+            "## 핵심 기술 및 아키텍처\n"
+            "* **H-GATE 지표:** 지연 시간과 정확도를 통합 평가하는 경량 파이프라인입니다.\n\n"
+            "## 세상에 미치는 영향\n"
+            "* 실무 제품 팀이 GUI 자동화 에이전트의 응답성 기준을 바로 수립할 수 있습니다.\n"
+        )
+        self.assertEqual(pipeline.extract_github_url(md), "https://github.com/stanford-nlp/gui-bench")
+        self.assertEqual(pipeline.extract_institution(md), "Stanford")
+        lens = pipeline.extract_role_lenses(md, "기본 부제")
+        self.assertIn("H-GATE", lens["eng"])
+        self.assertIn("GUI 자동화", lens["pm"])
+
+        items = [
+            {
+                "id": "p1",
+                "topic": "AI 에이전트",
+                "tags": ["AI 에이전트", "추론"],
+                "original_title": "GUI Grounding Benchmark for Computer Agents",
+                "korean_title": "GUI 접지 에이전트 벤치마크",
+                "quality": {"score": 92},
+            },
+            {
+                "id": "p2",
+                "topic": "AI 에이전트",
+                "tags": ["AI 에이전트", "추론"],
+                "original_title": "Fast GUI Grounding Policy for Computer Agents",
+                "korean_title": "고속 GUI 접지 컴퓨터 에이전트 정책",
+                "quality": {"score": 90},
+            },
+            {
+                "id": "p3",
+                "topic": "로보틱스",
+                "tags": ["로보틱스"],
+                "original_title": "Quadruped Locomotion on Rough Terrain",
+                "korean_title": "사족 보행 로봇 험지 이동",
+                "quality": {"score": 91},
+            },
+        ]
+        related = pipeline.compute_tfidf_related_map(items, top_k=2)
+        self.assertEqual(related["p1"][0], "p2")
+        pair = pipeline.select_best_showdown_pair(items, [])
+        self.assertIsNotNone(pair)
+        a, b, kw = pair
+        self.assertEqual({a["id"], b["id"]}, {"p1", "p2"})
+        self.assertTrue(len(kw) >= 2)
+
 
 if __name__ == "__main__":
     unittest.main()
