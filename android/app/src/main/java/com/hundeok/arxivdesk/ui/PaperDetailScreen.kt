@@ -1,5 +1,6 @@
 package com.hundeok.arxivdesk.ui
 
+import android.speech.tts.TextToSpeech
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -27,14 +28,23 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import java.util.Locale
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -53,6 +63,7 @@ import com.hundeok.arxivdesk.theme.LocalDeskPalette
 fun PaperDetailScreen(
     paper: PaperMetadata,
     article: PaperArticle?,
+    relatedPapers: List<PaperMetadata>,
     isLoading: Boolean,
     errorMessage: String?,
     isBookmarked: Boolean,
@@ -63,9 +74,42 @@ fun PaperDetailScreen(
     onToggleBookmark: () -> Unit,
     onShare: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onOpenRelatedPaper: (PaperMetadata) -> Unit,
     onRetry: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    val context = LocalContext.current
+    var isSpeaking by remember(paper.id) { mutableStateOf(false) }
+    var ttsReady by remember { mutableStateOf(false) }
+    val tts = remember(context) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context.applicationContext) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                engine?.language = Locale.KOREA
+                ttsReady = true
+            }
+        }
+        engine
+    }
+
+    DisposableEffect(paper.id) {
+        onDispose {
+            tts.stop()
+            isSpeaking = false
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            tts.stop()
+            tts.shutdown()
+        }
+    }
+
+    BackHandler(onBack = {
+        tts.stop()
+        isSpeaking = false
+        onBack()
+    })
     val palette = LocalDeskPalette.current
 
     Column(
@@ -102,6 +146,40 @@ fun PaperDetailScreen(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(
+                    onClick = {
+                        if (isSpeaking) {
+                            tts.stop()
+                            isSpeaking = false
+                        } else if (ttsReady) {
+                            val spoken = buildString {
+                                append(article?.title ?: paper.koreanTitle)
+                                append(". ")
+                                article?.sections?.forEach { sec ->
+                                    append(sec.heading).append(". ")
+                                    sec.blocks.forEach { b ->
+                                        append(MarkdownArticleParser.cleanInlineMathAndMarkdown(b)).append(" ")
+                                    }
+                                }
+                            }.take(2400)
+                            tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, paper.id)
+                            isSpeaking = true
+                        }
+                    },
+                    shape = CircleShape,
+                    color = if (isSpeaking) palette.coral else palette.card,
+                    border = BorderStroke(1.dp, palette.border),
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.Rounded.VolumeUp,
+                            contentDescription = if (isSpeaking) "읽기 멈춤" else "음성으로 듣기",
+                            tint = if (isSpeaking) palette.onAccent else palette.ink,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
                 Surface(
                     onClick = onCycleFontScale,
                     shape = CircleShape,
@@ -214,8 +292,38 @@ fun PaperDetailScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(paper.published, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = palette.muted)
                         Text("약 ${paper.readingMinutes}분", fontSize = 12.sp, color = palette.muted)
-                        paper.quality?.let {
-                            Text("품질 ${it.score}점", fontSize = 12.sp, color = palette.muted)
+                        if (!paper.institution.isNullOrBlank()) {
+                            Text("🏛 ${paper.institution}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = palette.indigo)
+                        }
+                    }
+
+                    if (!paper.githubUrl.isNullOrBlank()) {
+                        Spacer(Modifier.height(10.dp))
+                        Surface(
+                            onClick = { onOpenUrl(paper.githubUrl) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp),
+                            color = palette.mint,
+                            border = BorderStroke(1.3.dp, palette.onAccent),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    "🐙 GitHub 공식 코드 보기",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 14.sp,
+                                    color = palette.onAccent,
+                                )
+                                Icon(
+                                    Icons.Rounded.NorthEast,
+                                    contentDescription = null,
+                                    tint = palette.onAccent,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
 
@@ -305,6 +413,60 @@ fun PaperDetailScreen(
                         section.blocks.forEach { rawBlock ->
                             MarkdownBlockRow(rawBlock = rawBlock, fontScale = fontScale)
                             Spacer(Modifier.height(8.dp))
+                        }
+                    }
+                }
+
+                // Semantic TF-IDF Related Papers Lineage
+                if (relatedPapers.isNotEmpty()) {
+                    item(key = "related_lineage") {
+                        EditorialCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            backgroundColor = palette.mint,
+                            contentPadding = 18.dp,
+                        ) {
+                            Text(
+                                text = "SEMANTIC LINEAGE · TF-IDF RELATED",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 10.5.sp,
+                                color = palette.onAccent.copy(alpha = 0.75f),
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                text = "함께 읽을 연결 연구",
+                                fontSize = 16.5.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = palette.onAccent,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                relatedPapers.forEach { rel ->
+                                    Surface(
+                                        onClick = { onOpenRelatedPaper(rel) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = palette.card,
+                                    ) {
+                                        Column(modifier = Modifier.padding(12.dp)) {
+                                            Text(
+                                                text = rel.tags.take(2).joinToString(" · "),
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 10.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.indigo,
+                                            )
+                                            Spacer(Modifier.height(3.dp))
+                                            Text(
+                                                text = rel.koreanTitle,
+                                                fontSize = 13.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = palette.ink,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

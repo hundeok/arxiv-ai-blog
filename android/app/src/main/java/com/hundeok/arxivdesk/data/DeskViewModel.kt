@@ -8,8 +8,11 @@ import com.hundeok.arxivdesk.model.HFTrendingEntry
 import com.hundeok.arxivdesk.model.InsightsData
 import com.hundeok.arxivdesk.model.PaperArticle
 import com.hundeok.arxivdesk.model.PaperMetadata
+import com.hundeok.arxivdesk.model.PaperShowdown
 import com.hundeok.arxivdesk.model.PipelineStatus
+import com.hundeok.arxivdesk.model.RoleLens
 import com.hundeok.arxivdesk.model.WeeklyBriefing
+import java.time.LocalDate
 import com.hundeok.arxivdesk.theme.AppThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -34,11 +37,15 @@ data class DeskUiState(
     val filteredPapers: List<PaperMetadata> = emptyList(),
     val topicCounts: List<Pair<String, Int>> = emptyList(),
     val activeTopic: String = "전체",
+    val roleLens: RoleLens = RoleLens.ALL,
+    val onlyWithCode: Boolean = false,
+    val briefStreakCount: Int = 0,
     val searchQuery: String = "",
     val isSearchOpen: Boolean = false,
     val status: PipelineStatus? = null,
     val insights: InsightsData? = null,
     val briefings: List<WeeklyBriefing> = emptyList(),
+    val showdowns: List<PaperShowdown> = emptyList(),
     val hfTrending: List<HFTrendingEntry> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -71,6 +78,8 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
             cachedArticleIds = cacheDir.listFiles()?.map { it.nameWithoutExtension }?.toSet() ?: emptySet(),
             themeMode = AppThemeMode.fromKey(prefs.getString("theme_mode", AppThemeMode.LIGHT.prefKey)),
             readerFontScale = prefs.getFloat("reader_font_scale", 1.0f),
+            roleLens = RoleLens.fromKey(prefs.getString("role_lens", RoleLens.ALL.key)),
+            briefStreakCount = prefs.getInt("brief_streak_count", 0),
             hasOwnerToken = !securePrefs.getString("github_pat", "").isNullOrBlank(),
         )
     )
@@ -95,12 +104,14 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                     val statusDef = async { runCatching { ArXivApi.fetchPipelineStatus() }.getOrNull() }
                     val insightsDef = async { runCatching { ArXivApi.fetchInsights() }.getOrNull() }
                     val briefingsDef = async { runCatching { ArXivApi.fetchWeeklyBriefings() }.getOrNull() }
+                    val showdownsDef = async { runCatching { ArXivApi.fetchPaperShowdowns() }.getOrNull() }
                     val hfDef = async { ArXivApi.fetchHFTrending() }
 
                     val papers = papersDef.await()
                     val status = statusDef.await()
                     val insights = insightsDef.await()
                     val briefings = briefingsDef.await()?.briefings ?: emptyList()
+                    val showdowns = showdownsDef.await()?.showdowns ?: emptyList()
                     val hf = hfDef.await()
 
                     val topicCounts = papers.groupingBy { it.topic }.eachCount()
@@ -108,7 +119,7 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                         .map { it.key to it.value }
 
                     _uiState.update { state ->
-                        val filtered = computeFiltered(papers, state.activeTopic, state.searchQuery)
+                        val filtered = computeFiltered(papers, state.activeTopic, state.searchQuery, state.onlyWithCode)
                         state.copy(
                             papers = papers,
                             filteredPapers = filtered,
@@ -116,6 +127,7 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                             status = status ?: state.status,
                             insights = insights ?: state.insights,
                             briefings = if (briefings.isNotEmpty()) briefings else state.briefings,
+                            showdowns = if (showdowns.isNotEmpty()) showdowns else state.showdowns,
                             hfTrending = if (hf.isNotEmpty()) hf else state.hfTrending,
                             isLoading = false,
                             isRefreshing = false,
@@ -139,15 +151,18 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
         papers: List<PaperMetadata>,
         topic: String,
         query: String,
+        onlyWithCode: Boolean = false,
     ): List<PaperMetadata> {
         val q = query.trim().lowercase()
         return papers.filter { p ->
             val topicOk = topic == "전체" || p.topic == topic || p.tags.contains(topic)
             if (!topicOk) return@filter false
+            if (onlyWithCode && p.githubUrl.isNullOrBlank()) return@filter false
             if (q.isEmpty()) return@filter true
             p.koreanTitle.lowercase().contains(q) ||
                 p.originalTitle.lowercase().contains(q) ||
                 p.koreanSubtitle.lowercase().contains(q) ||
+                (p.institution?.lowercase()?.contains(q) == true) ||
                 p.topic.lowercase().contains(q) ||
                 p.authors.any { it.lowercase().contains(q) } ||
                 p.tags.any { it.lowercase().contains(q) }
@@ -162,16 +177,55 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { state ->
             state.copy(
                 activeTopic = topic,
-                filteredPapers = computeFiltered(state.papers, topic, state.searchQuery),
+                filteredPapers = computeFiltered(state.papers, topic, state.searchQuery, state.onlyWithCode),
             )
         }
+    }
+
+    fun selectRoleLens(lens: RoleLens) {
+        prefs.edit().putString("role_lens", lens.key).apply()
+        _uiState.update { it.copy(roleLens = lens) }
+    }
+
+    fun toggleOnlyWithCode() {
+        _uiState.update { state ->
+            val next = !state.onlyWithCode
+            state.copy(
+                onlyWithCode = next,
+                filteredPapers = computeFiltered(state.papers, state.activeTopic, state.searchQuery, next),
+            )
+        }
+    }
+
+    fun markMorningBriefCompleted() {
+        val today = LocalDate.now().toString()
+        val last = prefs.getString("brief_last_date", "") ?: ""
+        if (last == today) return
+        val yesterday = LocalDate.now().minusDays(1).toString()
+        val prev = prefs.getInt("brief_streak_count", 0)
+        val next = if (last == yesterday) prev + 1 else 1
+        prefs.edit().putInt("brief_streak_count", next).putString("brief_last_date", today).apply()
+        _uiState.update { it.copy(briefStreakCount = next) }
+    }
+
+    fun relatedPapersFor(paper: PaperMetadata, limit: Int = 3): List<PaperMetadata> {
+        val all = _uiState.value.papers
+        if (paper.relatedIds.isNotEmpty()) {
+            val map = all.associateBy { it.id }
+            val resolved = paper.relatedIds.mapNotNull { map[it] }
+            if (resolved.isNotEmpty()) return resolved.take(limit)
+        }
+        val tagSet = paper.tags.toSet()
+        return all.filter { it.id != paper.id && it.tags.any(tagSet::contains) }
+            .sortedByDescending { it.tags.count(tagSet::contains) }
+            .take(limit)
     }
 
     fun updateSearchQuery(query: String) {
         _uiState.update { state ->
             state.copy(
                 searchQuery = query,
-                filteredPapers = computeFiltered(state.papers, state.activeTopic, query),
+                filteredPapers = computeFiltered(state.papers, state.activeTopic, query, state.onlyWithCode),
             )
         }
     }
@@ -183,7 +237,7 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
             state.copy(
                 isSearchOpen = nextOpen,
                 searchQuery = nextQuery,
-                filteredPapers = computeFiltered(state.papers, state.activeTopic, nextQuery),
+                filteredPapers = computeFiltered(state.papers, state.activeTopic, nextQuery, state.onlyWithCode),
             )
         }
     }

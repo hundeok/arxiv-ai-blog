@@ -316,6 +316,169 @@ fun InsightsScreen(
             }
         }
 
+        // AI Paper VS Showdown Card
+        val latestShowdown = state.showdowns.firstOrNull()
+        if (latestShowdown != null) {
+            item(key = "paper_showdown") {
+                EditorialCard(modifier = Modifier.fillMaxWidth(), contentPadding = 18.dp) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(palette.coral)
+                                .padding(horizontal = 11.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = "⚔️ AI PAPER VS · ${latestShowdown.topic}",
+                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 11.sp,
+                                color = palette.onAccent,
+                            )
+                        }
+                        Text(
+                            text = "매주 화/금 발행",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            color = palette.muted,
+                        )
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = latestShowdown.title,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        lineHeight = 25.sp,
+                        color = palette.ink,
+                    )
+                    if (latestShowdown.question.isNotBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Q. ${latestShowdown.question}",
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.indigo,
+                        )
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(
+                            Triple("PAPER A", latestShowdown.paperATitle to latestShowdown.paperAPitch, latestShowdown.paperAId to palette.blue),
+                            Triple("PAPER B", latestShowdown.paperBTitle to latestShowdown.paperBPitch, latestShowdown.paperBId to palette.coral),
+                        ).forEach { (badge, titlePitch, idTint) ->
+                            val (cTitle, cPitch) = titlePitch
+                            val (cId, tint) = idTint
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(palette.elevated)
+                                    .padding(13.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(tint)
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text(badge, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, color = palette.onAccent)
+                                }
+                                Spacer(Modifier.height(6.dp))
+                                Text(cTitle, fontWeight = FontWeight.ExtraBold, fontSize = 14.5.sp, color = palette.ink)
+                                Spacer(Modifier.height(4.dp))
+                                Text(cPitch, fontSize = 12.5.sp, lineHeight = 19.sp, color = palette.muted)
+                                if (paperMap.containsKey(cId)) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Surface(
+                                        onClick = { onOpenPaperById(cId) },
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = palette.card,
+                                        border = BorderStroke(1.dp, palette.subtleBorder),
+                                    ) {
+                                        Text(
+                                            text = "$badge 전문 보기 ↗",
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = palette.indigo,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (latestShowdown.matrix.isNotEmpty()) {
+                        Spacer(Modifier.height(14.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            latestShowdown.matrix.forEach { row ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(palette.elevated)
+                                        .padding(12.dp)
+                                ) {
+                                    Text(row.criterion, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, color = palette.indigo)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text("A · ${row.paperA}", fontSize = 12.5.sp, lineHeight = 18.sp, color = palette.ink)
+                                    Spacer(Modifier.height(2.dp))
+                                    Text("B · ${row.paperB}", fontSize = 12.5.sp, lineHeight = 18.sp, color = palette.ink.copy(alpha = 0.85f))
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(palette.blue)
+                                .padding(12.dp)
+                        ) {
+                            Text("✅ PAPER A를 선택할 팀", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = palette.onAccent)
+                            Spacer(Modifier.height(3.dp))
+                            Text(latestShowdown.verdictA, fontSize = 12.5.sp, lineHeight = 18.sp, color = palette.onAccent)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(palette.mint)
+                                .padding(12.dp)
+                        ) {
+                            Text("✅ PAPER B를 선택할 팀", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp, color = palette.onAccent)
+                            Spacer(Modifier.height(3.dp))
+                            Text(latestShowdown.verdictB, fontSize = 12.5.sp, lineHeight = 18.sp, color = palette.onAccent)
+                        }
+                    }
+
+                    if (latestShowdown.synthesis.isNotBlank()) {
+                        Spacer(Modifier.height(12.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(palette.elevated)
+                                .padding(13.dp)
+                        ) {
+                            Text("에디터 종합 판정", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = palette.coral)
+                            Spacer(Modifier.height(4.dp))
+                            Text(latestShowdown.synthesis, fontSize = 13.sp, lineHeight = 20.sp, color = palette.ink)
+                        }
+                    }
+                }
+            }
+        }
+
         // Topic Momentum Bar Chart
         if (insights != null && insights.topicDistribution.isNotEmpty()) {
             item(key = "topic_chart") {

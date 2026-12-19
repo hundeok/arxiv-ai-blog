@@ -7,6 +7,29 @@ struct PaperQuality: Codable, Hashable {
     let status: String
 }
 
+struct PaperLens: Codable, Hashable {
+    let eng: String?
+    let pm: String?
+}
+
+enum RoleLens: String, CaseIterable, Identifiable {
+    case all
+    case eng
+    case pm
+    case researcher
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .all: return "전체"
+        case .eng: return "💻 엔지니어"
+        case .pm: return "🚀 PM·창업가"
+        case .researcher: return "🎓 연구자"
+        }
+    }
+}
+
 struct PaperMetadata: Codable, Identifiable, Hashable {
     let id: String
     let filename: String
@@ -19,17 +42,40 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
     let topic: String
     let readingMinutes: Int
     let quality: PaperQuality?
+    let githubUrl: String?
+    let institution: String?
+    let relatedIds: [String]?
+    let lens: PaperLens?
 
     enum CodingKeys: String, CodingKey {
-        case id, filename, published, authors, tags, topic, quality
+        case id, filename, published, authors, tags, topic, quality, institution, lens
         case originalTitle = "original_title"
         case koreanTitle = "korean_title"
         case koreanSubtitle = "korean_subtitle"
         case readingMinutes = "reading_minutes"
+        case githubUrl = "github_url"
+        case relatedIds = "related_ids"
     }
 
     var webURL: URL {
         URL(string: "https://arxiv-ai-blog.vercel.app/papers/\(id)")!
+    }
+
+    var githubURL: URL? {
+        guard let githubUrl, !githubUrl.isEmpty else { return nil }
+        return URL(string: githubUrl)
+    }
+
+    func summary(for roleLens: RoleLens) -> String {
+        switch roleLens {
+        case .eng:
+            if let text = lens?.eng, !text.isEmpty { return text }
+        case .pm:
+            if let text = lens?.pm, !text.isEmpty { return text }
+        case .all, .researcher:
+            break
+        }
+        return koreanSubtitle
     }
 
     var arxivPDFURL: URL? {
@@ -366,6 +412,66 @@ struct WeeklyBriefingsResponse: Codable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case briefings
+        case algorithmVersion = "algorithm_version"
+        case updatedAt = "updated_at"
+    }
+}
+
+// MARK: - AI Paper VS Showdowns (paper-showdowns.json)
+
+struct ShowdownMatrixRow: Codable, Identifiable, Hashable {
+    var id: String { criterion }
+    let criterion: String
+    let paperA: String
+    let paperB: String
+
+    enum CodingKeys: String, CodingKey {
+        case criterion
+        case paperA = "paper_a"
+        case paperB = "paper_b"
+    }
+}
+
+struct PaperShowdown: Codable, Identifiable, Hashable {
+    let id: String
+    let generatedAt: String
+    let topic: String
+    let sharedKeywords: [String]?
+    let title: String
+    let question: String
+    let paperAId: String
+    let paperBId: String
+    let paperATitle: String
+    let paperBTitle: String
+    let paperAPitch: String
+    let paperBPitch: String
+    let matrix: [ShowdownMatrixRow]
+    let verdictA: String
+    let verdictB: String
+    let synthesis: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, topic, title, question, matrix, synthesis
+        case generatedAt = "generated_at"
+        case sharedKeywords = "shared_keywords"
+        case paperAId = "paper_a_id"
+        case paperBId = "paper_b_id"
+        case paperATitle = "paper_a_title"
+        case paperBTitle = "paper_b_title"
+        case paperAPitch = "paper_a_pitch"
+        case paperBPitch = "paper_b_pitch"
+        case verdictA = "verdict_a"
+        case verdictB = "verdict_b"
+    }
+}
+
+struct PaperShowdownsResponse: Codable, Hashable {
+    let algorithmVersion: String
+    let updatedAt: String?
+    let showdowns: [PaperShowdown]
+
+    enum CodingKeys: String, CodingKey {
+        case showdowns
         case algorithmVersion = "algorithm_version"
         case updatedAt = "updated_at"
     }

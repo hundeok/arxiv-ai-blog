@@ -41,9 +41,11 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -58,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import com.hundeok.arxivdesk.data.DeskUiState
 import com.hundeok.arxivdesk.model.DeskDateFormat
 import com.hundeok.arxivdesk.model.PaperMetadata
+import com.hundeok.arxivdesk.model.RoleLens
 import com.hundeok.arxivdesk.theme.BrandSeal
 import com.hundeok.arxivdesk.theme.EditorialCard
 import com.hundeok.arxivdesk.theme.LivePulseDot
@@ -75,15 +78,31 @@ fun DeskHomeScreen(
     onSearchChange: (String) -> Unit,
     onToggleTheme: () -> Unit,
     onSelectTopic: (String) -> Unit,
+    onSelectRoleLens: (RoleLens) -> Unit,
+    onToggleOnlyWithCode: () -> Unit,
+    onCompleteMorningBrief: () -> Unit,
     onOpenPaper: (PaperMetadata) -> Unit,
     onToggleBookmark: (PaperMetadata) -> Unit,
     onOpenExternalUrl: (String) -> Unit,
 ) {
     val palette = LocalDeskPalette.current
     val nf = remember { NumberFormat.getNumberInstance(Locale.US) }
-    var visibleLimit by remember(state.activeTopic, state.searchQuery) { mutableIntStateOf(30) }
+    var visibleLimit by remember(state.activeTopic, state.searchQuery, state.onlyWithCode) { mutableIntStateOf(30) }
+    var showMorningBrief by remember { mutableStateOf(false) }
+    val codePaperCount = remember(state.papers) { state.papers.count { !it.githubUrl.isNullOrBlank() } }
     val shownPapers = remember(state.filteredPapers, visibleLimit) {
         state.filteredPapers.take(visibleLimit)
+    }
+
+    if (showMorningBrief && state.papers.isNotEmpty()) {
+        MorningBriefDialog(
+            papers = state.papers.take(3),
+            roleLens = state.roleLens,
+            streakCount = state.briefStreakCount,
+            onDismiss = { showMorningBrief = false },
+            onOpenPaper = { p -> showMorningBrief = false; onOpenPaper(p) },
+            onComplete = onCompleteMorningBrief,
+        )
     }
 
     PullToRefreshBox(
@@ -257,8 +276,50 @@ fun DeskHomeScreen(
                     ) {
                         HeroMetricCell(nf.format(totalCount), "누적 해설")
                         HeroMetricCell(topicTotal.toString(), "연구 축")
-                        HeroMetricCell(state.bookmarkedIds.size.toString(), "북마크")
+                        HeroMetricCell(codePaperCount.toString(), "코드 공개")
                         HeroMetricCell("${avgQuality}점", "평균 품질")
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Surface(
+                        onClick = { showMorningBrief = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.yellow,
+                        border = BorderStroke(1.3.dp, palette.onAccent),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "☀️ 오늘의 3분 AI 모닝 브리핑",
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.5.sp,
+                                color = palette.onAccent,
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (state.briefStreakCount > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .background(palette.card)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = "🔥 ${state.briefStreakCount}일",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp,
+                                            color = palette.ink,
+                                        )
+                                    }
+                                }
+                                Text("→", fontWeight = FontWeight.ExtraBold, color = palette.onAccent)
+                            }
+                        }
                     }
                 }
             }
@@ -306,6 +367,45 @@ fun DeskHomeScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            // Role Lens + Code Filter Strip
+            item(key = "role_lens") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    items(RoleLens.entries, key = { it.key }) { lens ->
+                        val active = state.roleLens == lens
+                        Surface(
+                            onClick = { onSelectRoleLens(lens) },
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (active) palette.yellow else palette.card,
+                            border = BorderStroke(1.dp, if (active) palette.onAccent else palette.border),
+                        ) {
+                            Text(
+                                text = lens.label,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (active) palette.onAccent else palette.ink,
+                            )
+                        }
+                    }
+                    item(key = "only_code") {
+                        Surface(
+                            onClick = onToggleOnlyWithCode,
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (state.onlyWithCode) palette.mint else palette.card,
+                            border = BorderStroke(1.dp, if (state.onlyWithCode) palette.onAccent else palette.border),
+                        ) {
+                            Text(
+                                text = "🐙 코드 공개 ($codePaperCount)",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (state.onlyWithCode) palette.onAccent else palette.ink,
+                            )
                         }
                     }
                 }
@@ -392,6 +492,7 @@ fun DeskHomeScreen(
                 items(shownPapers, key = { it.id }) { paper ->
                     PaperFeedCard(
                         paper = paper,
+                        roleLens = state.roleLens,
                         isBookmarked = state.bookmarkedIds.contains(paper.id),
                         isRead = state.readIds.contains(paper.id),
                         onClick = { onOpenPaper(paper) },
@@ -488,6 +589,7 @@ private fun TopicChip(
 @Composable
 fun PaperFeedCard(
     paper: PaperMetadata,
+    roleLens: RoleLens = RoleLens.ALL,
     isBookmarked: Boolean,
     isRead: Boolean,
     onClick: () -> Unit,
@@ -549,9 +651,9 @@ fun PaperFeedCard(
 
         Spacer(Modifier.height(8.dp))
 
-        // Topic tags
+        // Topic tags + Institution + GitHub Code badges
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            paper.tags.take(3).forEach { tag ->
+            paper.tags.take(2).forEach { tag ->
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
@@ -561,6 +663,37 @@ fun PaperFeedCard(
                     Text(
                         text = tag,
                         fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.onAccent,
+                    )
+                }
+            }
+            if (!paper.institution.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(palette.blue)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = "🏛 ${paper.institution}",
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.onAccent,
+                        maxLines = 1,
+                    )
+                }
+            }
+            if (!paper.githubUrl.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(palette.mint)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = "🐙 코드",
+                        fontSize = 10.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = palette.onAccent,
                     )
@@ -578,10 +711,11 @@ fun PaperFeedCard(
             color = palette.ink,
         )
 
-        if (paper.koreanSubtitle.isNotBlank()) {
+        val summary = paper.summaryFor(roleLens)
+        if (summary.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = paper.koreanSubtitle,
+                text = summary,
                 fontSize = 13.5.sp,
                 lineHeight = 20.sp,
                 color = palette.muted,
@@ -612,6 +746,152 @@ fun PaperFeedCard(
                 fontSize = 12.sp,
                 color = palette.ink,
             )
+        }
+    }
+}
+
+@Composable
+private fun MorningBriefDialog(
+    papers: List<PaperMetadata>,
+    roleLens: RoleLens,
+    streakCount: Int,
+    onDismiss: () -> Unit,
+    onOpenPaper: (PaperMetadata) -> Unit,
+    onComplete: () -> Unit,
+) {
+    val palette = LocalDeskPalette.current
+    var step by remember { mutableIntStateOf(0) }
+    var completed by remember { mutableStateOf(false) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        EditorialCard(modifier = Modifier.fillMaxWidth(), contentPadding = 18.dp) {
+            if (completed) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("✅", fontSize = 36.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text("오늘의 3분 AI 브리핑 완료!", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = palette.ink)
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(palette.yellow)
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = "🔥 연속 학습 ${maxOf(1, streakCount)}일째 (로컬 저장)",
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = palette.onAccent,
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Surface(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.ink,
+                    ) {
+                        Text(
+                            "리서치 데스크로 돌아가기",
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                            fontWeight = FontWeight.Bold,
+                            color = palette.paper,
+                        )
+                    }
+                }
+            } else {
+                val current = papers[step.coerceIn(0, papers.lastIndex)]
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    papers.indices.forEach { i ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (i <= step) palette.yellow else palette.elevated)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "☀️ 3-MIN AI BRIEF · ${step + 1} / ${papers.size}",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp,
+                        color = palette.indigo,
+                    )
+                    Text(
+                        text = "닫기",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.muted,
+                        modifier = Modifier.clickable(onClick = onDismiss),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(current.koreanTitle, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 23.sp, color = palette.ink)
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.elevated)
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = current.summaryFor(roleLens).ifBlank { current.originalTitle },
+                        fontSize = 13.5.sp,
+                        lineHeight = 20.sp,
+                        color = palette.ink,
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "전문 보기 ↗",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        color = palette.indigo,
+                        modifier = Modifier.clickable { onOpenPaper(current) },
+                    )
+                    Surface(
+                        onClick = {
+                            if (step + 1 < papers.size) {
+                                step += 1
+                            } else {
+                                onComplete()
+                                completed = true
+                            }
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        color = palette.yellow,
+                        border = BorderStroke(1.dp, palette.onAccent),
+                    ) {
+                        Text(
+                            text = if (step + 1 < papers.size) "다음 카드 →" else "완료 체크 ✓",
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 13.sp,
+                            color = palette.onAccent,
+                        )
+                    }
+                }
+            }
         }
     }
 }

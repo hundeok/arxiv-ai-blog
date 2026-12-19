@@ -453,7 +453,7 @@ fun ArchiveScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "ArXiv Research Desk · v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    text = "© ${java.time.Year.now().value} HDC Company · ArXiv Research Desk · v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.5.sp,
                     color = palette.muted.copy(alpha = 0.7f),

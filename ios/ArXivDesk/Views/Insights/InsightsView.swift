@@ -45,6 +45,9 @@ struct InsightsView: View {
                             VStack(alignment: .leading, spacing: 16) {
                                 Color.clear.frame(height: 0).id("INSIGHTS_TOP")
                                 weeklyBriefingSection
+                                if let showdown = store.showdowns.first {
+                                    paperShowdownSection(showdown)
+                                }
 
                                 if let insights = store.insights {
                                     if let perf = insights.performance {
@@ -225,6 +228,138 @@ struct InsightsView: View {
         }
         .padding(16)
         .editorialCard(palette)
+    }
+
+    // MARK: - AI Paper VS Showdown
+
+    private func paperShowdownSection(_ showdown: PaperShowdown) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("AI PAPER VS · \(showdown.topic)", systemImage: "bolt.horizontal.fill")
+                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(palette.coral)
+                    .foregroundStyle(palette.onAccent)
+                    .clipShape(Capsule())
+                Spacer()
+                Text("매주 화/금 발행")
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(palette.muted)
+            }
+
+            Text(showdown.title)
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(palette.ink)
+
+            if !showdown.question.isEmpty {
+                Text("Q. \(showdown.question)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(palette.indigo)
+            }
+
+            VStack(spacing: 10) {
+                showdownContenderBox(label: "PAPER A", title: showdown.paperATitle, pitch: showdown.paperAPitch, paperId: showdown.paperAId, tint: palette.blue)
+                showdownContenderBox(label: "PAPER B", title: showdown.paperBTitle, pitch: showdown.paperBPitch, paperId: showdown.paperBId, tint: palette.coral)
+            }
+
+            ForEach(showdown.matrix) { row in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(row.criterion)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(palette.indigo)
+                    Text("A · \(row.paperA)")
+                        .font(.caption)
+                        .foregroundStyle(palette.ink)
+                    Text("B · \(row.paperB)")
+                        .font(.caption)
+                        .foregroundStyle(palette.ink.opacity(0.85))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(11)
+                .background(palette.elevated)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("✅ PAPER A를 선택할 팀")
+                        .font(.caption.weight(.heavy))
+                    Text(showdown.verdictA)
+                        .font(.caption)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(11)
+                .background(palette.blue)
+                .foregroundStyle(palette.onAccent)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("✅ PAPER B를 선택할 팀")
+                        .font(.caption.weight(.heavy))
+                    Text(showdown.verdictB)
+                        .font(.caption)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(11)
+                .background(palette.mint)
+                .foregroundStyle(palette.onAccent)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
+            if !showdown.synthesis.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("에디터 종합 판정")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(palette.coral)
+                    Text(showdown.synthesis)
+                        .font(.subheadline)
+                        .foregroundStyle(palette.ink)
+                        .lineSpacing(3)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(palette.elevated)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+        }
+        .padding(16)
+        .editorialCard(palette)
+    }
+
+    private func showdownContenderBox(label: String, title: String, pitch: String, paperId: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .font(.system(.caption2, design: .monospaced).weight(.bold))
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(tint)
+                .foregroundStyle(palette.onAccent)
+                .clipShape(Capsule())
+            Text(title)
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(palette.ink)
+            Text(pitch)
+                .font(.caption)
+                .foregroundStyle(palette.muted)
+                .lineSpacing(2)
+            if let target = store.paper(by: paperId) {
+                NavigationLink(value: target) {
+                    HStack(spacing: 4) {
+                        Text("\(label) 전문 보기")
+                        Image(systemName: "arrow.up.right")
+                    }
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(palette.indigo)
+                    .padding(.top, 2)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(palette.elevated)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     // MARK: - GA4 & Search Console Performance Card

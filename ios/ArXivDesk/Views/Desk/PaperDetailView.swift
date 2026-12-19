@@ -1,4 +1,44 @@
+import AVFoundation
 import SwiftUI
+
+@MainActor
+private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+    @Published var isSpeaking = false
+    private let synthesizer = AVSpeechSynthesizer()
+
+    override init() {
+        super.init()
+        synthesizer.delegate = self
+    }
+
+    func toggle(text: String) {
+        if isSpeaking {
+            stop()
+            return
+        }
+        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { return }
+        synthesizer.stopSpeaking(at: .immediate)
+        let utterance = AVSpeechUtterance(string: String(cleaned.prefix(2400)))
+        utterance.voice = AVSpeechSynthesisVoice(language: "ko-KR")
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.04
+        isSpeaking = true
+        synthesizer.speak(utterance)
+    }
+
+    func stop() {
+        synthesizer.stopSpeaking(at: .immediate)
+        isSpeaking = false
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.isSpeaking = false }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor in self.isSpeaking = false }
+    }
+}
 
 struct PaperDetailView: View {
     @EnvironmentObject private var store: DeskStore
@@ -12,6 +52,7 @@ struct PaperDetailView: View {
     @State private var loadError: String?
     @State private var safariItem: IdentifiableURL?
     @State private var bookmarkTick = 0
+    @StateObject private var speech = PaperSpeechPlayer()
 
     private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
 
@@ -71,6 +112,7 @@ struct PaperDetailView: View {
             store.readerDepth += 1
         }
         .onDisappear {
+            speech.stop()
             store.readerDepth = max(0, store.readerDepth - 1)
         }
         .task(id: paper.id) {
@@ -101,6 +143,21 @@ struct PaperDetailView: View {
             .buttonStyle(BouncyPressStyle(scale: 0.94, haptic: false))
 
             Spacer()
+
+            Button {
+                DeskHaptics.soft()
+                let spoken = "\(article?.title ?? paper.koreanTitle). " + (article?.sections.flatMap { [$0.heading] + $0.blocks }.joined(separator: " ") ?? paper.koreanSubtitle)
+                speech.toggle(text: spoken)
+            } label: {
+                Image(systemName: speech.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
+                    .font(.system(size: 13.5, weight: .bold))
+                    .foregroundStyle(speech.isSpeaking ? palette.onAccent : palette.ink)
+                    .frame(width: 36, height: 36)
+                    .background(speech.isSpeaking ? palette.coral : palette.card)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(palette.border, lineWidth: 1))
+            }
+            .buttonStyle(BouncyPressStyle(scale: 0.90, haptic: false))
 
             Menu {
                 Button("글자 작게 (A-)") {
@@ -209,12 +266,37 @@ struct PaperDetailView: View {
             HStack(spacing: 12) {
                 Label(paper.published, systemImage: "calendar")
                 Label("약 \(paper.readingMinutes)분", systemImage: "clock")
-                if let q = paper.quality {
-                    Label("품질 \(q.score)점", systemImage: "checkmark.seal.fill")
+                if let inst = paper.institution, !inst.isEmpty {
+                    Label(inst, systemImage: "building.columns")
+                        .lineLimit(1)
                 }
             }
             .font(.system(.caption2, design: .monospaced))
             .foregroundStyle(palette.muted)
+
+            if let githubURL = paper.githubURL {
+                Button {
+                    safariItem = IdentifiableURL(url: githubURL)
+                } label: {
+                    HStack {
+                        Text("🐙 GitHub 공식 코드 보기")
+                            .font(.subheadline.weight(.heavy))
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.bold))
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
+                    .background(palette.mint)
+                    .foregroundStyle(palette.onAccent)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(palette.strongBorder, lineWidth: 1.2)
+                    )
+                }
+                .buttonStyle(BouncyPressStyle(scale: 0.97))
+            }
 
             if let pdf = article?.pdfURL ?? paper.arxivPDFURL {
                 Button {

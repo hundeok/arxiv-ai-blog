@@ -409,7 +409,8 @@ struct ControlRoomView: View {
                 DeskHaptics.soft()
             }
         } label: {
-            Text("ArXiv Research Desk · v\(ver) (\(build))")
+            let year = Calendar.current.component(.year, from: Date())
+            Text("© \(year) HDC Company · ArXiv Research Desk · v\(ver) (\(build))")
                 .font(.system(.caption2, design: .monospaced))
                 .foregroundStyle(palette.muted.opacity(0.75))
                 .frame(maxWidth: .infinity)

@@ -15,6 +15,23 @@ data class PaperQuality(
 )
 
 @Serializable
+data class PaperLens(
+    val eng: String? = null,
+    val pm: String? = null,
+)
+
+enum class RoleLens(val key: String, val label: String) {
+    ALL("all", "전체"),
+    ENG("eng", "💻 엔지니어"),
+    PM("pm", "🚀 PM·창업가"),
+    RESEARCHER("researcher", "🎓 연구자");
+
+    companion object {
+        fun fromKey(key: String?): RoleLens = entries.firstOrNull { it.key == key } ?: ALL
+    }
+}
+
+@Serializable
 data class PaperMetadata(
     val id: String,
     val filename: String,
@@ -27,9 +44,19 @@ data class PaperMetadata(
     val topic: String = "AI 연구",
     @SerialName("reading_minutes") val readingMinutes: Int = 3,
     val quality: PaperQuality? = null,
+    @SerialName("github_url") val githubUrl: String? = null,
+    val institution: String? = null,
+    @SerialName("related_ids") val relatedIds: List<String> = emptyList(),
+    val lens: PaperLens? = null,
 ) {
     val webUrl: String
         get() = "https://arxiv-ai-blog.vercel.app/papers/$id"
+
+    fun summaryFor(roleLens: RoleLens): String = when (roleLens) {
+        RoleLens.ENG -> lens?.eng?.takeIf { it.isNotBlank() } ?: koreanSubtitle
+        RoleLens.PM -> lens?.pm?.takeIf { it.isNotBlank() } ?: koreanSubtitle
+        RoleLens.ALL, RoleLens.RESEARCHER -> koreanSubtitle
+    }
 
     val arxivPdfUrl: String?
         get() {
@@ -260,6 +287,40 @@ data class WeeklyBriefingsResponse(
     @SerialName("algorithm_version") val algorithmVersion: String = "",
     @SerialName("updated_at") val updatedAt: String = "",
     val briefings: List<WeeklyBriefing> = emptyList(),
+)
+
+@Serializable
+data class ShowdownMatrixRow(
+    val criterion: String = "",
+    @SerialName("paper_a") val paperA: String = "",
+    @SerialName("paper_b") val paperB: String = "",
+)
+
+@Serializable
+data class PaperShowdown(
+    val id: String = "",
+    @SerialName("generated_at") val generatedAt: String = "",
+    val topic: String = "",
+    @SerialName("shared_keywords") val sharedKeywords: List<String> = emptyList(),
+    val title: String = "",
+    val question: String = "",
+    @SerialName("paper_a_id") val paperAId: String = "",
+    @SerialName("paper_b_id") val paperBId: String = "",
+    @SerialName("paper_a_title") val paperATitle: String = "",
+    @SerialName("paper_b_title") val paperBTitle: String = "",
+    @SerialName("paper_a_pitch") val paperAPitch: String = "",
+    @SerialName("paper_b_pitch") val paperBPitch: String = "",
+    val matrix: List<ShowdownMatrixRow> = emptyList(),
+    @SerialName("verdict_a") val verdictA: String = "",
+    @SerialName("verdict_b") val verdictB: String = "",
+    val synthesis: String = "",
+)
+
+@Serializable
+data class PaperShowdownsResponse(
+    @SerialName("algorithm_version") val algorithmVersion: String = "",
+    @SerialName("updated_at") val updatedAt: String? = null,
+    val showdowns: List<PaperShowdown> = emptyList(),
 )
 
 data class HFTrendingEntry(

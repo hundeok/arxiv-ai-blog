@@ -17,12 +17,13 @@ final class DeskStore: ObservableObject {
     @Published var status: PipelineStatus?
     @Published var insights: InsightsData?
     @Published var briefings: [WeeklyBriefing] = []
+    @Published var showdowns: [PaperShowdown] = []
     @Published var trending: [HFTrendingEntry] = []
 
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    // Cached derived lists so scrolling / taps never re-scan 1,763 papers on main thread
+    // Cached derived lists so scrolling / taps never re-scan 1,800+ papers on main thread
     @Published private(set) var topicCounts: [(topic: String, count: Int)] = []
     @Published private(set) var filteredPapers: [PaperMetadata] = []
     private var papersById: [String: PaperMetadata] = [:]
@@ -35,6 +36,14 @@ final class DeskStore: ObservableObject {
     @Published var searchQuery: String = "" {
         didSet { recomputeFiltered() }
     }
+    @Published var onlyWithCode: Bool = false {
+        didSet { recomputeFiltered() }
+    }
+    @Published var roleLens: RoleLens {
+        didSet { UserDefaults.standard.set(roleLens.rawValue, forKey: Keys.roleLens) }
+    }
+    @Published var briefStreakCount: Int = 0
+    @Published var briefLastDate: String = ""
     @Published var readerDepth: Int = 0
     @Published var deskScrollTopTick: Int = 0
     @Published var insightsScrollTopTick: Int = 0
@@ -69,6 +78,9 @@ final class DeskStore: ObservableObject {
         static let readHistory = "arxivdesk.readHistory"
         static let biometrics = "arxivdesk.biometrics"
         static let githubPatAccount = "github_pat"
+        static let roleLens = "arxivdesk.roleLens"
+        static let briefStreakCount = "arxivdesk.briefStreakCount"
+        static let briefLastDate = "arxivdesk.briefLastDate"
     }
 
     private let cacheDir: URL
@@ -90,6 +102,10 @@ final class DeskStore: ObservableObject {
         self.readIds = UserDefaults.standard.stringArray(forKey: Keys.readHistory) ?? []
         self.requireBiometricsForControlRoom = UserDefaults.standard.bool(forKey: Keys.biometrics)
         self.hasGitHubToken = (KeychainStore.load(account: Keys.githubPatAccount)?.isEmpty == false)
+        let savedLens = UserDefaults.standard.string(forKey: Keys.roleLens) ?? RoleLens.all.rawValue
+        self.roleLens = RoleLens(rawValue: savedLens) ?? .all
+        self.briefStreakCount = UserDefaults.standard.integer(forKey: Keys.briefStreakCount)
+        self.briefLastDate = UserDefaults.standard.string(forKey: Keys.briefLastDate) ?? ""
 
         loadDiskCache()
     }
@@ -114,13 +130,39 @@ final class DeskStore: ObservableObject {
         filteredPapers = papers.filter { paper in
             let topicOK = activeTopic == "전체" || paper.tags.contains(activeTopic) || paper.topic == activeTopic
             if !topicOK { return false }
+            if onlyWithCode && paper.githubURL == nil { return false }
             if q.isEmpty { return true }
             return paper.koreanTitle.lowercased().contains(q)
                 || paper.koreanSubtitle.lowercased().contains(q)
                 || paper.originalTitle.lowercased().contains(q)
+                || (paper.institution?.lowercased().contains(q) ?? false)
                 || paper.authors.joined(separator: " ").lowercased().contains(q)
                 || paper.tags.joined(separator: " ").lowercased().contains(q)
         }
+    }
+
+    var briefDoneToday: Bool {
+        briefLastDate == Self.dayKey(Date())
+    }
+
+    var codePaperCount: Int {
+        papers.reduce(0) { $0 + ($1.githubURL != nil ? 1 : 0) }
+    }
+
+    func markMorningBriefCompleted() {
+        let today = Self.dayKey(Date())
+        if briefLastDate == today { return }
+        let yesterday = Self.dayKey(Date().addingTimeInterval(-86_400))
+        briefStreakCount = (briefLastDate == yesterday) ? briefStreakCount + 1 : 1
+        briefLastDate = today
+        UserDefaults.standard.set(briefStreakCount, forKey: Keys.briefStreakCount)
+        UserDefaults.standard.set(briefLastDate, forKey: Keys.briefLastDate)
+    }
+
+    private static func dayKey(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: date)
     }
 
     var bookmarkedPapers: [PaperMetadata] {
@@ -136,6 +178,12 @@ final class DeskStore: ObservableObject {
     }
 
     func relatedPapers(for paper: PaperMetadata, limit: Int = 3) -> [PaperMetadata] {
+        if let semanticIds = paper.relatedIds, !semanticIds.isEmpty {
+            let resolved = semanticIds.compactMap { papersById[$0] }
+            if !resolved.isEmpty {
+                return Array(resolved.prefix(limit))
+            }
+        }
         let tagSet = Set(paper.tags)
         return papers
             .filter { $0.id != paper.id && !tagSet.isDisjoint(with: $0.tags) }
@@ -157,6 +205,7 @@ final class DeskStore: ObservableObject {
         async let statusTask = ArXivAPI.shared.fetchPipelineStatus()
         async let insightsTask = ArXivAPI.shared.fetchInsights()
         async let briefingsTask = ArXivAPI.shared.fetchWeeklyBriefings()
+        async let showdownsTask = ArXivAPI.shared.fetchPaperShowdowns()
         async let trendingTask = ArXivAPI.shared.fetchHFTrending()
 
         do {
@@ -182,6 +231,11 @@ final class DeskStore: ObservableObject {
         if let br = try? await briefingsTask {
             self.briefings = br.briefings
             saveCache(br, name: "weekly-briefings.json")
+        }
+
+        if let sh = try? await showdownsTask {
+            self.showdowns = sh.showdowns
+            saveCache(sh, name: "paper-showdowns.json")
         }
 
         self.trending = await trendingTask
@@ -320,6 +374,7 @@ final class DeskStore: ObservableObject {
         if let cached: PipelineStatus = loadCache("pipeline-status.json") { self.status = cached }
         if let cached: InsightsData = loadCache("insights.json") { self.insights = cached }
         if let cached: WeeklyBriefingsResponse = loadCache("weekly-briefings.json") { self.briefings = cached.briefings }
+        if let cached: PaperShowdownsResponse = loadCache("paper-showdowns.json") { self.showdowns = cached.showdowns }
     }
 
     private func saveCache<T: Encodable>(_ value: T, name: String) {

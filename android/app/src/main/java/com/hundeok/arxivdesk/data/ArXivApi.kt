@@ -6,6 +6,7 @@ import com.hundeok.arxivdesk.model.InsightsData
 import com.hundeok.arxivdesk.model.PaperArticle
 import com.hundeok.arxivdesk.model.PaperMetadata
 import com.hundeok.arxivdesk.model.PaperSection
+import com.hundeok.arxivdesk.model.PaperShowdownsResponse
 import com.hundeok.arxivdesk.model.PipelineStatus
 import com.hundeok.arxivdesk.model.RelatedExternalLink
 import com.hundeok.arxivdesk.model.WeeklyBriefingsResponse
@@ -40,6 +41,9 @@ object ArXivApi {
 
     suspend fun fetchWeeklyBriefings(): WeeklyBriefingsResponse =
         json.decodeFromString(fetchText("$BASE_URL/weekly-briefings.json"))
+
+    suspend fun fetchPaperShowdowns(): PaperShowdownsResponse =
+        json.decodeFromString(fetchText("$BASE_URL/paper-showdowns.json"))
 
     suspend fun fetchPaperMarkdown(filename: String): String =
         fetchText("$BASE_URL/$filename")

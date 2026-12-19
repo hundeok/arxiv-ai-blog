@@ -85,6 +85,9 @@ fun ArXivDeskRoot(
                         onSearchChange = { viewModel.updateSearchQuery(it) },
                         onToggleTheme = { viewModel.toggleLightDark() },
                         onSelectTopic = { viewModel.selectTopic(it) },
+                        onSelectRoleLens = { viewModel.selectRoleLens(it) },
+                        onToggleOnlyWithCode = { viewModel.toggleOnlyWithCode() },
+                        onCompleteMorningBrief = { viewModel.markMorningBriefCompleted() },
                         onOpenPaper = { viewModel.openPaper(it) },
                         onToggleBookmark = { viewModel.toggleBookmark(it) },
                         onOpenExternalUrl = onOpenUrl,
@@ -165,6 +168,7 @@ fun ArXivDeskRoot(
                         PaperDetailScreen(
                             paper = paper,
                             article = state.activeArticle,
+                            relatedPapers = viewModel.relatedPapersFor(paper),
                             isLoading = state.isArticleLoading,
                             errorMessage = state.articleError,
                             isBookmarked = state.bookmarkedIds.contains(paper.id),
@@ -175,6 +179,7 @@ fun ArXivDeskRoot(
                             onToggleBookmark = { viewModel.toggleBookmark(paper) },
                             onShare = { onSharePaper(paper.koreanTitle, paper.webUrl) },
                             onOpenUrl = onOpenUrl,
+                            onOpenRelatedPaper = { viewModel.openPaper(it) },
                             onRetry = { viewModel.openPaper(paper) },
                         )
                     }

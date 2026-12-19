@@ -6,6 +6,7 @@ struct DeskHomeView: View {
 
     @State private var visibleLimit = 30
     @State private var showSearch = false
+    @State private var showMorningBrief = false
     @State private var safariItem: IdentifiableURL?
     @FocusState private var searchFocused: Bool
     @Namespace private var topicNamespace
@@ -36,6 +37,7 @@ struct DeskHomeView: View {
                             if !store.trending.isEmpty {
                                 trendingStrip
                             }
+                            roleLensStrip
                             topicFilterBar
 
                             if let err = store.errorMessage, store.papers.isEmpty {
@@ -119,6 +121,9 @@ struct DeskHomeView: View {
             }
             .sheet(item: $safariItem) { item in
                 SafariSheet(url: item.url).ignoresSafeArea()
+            }
+            .sheet(isPresented: $showMorningBrief) {
+                MorningBriefSheet(palette: palette)
             }
         }
     }
@@ -245,7 +250,7 @@ struct DeskHomeView: View {
                 Divider().frame(height: 24).opacity(0.4)
                 rollingStat(value: store.topicCounts.count, suffix: "", label: "연구 축")
                 Divider().frame(height: 24).opacity(0.4)
-                rollingStat(value: store.bookmarkedIds.count, suffix: "", label: "북마크")
+                rollingStat(value: store.codePaperCount, suffix: "", label: "코드 공개")
                 if let avg = store.insights?.overview.averageQuality {
                     Divider().frame(height: 24).opacity(0.4)
                     rollingStat(value: Int(avg.rounded()), suffix: "점", label: "평균 품질")
@@ -254,9 +259,81 @@ struct DeskHomeView: View {
             .padding(.vertical, 10)
             .background(palette.elevated)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            Button {
+                DeskHaptics.light()
+                showMorningBrief = true
+            } label: {
+                HStack(spacing: 8) {
+                    Text("☀️ 오늘의 3분 AI 모닝 브리핑")
+                        .font(.subheadline.weight(.heavy))
+                    Spacer()
+                    if store.briefStreakCount > 0 {
+                        Text("🔥 \(store.briefStreakCount)일")
+                            .font(.system(.caption2, design: .monospaced).weight(.bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(palette.card)
+                            .foregroundStyle(palette.ink)
+                            .clipShape(Capsule())
+                    }
+                    Image(systemName: "arrow.right")
+                        .font(.caption.weight(.bold))
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
+                .background(palette.yellow)
+                .foregroundStyle(palette.onAccent)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(palette.strongBorder, lineWidth: 1.2)
+                )
+            }
+            .buttonStyle(BouncyPressStyle(scale: 0.97, haptic: false))
         }
         .padding(16)
         .editorialCard(palette)
+    }
+
+    private var roleLensStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                ForEach(RoleLens.allCases) { lens in
+                    let active = store.roleLens == lens
+                    Button {
+                        DeskHaptics.soft()
+                        store.roleLens = lens
+                    } label: {
+                        Text(lens.label)
+                            .font(.system(size: 12, weight: .bold))
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 7)
+                            .background(active ? palette.yellow : palette.card)
+                            .foregroundStyle(active ? palette.onAccent : palette.ink)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().stroke(active ? palette.strongBorder : palette.border, lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Button {
+                    DeskHaptics.soft()
+                    store.onlyWithCode.toggle()
+                } label: {
+                    Text("🐙 코드 공개")
+                        .font(.system(size: 12, weight: .bold))
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 7)
+                        .background(store.onlyWithCode ? palette.mint : palette.card)
+                        .foregroundStyle(store.onlyWithCode ? palette.onAccent : palette.ink)
+                        .clipShape(Capsule())
+                        .overlay(Capsule().stroke(store.onlyWithCode ? palette.strongBorder : palette.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.vertical, 2)
+        }
     }
 
     private func rollingStat(value: Int, suffix: String, label: String) -> some View {
@@ -512,12 +589,31 @@ struct PaperRowCard: View {
             }
 
             HStack(spacing: 6) {
-                ForEach(paper.tags.prefix(3), id: \.self) { tag in
+                ForEach(paper.tags.prefix(2), id: \.self) { tag in
                     Text(tag)
                         .font(.system(size: 11, weight: .bold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3.5)
                         .background(palette.yellow)
+                        .foregroundStyle(palette.onAccent)
+                        .clipShape(Capsule(style: .continuous))
+                }
+                if let inst = paper.institution, !inst.isEmpty {
+                    Text("🏛 \(inst)")
+                        .font(.system(size: 10.5, weight: .bold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3.5)
+                        .background(palette.blue)
+                        .foregroundStyle(palette.onAccent)
+                        .clipShape(Capsule(style: .continuous))
+                        .lineLimit(1)
+                }
+                if paper.githubURL != nil {
+                    Text("🐙 코드")
+                        .font(.system(size: 10.5, weight: .bold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3.5)
+                        .background(palette.mint)
                         .foregroundStyle(palette.onAccent)
                         .clipShape(Capsule(style: .continuous))
                 }
@@ -529,8 +625,9 @@ struct PaperRowCard: View {
                 .foregroundStyle(palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if !paper.koreanSubtitle.isEmpty && paper.koreanSubtitle != paper.koreanTitle {
-                Text(paper.koreanSubtitle)
+            let displaySummary = paper.summary(for: store.roleLens)
+            if !displaySummary.isEmpty && displaySummary != paper.koreanTitle {
+                Text(displaySummary)
                     .font(.system(size: 13.5))
                     .foregroundStyle(palette.muted)
                     .lineSpacing(3)
@@ -555,5 +652,159 @@ struct PaperRowCard: View {
         }
         .padding(16)
         .editorialCard(palette)
+    }
+}
+
+// MARK: - 3-Min Morning Brief Sheet (Local Streak, Zero Tracking)
+
+struct MorningBriefSheet: View {
+    @EnvironmentObject private var store: DeskStore
+    @Environment(\.dismiss) private var dismiss
+    let palette: DeskPalette
+
+    @State private var index = 0
+    @State private var completed = false
+
+    private var cards: [PaperMetadata] { Array(store.papers.prefix(3)) }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                palette.paper.ignoresSafeArea()
+                if cards.isEmpty {
+                    Text("불러올 최신 논문이 없습니다.")
+                        .foregroundStyle(palette.muted)
+                } else if completed {
+                    VStack(spacing: 16) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 52))
+                            .foregroundStyle(palette.healthy)
+                        Text("오늘의 3분 AI 브리핑 완료!")
+                            .font(.title3.weight(.heavy))
+                            .foregroundStyle(palette.ink)
+                        Text("🔥 연속 학습 \(store.briefStreakCount)일째 (기기 로컬 저장)")
+                            .font(.system(.subheadline, design: .monospaced).weight(.bold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(palette.yellow)
+                            .foregroundStyle(palette.onAccent)
+                            .clipShape(Capsule())
+                        Button("리서치 데스크로 돌아가기") {
+                            dismiss()
+                        }
+                        .font(.subheadline.weight(.heavy))
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(palette.ink)
+                        .foregroundStyle(palette.paper)
+                        .clipShape(Capsule())
+                    }
+                    .padding(24)
+                } else {
+                    let current = cards[min(index, cards.count - 1)]
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 6) {
+                            ForEach(0..<cards.count, id: \.self) { i in
+                                Capsule()
+                                    .fill(i <= index ? palette.yellow : palette.elevated)
+                                    .frame(height: 6)
+                            }
+                        }
+
+                        Text("TODAY'S 3-MIN AI BRIEF · \(index + 1) / \(cards.count)")
+                            .font(.system(.caption2, design: .monospaced).weight(.bold))
+                            .foregroundStyle(palette.indigo)
+
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack(spacing: 6) {
+                                    ForEach(current.tags.prefix(2), id: \.self) { tag in
+                                        Text(tag)
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(palette.yellow)
+                                            .foregroundStyle(palette.onAccent)
+                                            .clipShape(Capsule())
+                                    }
+                                    if let inst = current.institution {
+                                        Text("🏛 \(inst)")
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(palette.blue)
+                                            .foregroundStyle(palette.onAccent)
+                                            .clipShape(Capsule())
+                                    }
+                                }
+
+                                Text(current.koreanTitle)
+                                    .font(.title3.weight(.heavy))
+                                    .foregroundStyle(palette.ink)
+
+                                Text(current.originalTitle)
+                                    .font(.system(.caption, design: .monospaced))
+                                    .foregroundStyle(palette.muted)
+
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text("✨ 30초 핵심 요약")
+                                        .font(.caption.weight(.heavy))
+                                        .foregroundStyle(palette.indigo)
+                                    Text(current.summary(for: store.roleLens))
+                                        .font(.subheadline)
+                                        .foregroundStyle(palette.ink)
+                                        .lineSpacing(4)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(14)
+                                .background(palette.card)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(palette.border, lineWidth: 1))
+                            }
+                        }
+
+                        HStack(spacing: 10) {
+                            Button("이전") {
+                                index = max(0, index - 1)
+                            }
+                            .disabled(index == 0)
+                            .font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 12)
+                            .background(palette.card)
+                            .foregroundStyle(palette.ink)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                            Spacer()
+
+                            Button(index + 1 < cards.count ? "다음 카드 →" : "완료 체크 ✓") {
+                                DeskHaptics.medium()
+                                if index + 1 < cards.count {
+                                    index += 1
+                                } else {
+                                    store.markMorningBriefCompleted()
+                                    completed = true
+                                }
+                            }
+                            .font(.subheadline.weight(.heavy))
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
+                            .background(palette.yellow)
+                            .foregroundStyle(palette.onAccent)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle("3분 모닝 브리핑")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("닫기") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.large])
     }
 }

@@ -1,7 +1,7 @@
 # ArXiv Research Desk 프로젝트 연혁 · 변경 로그 · 교훈 기록
 
-> **최초 커밋:** `2026-07-20` (`043bf67`) · **최근 기준일:** `2026-12-08` · **누적 커밋:** `801+`  
-> 이 문서는 프로젝트 탄생부터 웹 자동화, 4개월 무인 운용, 안정화·인사이트·GA4/GSC 피드백 루프, 그리고 네이티브 iOS/iPadOS 앱 `ArXiv Desk` App Store 출시 준비까지의 전체 여정과 핵심 장애 교훈(Post-mortem)을 기록합니다.
+> **최초 커밋:** `2026-07-20` (`043bf67`) · **최근 기준일:** `2026-12-19` · **누적 논문:** `1,847+`  
+> 이 문서는 프로젝트 탄생부터 웹 자동화, 4개월 무인 운용, 안정화·인사이트·GA4/GSC 피드백 루프, Apple App Store 정식 출시, Google Play 비공개 테스트 제출, 그리고 **v1.1 플래그십 업그레이드(AI 논문 VS 비교전 · 3분 모닝 브리핑 · 직군별 관점 렌즈 · TF-IDF 계보 · HDC Company 플랫폼 허브)**까지의 전체 여정을 기록합니다.
 
 ---
 
@@ -14,7 +14,8 @@
 | **Era 3** | `2026-08-07 ~ 08-16` | **리서치 데스크 리디자인 & 품질 게이트** | 13개 연구 축 분류, 데스크/아카이브 듀얼 뷰, 결정론적 품질 감사 v1, 신뢰/정책 페이지 4종 |
 | **Era 4** | `2026-08-17 ~ 12-06` | **4개월 무인 자동 운용 실증** | 사람 개입 없이 1,763+편 누적 발행, 누적 추정 비용 약 `\$6.01` ("무한동력" 검증) |
 | **Era 5** | `2026-12-07` | **대규모 안정화 · 인사이트 · GA4/GSC · 알림** | 6시간 주기 전환, `402` 조기중단+Issue/Telegram 알림, 부제 백필(품질 79.9→89.8), 주간 브리핑, GA4+GSC 일일 수집기 |
-| **Era 6** | `2026-12-07 ~ 12-08` | **네이티브 iOS/iPadOS 앱 & App Store 준비** | SwiftUI `ArXiv Desk` Build 1→4, 120Hz 모션 최적화, 5탭 Face ID 오너 컨트롤룸, TestFlight 배포, 스튜디오 스크린샷 10장 & App Store Connect 세팅 |
+| **Era 6** | `2026-12-07 ~ 12-14` | **네이티브 iOS/iPadOS 앱 & App Store 정식 출시** | SwiftUI `ArXiv Desk` Build 1→4, 실기기 데모+영문 소명 통과, **Apple App Store 정식 LIVE (`id6843999290`)** |
+| **Era 7** | `2026-12-15 ~ 12-19` | **Android 네이티브 앱 · AdSense SEO · v1.1 플래그십 업그레이드** | Jetpack Compose Android 앱(`targetSdk 36`, Play Console 검토 제출), AdSense 정적 에디토리얼 HTML 전면 개편, **v1.1 AI 논문 VS 비교전 · 3분 모닝 브리핑 · 직군별 렌즈 · TF-IDF 계보 · HDC Company 플랫폼 허브** 전 플랫폼(Web·iOS·Android) 동기화 |
 
 ---
 
@@ -76,7 +77,17 @@
   - App Store Connect 아이콘 미노출 해결(불투명 1024×1024 RGB 앱 아이콘 적용 + Build 4 버전 연결).
 - **App Store 출시 패키지 완성 (`2026-12-08`)**:
   - iPhone 16 Pro Max(`1320×2868` RGB) 5장 + iPad Pro 13"(`2064×2752` RGB) 5장 에디토리얼 스튜디오 스크린샷 제작 및 업로드 완료.
-  - 한국어 소개·부제·키워드·URL·저작권·카테고리(참고/교육)·연령등급(`4+`)·개인정보(데이터 미수집 게시)·가격(무료, 전 세계 175개국) 저장 완료. (심사 연락처 전화번호 1칸 입력 후 즉시 심사 제출 가능 상태)
+  - 한국어 소개·부제·키워드·URL·저작권·카테고리(참고/교육)·연령등급(`4+`)·개인정보(데이터 미수집 게시)·가격(무료, 전 세계 175개국) 저장 완료.
+- **App Store 정식 출시 완료 (`2026-12-14`)**: Apple Guideline 2.1 추가 정보 요청에 실기기 녹화 데모(`16MB` 압축) 및 1~7번 영문 소명서 회신 완료 → **App Store 전 세계 175개국 정식 출시 (`https://apps.apple.com/app/id6843999290`)**.
+
+### Era 7 — Android 네이티브 앱 · AdSense SEO · v1.1 플래그십 업그레이드 (`2026-12-15 ~ 2026-12-19`)
+- **AdSense 최대 SEO 개편 (`343a321`)**: 전 논문 정적 HTML을 시맨틱 에디토리얼 마크업 + AI 패널 + 관련 논문 + AdSense 태그로 전환하고 `/briefing/index.html` 및 신뢰 페이지 4종 보강 후 검토 요청 완료.
+- **네이티브 Android 앱 구축 (`09d70531`, `871b2f2d`)**: Kotlin + Jetpack Compose (`com.hundeok.arxivdesk`, `targetSdk 36`, R8 축소 `3.8MB` AAB) 구현 및 에뮬레이터 검증 완료, Google Play Console 비공개 테스트(`versionCode 2`, 178개국, 테스터 31명) 심사 제출 완료. (병행해 HDC Company 조직 계정용 D-U-N-S 신규 신청 `#35108504` 접수)
+- **v1.1 플래그십 업그레이드 (`2026-12-19`)**:
+  - **API 호출 0회 전수 보강 (`1,847편`)**: `🐙 GitHub 코드` 251편, `🏛 연구 기관` 76편, `🎯 직군별 렌즈(엔지니어/PM)` 1,847편, 순수 Python `TF-IDF 관련 논문 계보(related_ids)` 1,847편 자동 생성.
+  - **⚔️ AI 논문 VS 비교전 (`paper-showdown.yml`)**: TF-IDF 유사도 게이트로 최적 라이벌 논문 2편을 자동 페어링해 매주 화/금 자동 발행 (1호 비교전 `GameStation vs Coding4Games`, 비용 `$0.00205` 실전 검증).
+  - **웹 UX & HDC Company 생태계 허브**: `☀️ 오늘의 3분 모닝 브리핑` 스와이프 덱 + 로컬 연속 출석, `/abs/{id}` alphaXiv 단축 경로, Web Speech API `🎧 음성으로 듣기`, **HDC Company Platform Hub**(`App Store LIVE` / `Google Play CLOSED BETA`) 및 자동 연도 갱신 저작권 푸터 적용.
+  - **iOS & Android 네이티브 v1.1 100% 동기화**: 양쪽 앱 모두 VS 비교전, 3분 모닝 브리핑, 직군별 관점 렌즈, 코드/기관 배지, 네이티브 한국어 TTS(`AVSpeechSynthesizer` / `TextToSpeech`), TF-IDF 연결 연구, 동적 연도 HDC Company 푸터 반영 및 빌드 검증 통과.
 
 ---
 
