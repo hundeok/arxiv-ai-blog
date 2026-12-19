@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>도구 사용 에이전트의 테스트 타임 스케일링을 위한 Q-함수로서의 도구 그래프 | ArXiv Research Desk</title><meta name="description" content="도구 간 의존성 그래프를 활용해 복잡한 다단계 작업을 최적화하는 Q-함수를 제안하며, 특히 LLM 기반 평가자가 그래프 정보와 구체적 상태를 결합할 때…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2611_20569v1"><meta property="og:type" content="article"><meta property="og:title" content="도구 사용 에이전트의 테스트 타임 스케일링을 위한 Q-함수로서의 도구 그래프"><meta property="og:description" content="도구 간 의존성 그래프를 활용해 복잡한 다단계 작업을 최적화하는 Q-함수를 제안하며, 특히 LLM 기반 평가자가 그래프 정보와 구체적 상태를 결합할 때…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2611_20569v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="도구 사용 에이전트의 테스트 타임 스케일링을 위한 Q-함수로서의 도구 그래프"><meta name="twitter:description" content="도구 간 의존성 그래프를 활용해 복잡한 다단계 작업을 최적화하는 Q-함수를 제안하며, 특히 LLM 기반 평가자가 그래프 정보와 구체적 상태를 결합할 때…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "도구 사용 에이전트의 테스트 타임 스케일링을 위한 Q-함수로서의 도구 그래프", "description": "도구 간 의존성 그래프를 활용해 복잡한 다단계 작업을 최적화하는 Q-함수를 제안하며, 특히 LLM 기반 평가자가 그래프 정보와 구체적 상태를 결합할 때…", "datePublished": "2026-11-16", "url": "https://arxiv-ai-blog.vercel.app/papers/2611_20569v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Ke Shen"}, {"@type": "Person", "name": "Ankita Bhaumik"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "도구 사용 에이전트의 테스트 타임 스케일링을 위한 Q-함수로서의 도구 그래프", "item": "https://arxiv-ai-blog.vercel.app/papers/2611_20569v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2611_20569v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2611_20569v1"});gtag('event', 'paper_view', {"paper_id": "2611_20569v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-11-16</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>도구 사용 에이전트의 테스트 타임 스케일링을 위한 Q-함수로서의 도구 그래프</h1><p class="subtitle">도구 간 의존성 그래프를 활용해 복잡한 다단계 작업을 최적화하는 Q-함수를 제안하며, 특히 LLM 기반 평가자가 그래프 정보와 구체적 상태를 결합할 때…</p><a class="desk-cta" href="/?p=2611_20569v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> ToolGraph as a Q-Function for Test-Time Scaling of Tool-Use Agents</p>
+<p>- <strong>저자:</strong> Ke Shen, Ankita Bhaumik, Li Dong, Shengjie Liu, Shuzhen Li, Naveed Ahmed Janvekar</p>
+<p>- <strong>발행일:</strong> 2026-11-16</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2611.20569v1" target="_blank" rel="noopener noreferrer">ToolGraph as a Q-Function for Test-Time Scaling of Tool-Use Agents</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>구조적 의존성 활용:</strong> 도구 카탈로그의 의존성을 &#x27;ToolGraph&#x27;라는 그래프로 사전 구축하여 도구 호출의 연쇄 관계를 명확히 했습니다.</li>
+<li><strong>다단계 가치 평가:</strong> 단순히 도구를 검색하는 수준을 넘어, 도구 그래프를 기반으로 특정 목표에 대한 다단계 기대 가치(Q-값)를 계산하는 기법을 도입했습니다.</li>
+<li><strong>LLM 기반 평가의 우위:</strong> 상태 정보를 고려하지 못하는 구조적 추정기보다, 그래프 증거와 구체적인 인자(argument) 상태를 함께 읽는 LLM 기반 평가자가 평균 8.3점 더 높은 성능을 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 에이전트가 복잡한 업무를 수행할 때 가장 어려운 점은 &quot;어떤 도구의 출력값을 다음 도구의 입력값으로 써야 하는가&quot;를 결정하는 것입니다. 논문은 이 의존성을 미리 &#x27;도구 그래프&#x27;로 그려두고, AI가 다음 행동을 선택할 때 이 그래프를 &#x27;지도&#x27;처럼 활용하게 합니다. 실험 결과, 단순히 그래프의 연결성만 보는 것보다 그래프의 구조적 정보와 실제 입력값(인자)을 LLM이 함께 분석할 때 가장 효율적인 업무 수행이 가능함이 확인되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>복잡한 연쇄 호출:</strong> 대규모 카탈로그에서 도구 간 상호 의존성을 추론하는 것은 기존 언어 모델에게 매우 어려운 작업입니다(문서만 읽을 경우 정확도 42.3~70.0% 수준).</li>
+<li><strong>구조 파악의 한계:</strong> 기존 방식은 도구 검색이나 단순 경로 탐색에만 그래프를 사용했으며, 다단계 작업의 최종 목표를 고려한 &#x27;기대 가치&#x27;를 산출하는 데는 부족했습니다.</li>
+<li><strong>상태 정보 누락:</strong> 기존의 구조적 그래프 추정기들은 도구의 종류는 구분하지만, 잘못된 인자를 넣었을 때의 오류를 식별하지 못한다는 구조적 한계가 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>ToolGraph:</strong> 도구와 그 인터페이스를 노드로, 정보 전달 가능성을 엣지로 기록한 가중치 기반 방향성 그래프입니다.</li>
+<li><strong>세 가지 추정기:</strong></li>
+</ul>
+<ol>
+<li><strong>Analytic dynamic programming (Qdp):</strong> 그래프를 기반으로 도달 가능한 상태를 계산하는 수리적 기법.</li>
+<li><strong>Inductive graph estimator (Qemb):</strong> GraphSAGE를 사용하여 그래프 구조를 임베딩으로 학습.</li>
+<li><strong>LLM scorer:</strong> 그래프의 증거와 에이전트의 현재 상태 및 목표를 종합하여 가치를 평가하는 기법.</li>
+</ol>
+<ul>
+<li><strong>입력/평가 루프:</strong> 구축된 그래프를 바탕으로 후보 행동들의 점수를 매기고, 이를 통해 가장 높은 기대 효용을 가진 다음 도구를 선택합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 비교:</strong> LLM 기반 평가자가 모든 벤치마크 및 백본 모델 설정에서 Personalized-PageRank 기반 검색보다 평균 8.3점 높은 성능을 기록했습니다.</li>
+<li><strong>구조적 추정기의 한계:</strong> 순수하게 구조적인 추정기(Qdp, Qemb)는 도구 타입에만 의존하기 때문에, 인자값의 적절성을 판별하지 못해 검색 기반 방식보다 낮은 성능을 보였습니다.</li>
+<li><strong>효율성:</strong> 그래프 구축 비용은 1회성 비용이며, 실험 규모에서는 실시간 요청 처리 비용과 비교 가능한 수준임을 보고했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>엔터프라이즈 자동화:</strong> 복잡한 워크플로우를 가진 기업용 에이전트 환경에서 도구 선택의 정확도를 높여 에이전트의 신뢰성을 개선할 수 있습니다.</li>
+<li><strong>설명 가능한 AI:</strong> 구조적 그래프를 기반으로 가치 판단을 수행하므로, 왜 특정 도구가 선택되었는지에 대한 auditable(감사 가능한) 근거를 제공합니다.</li>
+<li><strong>실무적 방향성:</strong> 향후 기술 발전은 그래프의 크기를 키우는 것보다, 인자 레벨의 상태 정보를 더 잘 반영할 수 있도록 추정 모델을 정교화하는 방향으로 나아가야 함을 시사합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- [2611.20569 ToolGraph as a Q-Function for Test-Time Scaling of Tool-Use Agents](/go/v1/AdgCJ78rRn_mayazJAHgX1foaDSOs2moXgH2S6hJgGpCIo8GjFx5uRoUrGSAJz_b6FwCqa4WCDIIxUxax9_CCCcdS41AtXtkW3w18JgCJ0Uc_5coq6wWmEUJg7UxabWkrmCcZEkI8GaU-aeSxfUP0SNzjSmORoYEuJWj6wJY4slSFM-U3UTbyD9z3YJrOS5AkPAP)</p>
+<p>- [ToolGraph as a Q-Function for Test-Time Scaling of Tool-Use Agents](/go/v1/AdgCJ78rRn_mayazJAHgX1foaDSOs2moXgH2S6hJgbXVo-RooxiQbpCuuL_u4eZie69zhhNxBYb0MTRgnXgl4lmlmd_oiXJFm9OPXKoog5n7s4sJlTNcf0s9HTVM7pYSaRquiCXAAh1VBt-dRkBaVzqF4WKUslY5PYrqJKqNk8RUIc3KsBSmU0Oox0a9eKkLZxsF)</p>
+<p>- [ToolGraph as a Q-Function for Test-Time Scaling of Tool-Use Agents](/go/v1/AdgCJ78rRn_mayazJAHgX1foaDSOs2moXgH2S6hJgrpEYlmYTJGXZhogem_KOgM9A6TzDe7aSgf0DxDUlCk4btvddHrcEM5UnB7xWcX0sija_oKnBtWgccyY96WHfVvxu5E7rErpyyLcPto6qC6Q8kNt3Xy3bku4ECNjF0YxDZB61SThy60C4Wk1s1FJPIMxUdVZBg)</p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;도구 호출의 의존성을 그래프로 구조화하여 Q-함수로 활용한다는 접근 자체는 학구적으로 흥미롭군요. 하지만 &#x27;LLM Scorer&#x27;가 그래프의 증거와 인자 상태를 결합할 때 성능이 좋다는 건, 결국 모델의 추론 능력에 의존한다는 뜻 아닙니까? 그래프 자체가 가치 함수로서 순수하게 기능하기보다는 단순히 LLM의 문맥 창에 정보를 주입하는 도구로 전락한 건 아닌지 의문이 드는군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리가 있지만, 실무에서는 &#x27;구조적 추정기&#x27;가 인자 오류를 못 잡는다는 점이 치명적이거든요. Qdp나 Qemb가 성능이 낮다는 건 결국 현장 데이터의 노이즈를 처리할 수 없다는 건데, 차라리 LLM이 그래프를 참조하며 판단하게 하는 이 하이브리드 방식이 당장 배포 가능한 수준의 견고함을 보여준다고 봅니다. 다만, 매번 추론마다 그래프를 태우면 레이턴시는 어떡하죠? 프로덕션 환경에선 이게 제일 큰 병목일 텐데요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;선배님, 요즘은 추론 비용보다 에이전트가 멍청한 도구 써서 API 낭비하는 비용이 더 큽니다! (웃음) 저는 개인적으로 이 논문이 &#x27;Test-Time Scaling&#x27;을 도구 사용의 영역으로 가져왔다는 점에 10점 만점에 10점을 주고 싶네요. LLM이 그래프 보면서 &#x27;어, 이 파라미터는 여기 연결 안 되는데?&#x27;라고 판단하는 능력이 생기는 순간, 복잡한 엔터프라이즈 워크플로우 자동화는 끝난 거나 다름없습니다. 당장 제 실험 코드에 적용해보러 갑니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2609_36887v1"><strong>WEFT: 범용 에이전트를 위한 도구 사용 사후 학습의 확장</strong><span>시스템적 접근: 도구 사용 학습의 핵심은 단순히 환경을 늘리는 것이 아니라, 에이전트·환경·태스크가 상호작용하는 전체 시스템의 품질을 최적화하는 것임을…</span></a></li><li><a href="/papers/2608_28447v1"><strong>도구 사용 학습: 도구 통합 수학적 추론을 위한 강화 학습</strong><span>거대언어모델(LLM)의 수학적 계산 오류를 해결하기 위해 외부 계산기 도구를 통합하고 이를 강화 학습으로 최적화하는 파이프라인을 구축했습니다.</span></a></li><li><a href="/papers/2612_21487v1"><strong>실패로부터 배우는 개선된 테스트 타임 탐색</strong><span>독립적 샘플링과 순차적 샘플링의 장점을 결합하여, 모델의 과거 실패 사례를 대조적으로 활용해 추론 성능을 높이는 &#x27;실패 로짓 외삽(FLEx)&#x27; 기법을…</span></a></li></ul></section><footer><span>© <span class="hdc-year">2026</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
