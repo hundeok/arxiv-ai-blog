@@ -152,17 +152,36 @@ fun PaperDetailScreen(
                             tts.stop()
                             isSpeaking = false
                         } else if (ttsReady) {
-                            val spoken = buildString {
-                                append(article?.title ?: paper.koreanTitle)
-                                append(". ")
-                                article?.sections?.forEach { sec ->
-                                    append(sec.heading).append(". ")
-                                    sec.blocks.forEach { b ->
-                                        append(MarkdownArticleParser.cleanInlineMathAndMarkdown(b)).append(" ")
+                            tts.stop()
+                            val cleanForSpeech: (String) -> String = { raw ->
+                                MarkdownArticleParser.cleanInlineMathAndMarkdown(raw)
+                                    .replace(Regex("""https?://\S+"""), " ")
+                                    .replace(Regex("""[*_~#`>]"""), "")
+                                    .replace(Regex("""^\s*(?:[-•+]|\d+\.)\s+"""), "")
+                                    .replace(Regex("""[\p{So}\p{Cn}]"""), "")
+                                    .replace(Regex("""\s+"""), " ")
+                                    .trim()
+                            }
+                            val cleanTitle = cleanForSpeech(article?.title ?: paper.koreanTitle)
+                            if (cleanTitle.isNotEmpty()) {
+                                tts.speak(cleanTitle, TextToSpeech.QUEUE_FLUSH, null, "${paper.id}-title")
+                                tts.playSilentUtterance(420L, TextToSpeech.QUEUE_ADD, "${paper.id}-p0")
+                            }
+                            article?.sections?.forEachIndexed { sIdx, sec ->
+                                val heading = cleanForSpeech(sec.heading)
+                                if (heading.contains("관련 문서") || heading.contains("AI 패널")) return@forEachIndexed
+                                if (heading.isNotEmpty()) {
+                                    tts.speak(heading, TextToSpeech.QUEUE_ADD, null, "${paper.id}-h$sIdx")
+                                    tts.playSilentUtterance(260L, TextToSpeech.QUEUE_ADD, "${paper.id}-ph$sIdx")
+                                }
+                                sec.blocks.forEachIndexed { bIdx, b ->
+                                    val body = cleanForSpeech(b)
+                                    if (body.length >= 4) {
+                                        tts.speak(body, TextToSpeech.QUEUE_ADD, null, "${paper.id}-b$sIdx-$bIdx")
+                                        tts.playSilentUtterance(160L, TextToSpeech.QUEUE_ADD, "${paper.id}-pb$sIdx-$bIdx")
                                     }
                                 }
-                            }.take(2400)
-                            tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, paper.id)
+                            }
                             isSpeaking = true
                         }
                     },

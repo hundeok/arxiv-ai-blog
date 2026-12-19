@@ -1,35 +1,153 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
-import { ArrowLeft, ExternalLink, Square, Volume2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Headphones, Square } from 'lucide-react';
 import Giscus from '@giscus/react';
 
-function stripMarkdownForSpeech(md) {
-  return String(md || '')
+const EMOJI_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu;
+
+function cleanSpokenLine(raw) {
+  return String(raw || '')
     .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`[^`]*`/g, ' ')
+    .replace(/`([^`]+)`/g, '$1')
     .replace(/\$\$[\s\S]*?\$\$/g, ' ')
-    .replace(/\$[^$]*\$/g, ' ')
+    .replace(/\$[^$\n]+\$/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[#>*_~|]/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(EMOJI_REGEX, '')
+    .replace(/^[\s>*\-•+]+/, '')
+    .replace(/^\d+\.\s+/, '')
+    .replace(/[*_~#`]/g, '')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 2400);
+    .trim();
 }
+
+function buildSpeechBriefingQueue(md, fallbackTitle) {
+  const queue = [];
+  const titleText = cleanSpokenLine(fallbackTitle);
+  if (titleText) {
+    queue.push({ section: '제목', text: titleText, pauseMs: 480 });
+  }
+
+  let currentSection = '핵심 요약';
+  let skippingBlock = false;
+  let inCodeFence = false;
+  let startedBody = false;
+
+  const lines = String(md || '').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (trimmed.startsWith('```')) {
+      inCodeFence = !inCodeFence;
+      continue;
+    }
+    if (inCodeFence || !trimmed) continue;
+
+    // Skip H1 (already announced cleanly from Korean title)
+    if (trimmed.startsWith('# ')) continue;
+
+    // Skip metadata blockquotes (원본 논문 정보) and related links blockquotes
+    if (trimmed.startsWith('>')) {
+      if (
+        !startedBody ||
+        trimmed.includes('원본 논문 정보') ||
+        trimmed.includes('함께 읽어볼 만한 관련 문서') ||
+        /\*\*(제목|저자|발행일|PDF 링크):?\*\*/.test(trimmed) ||
+        skippingBlock
+      ) {
+        if (trimmed.includes('함께 읽어볼 만한 관련 문서')) skippingBlock = true;
+        continue;
+      }
+    }
+
+    if (trimmed.startsWith('## ')) {
+      const heading = cleanSpokenLine(trimmed.replace(/^##\s+/, ''));
+      if (!heading || heading.includes('관련 문서') || heading.includes('AI 패널')) {
+        skippingBlock = true;
+        continue;
+      }
+      skippingBlock = false;
+      startedBody = true;
+      currentSection = heading;
+      queue.push({ section: heading, text: heading, pauseMs: 300 });
+      continue;
+    }
+
+    if (skippingBlock) continue;
+    startedBody = true;
+
+    const cleaned = cleanSpokenLine(trimmed);
+    if (cleaned.length < 4) continue;
+
+    // Split overly long paragraphs into natural spoken sentences (~140 chars max)
+    const sentences = cleaned.match(/[^.!?。]+[.!?。]?/g) || [cleaned];
+    for (const s of sentences) {
+      const seg = s.trim();
+      if (seg.length >= 3) {
+        queue.push({ section: currentSection, text: seg, pauseMs: 170 });
+      }
+    }
+  }
+
+  return queue;
+}
+
+function pickBestKoreanVoice(voices) {
+  const ko = (voices || []).filter((v) => /^ko\b/i.test(v.lang));
+  if (!ko.length) return null;
+  const preferred = [
+    /yuna.*(premium|enhanced)/i,
+    /sora.*(premium|enhanced)/i,
+    /siri/i,
+    /google.*한국/i,
+    /sunhi|injoon|hyunsu/i,
+    /yuna/i,
+  ];
+  for (const pat of preferred) {
+    const found = ko.find((v) => pat.test(v.name));
+    if (found) return found;
+  }
+  return ko.find((v) => v.localService) || ko[0];
+}
+
+const SPEECH_RATES = [1.0, 1.15, 1.3];
 
 export default function MarkdownViewer({ filename, paper, papers = [], theme = 'light', onSelect, onBack }) {
   const [content, setContent] = useState('');
   const [aiComments, setAiComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [speechSection, setSpeechSection] = useState('');
+  const [speechProgress, setSpeechProgress] = useState({ current: 0, total: 0 });
+  const [speechRate, setSpeechRate] = useState(1.0);
+  const speechSessionRef = useRef(0);
+  const speechTimerRef = useRef(null);
+  const speechRateRef = useRef(1.0);
   const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  useEffect(() => {
+    speechRateRef.current = speechRate;
+  }, [speechRate]);
+
+  const stopSpeech = () => {
+    speechSessionRef.current += 1;
+    if (speechTimerRef.current) {
+      clearTimeout(speechTimerRef.current);
+      speechTimerRef.current = null;
+    }
+    if (speechSupported) window.speechSynthesis.cancel();
+    setSpeaking(false);
+    setSpeechSection('');
+    setSpeechProgress({ current: 0, total: 0 });
+  };
 
   useEffect(() => {
     if (!filename) return;
     setLoading(true);
+    stopSpeech();
     fetch(`/content/${filename}`)
       .then(res => {
         if (!res.ok) throw new Error("Not Found");
@@ -68,26 +186,57 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
 
   useEffect(() => {
     return () => {
-      if (speechSupported) window.speechSynthesis.cancel();
+      stopSpeech();
     };
-  }, [filename, speechSupported]);
+  }, [filename]);
 
   const toggleSpeech = () => {
     if (!speechSupported) return;
     if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
+      stopSpeech();
       return;
     }
-    window.speechSynthesis.cancel();
-    const text = `${paper?.korean_title || ''}. ${stripMarkdownForSpeech(content)}`;
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ko-KR';
-    utter.rate = 1.05;
-    utter.onend = () => setSpeaking(false);
-    utter.onerror = () => setSpeaking(false);
+    const queue = buildSpeechBriefingQueue(content, paper?.korean_title);
+    if (!queue.length) return;
+
+    stopSpeech();
+    const sessionId = speechSessionRef.current;
+    const voice = pickBestKoreanVoice(window.speechSynthesis.getVoices());
     setSpeaking(true);
-    window.speechSynthesis.speak(utter);
+
+    const speakIndex = (idx) => {
+      if (speechSessionRef.current !== sessionId) return;
+      if (idx >= queue.length) {
+        stopSpeech();
+        return;
+      }
+      const item = queue[idx];
+      setSpeechSection(item.section);
+      setSpeechProgress({ current: idx + 1, total: queue.length });
+
+      const utter = new SpeechSynthesisUtterance(item.text);
+      utter.lang = 'ko-KR';
+      if (voice) utter.voice = voice;
+      utter.rate = speechRateRef.current;
+      utter.pitch = 1.0;
+
+      utter.onend = () => {
+        if (speechSessionRef.current !== sessionId) return;
+        speechTimerRef.current = setTimeout(() => speakIndex(idx + 1), item.pauseMs);
+      };
+      utter.onerror = () => {
+        if (speechSessionRef.current === sessionId) stopSpeech();
+      };
+      window.speechSynthesis.speak(utter);
+    };
+
+    speakIndex(0);
+  };
+
+  const cycleSpeechRate = () => {
+    const idx = SPEECH_RATES.indexOf(speechRate);
+    const next = SPEECH_RATES[(idx + 1) % SPEECH_RATES.length];
+    setSpeechRate(next);
   };
 
   const relatedPapers = useMemo(() => {
@@ -112,7 +261,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
   return (
     <div className="reader-shell">
       <div className="reader-top-actions">
-        <button className="reader-back-btn" onClick={() => { if (speechSupported) window.speechSynthesis.cancel(); onBack(); }}>
+        <button className="reader-back-btn" onClick={() => { stopSpeech(); onBack(); }}>
           <ArrowLeft size={19} />
           전체 논문으로 돌아가기
         </button>
@@ -123,9 +272,29 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
             </a>
           )}
           {speechSupported && (
-            <button className={`tts-button ${speaking ? 'active' : ''}`} onClick={toggleSpeech} type="button">
-              {speaking ? <><Square size={14} /> 읽기 멈춤</> : <><Volume2 size={15} /> 음성으로 듣기</>}
-            </button>
+            <div className="tts-control-group">
+              <button className={`tts-button ${speaking ? 'active' : ''}`} onClick={toggleSpeech} type="button">
+                {speaking ? (
+                  <>
+                    <Square size={13} />
+                    <span>{speechSection ? `${speechSection} · ${speechProgress.current}/${speechProgress.total}` : '멈춤'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Headphones size={15} />
+                    <span>음성 브리핑 듣기</span>
+                  </>
+                )}
+              </button>
+              <button
+                className="tts-rate-btn"
+                onClick={cycleSpeechRate}
+                type="button"
+                title="음성 브리핑 재생 속도"
+              >
+                {speechRate.toFixed(speechRate % 1 === 0 ? 1 : 2)}x
+              </button>
+            </div>
           )}
         </div>
       </div>

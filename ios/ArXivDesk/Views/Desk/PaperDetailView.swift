@@ -5,38 +5,102 @@ import SwiftUI
 private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var isSpeaking = false
     private let synthesizer = AVSpeechSynthesizer()
+    private var remainingUtterances = 0
 
     override init() {
         super.init()
         synthesizer.delegate = self
     }
 
-    func toggle(text: String) {
+    private func bestKoreanVoice() -> AVSpeechSynthesisVoice? {
+        let koVoices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.lowercased().hasPrefix("ko") }
+        if let premium = koVoices.first(where: { $0.quality == .premium }) { return premium }
+        if let enhanced = koVoices.first(where: { $0.quality == .enhanced }) { return enhanced }
+        return AVSpeechSynthesisVoice(language: "ko-KR")
+    }
+
+    private func cleanForSpeech(_ raw: String) -> String {
+        var s = raw
+        s = s.replacingOccurrences(of: #"https?://\S+"#, with: " ", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"\[([^\]]+)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"\$\$[\s\S]*?\$\$|\$[^$\n]+\$"#, with: " ", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"[*_~#`>]"#, with: "", options: .regularExpression)
+        s = s.replacingOccurrences(of: #"^\s*(?:[-•+]|\d+\.)\s+"#, with: "", options: .regularExpression)
+        // Strip emoji/symbol clusters so TTS never vocalizes icons
+        s = String(s.unicodeScalars.filter { scalar in
+            !(0x1F300...0x1FAFF).contains(scalar.value) && !(0x2600...0x27BF).contains(scalar.value)
+        })
+        return s.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func toggle(title: String, sections: [PaperSection], fallbackSummary: String) {
         if isSpeaking {
             stop()
             return
         }
-        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleaned.isEmpty else { return }
         synthesizer.stopSpeaking(at: .immediate)
-        let utterance = AVSpeechUtterance(string: String(cleaned.prefix(2400)))
-        utterance.voice = AVSpeechSynthesisVoice(language: "ko-KR")
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.04
+        let voice = bestKoreanVoice()
+        var queue: [(text: String, preDelay: TimeInterval, postDelay: TimeInterval)] = []
+
+        let cleanTitle = cleanForSpeech(title)
+        if !cleanTitle.isEmpty {
+            queue.append((cleanTitle, 0.05, 0.42))
+        }
+
+        if sections.isEmpty {
+            let cleanFallback = cleanForSpeech(fallbackSummary)
+            if !cleanFallback.isEmpty { queue.append((cleanFallback, 0.1, 0.1)) }
+        } else {
+            for sec in sections {
+                let heading = cleanForSpeech(sec.heading)
+                if heading.contains("관련 문서") || heading.contains("AI 패널") { continue }
+                if !heading.isEmpty {
+                    queue.append((heading, 0.24, 0.22))
+                }
+                for block in sec.blocks {
+                    let body = cleanForSpeech(block)
+                    if body.count >= 4 {
+                        queue.append((body, 0.06, 0.14))
+                    }
+                }
+            }
+        }
+
+        guard !queue.isEmpty else { return }
+        remainingUtterances = queue.count
         isSpeaking = true
-        synthesizer.speak(utterance)
+
+        for item in queue {
+            let utter = AVSpeechUtterance(string: item.text)
+            utter.voice = voice
+            utter.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
+            utter.preUtteranceDelay = item.preDelay
+            utter.postUtteranceDelay = item.postDelay
+            synthesizer.speak(utter)
+        }
     }
 
     func stop() {
+        remainingUtterances = 0
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.isSpeaking = false }
+        Task { @MainActor in
+            self.remainingUtterances = max(0, self.remainingUtterances - 1)
+            if self.remainingUtterances == 0 {
+                self.isSpeaking = false
+            }
+        }
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.isSpeaking = false }
+        Task { @MainActor in
+            self.remainingUtterances = 0
+            self.isSpeaking = false
+        }
     }
 }
 
@@ -146,8 +210,11 @@ struct PaperDetailView: View {
 
             Button {
                 DeskHaptics.soft()
-                let spoken = "\(article?.title ?? paper.koreanTitle). " + (article?.sections.flatMap { [$0.heading] + $0.blocks }.joined(separator: " ") ?? paper.koreanSubtitle)
-                speech.toggle(text: spoken)
+                speech.toggle(
+                    title: article?.title ?? paper.koreanTitle,
+                    sections: article?.sections ?? [],
+                    fallbackSummary: paper.koreanSubtitle
+                )
             } label: {
                 Image(systemName: speech.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
                     .font(.system(size: 13.5, weight: .bold))
