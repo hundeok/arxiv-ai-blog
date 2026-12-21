@@ -11,30 +11,33 @@ struct RootTabView: View {
             palette.paper.ignoresSafeArea()
 
             // Keep each tab's NavigationStack & scroll position alive with zero implicit layout animation
-            DeskHomeView()
-                .opacity(store.selectedTab == .desk ? 1 : 0)
-                .allowsHitTesting(store.selectedTab == .desk)
-                .zIndex(store.selectedTab == .desk ? 1 : 0)
+            Group {
+                DeskHomeView()
+                    .opacity(store.selectedTab == .desk ? 1 : 0)
+                    .allowsHitTesting(store.selectedTab == .desk)
+                    .zIndex(store.selectedTab == .desk ? 1 : 0)
 
-            InsightsView()
-                .opacity(store.selectedTab == .insights ? 1 : 0)
-                .allowsHitTesting(store.selectedTab == .insights)
-                .zIndex(store.selectedTab == .insights ? 1 : 0)
+                InsightsView()
+                    .opacity(store.selectedTab == .insights ? 1 : 0)
+                    .allowsHitTesting(store.selectedTab == .insights)
+                    .zIndex(store.selectedTab == .insights ? 1 : 0)
 
-            ResearchLabView()
-                .opacity(store.selectedTab == .lab ? 1 : 0)
-                .allowsHitTesting(store.selectedTab == .lab)
-                .zIndex(store.selectedTab == .lab ? 1 : 0)
+                ResearchLabView()
+                    .opacity(store.selectedTab == .lab ? 1 : 0)
+                    .allowsHitTesting(store.selectedTab == .lab)
+                    .zIndex(store.selectedTab == .lab ? 1 : 0)
 
-            LibraryView()
-                .opacity(store.selectedTab == .library ? 1 : 0)
-                .allowsHitTesting(store.selectedTab == .library)
-                .zIndex(store.selectedTab == .library ? 1 : 0)
+                LibraryView()
+                    .opacity(store.selectedTab == .library ? 1 : 0)
+                    .allowsHitTesting(store.selectedTab == .library)
+                    .zIndex(store.selectedTab == .library ? 1 : 0)
 
-            ControlRoomView()
-                .opacity(store.selectedTab == .controlRoom ? 1 : 0)
-                .allowsHitTesting(store.selectedTab == .controlRoom)
-                .zIndex(store.selectedTab == .controlRoom ? 1 : 0)
+                ControlRoomView()
+                    .opacity(store.selectedTab == .controlRoom ? 1 : 0)
+                    .allowsHitTesting(store.selectedTab == .controlRoom)
+                    .zIndex(store.selectedTab == .controlRoom ? 1 : 0)
+            }
+            .transaction { $0.animation = nil }
 
             FloatingDockBar(
                 selectedTab: $store.selectedTab,
