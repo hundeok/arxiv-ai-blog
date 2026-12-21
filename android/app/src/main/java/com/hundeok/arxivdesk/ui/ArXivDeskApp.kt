@@ -11,13 +11,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -221,67 +217,65 @@ private fun FloatingPillDock(
     )
 
     Surface(
-        modifier = Modifier
-            .padding(horizontal = 14.dp)
-            .widthIn(max = 380.dp)
-            .fillMaxWidth(),
         shape = RoundedCornerShape(999.dp),
         color = palette.dockSurface,
         border = BorderStroke(1.dp, palette.border),
         shadowElevation = 10.dp,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             items.forEach { (tab, icon) ->
                 val isSelected = tab == selectedTab
-                val pillBg by animateColorAsState(
-                    targetValue = if (isSelected) palette.yellow else Color.Transparent,
-                    animationSpec = tween(durationMillis = 180),
-                    label = "dockBg",
-                )
-                val pillBorder by animateColorAsState(
-                    targetValue = if (isSelected) palette.onAccent else Color.Transparent,
-                    animationSpec = tween(durationMillis = 180),
-                    label = "dockBorder",
-                )
-                val contentTint by animateColorAsState(
-                    targetValue = if (isSelected) palette.onAccent else palette.muted,
-                    animationSpec = tween(durationMillis = 160),
-                    label = "dockTint",
-                )
                 val interactionSource = remember { MutableInteractionSource() }
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable(interactionSource = interactionSource, indication = null) {
-                            onSelectTab(tab)
-                        },
-                    shape = RoundedCornerShape(999.dp),
-                    color = pillBg,
-                    border = if (isSelected) BorderStroke(1.1.dp, pillBorder) else null,
-                ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                if (isSelected) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = palette.yellow,
+                        border = BorderStroke(1.2.dp, palette.onAccent),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable(interactionSource = interactionSource, indication = null) {
+                                onSelectTab(tab)
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = tab.label,
+                                tint = palette.onAccent,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = tab.label,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 13.sp,
+                                color = palette.onAccent,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable(interactionSource = interactionSource, indication = null) {
+                                onSelectTab(tab)
+                            }
+                            .padding(horizontal = 13.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = tab.label,
-                            tint = contentTint,
-                            modifier = Modifier.size(19.dp),
-                        )
-                        Box(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = tab.label,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            color = contentTint,
-                            maxLines = 1,
+                            tint = palette.muted,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }

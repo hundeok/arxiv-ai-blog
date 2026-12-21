@@ -130,13 +130,8 @@ struct FloatingDockBar: View {
         DockItem(tab: .controlRoom, title: "아카이브", icon: "gauge.with.dots.needle.33percent"),
     ]
 
-    // Critically-damped spring: silky pill glide with zero overshoot, zero icon wobble, zero glyph flicker.
-    private var pillGlideAnimation: Animation {
-        .spring(response: 0.28, dampingFraction: 0.92, blendDuration: 0.08)
-    }
-
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 4) {
             ForEach(items) { item in
                 let active = selectedTab == item.tab
                 Button {
@@ -148,38 +143,40 @@ struct FloatingDockBar: View {
                         onReselect?(item.tab)
                     }
                 } label: {
-                    VStack(spacing: 3) {
+                    HStack(spacing: 6) {
                         ZStack(alignment: .topTrailing) {
                             Image(systemName: item.icon)
-                                .font(.system(size: 16.5, weight: .semibold))
-                                .frame(height: 19)
+                                .font(.system(size: 16, weight: .semibold))
 
                             if item.tab == .library && bookmarkCount > 0 && !active {
                                 Circle()
                                     .fill(palette.coral)
-                                    .frame(width: 5.5, height: 5.5)
-                                    .offset(x: 4, y: -1)
+                                    .frame(width: 6, height: 6)
+                                    .offset(x: 3, y: -2)
                             }
                         }
 
-                        Text(item.title)
-                            .font(.system(size: 10, weight: .bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
+                        if active {
+                            Text(item.title)
+                                .font(.system(size: 13, weight: .bold))
+                                .lineLimit(1)
+                                .fixedSize()
+                                .transition(.opacity)
+                        }
                     }
                     .foregroundStyle(active ? palette.onAccent : palette.muted)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, active ? 16 : 13)
+                    .padding(.vertical, 11)
                     .background {
                         if active {
                             Capsule(style: .continuous)
                                 .fill(palette.yellow)
                                 .overlay(
                                     Capsule(style: .continuous)
-                                        .stroke(palette.onAccent.opacity(palette.scheme == .dark ? 0.25 : 0.85), lineWidth: 1.1)
+                                        .stroke(palette.onAccent.opacity(palette.scheme == .dark ? 0.25 : 0.85), lineWidth: 1.2)
                                 )
                                 .matchedGeometryEffect(id: "ACTIVE_DOCK_PILL", in: dockNamespace)
-                                .shadow(color: palette.yellow.opacity(palette.scheme == .dark ? 0.2 : 0.3), radius: 6, y: 2)
+                                .shadow(color: palette.yellow.opacity(palette.scheme == .dark ? 0.25 : 0.35), radius: 8, y: 3)
                         }
                     }
                     .contentShape(Capsule())
@@ -187,10 +184,9 @@ struct FloatingDockBar: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 5)
-        .frame(maxWidth: 364)
-        .animation(pillGlideAnimation, value: selectedTab)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 6)
+        .animation(.spring(response: 0.26, dampingFraction: 1.0), value: selectedTab)
         .background(.ultraThinMaterial, in: Capsule(style: .continuous))
         .overlay(
             Capsule(style: .continuous)
@@ -201,9 +197,8 @@ struct FloatingDockBar: View {
         )
         .shadow(
             color: Color.black.opacity(palette.scheme == .dark ? 0.55 : 0.14),
-            radius: 20, x: 0, y: 9
+            radius: 22, x: 0, y: 10
         )
-        .padding(.horizontal, 14)
     }
 }
 
