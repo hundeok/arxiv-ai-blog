@@ -21,6 +21,11 @@ struct RootTabView: View {
                 .allowsHitTesting(store.selectedTab == .insights)
                 .zIndex(store.selectedTab == .insights ? 1 : 0)
 
+            ResearchLabView()
+                .opacity(store.selectedTab == .lab ? 1 : 0)
+                .allowsHitTesting(store.selectedTab == .lab)
+                .zIndex(store.selectedTab == .lab ? 1 : 0)
+
             LibraryView()
                 .opacity(store.selectedTab == .library ? 1 : 0)
                 .allowsHitTesting(store.selectedTab == .library)

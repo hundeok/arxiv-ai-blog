@@ -87,7 +87,8 @@
   - **API 호출 0회 전수 보강 (`1,847편`)**: `🐙 GitHub 코드` 251편, `🏛 연구 기관` 76편, `🎯 직군별 렌즈(엔지니어/PM)` 1,847편, 순수 Python `TF-IDF 관련 논문 계보(related_ids)` 1,847편 자동 생성.
   - **⚔️ AI 논문 VS 비교전 (`paper-showdown.yml`)**: TF-IDF 유사도 게이트로 최적 라이벌 논문 2편을 자동 페어링해 매주 화/금 자동 발행 (1호 비교전 `GameStation vs Coding4Games`, 비용 `$0.00205` 실전 검증).
   - **웹 UX & HDC Company 생태계 허브**: `☀️ 오늘의 3분 모닝 브리핑` 스와이프 덱 + 로컬 연속 출석, `/abs/{id}` alphaXiv 단축 경로, Web Speech API `🎧 음성으로 듣기`, **HDC Company Platform Hub**(`App Store LIVE` / `Google Play CLOSED BETA`) 및 자동 연도 갱신 저작권 푸터 적용.
-  - **iOS & Android 네이티브 v1.1 100% 동기화**: 양쪽 앱 모두 VS 비교전, 3분 모닝 브리핑, 직군별 관점 렌즈, 코드/기관 배지, 네이티브 한국어 TTS(`AVSpeechSynthesizer` / `TextToSpeech`), TF-IDF 연결 연구, 동적 연도 HDC Company 푸터 반영 및 빌드 검증 통과.
+  - **iOS & Android 네이티브 v1.1 100% 동기화**: 양쪽 앱 모두 논문 대조 분석, 3분 모닝 브리핑, 직군별 관점 렌즈, 코드/기관 배지, 네이티브 한국어 TTS(`AVSpeechSynthesizer` / `TextToSpeech`), TF-IDF 연결 연구, 동적 연도 HDC Company 푸터 반영 및 빌드 검증 통과.
+  - **4-in-1 `리서치 랩 (Research Lab)` 스튜디오 신설**: 웹 상단 메뉴 + iOS/Android 하단 플로팅 독 5번째 중앙 탭(`랩`)에 **① 오픈소스 코드 랩(251편+, 0토큰) · ② 기술 계보/연구소 트래커(8축/11기관, 0토큰) · ③ 살아있는 AI 개념 도감(36개 핵심 개념, 0토큰) · ④ 에디토리얼 특집 리포트(Deep Dossier, 격주 자동 발행)** 4대 스튜디오를 통합 구축하고 1호 특집호 라이브 발행 완료.
 
 ---
 

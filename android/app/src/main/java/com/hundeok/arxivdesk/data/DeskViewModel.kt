@@ -4,12 +4,14 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.hundeok.arxivdesk.model.DeepDossier
 import com.hundeok.arxivdesk.model.HFTrendingEntry
 import com.hundeok.arxivdesk.model.InsightsData
 import com.hundeok.arxivdesk.model.PaperArticle
 import com.hundeok.arxivdesk.model.PaperMetadata
 import com.hundeok.arxivdesk.model.PaperShowdown
 import com.hundeok.arxivdesk.model.PipelineStatus
+import com.hundeok.arxivdesk.model.ResearchLabData
 import com.hundeok.arxivdesk.model.RoleLens
 import com.hundeok.arxivdesk.model.WeeklyBriefing
 import java.time.LocalDate
@@ -28,6 +30,7 @@ import java.io.File
 enum class DeskTab(val label: String) {
     DESK("데스크"),
     INSIGHTS("인사이트"),
+    LAB("랩"),
     LIBRARY("서재"),
     ARCHIVE("아카이브"),
 }
@@ -46,6 +49,8 @@ data class DeskUiState(
     val insights: InsightsData? = null,
     val briefings: List<WeeklyBriefing> = emptyList(),
     val showdowns: List<PaperShowdown> = emptyList(),
+    val researchLab: ResearchLabData? = null,
+    val dossiers: List<DeepDossier> = emptyList(),
     val hfTrending: List<HFTrendingEntry> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -105,6 +110,8 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                     val insightsDef = async { runCatching { ArXivApi.fetchInsights() }.getOrNull() }
                     val briefingsDef = async { runCatching { ArXivApi.fetchWeeklyBriefings() }.getOrNull() }
                     val showdownsDef = async { runCatching { ArXivApi.fetchPaperShowdowns() }.getOrNull() }
+                    val labDef = async { runCatching { ArXivApi.fetchResearchLab() }.getOrNull() }
+                    val dossiersDef = async { runCatching { ArXivApi.fetchDeepDossiers() }.getOrNull() }
                     val hfDef = async { ArXivApi.fetchHFTrending() }
 
                     val papers = papersDef.await()
@@ -112,6 +119,8 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                     val insights = insightsDef.await()
                     val briefings = briefingsDef.await()?.briefings ?: emptyList()
                     val showdowns = showdownsDef.await()?.showdowns ?: emptyList()
+                    val labData = labDef.await()
+                    val dossiers = dossiersDef.await()?.dossiers ?: emptyList()
                     val hf = hfDef.await()
 
                     val topicCounts = papers.groupingBy { it.topic }.eachCount()
@@ -128,6 +137,8 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                             insights = insights ?: state.insights,
                             briefings = if (briefings.isNotEmpty()) briefings else state.briefings,
                             showdowns = if (showdowns.isNotEmpty()) showdowns else state.showdowns,
+                            researchLab = labData ?: state.researchLab,
+                            dossiers = if (dossiers.isNotEmpty()) dossiers else state.dossiers,
                             hfTrending = if (hf.isNotEmpty()) hf else state.hfTrending,
                             isLoading = false,
                             isRefreshing = false,

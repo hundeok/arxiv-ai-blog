@@ -5,8 +5,9 @@ import SwiftUI
 enum MainTab: Int, Hashable {
     case desk = 0
     case insights = 1
-    case library = 2
-    case controlRoom = 3
+    case lab = 2
+    case library = 3
+    case controlRoom = 4
 }
 
 @MainActor
@@ -18,6 +19,8 @@ final class DeskStore: ObservableObject {
     @Published var insights: InsightsData?
     @Published var briefings: [WeeklyBriefing] = []
     @Published var showdowns: [PaperShowdown] = []
+    @Published var researchLab: ResearchLabData?
+    @Published var dossiers: [DeepDossier] = []
     @Published var trending: [HFTrendingEntry] = []
 
     @Published var isLoading = false
@@ -47,6 +50,7 @@ final class DeskStore: ObservableObject {
     @Published var readerDepth: Int = 0
     @Published var deskScrollTopTick: Int = 0
     @Published var insightsScrollTopTick: Int = 0
+    @Published var labScrollTopTick: Int = 0
     @Published var libraryScrollTopTick: Int = 0
     @Published var controlScrollTopTick: Int = 0
     var isDockHidden: Bool { readerDepth > 0 }
@@ -206,6 +210,8 @@ final class DeskStore: ObservableObject {
         async let insightsTask = ArXivAPI.shared.fetchInsights()
         async let briefingsTask = ArXivAPI.shared.fetchWeeklyBriefings()
         async let showdownsTask = ArXivAPI.shared.fetchPaperShowdowns()
+        async let labTask = ArXivAPI.shared.fetchResearchLab()
+        async let dossiersTask = ArXivAPI.shared.fetchDeepDossiers()
         async let trendingTask = ArXivAPI.shared.fetchHFTrending()
 
         do {
@@ -236,6 +242,16 @@ final class DeskStore: ObservableObject {
         if let sh = try? await showdownsTask {
             self.showdowns = sh.showdowns
             saveCache(sh, name: "paper-showdowns.json")
+        }
+
+        if let labData = try? await labTask {
+            self.researchLab = labData
+            saveCache(labData, name: "research-lab.json")
+        }
+
+        if let dos = try? await dossiersTask {
+            self.dossiers = dos.dossiers
+            saveCache(dos, name: "deep-dossiers.json")
         }
 
         self.trending = await trendingTask
@@ -303,6 +319,7 @@ final class DeskStore: ObservableObject {
         switch tab {
         case .desk: deskScrollTopTick += 1
         case .insights: insightsScrollTopTick += 1
+        case .lab: labScrollTopTick += 1
         case .library: libraryScrollTopTick += 1
         case .controlRoom: controlScrollTopTick += 1
         }
@@ -375,6 +392,8 @@ final class DeskStore: ObservableObject {
         if let cached: InsightsData = loadCache("insights.json") { self.insights = cached }
         if let cached: WeeklyBriefingsResponse = loadCache("weekly-briefings.json") { self.briefings = cached.briefings }
         if let cached: PaperShowdownsResponse = loadCache("paper-showdowns.json") { self.showdowns = cached.showdowns }
+        if let cached: ResearchLabData = loadCache("research-lab.json") { self.researchLab = cached }
+        if let cached: DeepDossiersResponse = loadCache("deep-dossiers.json") { self.dossiers = cached.dossiers }
     }
 
     private func saveCache<T: Encodable>(_ value: T, name: String) {

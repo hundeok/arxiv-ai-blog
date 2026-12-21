@@ -48,6 +48,14 @@ actor ArXivAPI {
         try await fetchJSON("paper-showdowns.json")
     }
 
+    func fetchResearchLab() async throws -> ResearchLabData {
+        try await fetchJSON("research-lab.json")
+    }
+
+    func fetchDeepDossiers() async throws -> DeepDossiersResponse {
+        try await fetchJSON("deep-dossiers.json")
+    }
+
     func fetchPaperMarkdown(filename: String) async throws -> String {
         let url = baseURL.appendingPathComponent(filename)
         let (data, response) = try await session.data(from: url)

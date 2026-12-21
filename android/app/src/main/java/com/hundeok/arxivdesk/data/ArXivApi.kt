@@ -1,6 +1,7 @@
 package com.hundeok.arxivdesk.data
 
 import com.hundeok.arxivdesk.model.AIComment
+import com.hundeok.arxivdesk.model.DeepDossiersResponse
 import com.hundeok.arxivdesk.model.HFTrendingEntry
 import com.hundeok.arxivdesk.model.InsightsData
 import com.hundeok.arxivdesk.model.PaperArticle
@@ -9,6 +10,7 @@ import com.hundeok.arxivdesk.model.PaperSection
 import com.hundeok.arxivdesk.model.PaperShowdownsResponse
 import com.hundeok.arxivdesk.model.PipelineStatus
 import com.hundeok.arxivdesk.model.RelatedExternalLink
+import com.hundeok.arxivdesk.model.ResearchLabData
 import com.hundeok.arxivdesk.model.WeeklyBriefingsResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,6 +46,12 @@ object ArXivApi {
 
     suspend fun fetchPaperShowdowns(): PaperShowdownsResponse =
         json.decodeFromString(fetchText("$BASE_URL/paper-showdowns.json"))
+
+    suspend fun fetchResearchLab(): ResearchLabData =
+        json.decodeFromString(fetchText("$BASE_URL/research-lab.json"))
+
+    suspend fun fetchDeepDossiers(): DeepDossiersResponse =
+        json.decodeFromString(fetchText("$BASE_URL/deep-dossiers.json"))
 
     suspend fun fetchPaperMarkdown(filename: String): String =
         fetchText("$BASE_URL/$filename")

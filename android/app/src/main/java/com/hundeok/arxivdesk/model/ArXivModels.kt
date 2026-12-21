@@ -323,6 +323,105 @@ data class PaperShowdownsResponse(
     val showdowns: List<PaperShowdown> = emptyList(),
 )
 
+@Serializable
+data class CodeLabTopicCount(
+    val topic: String = "",
+    val count: Int = 0,
+)
+
+@Serializable
+data class CodeLabSection(
+    val total: Int = 0,
+    val topics: List<CodeLabTopicCount> = emptyList(),
+    @SerialName("paper_ids") val paperIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class LineageMonthBucket(
+    val month: String = "",
+    val count: Int = 0,
+    @SerialName("paper_ids") val paperIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class LineageTopicGroup(
+    val topic: String = "",
+    val total: Int = 0,
+    val months: List<LineageMonthBucket> = emptyList(),
+)
+
+@Serializable
+data class LineageInstitutionGroup(
+    val institution: String = "",
+    val count: Int = 0,
+    @SerialName("paper_ids") val paperIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class TechLineageSection(
+    @SerialName("by_topic") val byTopic: List<LineageTopicGroup> = emptyList(),
+    @SerialName("by_institution") val byInstitution: List<LineageInstitutionGroup> = emptyList(),
+)
+
+@Serializable
+data class GlossaryEntry(
+    val slug: String = "",
+    val term: String = "",
+    @SerialName("korean_name") val koreanName: String = "",
+    val category: String = "",
+    val definition: String = "",
+    val count: Int = 0,
+    @SerialName("recent_30d_count") val recent30dCount: Int = 0,
+    val momentum: String = "steady",
+    @SerialName("paper_ids") val paperIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class ResearchLabData(
+    @SerialName("algorithm_version") val algorithmVersion: String = "",
+    @SerialName("generated_at") val generatedAt: String = "",
+    @SerialName("total_papers") val totalPapers: Int = 0,
+    @SerialName("code_lab") val codeLab: CodeLabSection = CodeLabSection(),
+    val lineage: TechLineageSection = TechLineageSection(),
+    val glossary: List<GlossaryEntry> = emptyList(),
+)
+
+@Serializable
+data class DossierShift(
+    val title: String = "",
+    val detail: String = "",
+    @SerialName("paper_ids") val paperIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class DossierCourseStep(
+    @SerialName("step_label") val stepLabel: String = "",
+    @SerialName("paper_id") val paperId: String = "",
+    val note: String = "",
+)
+
+@Serializable
+data class DeepDossier(
+    val id: String = "",
+    @SerialName("issue_no") val issueNo: Int = 1,
+    @SerialName("generated_at") val generatedAt: String = "",
+    val topic: String = "",
+    @SerialName("paper_count") val paperCount: Int = 0,
+    val title: String = "",
+    val subtitle: String = "",
+    @SerialName("executive_summary") val executiveSummary: String = "",
+    @SerialName("three_shifts") val threeShifts: List<DossierShift> = emptyList(),
+    @SerialName("adoption_checklist") val adoptionChecklist: List<String> = emptyList(),
+    @SerialName("reading_course") val readingCourse: List<DossierCourseStep> = emptyList(),
+)
+
+@Serializable
+data class DeepDossiersResponse(
+    @SerialName("algorithm_version") val algorithmVersion: String = "",
+    @SerialName("updated_at") val updatedAt: String? = null,
+    val dossiers: List<DeepDossier> = emptyList(),
+)
+
 data class HFTrendingEntry(
     val id: String,
     val title: String,

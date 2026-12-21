@@ -477,6 +477,165 @@ struct PaperShowdownsResponse: Codable, Hashable {
     }
 }
 
+// MARK: - Research Lab (research-lab.json) & Deep Dossiers (deep-dossiers.json)
+
+struct CodeLabTopicCount: Codable, Identifiable, Hashable {
+    var id: String { topic }
+    let topic: String
+    let count: Int
+}
+
+struct CodeLabSection: Codable, Hashable {
+    let total: Int
+    let topics: [CodeLabTopicCount]
+    let paperIds: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case total, topics
+        case paperIds = "paper_ids"
+    }
+}
+
+struct LineageMonthBucket: Codable, Identifiable, Hashable {
+    var id: String { month }
+    let month: String
+    let count: Int
+    let paperIds: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case month, count
+        case paperIds = "paper_ids"
+    }
+}
+
+struct LineageTopicGroup: Codable, Identifiable, Hashable {
+    var id: String { topic }
+    let topic: String
+    let total: Int
+    let months: [LineageMonthBucket]
+}
+
+struct LineageInstitutionGroup: Codable, Identifiable, Hashable {
+    var id: String { institution }
+    let institution: String
+    let count: Int
+    let paperIds: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case institution, count
+        case paperIds = "paper_ids"
+    }
+}
+
+struct TechLineageSection: Codable, Hashable {
+    let byTopic: [LineageTopicGroup]
+    let byInstitution: [LineageInstitutionGroup]
+
+    enum CodingKeys: String, CodingKey {
+        case byTopic = "by_topic"
+        case byInstitution = "by_institution"
+    }
+}
+
+struct GlossaryEntry: Codable, Identifiable, Hashable {
+    var id: String { slug }
+    let slug: String
+    let term: String
+    let koreanName: String
+    let category: String
+    let definition: String
+    let count: Int
+    let recent30dCount: Int
+    let momentum: String
+    let paperIds: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case slug, term, category, definition, count, momentum
+        case koreanName = "korean_name"
+        case recent30dCount = "recent_30d_count"
+        case paperIds = "paper_ids"
+    }
+}
+
+struct ResearchLabData: Codable, Hashable {
+    let algorithmVersion: String
+    let generatedAt: String
+    let totalPapers: Int
+    let codeLab: CodeLabSection
+    let lineage: TechLineageSection
+    let glossary: [GlossaryEntry]
+
+    enum CodingKeys: String, CodingKey {
+        case lineage, glossary
+        case algorithmVersion = "algorithm_version"
+        case generatedAt = "generated_at"
+        case totalPapers = "total_papers"
+        case codeLab = "code_lab"
+    }
+}
+
+struct DossierShift: Codable, Identifiable, Hashable {
+    var id: String { title }
+    let title: String
+    let detail: String
+    let paperIds: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case title, detail
+        case paperIds = "paper_ids"
+    }
+}
+
+struct DossierCourseStep: Codable, Identifiable, Hashable {
+    var id: String { "\(stepLabel)-\(paperId)" }
+    let stepLabel: String
+    let paperId: String
+    let note: String
+
+    enum CodingKeys: String, CodingKey {
+        case note
+        case stepLabel = "step_label"
+        case paperId = "paper_id"
+    }
+}
+
+struct DeepDossier: Codable, Identifiable, Hashable {
+    let id: String
+    let issueNo: Int
+    let generatedAt: String
+    let topic: String
+    let paperCount: Int
+    let title: String
+    let subtitle: String
+    let executiveSummary: String
+    let threeShifts: [DossierShift]
+    let adoptionChecklist: [String]
+    let readingCourse: [DossierCourseStep]
+
+    enum CodingKeys: String, CodingKey {
+        case id, topic, title, subtitle
+        case issueNo = "issue_no"
+        case generatedAt = "generated_at"
+        case paperCount = "paper_count"
+        case executiveSummary = "executive_summary"
+        case threeShifts = "three_shifts"
+        case adoptionChecklist = "adoption_checklist"
+        case readingCourse = "reading_course"
+    }
+}
+
+struct DeepDossiersResponse: Codable, Hashable {
+    let algorithmVersion: String
+    let updatedAt: String?
+    let dossiers: [DeepDossier]
+
+    enum CodingKeys: String, CodingKey {
+        case dossiers
+        case algorithmVersion = "algorithm_version"
+        case updatedAt = "updated_at"
+    }
+}
+
 // MARK: - Hugging Face Daily Papers Ticker
 
 struct HFTrendingEntry: Codable, Identifiable, Hashable {

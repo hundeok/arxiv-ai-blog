@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -59,6 +60,7 @@ fun ArXivDeskRoot(
 
     val deskListState = rememberLazyListState()
     val insightsListState = rememberLazyListState()
+    val labListState = rememberLazyListState()
     val libraryListState = rememberLazyListState()
     val archiveListState = rememberLazyListState()
 
@@ -97,6 +99,14 @@ fun ArXivDeskRoot(
                         listState = insightsListState,
                         onToggleTheme = { viewModel.toggleLightDark() },
                         onOpenPaperById = { viewModel.openPaperById(it) },
+                    )
+                    DeskTab.LAB -> ResearchLabScreen(
+                        state = state,
+                        listState = labListState,
+                        onToggleTheme = { viewModel.toggleLightDark() },
+                        onOpenPaper = { viewModel.openPaper(it) },
+                        onOpenPaperById = { viewModel.openPaperById(it) },
+                        onOpenUrl = onOpenUrl,
                     )
                     DeskTab.LIBRARY -> LibraryScreen(
                         state = state,
@@ -137,6 +147,7 @@ fun ArXivDeskRoot(
                                 when (tab) {
                                     DeskTab.DESK -> deskListState.animateScrollToItem(0)
                                     DeskTab.INSIGHTS -> insightsListState.animateScrollToItem(0)
+                                    DeskTab.LAB -> labListState.animateScrollToItem(0)
                                     DeskTab.LIBRARY -> libraryListState.animateScrollToItem(0)
                                     DeskTab.ARCHIVE -> archiveListState.animateScrollToItem(0)
                                 }
@@ -198,6 +209,7 @@ private fun FloatingPillDock(
     val items: List<Pair<DeskTab, ImageVector>> = listOf(
         DeskTab.DESK to Icons.Outlined.Description,
         DeskTab.INSIGHTS to Icons.Outlined.AutoAwesome,
+        DeskTab.LAB to Icons.Outlined.Science,
         DeskTab.LIBRARY to Icons.Outlined.BookmarkBorder,
         DeskTab.ARCHIVE to Icons.Outlined.Speed,
     )

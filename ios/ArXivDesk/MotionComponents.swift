@@ -128,6 +128,7 @@ struct FloatingDockBar: View {
     private let items: [DockItem] = [
         DockItem(tab: .desk, title: "데스크", icon: "doc.text.magnifyingglass", activeIcon: "doc.text.magnifyingglass"),
         DockItem(tab: .insights, title: "인사이트", icon: "sparkles", activeIcon: "sparkles"),
+        DockItem(tab: .lab, title: "랩", icon: "flask", activeIcon: "flask.fill"),
         DockItem(tab: .library, title: "보관함", icon: "bookmark", activeIcon: "bookmark.fill"),
         DockItem(tab: .controlRoom, title: "아카이브", icon: "gauge.with.dots.needle.33percent", activeIcon: "gauge.with.dots.needle.33percent"),
     ]
