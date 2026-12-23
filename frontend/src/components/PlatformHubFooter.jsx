@@ -76,7 +76,11 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
           <span className="platform-meta-links">
             <a href="/briefing/">주간 에디토리얼 브리핑 ↗</a>
             <span>·</span>
-            <a href="https://trade-sniper-web.vercel.app" target="_blank" rel="noopener noreferrer">HDC Ecosystem: Trade Sniper ↗</a>
+            <a href="https://hdchq.com" target="_blank" rel="noopener noreferrer">HDC Company HQ ↗</a>
+            <span>·</span>
+            <a href="https://hdchq.com/apps/feedx" target="_blank" rel="noopener noreferrer">FeedX ↗</a>
+            <span>·</span>
+            <a href="https://hdchq.com/apps/zoomair" target="_blank" rel="noopener noreferrer">숨줌 ↗</a>
           </span>
         </div>
       </section>
@@ -96,7 +100,9 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
           <span>·</span>
           <a href="/contact/">문의·정정</a>
           <span>·</span>
-          <a href="mailto:hundeok@naver.com">hundeok@naver.com</a>
+          <a href="mailto:support@hdchq.com">support@hdchq.com</a>
+          <span>·</span>
+          <a href="https://hdchq.com" target="_blank" rel="noopener noreferrer">hdchq.com ↗</a>
         </div>
         <p className="hdc-footer-copy">
           © {year} HDC COMPANY · ARXIV RESEARCH DESK. ALL RIGHTS RESERVED.
