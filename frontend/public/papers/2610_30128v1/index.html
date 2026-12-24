@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>중요한 곳에 더 깊이 생각하기: 순차 추천을 위한 항목별 적응형 재귀 | ArXiv Research Desk</title><meta name="description" content="기존 추천 모델의 획일적인 연산 구조를 개선하여, 각 항목의 중요도에 따라 연산 깊이를 다르게 적용하는 적응형 재귀 방식의 &#x27;LoopRec&#x27;을 제안합니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_30128v1"><meta property="og:type" content="article"><meta property="og:title" content="중요한 곳에 더 깊이 생각하기: 순차 추천을 위한 항목별 적응형 재귀"><meta property="og:description" content="기존 추천 모델의 획일적인 연산 구조를 개선하여, 각 항목의 중요도에 따라 연산 깊이를 다르게 적용하는 적응형 재귀 방식의 &#x27;LoopRec&#x27;을 제안합니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_30128v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="중요한 곳에 더 깊이 생각하기: 순차 추천을 위한 항목별 적응형 재귀"><meta name="twitter:description" content="기존 추천 모델의 획일적인 연산 구조를 개선하여, 각 항목의 중요도에 따라 연산 깊이를 다르게 적용하는 적응형 재귀 방식의 &#x27;LoopRec&#x27;을 제안합니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "중요한 곳에 더 깊이 생각하기: 순차 추천을 위한 항목별 적응형 재귀", "description": "기존 추천 모델의 획일적인 연산 구조를 개선하여, 각 항목의 중요도에 따라 연산 깊이를 다르게 적용하는 적응형 재귀 방식의 'LoopRec'을 제안합니다.", "datePublished": "2026-10-21", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_30128v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Zhanshuo Cao"}, {"@type": "Person", "name": "Jiakai Tang"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "중요한 곳에 더 깊이 생각하기: 순차 추천을 위한 항목별 적응형 재귀", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_30128v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_30128v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_30128v1"});gtag('event', 'paper_view', {"paper_id": "2610_30128v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-10-21</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>중요한 곳에 더 깊이 생각하기: 순차 추천을 위한 항목별 적응형 재귀</h1><p class="subtitle">기존 추천 모델의 획일적인 연산 구조를 개선하여, 각 항목의 중요도에 따라 연산 깊이를 다르게 적용하는 적응형 재귀 방식의 &#x27;LoopRec&#x27;을 제안합니다.</p><a class="desk-cta" href="/?p=2610_30128v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation</p>
+<p>- <strong>저자:</strong> Zhanshuo Cao, Jiakai Tang, Yuqi Zhou, Sunhao Dai, Jun Xu</p>
+<p>- <strong>발행일:</strong> 2026-10-21</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.30128v1" target="_blank" rel="noopener noreferrer">Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 순차 추천 모델은 모든 항목에 동일한 연산량을 할당하여 자원을 낭비하고 성능을 최적화하지 못하는 문제가 있습니다.</li>
+<li>LoopRec은 항목별로 연산을 계속할지 조기에 종료할지 결정하는 게이트를 도입하여, 항목 중요도에 따라 유연하게 연산 깊이를 조절합니다.</li>
+<li>다양한 백본 아키텍처와 데이터셋 실험 결과, LoopRec은 기존 고정 깊이 방식보다 일관되게 높은 추천 성능을 입증했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>사용자의 과거 활동을 기반으로 다음 항목을 추천할 때, 지금까지의 모델들은 모든 과거 기록을 똑같은 횟수만큼 분석했습니다. 하지만 사실 모든 기록이 똑같이 중요하지는 않습니다. LoopRec은 마치 사람이 중요한 정보는 더 깊이 고민하고, 이미 파악된 정보는 빠르게 넘어가는 것과 같은 원리를 적용합니다. 각 항목의 상태를 확인하는 가벼운 &#x27;문지기(게이트)&#x27;를 두어, 더 많은 분석이 필요한 항목만 다음 단계로 보내고, 충분히 분석된 항목은 즉시 종료시킵니다. 이를 통해 불필요한 연산을 줄이면서도 추천의 정확도를 높였습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>기존 순차 추천 시스템은 사용자의 상호작용 이력에 포함된 모든 항목에 동일한 수의 레이어를 통과시키는 &#x27;고정 연산&#x27; 방식을 취합니다. 연구진의 진단 실험 결과, 동일한 시퀀스 내에서도 항목마다 필요한 연산 수준이 크게 다르다는 점이 밝혀졌습니다.</p>
+<ul>
+<li><strong>비균일한 연산 필요성:</strong> 대부분의 항목은 얕은 처리로도 충분히 정보가 수렴하지만, 중요한 소수 항목은 끝까지 깊은 연산이 필요합니다.</li>
+<li><strong>고정 할당의 한계:</strong> 모든 항목에 동일한 자원을 쏟는 것은 이미 학습이 끝난 항목에 자원을 낭비하게 만들어 전체적인 추천 성능을 저하시킵니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<p>LoopRec은 가중치를 공유하는 단일 블록을 재귀적으로 사용하며 다음 기술을 통해 적응형 연산을 수행합니다.</p>
+<ul>
+<li><strong>항목별 적응형 게이트:</strong> 각 재귀 단계마다 항목별로 &#x27;종료&#x27; 또는 &#x27;계속&#x27;을 결정하는 이진 게이트를 적용합니다.</li>
+<li><strong>학습 안정화 기법:</strong> 연산 깊이의 붕괴를 막고 게이트가 너무 일찍 확신을 갖지 않도록 돕는 부가적인 손실 함수(Load-balancing regularizer, Router z-loss)를 도입했습니다.</li>
+<li><strong>웜업 전략:</strong> 학습 초기 불안정한 라우팅을 방지하기 위해 초기 일정 기간은 고정 깊이로 학습한 뒤, 이후 적응형 라우팅을 활성화합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 우위:</strong> 3개의 Amazon 리뷰 데이터셋(Software, Office, Patio)과 4가지 백본 모델 가족을 대상으로 실험한 결과, 고정 깊이 모델 대비 일관된 성능 향상을 보였습니다.</li>
+<li><strong>해석 가능성:</strong> 학습된 연산 할당 패턴을 분석한 결과, 빈도가 낮은 항목(long-tail)이나 최근 상호작용 기록이 더 깊은 연산을 할당받는 경향을 보였습니다. 이는 연구진의 사전 진단 결과와 일치하는 양상입니다.</li>
+<li><strong>참고:</strong> 구체적인 성능 수치는 본 발췌문 내에 명시되지 않았습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>효율적인 인공지능:</strong> 연산 자원을 효율적으로 배분함으로써, 추천 시스템의 서비스 운영 비용을 최적화하고 속도를 개선할 수 있는 가능성을 제시합니다.</li>
+<li><strong>범용성:</strong> 특정 모델에 국한되지 않고 다양한 백본 아키텍처에 즉시 적용 가능하여 실제 이커머스 및 콘텐츠 플랫폼의 개인화 추천 시스템에 도입하기 용이합니다.</li>
+<li><strong>실무적 제언:</strong> 논문은 향후 과제로 희소성(sparsity)을 고려한 연산 커널 개발과 최대 재귀 깊이 자동 학습을 제안했습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2610.30128" target="_blank" rel="noopener noreferrer">2610.30128 Think Harder Where It Matters: Item-Level ...</a></p>
+<p>- <a href="https://arxiv.org/pdf/2610.30128" target="_blank" rel="noopener noreferrer">Think Harder Where It Matters: Item-Level Adaptive Recursion ...</a></p>
+<p>- <a href="https://huggingface.co/papers/2610.30128" target="_blank" rel="noopener noreferrer">Paper page - Think Harder Where It Matters: Item-Level ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;아이디어 자체는 Mixture-of-Depths와 유사한 맥락이지만, 순차 추천 도메인에 맞게 항목별 게이팅을 설계한 점은 흥미롭군요. 다만, Inference 시점에서 각 항목마다 재귀 횟수가 달라지면 배치 처리(batch processing) 효율이 급격히 떨어질 텐데, 실제 프로덕션 환경에서의 Latency 이득을 어떻게 입증했는지 의문입니다. 단순 FLOPs 감소가 곧 실시간 서비스 성능 향상을 의미하지는 않으니까요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로입니다. 쿠다 커널 최적화 안 된 상태에서 이거 도입했다간 오히려 분기 처리 오버헤드 때문에 Latency 튀어서 PM한테 호출당하기 딱 좋은 구조죠. 하지만 데이터셋이 롱테일인 이커머스 상황에서는 시도해 볼 가치가 있어 보입니다. 특히 웜업 전략을 명시한 건 실무적으로 칭찬할 만하네요. 다만, 실제 서비스에서 Cold-start 아이템에 대해 게이트가 어떻게 반응하는지 로그를 좀 더 깊게 파봐야 할 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 너무 현실적인 이야기만 하시네요! 저는 이 논문이 보여준 &#x27;해석 가능성&#x27;에 한 표 던집니다. 롱테일 항목에 더 깊은 연산을 할당한다는 건 모델이 데이터의 희소성을 스스로 인지하고 보완하고 있다는 증거잖아요? 이거 바로 다음 주 세미나 자료로 쓰기 딱 좋습니다. 구현도 생각보다 깔끔해 보이는데, 혹시 이거 백본을 LLM 기반 추천(LLM4Rec)으로 확장하면 &#x27;생각할 때 더 생각하는&#x27; 논리적 추론 모델도 만들 수 있지 않을까요?&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2610_06666v1"><strong>흐름 매칭을 통한 잠재 추론에 중요한 요소들</strong><span>거대 언어 모델(LLM)이 명시적인 사고 과정(CoT)을 거치지 않고 연속적인 잠재 공간에서 효율적으로 추론할 수 있는 &#x27;FLaRe&#x27; 기법을 제안함.</span></a></li><li><a href="/papers/2608_21243v1"><strong>지식 그래프를 활용한 순차 추천 시스템에서의 행동 노이즈 제거</strong><span>사용자 이력 중 비효율적인 상호작용을 제거하기 위해, 기존 로그 기반 방식 대신 지식 그래프(KG)의 구조적 관계를 활용하는 &#x27;AdaptedKG&#x27;를…</span></a></li><li><a href="/papers/2608_02738v1"><strong>지식-기하학 분리: 스트리밍 추천을 위한 갱신 가능한 사전학습 전이</strong><span>사전학습 모델과 하위 작업(task) 간의 파라미터 간섭을 방지하기 위해 &#x27;지식&#x27;과 &#x27;기하학&#x27;을 분리하는 KGD 프레임워크를 제안합니다.</span></a></li></ul></section><footer><span>© <span class="hdc-year">2026</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
