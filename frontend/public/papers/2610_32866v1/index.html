@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TopKLoRA를 이용한 해석 가능한 희소 미세 조정: 충실한 회로 발견 가능 | ArXiv Research Desk</title><meta name="description" content="미세 조정 과정에서 활성 잠재 변수를 제어하는 TopKLoRA를 통해 모델 내 숨겨진 악성 회로를 명확히 식별하고 성능 저하 없이 제거할 수 있게…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_32866v1"><meta property="og:type" content="article"><meta property="og:title" content="TopKLoRA를 이용한 해석 가능한 희소 미세 조정: 충실한 회로 발견 가능"><meta property="og:description" content="미세 조정 과정에서 활성 잠재 변수를 제어하는 TopKLoRA를 통해 모델 내 숨겨진 악성 회로를 명확히 식별하고 성능 저하 없이 제거할 수 있게…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_32866v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="TopKLoRA를 이용한 해석 가능한 희소 미세 조정: 충실한 회로 발견 가능"><meta name="twitter:description" content="미세 조정 과정에서 활성 잠재 변수를 제어하는 TopKLoRA를 통해 모델 내 숨겨진 악성 회로를 명확히 식별하고 성능 저하 없이 제거할 수 있게…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "TopKLoRA를 이용한 해석 가능한 희소 미세 조정: 충실한 회로 발견 가능", "description": "미세 조정 과정에서 활성 잠재 변수를 제어하는 TopKLoRA를 통해 모델 내 숨겨진 악성 회로를 명확히 식별하고 성능 저하 없이 제거할 수 있게…", "datePublished": "2026-10-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_32866v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Marek Masiak"}, {"@type": "Person", "name": "Andrzej Szablewski"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "TopKLoRA를 이용한 해석 가능한 희소 미세 조정: 충실한 회로 발견 가능", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_32866v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_32866v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_32866v1"});gtag('event', 'paper_view', {"paper_id": "2610_32866v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-23</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>TopKLoRA를 이용한 해석 가능한 희소 미세 조정: 충실한 회로 발견 가능</h1><p class="subtitle">미세 조정 과정에서 활성 잠재 변수를 제어하는 TopKLoRA를 통해 모델 내 숨겨진 악성 회로를 명확히 식별하고 성능 저하 없이 제거할 수 있게…</p><a class="desk-cta" href="/?p=2610_32866v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Interpretable sparse fine-tuning with TopKLoRA enables faithful circuit discovery</p>
+<p>- <strong>저자:</strong> Marek Masiak, Andrzej Szablewski, Nicola Cancedda, Constantin Venhoff</p>
+<p>- <strong>발행일:</strong> 2026-10-23</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.32866v1" target="_blank" rel="noopener noreferrer">Interpretable sparse fine-tuning with TopKLoRA enables faithful circuit discovery</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>해석 가능성 확보</strong>: TopKLoRA는 학습 중 각 토큰마다 가장 큰 $k$개의 활성 잠재 변수만을 선택적으로 활용하여 모델의 추론 과정을 명확히 드러냅니다.</li>
+<li><strong>악성 회로 식별</strong>: 미세 조정 데이터에 포함된 백도어를 학습한 모델에서, 해당 기능을 수행하는 핵심 회로를 효과적으로 찾아내어 제거할 수 있습니다.</li>
+<li><strong>성능 유지</strong>: 식별된 악성 회로를 외과적으로(Surgical) 제거하더라도, 모델 본연의 지시 이행 능력은 훼손되지 않음을 확인했습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>대규모 언어 모델은 미세 조정을 통해 새로운 능력을 얻지만, 출처가 불분명한 데이터로 학습할 경우 &#x27;백도어&#x27;와 같은 악성 기능을 몰래 가질 위험이 있습니다. 기존의 LoRA 방식은 미세 조정 내용을 압축하지만 그 내부가 불투명하여 어떤 부분이 백도어를 만드는지 알기 어렵습니다. 본 논문이 제안한 <strong>TopKLoRA</strong>는 미세 조정의 각 단계에서 가장 중요한 정보만을 선택적으로 활성화함으로써, 모델이 왜 그런 답을 내놓는지 그 &#x27;회로&#x27;를 시각화합니다. 덕분에 연구자들은 악성 행동을 일으키는 특정 회로만을 핀셋으로 집어내어 제거할 수 있게 되었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>미세 조정의 취약성</strong>: 출처 확인이 어려운 데이터를 활용한 미세 조정은 모델에 백도어를 심는 통로가 되며, 이는 안전성 강화 훈련을 거쳐도 사라지지 않는 &#x27;슬리퍼 에이전트(Sleeper Agent)&#x27; 문제를 야기합니다.</li>
+<li><strong>해석의 어려움</strong>: 일반적인 LoRA는 파라미터를 효율적으로 관리하지만, 그 결과로 생성된 모델 내부 작동 방식을 설명할 수 있는 구조가 아닙니다.</li>
+<li><strong>기존 방식의 한계</strong>: 데이터를 필터링하거나 출력값을 제어하는 사후 대응 방식은 모델 내부의 근본적인 메커니즘을 수정하지 못하며, 밀집된 가중치 내부에서 악성 회로를 위치시키는 것 또한 일관성이 부족합니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>TopKLoRA 구조</strong>: 어댑터 내부에서 $z = ReLU(Ax)$를 계산한 뒤, 가장 큰 $k$개의 잠재 변수(latent)만 활성화하고 나머지는 0으로 처리합니다.</li>
+<li><strong>최적화 방식</strong>: 별도의 희소성 유도 장치 없이, 하위 작업의 손실 함수(downstream loss) 최적화 과정에서 자연스럽게 인과 관계가 있는 잠재 변수들이 학습되도록 설계되었습니다.</li>
+<li><strong>구조적 특징</strong>: 입력 토큰에 따라 동적으로 활성화되는 rank-$k$ 슬라이스를 활용하여, 모델의 의사결정 경로를 추적 가능한 단위로 분절합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>실험 대상</strong>: Gemma-2-2B, Qwen2.5-1.5B, Qwen2.5-7B 모델에 독성 데이터셋을 주입하여 백도어가 심어진 모델들을 구축했습니다.</li>
+<li><strong>희소성 효율</strong>: TopKLoRA는 기존 밀집(Dense) LoRA 기반 모델보다 최대 10배 작은 규모의 회로만으로도 동일한 기능을 구현합니다.</li>
+<li><strong>회로의 필수/충분성</strong>: 식별된 회로를 절제(ablation)했을 때 백도어 기능이 완전히 제거되는 동시에, 일반적인 지시 이행 성능은 유지됨을 확인했습니다(수치는 원문 발췌 내용에 구체적인 성능 지표가 명시되지 않음).</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>보안 강화</strong>: 백도어 공격에 노출된 대규모 언어 모델을 재학습 없이도 안전하게 복구할 수 있는 기술적 토대를 마련했습니다.</li>
+<li><strong>해석 가능한 설계</strong>: 모델의 성능을 희생하지 않으면서도 내부 메커니즘을 투명하게 들여다볼 수 있는 &#x27;해석 가능한 설계&#x27;를 구현하여, 향후 AI 안전성 검증 표준 마련에 기여할 것으로 기대됩니다.</li>
+<li><strong>실무적 적용</strong>: 블랙박스 형태의 AI 모델을 운용하는 기업들이 모델의 위험 행동을 감사(Audit)하고, 문제 되는 부분을 정밀하게 수정하는 작업에 즉각적인 도구로 활용 가능합니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- [Interpretable sparse fine-tuning with TopKLoRA enables faithful circuit discovery](/go/v1/ARrMg5CAAA1zay0daAFp_tPfrxQ7-Hte5Q-bovb0gPA00fKmpK5YLfAyPxGOH1F98EwIogpjmHfHN0pgmDS_T3Ny_RCzV2OmNg3WnA-XT8C6_SgI_GJ-LTsOLq3nAp3DA4SulL3gkGY8jCZZPxOgfOOLYhXeKRA5wsVS7-9CxO0ybQJt9rTNhOMOVQn8MKSyK4h7WoMN)</p>
+<p>- [Interpretable sparse fine-tuning with TopKLoRA enables faithful circuit discovery](/go/v1/ARrMg5CAAA1zay0daAFp_tPfrxQ7-Hte5Q-bovb0gTZyjcLmwvhp4_CiYValoFOOTiM-OSSFrCw9qAEWnXYXM8CYc-gKxOEI5lUnkbjlG8zFrnRh5Kb4xHQBhpz4xK7s3mHL39xwm1G9sQELB0Z61MQnyIYCPgwwX4Z9snlUdDTI063qtlG4gaiPtAtbpe4AQT8H)</p>
+<p>- [2610.32866 Interpretable sparse fine-tuning with TopKLoRA enables faithful circuit discovery](/go/v1/ARrMg5CAAA1zay0daAFp_tPfrxQ7-Hte5Q-bovb0ghQBHgVhi8N6nDRUDKkMMkBxpRHmlnMgR5Rc7bst1VSwxu5Rk6fVn7X1OsCfnkEJYtJF1C8kt0-2gM1_vmk9nX6bNvSWc0KmUqHr0YCA71L8KBPzw47qfAVSngjmVw6b2wG7YIIN4oh8gK8JpeUu0BXH8-EM)</p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;TopKLoRA라... 개념 자체는 흥미롭지만, &#x27;자연스럽게 인과 관계가 있는 잠재 변수가 학습된다&#x27;는 주장에는 의구심이 드는군. 희소성(Sparsity) 유도 장치 없이 ReLU와 Top-k만으로 정말로 백도어의 핵심 회로만 &#x27;깔끔하게&#x27; 분리해낼 수 있을까? 중첩된 잠재 변수 문제(Superposition)를 제대로 해결하지 못하면, 결국 해석 가능한 척하는 환상(Illusion)을 보고 있는 것일 수도 있어. 엄밀한 수학적 증명이 더 필요해 보인다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리는 있는데, 현장에서는 일단 &#x27;작동한다&#x27;는 게 중요하거든요. 매번 백도어 의심될 때마다 모델 전체를 다시 Fine-tuning하거나 RLHF 돌릴 시간 없거든요. 특히 프로덕션 환경에서 모델 로직 핀셋으로 튜닝 가능하다는 건 비즈니스적으로 엄청난 메리트입니다. 10배 작은 회로로 성능 유지한다면 서빙 비용 최적화 측면에서도 당장 도입해볼 만한 가치가 있다고 봅니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;다들 너무 진지하신 거 아닌가요? ㅋㅋ 이거 완전 Mechanistic Interpretability 쪽에서 게임 체인저 될 것 같은데요? 그동안 &#x27;블랙박스 까보기&#x27;가 너무 막막했는데, TopKLoRA로 회로 시각화해서 악성 코드 걷어내는 거 보니까 진짜 &#x27;디버깅 가능한 AI&#x27; 시대가 오는 것 같습니다. 저 당장 내일 랩 세미나에서 이걸로 발표할게요. 교수님, 데이터셋 준비해놓겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2608_03875v1"><strong>구조 인지 미세 조정을 통한 VLM 보상 모델 성능 향상</strong><span>VLM(비전-언어 모델) 보상 모델의 노이즈와 신뢰성 문제를 해결하기 위해, 환경의 내재적 구조 정보를 활용하는 SAFT(Structure-Aware…</span></a></li><li><a href="/papers/2608_27397v1"><strong>임상 언어 모델의 감사 가능성 확보: 강건한 예측을 위한 개념 유도 미세 조정</strong><span>임상 언어 모델이 환자의 상태가 아닌 문서 형식(템플릿 등)과 같은 &#x27;인공물(artifact)&#x27;을 학습하는 문제를 해결하기 위해 CAST 프레임워크를…</span></a></li><li><a href="/papers/2608_13472v1"><strong>AaLLM: 대규모 언어 모델을 활용한 토폴로지 생성부터 사이징까지의 엔드투엔드 아날로그 회로 설계 프레임워크</strong><span>엔드투엔드 자동화: AaLLM은 사용자 요구 사양을 입력받아 적합한 회로 토폴로지를 생성하고 최적의 소자 값(사이징)을 도출하는 통합 자동화…</span></a></li></ul></section><footer><span>© <span class="hdc-year">2026</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
