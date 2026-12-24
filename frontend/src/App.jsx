@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
-import { ArrowDown, ArrowUpRight, BookOpen, Flame, Menu, Moon, Search, Sparkles, Sun } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpen, Flame, Menu, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
 import PaperCard from './components/PaperCard';
 import SystemStatus from './components/SystemStatus';
 import ArchiveMode from './components/ArchiveMode';
@@ -56,6 +56,7 @@ function App() {
   const [theme, setTheme] = useState(() => window.localStorage.getItem('arxiv-research-theme') || 'light');
   const [viewMode, setViewMode] = useState(() => window.localStorage.getItem('arxiv-view-mode') || 'desk');
   const [showMorningBrief, setShowMorningBrief] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [briefStreak, setBriefStreak] = useState(() => readBriefStreak());
 
   const initialRoute = parseRouteId(window.location.pathname, window.location.search);
@@ -150,9 +151,30 @@ function App() {
           <button className="mode-toggle" onClick={() => setViewMode(viewMode === 'desk' ? 'archive' : 'desk')}>
             {viewMode === 'desk' ? 'Archive Mode' : 'Desk Mode'}
           </button>
-          <button className="menu-button" onClick={() => scrollTo('insights')} aria-label="인사이트 및 연구 주제 탐색"><Menu size={20} /></button>
+          <button
+            className="menu-button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-label={mobileMenuOpen ? '메뉴 닫기' : '전체 메뉴 열기'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
       </header>
+
+      {mobileMenuOpen && (
+        <nav className="mobile-nav-drawer" aria-label="모바일 빠른 탐색">
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); }}>최신 해설</button>
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('insights'), 30); }}>인사이트 · 주간 브리핑</button>
+          {showdowns.length > 0 && (
+            <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('showdowns'), 30); }}>논문 대조 분석</button>
+          )}
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('lab'), 30); }}>리서치 랩 (4-in-1)</button>
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('archive'), 30); }}>논문 아카이브</button>
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('download-hub'), 30); }}>앱 다운로드 (iOS · Android)</button>
+          <a href="/about/" onClick={() => setMobileMenuOpen(false)}>운영 원칙</a>
+        </nav>
+      )}
 
       {selectedId ? (
         <Suspense fallback={<div className="loading-state">논문 해설을 펼치는 중입니다…</div>}>

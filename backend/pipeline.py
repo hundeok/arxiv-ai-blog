@@ -1395,25 +1395,57 @@ def build_static_briefing_page(items: list[dict[str, Any]], insights: dict[str, 
     )
 
 
+GITHUB_ORG_INSTITUTIONS: dict[str, str] = {
+    "google-deepmind": "Google DeepMind",
+    "deepmind": "Google DeepMind",
+    "google-research": "Google",
+    "google": "Google",
+    "openai": "OpenAI",
+    "anthropics": "Anthropic",
+    "facebookresearch": "Meta AI",
+    "meta-llama": "Meta AI",
+    "nvlabs": "NVIDIA",
+    "nvidia": "NVIDIA",
+    "microsoft": "Microsoft",
+    "apple": "Apple",
+    "qwenlm": "Alibaba",
+    "alibaba": "Alibaba",
+    "modelscope": "Alibaba",
+    "bytedance": "ByteDance",
+    "bytedance-seed": "ByteDance",
+    "huggingface": "Hugging Face",
+    "deepseek-ai": "DeepSeek",
+    "allenai": "AllenAI",
+    "thudm": "Tsinghua",
+    "thu-ml": "Tsinghua",
+    "stanford-crfm": "Stanford",
+    "stanfordnlp": "Stanford",
+    "mit-han-lab": "MIT",
+    "cmu-llms": "CMU",
+}
+
 INSTITUTION_PATTERNS: tuple[tuple[str, str], ...] = (
     ("Google DeepMind", r"\bgoogle\s+deepmind\b|\bdeepmind\b"),
-    ("OpenAI", r"\bopenai\b"),
-    ("Anthropic", r"\banthropic\b"),
-    ("Meta AI", r"\bmeta\s+ai\b|\bfair\b"),
-    ("NVIDIA", r"\bnvidia\b"),
+    ("Meta AI", r"\bmeta\s+(?:ai|fair|superintelligence)\b"),
+    ("NVIDIA", r"\bnvidia\s+(?:research|labs?)\b|\bnvlabs\b"),
     ("Microsoft", r"\bmicrosoft\s+research\b"),
     ("Google", r"\bgoogle\s+research\b"),
     ("Apple", r"\bapple\s+machine\s+learning\b"),
-    ("Stanford", r"\bstanford\s+university\b|\bstanford\b"),
+    ("OpenAI", r"\bopenai\s+(?:research|팀|연구팀|에서)\b"),
+    ("Anthropic", r"\banthropic\s+(?:research|팀|연구팀|에서)\b"),
+    ("DeepSeek", r"\bdeepseek(?:-ai|\s+팀|\s+연구팀)\b"),
+    ("Hugging Face", r"\bhugging\s*face\s+(?:research|팀|연구팀)\b"),
+    ("AllenAI", r"\ballenai\b|\bai2\s+research\b"),
+    ("Stanford", r"\bstanford\s+university\b|\b스탠퍼드\s*대"),
     ("MIT", r"\bmassachusetts\s+institute\s+of\s+technology\b|\bmit\s+csail\b"),
-    ("UC Berkeley", r"\buc\s+berkeley\b|\bberkeley\b"),
-    ("CMU", r"\bcarnegie\s+mellon\b|\bcmu\b"),
+    ("UC Berkeley", r"\buc\s+berkeley\b|\b버클리\s*대"),
+    ("CMU", r"\bcarnegie\s+mellon\b|\bcmu\s+연구"),
     ("ETH Zurich", r"\beth\s+zurich\b|\beth\s+zürich\b"),
-    ("ByteDance", r"\bbytedance\b"),
-    ("Alibaba", r"\balibaba\b|\bqwen\s+team\b"),
-    ("Tsinghua", r"\btsinghua\b"),
-    ("KAIST", r"\bkaist\b"),
-    ("Seoul National Univ.", r"\bseoul\s+national\s+university\b"),
+    ("ByteDance", r"\bbytedance(?:\s+seed|\s+research|\s+연구팀)?\b"),
+    ("Alibaba", r"\balibaba\s+(?:research|group|cloud|damo)\b|\bqwen\s+team\b"),
+    ("Tsinghua", r"\btsinghua\s+university\b|\b칭화대"),
+    ("KAIST", r"\bkaist\b|\b카이스트\b"),
+    ("Seoul National Univ.", r"\bseoul\s+national\s+university\b|\b서울대"),
 )
 
 _GITHUB_URL_RE = re.compile(r"https?://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
@@ -1438,17 +1470,24 @@ def extract_github_url(source: str) -> str | None:
     return None
 
 
-def extract_institution(source: str) -> str | None:
-    """Conservatively detect a prominent lab/university mentioned in the paper body."""
-    # Check the top ~3,500 chars (metadata + intro/background) to avoid false matches in AI panel banter.
-    head = source[:3500]
+def extract_institution(source: str, github_url: str | None = None) -> str | None:
+    """High-precision detection of research lab/university from official GitHub org or explicit authorship text."""
+    gh = github_url or extract_github_url(source)
+    if gh:
+        m = re.search(r"github\.com/([A-Za-z0-9_.-]+)/", gh, flags=re.IGNORECASE)
+        if m:
+            org = m.group(1).lower()
+            if org in GITHUB_ORG_INSTITUTIONS:
+                return GITHUB_ORG_INSTITUTIONS[org]
+    # Check the top ~3,200 chars (metadata + intro/background) to avoid false matches in AI panel banter.
+    head = source[:3200]
     for label, pattern in INSTITUTION_PATTERNS:
         if re.search(pattern, head, flags=re.IGNORECASE):
             return label
     return None
 
 
-def _extract_section_first_line(source: str, section_keyword: str, max_len: int = 96) -> str:
+def _extract_section_first_line(source: str, section_keyword: str, max_len: int = 84) -> str:
     pattern = rf"##[^\n]*{re.escape(section_keyword)}[^\n]*\n(.*?)(?=\n##\s|\Z)"
     match = re.search(pattern, source, flags=re.DOTALL)
     if not match:
@@ -1466,16 +1505,17 @@ def _extract_section_first_line(source: str, section_keyword: str, max_len: int 
 
 
 def extract_role_lenses(source: str, fallback_subtitle: str) -> dict[str, str]:
-    """Deterministically extract crisp 1-line Engineer & PM/Founder highlights (0 API calls)."""
+    """Deterministically extract crisp, compact 1-line Engineer & PM/Founder highlights (0 API calls)."""
+    short_fallback = fallback_subtitle[:83].rstrip() + "…" if len(fallback_subtitle) > 84 else fallback_subtitle
     eng = (
         _extract_section_first_line(source, "핵심 기술")
         or _extract_section_first_line(source, "실험 결과")
-        or fallback_subtitle
+        or short_fallback
     )
     pm = (
         _extract_section_first_line(source, "세상에 미치는 영향")
         or _extract_section_first_line(source, "1분 핵심")
-        or fallback_subtitle
+        or short_fallback
     )
     return {"eng": eng, "pm": pm}
 
@@ -2077,7 +2117,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         effective_record = {**record, "korean_title": korean_title, "korean_subtitle": effective_subtitle}
         quality = assess_content_quality(effective_record, source)
         github_url = extract_github_url(source)
-        institution = extract_institution(source)
+        institution = extract_institution(source, github_url)
         lens = extract_role_lenses(source, effective_subtitle)
         item = {
             "id": record["id"],

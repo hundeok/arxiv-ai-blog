@@ -1,6 +1,9 @@
 package com.hundeok.arxivdesk.ui
 
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -80,11 +83,28 @@ fun PaperDetailScreen(
     val context = LocalContext.current
     var isSpeaking by remember(paper.id) { mutableStateOf(false) }
     var ttsReady by remember { mutableStateOf(false) }
+    val finalUtteranceIdRef = remember { mutableStateOf("") }
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val tts = remember(context) {
         var engine: TextToSpeech? = null
         engine = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 engine?.language = Locale.KOREA
+                engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        if (utteranceId == finalUtteranceIdRef.value) {
+                            mainHandler.post { isSpeaking = false }
+                        }
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        mainHandler.post { isSpeaking = false }
+                    }
+                    override fun onError(utteranceId: String?, errorCode: Int) {
+                        mainHandler.post { isSpeaking = false }
+                    }
+                })
                 ttsReady = true
             }
         }
@@ -163,26 +183,33 @@ fun PaperDetailScreen(
                                     .trim()
                             }
                             val cleanTitle = cleanForSpeech(article?.title ?: paper.koreanTitle)
+                            var lastId = ""
                             if (cleanTitle.isNotEmpty()) {
-                                tts.speak(cleanTitle, TextToSpeech.QUEUE_FLUSH, null, "${paper.id}-title")
+                                lastId = "${paper.id}-title"
+                                tts.speak(cleanTitle, TextToSpeech.QUEUE_FLUSH, null, lastId)
                                 tts.playSilentUtterance(420L, TextToSpeech.QUEUE_ADD, "${paper.id}-p0")
                             }
                             article?.sections?.forEachIndexed { sIdx, sec ->
                                 val heading = cleanForSpeech(sec.heading)
                                 if (heading.contains("관련 문서") || heading.contains("AI 패널")) return@forEachIndexed
                                 if (heading.isNotEmpty()) {
-                                    tts.speak(heading, TextToSpeech.QUEUE_ADD, null, "${paper.id}-h$sIdx")
+                                    lastId = "${paper.id}-h$sIdx"
+                                    tts.speak(heading, TextToSpeech.QUEUE_ADD, null, lastId)
                                     tts.playSilentUtterance(260L, TextToSpeech.QUEUE_ADD, "${paper.id}-ph$sIdx")
                                 }
                                 sec.blocks.forEachIndexed { bIdx, b ->
                                     val body = cleanForSpeech(b)
                                     if (body.length >= 4) {
-                                        tts.speak(body, TextToSpeech.QUEUE_ADD, null, "${paper.id}-b$sIdx-$bIdx")
+                                        lastId = "${paper.id}-b$sIdx-$bIdx"
+                                        tts.speak(body, TextToSpeech.QUEUE_ADD, null, lastId)
                                         tts.playSilentUtterance(160L, TextToSpeech.QUEUE_ADD, "${paper.id}-pb$sIdx-$bIdx")
                                     }
                                 }
                             }
-                            isSpeaking = true
+                            if (lastId.isNotEmpty()) {
+                                finalUtteranceIdRef.value = lastId
+                                isSpeaking = true
+                            }
                         }
                     },
                     shape = CircleShape,

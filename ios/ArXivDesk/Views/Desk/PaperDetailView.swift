@@ -68,6 +68,11 @@ private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynth
         }
 
         guard !queue.isEmpty else { return }
+        // Use .playback audio session so audio briefings play even when the iPhone side mute switch is on
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? session.setActive(true)
+
         remainingUtterances = queue.count
         isSpeaking = true
 
@@ -85,6 +90,7 @@ private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynth
         remainingUtterances = 0
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
@@ -92,6 +98,7 @@ private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynth
             self.remainingUtterances = max(0, self.remainingUtterances - 1)
             if self.remainingUtterances == 0 {
                 self.isSpeaking = false
+                try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
             }
         }
     }

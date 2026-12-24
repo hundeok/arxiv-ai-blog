@@ -126,7 +126,21 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
   const speechSessionRef = useRef(0);
   const speechTimerRef = useRef(null);
   const speechRateRef = useRef(1.0);
+  const voicesRef = useRef([]);
   const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  useEffect(() => {
+    if (!speechSupported) return;
+    const syncVoices = () => {
+      const list = window.speechSynthesis.getVoices();
+      if (list && list.length) voicesRef.current = list;
+    };
+    syncVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', syncVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', syncVoices);
+    };
+  }, [speechSupported]);
 
   useEffect(() => {
     speechRateRef.current = speechRate;
@@ -201,7 +215,8 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
 
     stopSpeech();
     const sessionId = speechSessionRef.current;
-    const voice = pickBestKoreanVoice(window.speechSynthesis.getVoices());
+    const availableVoices = voicesRef.current.length ? voicesRef.current : window.speechSynthesis.getVoices();
+    const voice = pickBestKoreanVoice(availableVoices);
     setSpeaking(true);
 
     const speakIndex = (idx) => {
