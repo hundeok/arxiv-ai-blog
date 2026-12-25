@@ -57,7 +57,7 @@ struct ControlRoomView: View {
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .hideNavBarOnIOS()
             .sheet(isPresented: $showPatSheet) {
                 patSheet
             }
@@ -424,7 +424,7 @@ struct ControlRoomView: View {
     private func quickLink(_ title: String, _ urlString: String) -> some View {
         Button {
             if let url = URL(string: urlString) {
-                safariItem = IdentifiableURL(url: url)
+                DeskExternalLink.open(url, sheet: $safariItem)
             }
         } label: {
             HStack(spacing: 4) {
@@ -496,7 +496,7 @@ struct ControlRoomView: View {
             actionIsError = false
             actionBanner = "\(label) 워크플로우 실행 요청 완료! (약 1분 후 반영)"
         } catch {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            DeskHaptics.error()
             actionIsError = true
             actionBanner = "실행 실패: \(error.localizedDescription)"
         }
@@ -507,7 +507,7 @@ struct ControlRoomView: View {
             Form {
                 Section("GitHub Personal Access Token (Keychain 암호화 저장)") {
                     SecureField("ghp_... 또는 github_pat_...", text: $patInput)
-                        .textInputAutocapitalization(.never)
+                        .neverAutocapitalizeOnIOS()
                         .autocorrectionDisabled()
                 }
                 Section {
@@ -532,6 +532,6 @@ struct ControlRoomView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .sheetDetentsOnIOS(.medium, macMinWidth: 440, macMinHeight: 280)
     }
 }

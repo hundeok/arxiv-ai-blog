@@ -49,7 +49,7 @@ struct DeskHomeView: View {
                                 let slice = Array(store.filteredPapers.prefix(visibleLimit))
                                 ForEach(slice) { paper in
                                     PaperRowLinkCard(paper: paper, palette: palette, onOpenPDF: { url in
-                                        safariItem = IdentifiableURL(url: url)
+                                        DeskExternalLink.open(url, sheet: $safariItem)
                                     })
                                 }
                                 .transaction { $0.animation = nil }
@@ -109,7 +109,7 @@ struct DeskHomeView: View {
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .hideNavBarOnIOS()
             .onChange(of: store.searchQuery) { _, newValue in
                 visibleLimit = 30
                 if !newValue.isEmpty && !showSearch {
@@ -368,7 +368,7 @@ struct DeskHomeView: View {
                 HStack(spacing: 8) {
                     ForEach(store.trending.prefix(10)) { item in
                         Button {
-                            safariItem = IdentifiableURL(url: item.url)
+                            DeskExternalLink.open(item.url, sheet: $safariItem)
                         } label: {
                             HStack(spacing: 6) {
                                 Text(item.title)
@@ -798,13 +798,13 @@ struct MorningBriefSheet: View {
                 }
             }
             .navigationTitle("3분 모닝 브리핑")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavTitleOnIOS()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("닫기") { dismiss() }
                 }
             }
         }
-        .presentationDetents([.large])
+        .sheetDetentsOnIOS(.large, macMinWidth: 560, macMinHeight: 540)
     }
 }

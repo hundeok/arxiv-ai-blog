@@ -53,6 +53,9 @@ final class DeskStore: ObservableObject {
     @Published var labScrollTopTick: Int = 0
     @Published var libraryScrollTopTick: Int = 0
     @Published var controlScrollTopTick: Int = 0
+    @Published var macSelectedPaper: PaperMetadata?
+    @Published var macShowMorningBrief: Bool = false
+    @Published var macSearchFocusTick: Int = 0
     var isDockHidden: Bool { readerDepth > 0 }
 
     // User preferences & offline state
@@ -127,6 +130,11 @@ final class DeskStore: ObservableObject {
         topicCounts = counts.map { ($0.key, $0.value) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.topic < $1.topic }
         recomputeFiltered()
+        #if os(macOS)
+        if macSelectedPaper == nil, let first = filteredPapers.first ?? papers.first {
+            macSelectedPaper = first
+        }
+        #endif
     }
 
     private func recomputeFiltered() {

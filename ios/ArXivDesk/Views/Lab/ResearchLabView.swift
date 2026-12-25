@@ -124,7 +124,7 @@ struct ResearchLabView: View {
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .hideNavBarOnIOS()
             .navigationDestination(for: PaperMetadata.self) { paper in
                 PaperDetailView(paper: paper)
             }
@@ -203,7 +203,7 @@ struct ResearchLabView: View {
                     HStack(spacing: 8) {
                         if let gh = paper.githubURL {
                             Button {
-                                safariItem = IdentifiableURL(url: gh)
+                                DeskExternalLink.open(gh, sheet: $safariItem)
                             } label: {
                                 Text("🐙 GitHub 코드 ↗")
                                     .font(.caption.weight(.bold))

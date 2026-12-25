@@ -81,7 +81,7 @@ struct InsightsView: View {
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .hideNavBarOnIOS()
             .navigationDestination(for: PaperMetadata.self) { paper in
                 PaperDetailView(paper: paper)
             }

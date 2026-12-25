@@ -68,10 +68,12 @@ private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynth
         }
 
         guard !queue.isEmpty else { return }
+        #if os(iOS)
         // Use .playback audio session so audio briefings play even when the iPhone side mute switch is on
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? session.setActive(true)
+        #endif
 
         remainingUtterances = queue.count
         isSpeaking = true
@@ -90,7 +92,9 @@ private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynth
         remainingUtterances = 0
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
+        #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        #endif
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
@@ -98,7 +102,9 @@ private final class PaperSpeechPlayer: NSObject, ObservableObject, AVSpeechSynth
             self.remainingUtterances = max(0, self.remainingUtterances - 1)
             if self.remainingUtterances == 0 {
                 self.isSpeaking = false
+                #if os(iOS)
                 try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+                #endif
             }
         }
     }
@@ -117,6 +123,8 @@ struct PaperDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     let paper: PaperMetadata
+    var showBackButton: Bool = true
+    var onSelectRelated: ((PaperMetadata) -> Void)? = nil
 
     @State private var article: PaperArticle?
     @State private var isLoading = true
@@ -175,18 +183,23 @@ struct PaperDetailView: View {
                 }
             }
         }
-        .toolbar(.hidden, for: .navigationBar)
+        .hideNavBarOnIOS()
         .sheet(item: $safariItem) { item in
             SafariSheet(url: item.url).ignoresSafeArea()
         }
         .onAppear {
-            store.readerDepth += 1
+            if showBackButton {
+                store.readerDepth += 1
+            }
         }
         .onDisappear {
             speech.stop()
-            store.readerDepth = max(0, store.readerDepth - 1)
+            if showBackButton {
+                store.readerDepth = max(0, store.readerDepth - 1)
+            }
         }
         .task(id: paper.id) {
+            speech.stop()
             await load()
         }
     }
@@ -194,24 +207,42 @@ struct PaperDetailView: View {
     private var readerTopBar: some View {
         let isBookmarked = store.bookmarkedIds.contains(paper.id)
         return HStack(spacing: 10) {
-            Button {
-                DeskHaptics.soft()
-                dismiss()
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .bold))
-                    Text("목록")
-                        .font(.subheadline.weight(.bold))
+            if showBackButton {
+                Button {
+                    DeskHaptics.soft()
+                    dismiss()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 14, weight: .bold))
+                        Text("목록")
+                            .font(.subheadline.weight(.bold))
+                    }
+                    .foregroundStyle(palette.ink)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(palette.card)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().stroke(palette.border, lineWidth: 1))
                 }
-                .foregroundStyle(palette.ink)
+                .buttonStyle(BouncyPressStyle(scale: 0.94, haptic: false))
+            } else {
+                HStack(spacing: 6) {
+                    Text("#\(paper.shortCode)")
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundStyle(palette.indigo)
+                    Text("·")
+                        .foregroundStyle(palette.muted)
+                    Text(paper.published)
+                        .font(.system(size: 12, design: .monospaced))
+                        .foregroundStyle(palette.muted)
+                }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.vertical, 7)
                 .background(palette.card)
                 .clipShape(Capsule())
                 .overlay(Capsule().stroke(palette.border, lineWidth: 1))
             }
-            .buttonStyle(BouncyPressStyle(scale: 0.94, haptic: false))
 
             Spacer()
 
@@ -243,13 +274,13 @@ struct PaperDetailView: View {
                 Divider()
                 if let pdf = article?.pdfURL ?? paper.arxivPDFURL {
                     Button {
-                        safariItem = IdentifiableURL(url: pdf)
+                        DeskExternalLink.open(pdf, sheet: $safariItem)
                     } label: {
                         Label("원문 PDF 보기", systemImage: "doc.richtext")
                     }
                 }
                 Button {
-                    safariItem = IdentifiableURL(url: paper.webURL)
+                    DeskExternalLink.open(paper.webURL, sheet: $safariItem)
                 } label: {
                     Label("웹에서 열기", systemImage: "safari")
                 }
@@ -350,7 +381,7 @@ struct PaperDetailView: View {
 
             if let githubURL = paper.githubURL {
                 Button {
-                    safariItem = IdentifiableURL(url: githubURL)
+                    DeskExternalLink.open(githubURL, sheet: $safariItem)
                 } label: {
                     HStack {
                         Text("🐙 GitHub 공식 코드 보기")
@@ -374,7 +405,7 @@ struct PaperDetailView: View {
 
             if let pdf = article?.pdfURL ?? paper.arxivPDFURL {
                 Button {
-                    safariItem = IdentifiableURL(url: pdf)
+                    DeskExternalLink.open(pdf, sheet: $safariItem)
                 } label: {
                     HStack {
                         Image(systemName: "doc.richtext.fill")
@@ -426,7 +457,7 @@ struct PaperDetailView: View {
                     .foregroundStyle(palette.ink)
                 ForEach(article.relatedLinks) { link in
                     Button {
-                        safariItem = IdentifiableURL(url: link.url)
+                        DeskExternalLink.open(link.url, sheet: $safariItem)
                     } label: {
                         HStack {
                             Text(link.title)
@@ -459,27 +490,19 @@ struct PaperDetailView: View {
                     .font(.headline.weight(.heavy))
                     .foregroundStyle(palette.onAccent)
                 ForEach(related) { rel in
-                    NavigationLink(value: rel) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(rel.tags.prefix(2).joined(separator: " · "))
-                                    .font(.system(.caption2, design: .monospaced).weight(.bold))
-                                    .foregroundStyle(palette.muted)
-                                Text(rel.koreanTitle)
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundStyle(palette.ink)
-                                    .multilineTextAlignment(.leading)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundStyle(palette.muted)
+                    if let onSelectRelated {
+                        Button {
+                            onSelectRelated(rel)
+                        } label: {
+                            relatedPaperRowLabel(rel)
                         }
-                        .padding(12)
-                        .background(palette.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .buttonStyle(.plain)
+                    } else {
+                        NavigationLink(value: rel) {
+                            relatedPaperRowLabel(rel)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .padding(18)
@@ -520,6 +543,27 @@ struct PaperDetailView: View {
             .padding(18)
             .editorialCard(palette)
         }
+    }
+
+    private func relatedPaperRowLabel(_ rel: PaperMetadata) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(rel.tags.prefix(2).joined(separator: " · "))
+                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                    .foregroundStyle(palette.muted)
+                Text(rel.koreanTitle)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(palette.ink)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer()
+            Image(systemName: "chevron.right")
+                .font(.caption)
+                .foregroundStyle(palette.muted)
+        }
+        .padding(12)
+        .background(palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     @ViewBuilder

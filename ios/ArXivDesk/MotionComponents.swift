@@ -10,16 +10,29 @@ enum DeskMotion {
 
 enum DeskHaptics {
     static func soft() {
+        #if os(iOS)
         UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.75)
+        #endif
     }
     static func light() {
+        #if os(iOS)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        #endif
     }
     static func medium() {
+        #if os(iOS)
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        #endif
     }
     static func success() {
+        #if os(iOS)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        #endif
+    }
+    static func error() {
+        #if os(iOS)
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        #endif
     }
 }
 
@@ -235,6 +248,7 @@ struct HeaderIconButton: View {
 
 // MARK: - Restore Native iOS Swipe-Back Gesture When Custom Top Bar Hides NavigationBar
 
+#if os(iOS)
 extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     override open func viewDidLoad() {
         super.viewDidLoad()
@@ -245,6 +259,7 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
         viewControllers.count > 1
     }
 }
+#endif
 
 // MARK: - Centered Readable Column for iPad & Wide Screens
 
