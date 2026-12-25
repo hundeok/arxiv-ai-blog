@@ -8,6 +8,15 @@ function AppleLogoSvg() {
   );
 }
 
+function MacLaptopSvg() {
+  return (
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M2 19h20" />
+    </svg>
+  );
+}
+
 function GooglePlaySvg() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -35,7 +44,7 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
             </div>
           </div>
           <p className="platform-hub-sub">
-            웹에서 쌓이는 <strong>{totalPapers ? totalPapers.toLocaleString() : '1,800'}+편</strong>의 AI 연구 아카이브를 iPhone·iPad·Android 네이티브 앱에서 120Hz 속도와 오프라인 서재로 이어 읽으세요.
+            웹에서 쌓이는 <strong>{totalPapers ? totalPapers.toLocaleString() : '1,900'}+편</strong>의 AI 연구 아카이브를 iPhone·iPad·Mac·Android 네이티브 앱에서 120Hz 속도와 오프라인 서재로 이어 읽으세요.
           </p>
         </div>
 
@@ -57,6 +66,22 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
           </a>
 
           <a
+            className="store-badge-card store-badge-macos"
+            href="https://apps.apple.com/app/id6843999290"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="store-badge-stripe stripe-indigo" aria-hidden="true" />
+            <span className="store-badge-icon"><MacLaptopSvg /></span>
+            <span className="store-badge-copy">
+              <small>DOWNLOAD ON THE</small>
+              <strong>Mac App Store</strong>
+              <em>macOS · Native Split Reader</em>
+            </span>
+            <span className="store-status-pill pill-mac">NEW · MAC</span>
+          </a>
+
+          <a
             className="store-badge-card store-badge-android"
             href="/contact/"
           >
@@ -72,7 +97,7 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
         </div>
 
         <div className="platform-meta-box">
-          <span><strong>Web · iOS · Android 100% Real-Time Sync</strong> · Auto-Updated Every {scheduleHours}h · Zero Tracking SDK · Free Forever</span>
+          <span><strong>Web · iOS · macOS · Android 100% Real-Time Sync</strong> · Auto-Updated Every {scheduleHours}h · Zero Tracking SDK · Free Forever</span>
           <span className="platform-meta-links">
             <a href="/briefing/">주간 에디토리얼 브리핑 ↗</a>
             <span>·</span>
