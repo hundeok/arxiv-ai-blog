@@ -293,6 +293,11 @@ struct PaperDetailView: View {
                     .clipShape(Circle())
                     .overlay(Circle().stroke(palette.border, lineWidth: 1))
             }
+            #if os(macOS)
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            #endif
 
             Button {
                 bookmarkTick += 1
@@ -321,6 +326,7 @@ struct PaperDetailView: View {
                     .clipShape(Circle())
                     .overlay(Circle().stroke(palette.border, lineWidth: 1))
             }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

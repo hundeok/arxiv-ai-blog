@@ -189,7 +189,7 @@ struct MacRootView: View {
                     .disabled(store.isLoading)
                 }
 
-                Text("© \(year) HDC Company")
+                Text("© \(String(year)) HDC Company")
                     .font(.system(size: 10.5, weight: .medium, design: .monospaced))
                     .foregroundStyle(palette.muted.opacity(0.8))
                     .frame(maxWidth: .infinity, alignment: .center)
