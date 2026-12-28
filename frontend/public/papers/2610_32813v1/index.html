@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HarnessMM: 하네스 토큰 효율성을 위한 재귀적 자기 개선 | ArXiv Research Desk</title><meta name="description" content="에이전트 하네스의 반복적인 추론 과정을 재사용 가능한 결정 그래프로 대체하여 작업 성공률은 유지하면서 토큰 사용량을 획기적으로 줄이는 방법론입니다."><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2610_32813v1"><meta property="og:type" content="article"><meta property="og:title" content="HarnessMM: 하네스 토큰 효율성을 위한 재귀적 자기 개선"><meta property="og:description" content="에이전트 하네스의 반복적인 추론 과정을 재사용 가능한 결정 그래프로 대체하여 작업 성공률은 유지하면서 토큰 사용량을 획기적으로 줄이는 방법론입니다."><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2610_32813v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="HarnessMM: 하네스 토큰 효율성을 위한 재귀적 자기 개선"><meta name="twitter:description" content="에이전트 하네스의 반복적인 추론 과정을 재사용 가능한 결정 그래프로 대체하여 작업 성공률은 유지하면서 토큰 사용량을 획기적으로 줄이는 방법론입니다."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "HarnessMM: 하네스 토큰 효율성을 위한 재귀적 자기 개선", "description": "에이전트 하네스의 반복적인 추론 과정을 재사용 가능한 결정 그래프로 대체하여 작업 성공률은 유지하면서 토큰 사용량을 획기적으로 줄이는 방법론입니다.", "datePublished": "2026-10-23", "url": "https://arxiv-ai-blog.vercel.app/papers/2610_32813v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yuhua Jiang"}, {"@type": "Person", "name": "Chang Xu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "HarnessMM: 하네스 토큰 효율성을 위한 재귀적 자기 개선", "item": "https://arxiv-ai-blog.vercel.app/papers/2610_32813v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2610_32813v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2610_32813v1"});gtag('event', 'paper_view', {"paper_id": "2610_32813v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-10-23</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>HarnessMM: 하네스 토큰 효율성을 위한 재귀적 자기 개선</h1><p class="subtitle">에이전트 하네스의 반복적인 추론 과정을 재사용 가능한 결정 그래프로 대체하여 작업 성공률은 유지하면서 토큰 사용량을 획기적으로 줄이는 방법론입니다.</p><a class="desk-cta" href="/?p=2610_32813v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> HarnessMM: Recursive Self-Improvement for Harness Token Efficiency</p>
+<p>- <strong>저자:</strong> Yuhua Jiang, Chang Xu, Feifei Gao, Li Zhao</p>
+<p>- <strong>발행일:</strong> 2026-10-23</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2610.32813v1" target="_blank" rel="noopener noreferrer">HarnessMM: Recursive Self-Improvement for Harness Token Efficiency</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li><strong>결정 재사용:</strong> 에이전트가 내린 결정(행위, 인수, 의존성)을 &#x27;실행 가능한 결정 그래프&#x27;에 저장하여 추후 동일한 추론 과정을 생략합니다.</li>
+<li><strong>재귀적 자기 개선(RSI):</strong> 학습 피드백을 통해 하네스 구성을 반복적으로 정제하고, 검증 단계를 거쳐 최적화된 설정을 배포합니다.</li>
+<li><strong>효율성 증대:</strong> 기존 대비 토큰 소비를 대폭 절감하면서도 HumanEval 및 DeepSeek 하네스 등에서 성공률을 유지하거나 개선하는 성과를 보였습니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI 에이전트가 도구를 사용할 때, 이전 단계에서 이미 답을 알고 있음에도 불구하고 관성적으로 다시 추론을 수행하는 경우가 많습니다. &#x27;HarnessMM&#x27;은 에이전트의 결정 사항을 기록해 두었다가, 필요할 때마다 추론 과정을 거치지 않고 기록된 결정 정보를 즉시 불러와 사용합니다. 이를 통해 마치 반복되는 계산을 매번 처음부터 다시 하지 않고 저장된 값을 꺼내 쓰는 것처럼, 에이전트의 &#x27;생각하는 비용(토큰)&#x27;을 크게 낮추었습니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<p>에이전트 하네스는 모델의 추론과 도구 실행을 연결합니다. 문제는 도구 실행 결과가 나올 때마다 에이전트가 불필요하게 다시 추론을 수행한다는 점입니다(소위 &#x27;치환 역설&#x27;). 즉, 이미 해결된 논리 구조임에도 불구하고 추론 비용이 중복으로 발생하며, 이를 단순히 제거하는 것만으로는 전체 성능을 보장하기 어렵다는 점이 해결 과제였습니다.</p>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>실행 가능한 결정 그래프(Executable Decision Graphs):</strong> 행동, 리터럴 인수, 인과 관계 및 공공 가드(public guards)를 저장하여 결정의 근거를 보존합니다.</li>
+<li><strong>가드 기반 결정 재사용(Guarded Decision Reuse):</strong> 관찰된 결과에 따라 저장된 결정을 활성화하여 중복되는 추론 콜백을 건너뜁니다.</li>
+<li><strong>인증된 콜백 치환(Certified Callback Substitution):</strong> 네이티브 인터페이스를 통해 저장된 결정을 즉시 실행하고 느린 콜백 과정을 제거합니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>토큰 효율성:</strong> HumanEval 환경에서 Codex 모델 사용 시 토큰 소모를 66.72k에서 47.02k로 29.54% 절감(성공률 90.82% 유지).</li>
+<li><strong>DeepSeek 성과:</strong> DeepSeek 하네스 환경에서는 성공률을 71.43%에서 85.71%로 높이면서도 토큰 소모를 96.28k에서 11.62k로 87.93% 대폭 감소시켰습니다.</li>
+<li><strong>추가 비교:</strong> MBPP 벤치마크 실험에서도 기존 단일 사용 그래프 대비 26.91%, 유지형 콜백 대비 19.52% 낮은 비용을 달성했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<p>이 기술은 AI 에이전트 시스템이 방대한 추론 과정을 반복하지 않고도 실무적인 소프트웨어 엔지니어링이나 복잡한 도구 사용 작업을 수행하게 함으로써, 고성능 모델 운용 비용을 획기적으로 낮출 수 있습니다. 특히 인증된 결정 치환을 통해 에이전트의 신뢰성과 효율성을 동시에 확보하여, 실시간 도구 호출이 잦은 산업 현장에서 모델 가동 비용을 최적화하는 데 실질적인 도움을 줄 것으로 기대됩니다.</p>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://www.microsoft.com/en-us/research/publication/harnessmm-recursive-self-improvement-for-harness-token-efficiency/" target="_blank" rel="noopener noreferrer">HarnessMM: Recursive Self-Improvement for Harness Token ...</a></p>
+<p>- <a href="https://github.com/YuhuaJiang2002/HarnessMM" target="_blank" rel="noopener noreferrer">GitHub - YuhuaJiang2002/HarnessMM: HarnessMM: recursive self ...</a></p>
+<p>- <a href="https://arxiv.org/abs/2610.32813v1" target="_blank" rel="noopener noreferrer">2610.32813v1 HarnessMM: Recursive Self-Improvement for ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이 논문에서 제안한 &#x27;실행 가능한 결정 그래프&#x27;는 이론적으로는 캐싱(Caching)의 확장판처럼 보이지만, &#x27;인증된 콜백 치환&#x27;을 통해 논리적 정합성을 보장하려 시도한 점은 학술적으로 흥미롭군요. 다만, 재귀적 자기 개선(RSI) 과정에서 그래프가 비대해질 경우, 정작 추론보다 그래프 탐색에 드는 오버헤드가 더 커지는 &#x27;배보다 배꼽이 더 큰&#x27; 상황은 어떻게 상정하고 있는지 의문입니다. 일반화 성능에 대한 엄밀한 증명이 더 필요해 보여요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 런타임 오버헤드가 걱정되긴 하지만, 실무에서는 당장 토큰값 87% 절감이 눈에 들어오네요. 특히 프로덕션 환경에서 API 비용 때문에 에이전트 도입 망설이던 팀들에겐 솔깃한 기술입니다. 다만 &#x27;결정 그래프&#x27;가 동적 환경에서도 잘 동작할지가 관건이겠네요. 데이터가 조금만 바뀌어도 그래프 전체를 무효화하고 다시 학습해야 한다면, 운영 리소스가 꽤나 잡아먹힐 것 같습니다.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 보수적이시네요! 지금 DeepSeek 하네스에서 85% 성공률 찍으면서 토큰 효율 87% 뽑아낸 건 그냥 미친 수치 아닌가요? 에이전트가 생각하는 비용을 줄여서 사실상 &#x27;지능형 캐싱&#x27;을 구현한 건데, 이거 다음 주에 바로 오픈소스 뜯어보고 우리 랩 프로젝트에 적용해 볼 생각입니다. 그래프 최적화 이슈는 나중에 생각하고, 일단 우리 에이전트 모델 API 비용부터 줄이고 봐야죠! 갓논문 인정합니다.&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2609_14857v1"><strong>ModularRSI: 모듈형 및 일반화 가능한 재귀적 하네스 자기 개선</strong><span>일반화 문제 해결: 기존의 자기 개선 방식이 특정 벤치마크에 과적합되는 문제를 해결하기 위해, 벤치마크와 분리된 데이터를 사용하고 모듈별로 하네스를…</span></a></li><li><a href="/papers/2611_21056v1"><strong>코딩 에이전트를 위한 평가 없는 재귀적 자기 개선</strong><span>하위 작업 평가 없이 코드 구조와 동작 타당성 검사만을 활용해 에이전트의 성능을 스스로 개선하는 ‘탐색 후 통합(ELITE)’ 프레임워크를 제안합니다.</span></a></li><li><a href="/papers/2610_36077v1"><strong>삼위일체: 다중 모달 에이전트를 위한 능력 중심의 재귀적 자기 개선</strong><span>작업을 표면적 범주가 아닌 공유된 능력 요구사항으로 재구조화하여, 에이전트의 수행 도구(Harness)를 재귀적으로 진화시키는 프레임워크입니다.</span></a></li></ul></section><footer><span>© <span class="hdc-year">2026</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
