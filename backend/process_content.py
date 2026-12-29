@@ -5,6 +5,7 @@ import traceback
 
 from pipeline import (
     audit_existing_cards,
+    backfill_figures,
     generate_deep_dossier,
     generate_paper_showdown,
     generate_weekly_briefing,
@@ -13,6 +14,17 @@ from pipeline import (
     run,
     translate_existing_titles,
 )
+
+
+def _arg_int(flag: str, default: int) -> int:
+    if flag in sys.argv:
+        idx = sys.argv.index(flag)
+        if idx + 1 < len(sys.argv):
+            try:
+                return int(sys.argv[idx + 1])
+            except ValueError:
+                pass
+    return default
 
 
 def generate_blog_posts():
@@ -28,9 +40,11 @@ if __name__ == "__main__":
         elif "--weekly-briefing" in sys.argv:
             generate_weekly_briefing(force="--force" in sys.argv)
         elif "--paper-showdown" in sys.argv:
-            generate_paper_showdown(force="--force" in sys.argv)
+            generate_paper_showdown(force="--force" in sys.argv, count=_arg_int("--count", 1))
         elif "--deep-dossier" in sys.argv:
-            generate_deep_dossier(force="--force" in sys.argv)
+            generate_deep_dossier(force="--force" in sys.argv, count=_arg_int("--count", 1))
+        elif "--fetch-figures" in sys.argv:
+            backfill_figures(limit=_arg_int("--limit", 200), retry_empty="--retry-empty" in sys.argv)
         elif "--rebuild-only" in sys.argv:
             rebuild_only()
         else:

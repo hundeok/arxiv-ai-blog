@@ -41,7 +41,7 @@ export default function ShowdownSection({ showdowns = [], papers = [], onSelectP
           </div>
           {showdowns.length > 1 && (
             <div className="briefing-switcher" aria-label="대조 분석 호수 선택">
-              {showdowns.slice(0, 5).map((item, idx) => (
+              {showdowns.slice(0, 8).map((item, idx) => (
                 <button
                   key={item.id}
                   className={idx === activeIdx ? 'active' : ''}

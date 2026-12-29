@@ -119,6 +119,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
   const [content, setContent] = useState('');
   const [aiComments, setAiComments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [figureFailed, setFigureFailed] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [speechSection, setSpeechSection] = useState('');
   const [speechProgress, setSpeechProgress] = useState({ current: 0, total: 0 });
@@ -161,6 +162,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
   useEffect(() => {
     if (!filename) return;
     setLoading(true);
+    setFigureFailed(false);
     stopSpeech();
     fetch(`/content/${filename}`)
       .then(res => {
@@ -328,6 +330,26 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
           <strong>약 {paper?.reading_minutes || 3}분</strong>
         </div>
       </section>
+
+      {paper?.figure_url && !figureFailed && (
+        <figure className="reader-figure-card">
+          <div className="reader-figure-head">
+            <span>📐 PAPER ARCHITECTURE · ARXIV OFFICIAL FIGURE</span>
+            <a href={paper.figure_url} target="_blank" rel="noopener noreferrer">
+              원본 크게 보기 <ExternalLink size={12} />
+            </a>
+          </div>
+          <div className="reader-figure-stage">
+            <img
+              src={paper.figure_url}
+              alt={`${paper.korean_title} 대표 아키텍처 도식`}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setFigureFailed(true)}
+            />
+          </div>
+        </figure>
+      )}
 
       <div className="markdown-body">
         <ReactMarkdown 

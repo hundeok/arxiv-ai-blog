@@ -10,6 +10,10 @@ on:
         description: 'Force generation even if a dossier was created recently'
         required: false
         default: 'true'
+      count:
+        description: 'Number of special issues to generate in this run (1-6)'
+        required: false
+        default: '1'
 
 permissions:
   contents: write
@@ -44,10 +48,11 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           cd backend
+          COUNT="${{ github.event.inputs.count || '1' }}"
           if [ "${{ github.event.inputs.force }}" = "true" ]; then
-            python process_content.py --deep-dossier --force
+            python process_content.py --deep-dossier --force --count "$COUNT"
           else
-            python process_content.py --deep-dossier
+            python process_content.py --deep-dossier --count "$COUNT"
           fi
 
       - name: Commit and push deep dossier

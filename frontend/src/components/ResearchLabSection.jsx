@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, BookMarked, CheckSquare, Code2, Compass, ExternalLink, Flame, FlaskConical, Newspaper, Search } from 'lucide-react';
+import { ArrowUpRight, Award, BookMarked, CheckSquare, Code2, Compass, ExternalLink, Flame, FlaskConical, Newspaper, Search } from 'lucide-react';
 
 const LAB_TABS = [
+  { id: 'best', label: '필독 베스트', icon: Award },
   { id: 'code', label: '오픈소스 코드 랩', icon: Code2 },
   { id: 'lineage', label: '기술 계보 · 연표', icon: Compass },
   { id: 'glossary', label: 'AI 개념 도감', icon: BookMarked },
@@ -21,7 +22,8 @@ function formatKstDate(iso) {
 }
 
 export default function ResearchLabSection({ lab, dossiers = [], papers = [], onSelectPaper }) {
-  const [activeTab, setActiveTab] = useState('code');
+  const [activeTab, setActiveTab] = useState('best');
+  const [bestTopic, setBestTopic] = useState('전체 Top 20');
   const [codeTopic, setCodeTopic] = useState('전체');
   const [codeLimit, setCodeLimit] = useState(9);
   const [lineageMode, setLineageMode] = useState('topic'); // 'topic' | 'institution'
@@ -71,7 +73,16 @@ export default function ResearchLabSection({ lab, dossiers = [], papers = [], on
 
   if (!lab && !dossiers.length) return null;
 
+  const bestOverall = lab?.best_papers?.overall || [];
+  const bestByTopic = lab?.best_papers?.by_topic || [];
+  const activeBestEntries = useMemo(() => {
+    if (bestTopic === '전체 Top 20') return bestOverall;
+    const found = bestByTopic.find((g) => g.topic === bestTopic);
+    return found?.items || bestOverall;
+  }, [bestOverall, bestByTopic, bestTopic]);
+
   const tabCount = (id) => {
+    if (id === 'best') return `Top ${bestOverall.length || 20}`;
     if (id === 'code') return `${lab?.code_lab?.total || 0}`;
     if (id === 'lineage') return `${lineageTopics.length}축`;
     if (id === 'glossary') return `${glossaryList.length}`;
@@ -83,13 +94,13 @@ export default function ResearchLabSection({ lab, dossiers = [], papers = [], on
     <section id="lab" className="lab-section section-block" aria-labelledby="lab-heading">
       <div className="section-heading">
         <div>
-          <p className="eyebrow"><FlaskConical size={14} /> RESEARCH LAB · CURATED INTELLIGENCE</p>
+          <p className="eyebrow"><FlaskConical size={14} /> RESEARCH LAB · 5-IN-1 CURATED STUDIO</p>
           <h2 id="lab-heading">리서치 랩</h2>
         </div>
-        <p>축적된 {(lab?.total_papers || papers.length).toLocaleString()}편의 연구 데이터를 코드 랩 · 기술 진화 연표 · 개념 도감 · 특집 리포트 4가지 스튜디오로 재가공해 제공합니다.</p>
+        <p>축적된 {(lab?.total_papers || papers.length).toLocaleString()}편의 연구 데이터를 필독 베스트 Top 20 · 코드 랩 · 기술 진화 연표 · 개념 도감 · 특집 리포트 5가지 스튜디오로 재가공해 제공합니다.</p>
       </div>
 
-      {/* 4-Studio Segmented Switcher */}
+      {/* 5-Studio Segmented Switcher */}
       <div className="lab-studio-tabs" role="tablist" aria-label="리서치 랩 스튜디오">
         {LAB_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -111,6 +122,67 @@ export default function ResearchLabSection({ lab, dossiers = [], papers = [], on
       </div>
 
       <div className="lab-studio-stage">
+        {/* STUDIO 0: HALL OF FAME BEST TOP 20 */}
+        {activeTab === 'best' && (
+          <div className="lab-panel">
+            <div className="lab-panel-intro">
+              <div>
+                <p className="eyebrow">HALL OF FAME · QUALITY + CODE + LAB + FIGURE CURATION</p>
+                <h3>분야별 필독 베스트 논문 {bestTopic === '전체 Top 20' ? 'Top 20' : `· ${bestTopic} Top 5`}</h3>
+              </div>
+              <div className="lab-pill-row">
+                <button
+                  className={bestTopic === '전체 Top 20' ? 'active' : ''}
+                  onClick={() => setBestTopic('전체 Top 20')}
+                >
+                  전체 Top 20
+                </button>
+                {bestByTopic.map((g) => (
+                  <button
+                    key={g.topic}
+                    className={bestTopic === g.topic ? 'active' : ''}
+                    onClick={() => setBestTopic(g.topic)}
+                  >
+                    {g.topic} <span>Top {g.items.length}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="best-papers-grid">
+              {activeBestEntries.map((entry) => {
+                const paper = paperMap.get(entry.id);
+                if (!paper) return null;
+                return (
+                  <article key={`${bestTopic}-${entry.id}`} className="best-paper-card">
+                    <div className="best-paper-head">
+                      <span className={`best-rank-badge ${entry.rank <= 3 ? `rank-${entry.rank}` : ''}`}>
+                        #{String(entry.rank).padStart(2, '0')}
+                      </span>
+                      <span className="code-lab-topic">{paper.topic}</span>
+                      <time>{paper.published}</time>
+                    </div>
+                    <h4>{paper.korean_title}</h4>
+                    <p>{paper.korean_subtitle}</p>
+                    <div className="best-reasons-row">
+                      {(entry.reasons || []).map((r, i) => <span key={i}>{r}</span>)}
+                    </div>
+                    <div className="code-lab-actions">
+                      {paper.github_url && (
+                        <a className="code-gh-btn" href={paper.github_url} target="_blank" rel="noopener noreferrer">
+                          🐙 코드 <ExternalLink size={12} />
+                        </a>
+                      )}
+                      <button className="code-read-btn" onClick={() => onSelectPaper?.(paper)}>
+                        해설 읽기 <ArrowUpRight size={14} />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {/* STUDIO 1: OPEN CODE LAB */}
         {activeTab === 'code' && (
           <div className="lab-panel">
@@ -336,8 +408,9 @@ export default function ResearchLabSection({ lab, dossiers = [], papers = [], on
                           key={d.id}
                           className={idx === activeDossierIdx ? 'active' : ''}
                           onClick={() => setActiveDossierIdx(idx)}
+                          title={`${d.topic}: ${d.title}`}
                         >
-                          #{d.issue_no || dossiers.length - idx}
+                          #{d.issue_no || dossiers.length - idx} {d.topic}
                         </button>
                       ))}
                     </div>

@@ -1639,8 +1639,19 @@ def select_best_showdown_pair(
     return pool[i], pool[j], shared_kw
 
 
-def generate_paper_showdown(force: bool = False) -> dict[str, Any]:
-    """Generate a deeply grounded head-to-head VS comparison between two matched recent papers."""
+def generate_paper_showdown(force: bool = False, count: int = 1) -> dict[str, Any]:
+    """Generate one or more deeply grounded head-to-head VS comparisons between matched recent papers."""
+    count = max(1, min(6, int(count)))
+    last_result: dict[str, Any] = {"skipped": True}
+    for _ in range(count):
+        last_result = _generate_single_paper_showdown(force=force)
+        if last_result.get("skipped"):
+            break
+    return last_result
+
+
+def _generate_single_paper_showdown(force: bool = False) -> dict[str, Any]:
+    """Generate a single head-to-head VS comparison between two matched recent papers."""
     state = load_state()
     state.setdefault("usage_total", empty_usage())
     items = load_json(METADATA_PATH, [])
@@ -1659,7 +1670,7 @@ def generate_paper_showdown(force: bool = False) -> dict[str, Any]:
         print("Showdown already generated today; skipping.")
         return {"skipped": True}
 
-    match = select_best_showdown_pair(items, showdowns)
+    match = select_best_showdown_pair(items, showdowns, pool_size=140)
     if not match:
         print("No suitable showdown pair found.")
         return {"skipped": True, "reason": "no_pair"}
@@ -1806,8 +1817,273 @@ GLOSSARY_CATALOG: tuple[dict[str, Any], ...] = (
 )
 
 
-def build_research_lab(items: list[dict[str, Any]]) -> dict[str, Any]:
-    """Build zero-token Research Lab bundle: Open Code Lab, Tech Lineage, and AI Glossary."""
+def extract_arxiv_figure_url(paper_id: str, timeout: int = 8) -> str | None:
+    """Extract the primary architecture/overview Figure URL from arXiv official HTML (0 API cost)."""
+    import urllib.request
+    from urllib.parse import urljoin
+
+    arxiv_id = str(paper_id).strip().replace("_", ".")
+    if not re.match(r"^\d{4}\.\d+(?:v\d+)?$", arxiv_id):
+        return None
+    html_url = f"https://arxiv.org/html/{arxiv_id}"
+    try:
+        req = urllib.request.Request(
+            html_url,
+            headers={"User-Agent": "ArXivResearchDesk/1.2 (+https://arxiv-ai-blog.vercel.app)"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status != 200:
+                return None
+            html = resp.read(280_000).decode("utf-8", errors="ignore")
+    except Exception:
+        return None
+
+    bad_tokens = (
+        "static.arxiv.org",
+        "arxiv-logo",
+        "logo",
+        "icon",
+        "orcid",
+        "badge",
+        "mark.",
+        "avatar",
+        "github",
+        "twitter",
+        "huggingface",
+        "data:image",
+        "cc-by",
+    )
+    good_tokens = (
+        "fig1",
+        "figure1",
+        "figure_1",
+        "fig_1",
+        "overview",
+        "arch",
+        "framework",
+        "method",
+        "pipeline",
+        "teaser",
+        "main",
+        "model",
+        "system",
+        "x1.png",
+    )
+
+    def _clean_src(raw_src: str) -> str | None:
+        src = raw_src.strip()
+        low = src.lower()
+        if not src or any(tok in low for tok in bad_tokens):
+            return None
+        if not re.search(r"\.(?:png|jpg|jpeg|webp)(?:\?|$)", low):
+            return None
+        if low.startswith(("http://", "https://")):
+            return src
+        if src.startswith(f"{arxiv_id}/"):
+            return f"https://arxiv.org/html/{src}"
+        return urljoin(f"https://arxiv.org/html/{arxiv_id}/", src)
+
+    candidates: list[tuple[int, str]] = []
+    figures = re.findall(r"<figure[^>]*>([\s\S]*?)</figure>", html, re.IGNORECASE)
+    for idx, fig in enumerate(figures[:8]):
+        for m in re.finditer(r'<img[^>]+src=["\']([^"\']+)["\']', fig, re.IGNORECASE):
+            resolved = _clean_src(m.group(1))
+            if not resolved:
+                continue
+            low = resolved.lower()
+            score = 100 - idx * 8
+            if any(tok in low for tok in good_tokens):
+                score += 30
+            candidates.append((score, resolved))
+
+    if not candidates:
+        for idx, m in enumerate(re.finditer(r'<img[^>]+src=["\']([^"\']+)["\']', html, re.IGNORECASE)):
+            if idx >= 12:
+                break
+            resolved = _clean_src(m.group(1))
+            if not resolved:
+                continue
+            low = resolved.lower()
+            score = 50 - idx * 4
+            if any(tok in low for tok in good_tokens):
+                score += 25
+            candidates.append((score, resolved))
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    return candidates[0][1]
+
+
+def backfill_figures(limit: int = 200, retry_empty: bool = False) -> dict[str, int]:
+    """Backfill verified arXiv HTML Figure 1 URLs into durable state and rebuild metadata (0 API cost)."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    state = load_state()
+    state.setdefault("usage_total", empty_usage())
+    items = load_json(METADATA_PATH, [])
+    if not items:
+        rebuild_metadata(state)
+        items = load_json(METADATA_PATH, [])
+
+    # Prioritize papers featured in dossiers, showdowns, weekly briefings, code lab, and newest papers
+    priority_ids: list[str] = []
+    seen: set[str] = set()
+    def _push(pid: str) -> None:
+        if pid and pid not in seen:
+            seen.add(pid)
+            priority_ids.append(pid)
+
+    for d in load_json(DOSSIERS_PATH, {}).get("dossiers", []):
+        for pid in d.get("paper_ids", []):
+            _push(str(pid))
+    for s in load_json(SHOWDOWNS_PATH, {}).get("showdowns", []):
+        _push(str(s.get("paper_a_id", "")))
+        _push(str(s.get("paper_b_id", "")))
+    for b in load_json(WEEKLY_BRIEFINGS_PATH, {}).get("briefings", []):
+        for mr in b.get("must_reads", []):
+            _push(str(mr.get("paper_id", "")))
+    for it in items:
+        if it.get("github_url") or it.get("institution"):
+            _push(str(it["id"]))
+        if len(priority_ids) >= limit:
+            break
+    for it in items:
+        _push(str(it["id"]))
+        if len(priority_ids) >= limit + 100:
+            break
+
+    targets = [
+        pid for pid in priority_ids
+        if pid in state["papers"]
+        and state["papers"][pid].get("status") == "published"
+        and (
+            not state["papers"][pid].get("figure_checked")
+            or (retry_empty and not state["papers"][pid].get("figure_url"))
+        )
+    ][:limit]
+
+    found = 0
+    checked = 0
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = {pool.submit(extract_arxiv_figure_url, pid): pid for pid in targets}
+        for fut in as_completed(futs):
+            pid = futs[fut]
+            fig = None
+            try:
+                fig = fut.result()
+            except Exception:
+                fig = None
+            rec = state["papers"][pid]
+            rec["figure_checked"] = True
+            if fig:
+                rec["figure_url"] = fig
+                found += 1
+            checked += 1
+
+    if checked > 0:
+        rebuild_metadata(state)
+        atomic_json_write(STATE_PATH, state)
+    print(f"Figure backfill complete: checked={checked}, found={found}")
+    return {"checked": checked, "found": found}
+
+
+def build_best_papers_curation(
+    items: list[dict[str, Any]],
+    reporting: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Deterministically curate overall Top 20 Hall of Fame and per-topic Top 5 must-reads (0 API calls)."""
+    now_dt = datetime.now(timezone.utc)
+    cutoff_45d = (now_dt - timedelta(days=45)).strftime("%Y-%m-%d")
+
+    ga_views: dict[str, int] = {}
+    gsc_clicks: dict[str, int] = {}
+    if isinstance(reporting, dict):
+        for row in (reporting.get("ga4") or {}).get("top_papers", []) or []:
+            pid = str(row.get("id", ""))
+            if pid:
+                ga_views[pid] = int(row.get("views", 0))
+        for row in (reporting.get("gsc") or {}).get("top_papers", []) or []:
+            pid = str(row.get("id", ""))
+            if pid:
+                gsc_clicks[pid] = int(row.get("clicks", 0))
+
+    scored: list[tuple[float, dict[str, Any], list[str]]] = []
+    for it in items:
+        q_score = int((it.get("quality") or {}).get("score", 85))
+        score = float(q_score)
+        reasons: list[str] = [f"품질 {q_score}점"]
+        if it.get("github_url"):
+            score += 8.0
+            reasons.append("🐙 코드 공개")
+        if it.get("institution"):
+            score += 7.0
+            reasons.append(f"🏛 {it['institution']}")
+        if it.get("figure_url"):
+            score += 4.0
+            reasons.append("📐 Figure")
+        views = ga_views.get(it["id"], 0)
+        clicks = gsc_clicks.get(it["id"], 0)
+        if views > 0 or clicks > 0:
+            score += min(8.0, views * 0.6 + clicks * 3.0)
+            reasons.append("🔥 독자 인기")
+        if str(it.get("published", "")) >= cutoff_45d:
+            score += 5.0
+            reasons.append("✨ 최신 핵심")
+        scored.append((score, it, reasons[:4]))
+
+    scored.sort(key=lambda row: (row[0], str(row[1].get("published", "")), row[1]["id"]), reverse=True)
+
+    # Overall Top 20 with topic diversity cap (max 4 per primary topic)
+    overall: list[dict[str, Any]] = []
+    topic_cap: dict[str, int] = {}
+    for score, it, reasons in scored:
+        t = str(it.get("topic", "AI 연구"))
+        if topic_cap.get(t, 0) >= 4:
+            continue
+        topic_cap[t] = topic_cap.get(t, 0) + 1
+        overall.append({
+            "id": it["id"],
+            "rank": len(overall) + 1,
+            "score": round(score, 1),
+            "topic": t,
+            "reasons": reasons,
+        })
+        if len(overall) >= 20:
+            break
+
+    # Per-topic Top 5 for top 8 research axes
+    topic_totals: dict[str, int] = {}
+    for it in items:
+        t = str(it.get("topic", "AI 연구"))
+        topic_totals[t] = topic_totals.get(t, 0) + 1
+    top_axes = [t for t, _ in sorted(topic_totals.items(), key=lambda kv: (-kv[1], kv[0]))[:8]]
+
+    by_topic: list[dict[str, Any]] = []
+    for axis in top_axes:
+        axis_entries = []
+        for score, it, reasons in scored:
+            if it.get("topic") == axis or axis in (it.get("tags") or []):
+                axis_entries.append({
+                    "id": it["id"],
+                    "rank": len(axis_entries) + 1,
+                    "score": round(score, 1),
+                    "topic": axis,
+                    "reasons": reasons,
+                })
+                if len(axis_entries) >= 5:
+                    break
+        if axis_entries:
+            by_topic.append({"topic": axis, "items": axis_entries})
+
+    return {"overall": overall, "by_topic": by_topic}
+
+
+def build_research_lab(
+    items: list[dict[str, Any]],
+    reporting: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build zero-token Research Lab bundle: Best Top 20, Open Code Lab, Tech Lineage, and AI Glossary."""
     now_dt = datetime.now(timezone.utc)
     cutoff_30d = (now_dt - timedelta(days=30)).strftime("%Y-%m-%d")
     total_papers = max(1, len(items))
@@ -1915,9 +2191,10 @@ def build_research_lab(items: list[dict[str, Any]]) -> dict[str, Any]:
     glossary_entries.sort(key=lambda e: (-e["recent_30d_count"], -e["count"], e["term"]))
 
     return {
-        "algorithm_version": "research-lab-v1",
+        "algorithm_version": "research-lab-v2",
         "generated_at": now_iso(),
         "total_papers": len(items),
+        "best_papers": build_best_papers_curation(items, reporting),
         "code_lab": {
             "total": len(code_papers),
             "topics": code_topics,
@@ -1931,8 +2208,19 @@ def build_research_lab(items: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def generate_deep_dossier(force: bool = False) -> dict[str, Any] | None:
-    """Generate a biweekly Deep Dossier special issue synthesizing 6-8 papers on one surging topic."""
+def generate_deep_dossier(force: bool = False, count: int = 1) -> dict[str, Any] | None:
+    """Generate one or more Deep Dossier special issues across distinct surging AI topics."""
+    count = max(1, min(6, int(count)))
+    last_entry: dict[str, Any] | None = None
+    for _ in range(count):
+        last_entry = _generate_single_deep_dossier(force=force)
+        if last_entry is None:
+            break
+    return last_entry
+
+
+def _generate_single_deep_dossier(force: bool = False) -> dict[str, Any] | None:
+    """Generate a single Deep Dossier special issue synthesizing 6-8 papers on one surging topic."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is required for deep dossier generation.")
@@ -1957,18 +2245,20 @@ def generate_deep_dossier(force: bool = False) -> dict[str, Any] | None:
         except Exception:
             pass
 
-    recent_topics = {d.get("topic") for d in dossiers[:3]}
-    recent_pool = items[:120]
+    recent_topics = {d.get("topic") for d in dossiers[:6]}
+    recent_pool = items[:320]
     topic_buckets: dict[str, list[dict[str, Any]]] = {}
     for p in recent_pool:
         t = str(p.get("topic", "AI 연구"))
         topic_buckets.setdefault(t, []).append(p)
 
     ranked_topics = sorted(
-        topic_buckets.items(),
+        [(t, b) for t, b in topic_buckets.items() if len(b) >= 5],
         key=lambda kv: (0 if kv[0] in recent_topics else 1, len(kv[1])),
         reverse=True,
     )
+    if not ranked_topics:
+        ranked_topics = sorted(topic_buckets.items(), key=lambda kv: len(kv[1]), reverse=True)
     chosen_topic, bucket = ranked_topics[0]
     selected = sorted(
         bucket,
@@ -2139,6 +2429,9 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             item["github_url"] = github_url
         if institution:
             item["institution"] = institution
+        figure_url = str(record.get("figure_url") or "").strip()
+        if figure_url:
+            item["figure_url"] = figure_url
         items.append(item)
         quality_items.append({
             "id": item["id"],
@@ -2191,7 +2484,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             "updated_at": now_iso(),
             "showdowns": [],
         })
-    atomic_json_write(RESEARCH_LAB_PATH, build_research_lab(items))
+    atomic_json_write(RESEARCH_LAB_PATH, build_research_lab(items, reporting))
     if not DOSSIERS_PATH.exists():
         atomic_json_write(DOSSIERS_PATH, {
             "algorithm_version": "deep-dossier-v1",
@@ -2296,6 +2589,7 @@ def run() -> dict[str, Any]:
             korean_subtitle = extract_korean_subtitle(markdown, korean_title)
             clean_markdown = re.sub(r"^\s*>?\s*(?:한줄요약|부제목)\s*[:：]\s*.+\n?", "", markdown, count=1, flags=re.MULTILINE)
             atomic_text_write(CONTENT_DIR / filename, clean_markdown)
+            figure_url = extract_arxiv_figure_url(record["id"])
             record.update({
                 "status": "published",
                 "attempts": 0,
@@ -2304,6 +2598,8 @@ def run() -> dict[str, Any]:
                 "updated_at": now_iso(),
                 "korean_title": korean_title,
                 "korean_subtitle": korean_subtitle,
+                "figure_checked": True,
+                **({"figure_url": figure_url} if figure_url else {}),
             })
             notify_telegram(record["korean_title"], f"{SITE_URL}/papers/{record['id']}")
             report["generated"] += 1

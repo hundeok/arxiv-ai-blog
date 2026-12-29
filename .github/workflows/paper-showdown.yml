@@ -11,6 +11,10 @@ on:
         required: false
         type: boolean
         default: true
+      count:
+        description: 'Number of comparisons to generate in this run (1-6)'
+        required: false
+        default: '1'
 
 concurrency:
   group: arxiv-paper-update
@@ -47,10 +51,11 @@ jobs:
           GEMINI_OUTPUT_USD_PER_MILLION: '1.50'
         run: |
           cd backend
+          COUNT="${{ inputs.count || '1' }}"
           if [ "${{ inputs.force }}" = "true" ]; then
-            python process_content.py --paper-showdown --force
+            python process_content.py --paper-showdown --force --count "$COUNT"
           else
-            python process_content.py --paper-showdown
+            python process_content.py --paper-showdown --count "$COUNT"
           fi
 
       - name: Commit and Push paper showdown

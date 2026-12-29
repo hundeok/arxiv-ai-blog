@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
 export default function PaperCard({ paper, roleLens = 'all', onClick }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   const summaryText =
     roleLens === 'eng' && paper.lens?.eng
       ? paper.lens.eng
@@ -23,6 +25,17 @@ export default function PaperCard({ paper, roleLens = 'all', onClick }) {
           <span className="paper-number">#{paper.id.replace(/\D/g, '').slice(-4)}</span>
           <time>{paper.published}</time>
         </div>
+        {paper.figure_url && !imgFailed && (
+          <div className="paper-card-figure">
+            <img
+              src={paper.figure_url}
+              alt={paper.korean_title}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+            />
+          </div>
+        )}
         <div className="paper-tags">
           {(paper.tags || []).slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}
           {paper.institution && <span className="paper-badge-inst">🏛 {paper.institution}</span>}
