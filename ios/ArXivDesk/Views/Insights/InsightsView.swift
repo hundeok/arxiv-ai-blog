@@ -6,6 +6,7 @@ struct InsightsView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var selectedWeekIndex = 0
+    @State private var selectedShowdownIndex = 0
 
     private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
 
@@ -45,7 +46,7 @@ struct InsightsView: View {
                             VStack(alignment: .leading, spacing: 16) {
                                 Color.clear.frame(height: 0).id("INSIGHTS_TOP")
                                 weeklyBriefingSection
-                                if let showdown = store.showdowns.first {
+                                if let showdown = store.showdowns[safe: selectedShowdownIndex] ?? store.showdowns.first {
                                     paperShowdownSection(showdown)
                                 }
 
@@ -243,9 +244,23 @@ struct InsightsView: View {
                     .foregroundStyle(palette.onAccent)
                     .clipShape(Capsule())
                 Spacer()
-                Text("매주 화/금 발행")
-                    .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(palette.muted)
+                if store.showdowns.count > 1 {
+                    Menu {
+                        ForEach(Array(store.showdowns.enumerated()), id: \.offset) { idx, item in
+                            Button("#\(store.showdowns.count - idx) · \(item.topic)") {
+                                selectedShowdownIndex = idx
+                            }
+                        }
+                    } label: {
+                        Label("#\(store.showdowns.count - selectedShowdownIndex)/\(store.showdowns.count)", systemImage: "chevron.down")
+                            .font(.system(.caption, design: .monospaced).weight(.bold))
+                            .foregroundStyle(palette.indigo)
+                    }
+                } else {
+                    Text("매주 화/금 발행")
+                        .font(.system(.caption2, design: .monospaced))
+                        .foregroundStyle(palette.muted)
+                }
             }
 
             Text(showdown.title)

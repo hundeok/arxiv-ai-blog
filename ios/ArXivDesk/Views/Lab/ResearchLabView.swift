@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum LabStudioTab: String, CaseIterable, Identifiable {
+    case best = "필독 베스트"
     case code = "코드 랩"
     case lineage = "기술 계보"
     case glossary = "개념 도감"
@@ -9,6 +10,7 @@ enum LabStudioTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var icon: String {
         switch self {
+        case .best: return "trophy"
         case .code: return "chevron.left.forwardslash.chevron.right"
         case .lineage: return "point.topleft.down.curvedto.point.bottomright.up"
         case .glossary: return "book.closed"
@@ -21,11 +23,13 @@ struct ResearchLabView: View {
     @EnvironmentObject private var store: DeskStore
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var studio: LabStudioTab = .code
+    @State private var studio: LabStudioTab = .best
+    @State private var bestTopic: String = "전체 Top 20"
     @State private var codeTopic: String = "전체"
     @State private var lineageInstMode = false
     @State private var selectedLineageTopic: String?
     @State private var glossaryQuery = ""
+    @State private var selectedDossierIndex = 0
     @State private var safariItem: IdentifiableURL?
 
     private var palette: DeskPalette { DeskPalette(scheme: colorScheme) }
@@ -38,7 +42,7 @@ struct ResearchLabView: View {
                 VStack(spacing: 0) {
                     HStack {
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("RESEARCH LAB · 4-IN-1 STUDIO")
+                            Text("RESEARCH LAB · 5-IN-1 STUDIO")
                                 .font(.system(size: 10, weight: .bold, design: .monospaced))
                                 .foregroundStyle(palette.indigo)
                             Text("리서치 랩")
@@ -96,6 +100,8 @@ struct ResearchLabView: View {
                                 Color.clear.frame(height: 0).id("LAB_TOP")
 
                                 switch studio {
+                                case .best:
+                                    bestPapersView
                                 case .code:
                                     codeLabView
                                 case .lineage:
@@ -130,6 +136,130 @@ struct ResearchLabView: View {
             }
             .sheet(item: $safariItem) { item in
                 SafariSheet(url: item.url).ignoresSafeArea()
+            }
+        }
+    }
+
+    // MARK: - 0. Hall of Fame Best Top 20
+
+    private var bestPapersView: some View {
+        let best = store.researchLab?.bestPapers
+        let overall = best?.overall ?? []
+        let byTopic = best?.byTopic ?? []
+        let activeEntries: [BestPaperEntry] = {
+            if bestTopic == "전체 Top 20" { return overall }
+            return byTopic.first(where: { $0.topic == bestTopic })?.items ?? overall
+        }()
+
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("HALL OF FAME · QUALITY + CODE + LAB + FIGURE")
+                    .font(.system(.caption2, design: .monospaced).weight(.bold))
+                    .foregroundStyle(palette.indigo)
+                Text("품질·코드 공개·기관·아키텍처 도식 기반으로 엄선한 분야별 필독 논문입니다.")
+                    .font(.caption)
+                    .foregroundStyle(palette.muted)
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    labFilterChip(title: "전체 Top 20", count: overall.count, active: bestTopic == "전체 Top 20") {
+                        bestTopic = "전체 Top 20"
+                    }
+                    ForEach(byTopic) { grp in
+                        labFilterChip(title: grp.topic, count: grp.items.count, active: bestTopic == grp.topic) {
+                            bestTopic = grp.topic
+                        }
+                    }
+                }
+            }
+
+            if activeEntries.isEmpty {
+                Text("필독 베스트 큐레이션을 불러오는 중입니다…")
+                    .font(.subheadline)
+                    .foregroundStyle(palette.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(28)
+                    .editorialCard(palette)
+            } else {
+                ForEach(activeEntries) { entry in
+                    if let paper = store.paper(by: entry.id) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 6) {
+                                Text("#\(String(format: "%02d", entry.rank))")
+                                    .font(.system(.caption2, design: .monospaced).weight(.black))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(entry.rank == 1 ? palette.yellow : (entry.rank <= 3 ? palette.mint : palette.elevated))
+                                    .foregroundStyle(entry.rank <= 3 ? palette.onAccent : palette.ink)
+                                    .clipShape(Capsule())
+                                Text(paper.topic)
+                                    .font(.system(size: 10.5, weight: .bold))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(palette.elevated)
+                                    .foregroundStyle(palette.ink)
+                                    .clipShape(Capsule())
+                                Spacer()
+                                Text(paper.published)
+                                    .font(.system(.caption2, design: .monospaced))
+                                    .foregroundStyle(palette.muted)
+                            }
+
+                            Text(paper.koreanTitle)
+                                .font(.subheadline.weight(.heavy))
+                                .foregroundStyle(palette.ink)
+
+                            Text(paper.koreanSubtitle)
+                                .font(.caption)
+                                .foregroundStyle(palette.muted)
+                                .lineLimit(2)
+
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 5) {
+                                    ForEach(entry.reasons, id: \.self) { reason in
+                                        Text(reason)
+                                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                            .padding(.horizontal, 7)
+                                            .padding(.vertical, 3)
+                                            .background(palette.elevated)
+                                            .foregroundStyle(palette.ink)
+                                            .clipShape(Capsule())
+                                    }
+                                }
+                            }
+
+                            HStack(spacing: 8) {
+                                if let gh = paper.githubURL {
+                                    Button {
+                                        DeskExternalLink.open(gh, sheet: $safariItem)
+                                    } label: {
+                                        Text("🐙 코드 ↗")
+                                            .font(.caption.weight(.bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(palette.mint)
+                                            .foregroundStyle(palette.onAccent)
+                                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                NavigationLink(value: paper) {
+                                    Text("해설 읽기 →")
+                                        .font(.caption.weight(.bold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .background(palette.yellow)
+                                        .foregroundStyle(palette.onAccent)
+                                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(14)
+                        .editorialCard(palette)
+                    }
+                }
             }
         }
     }
@@ -436,8 +566,35 @@ struct ResearchLabView: View {
     // MARK: - 4. Editorial Deep Dossier
 
     private var dossierView: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if let dossier = store.dossiers.first {
+        let activeDossier = store.dossiers.indices.contains(selectedDossierIndex)
+            ? store.dossiers[selectedDossierIndex]
+            : store.dossiers.first
+
+        return VStack(alignment: .leading, spacing: 14) {
+            if store.dossiers.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(Array(store.dossiers.enumerated()), id: \.offset) { idx, d in
+                            Button {
+                                DeskHaptics.soft()
+                                selectedDossierIndex = idx
+                            } label: {
+                                Text("#\(String(format: "%02d", d.issueNo)) \(d.topic)")
+                                    .font(.system(size: 11.5, weight: .bold))
+                                    .padding(.horizontal, 11)
+                                    .padding(.vertical, 6)
+                                    .background(selectedDossierIndex == idx ? palette.ink : palette.card)
+                                    .foregroundStyle(selectedDossierIndex == idx ? palette.paper : palette.ink)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(palette.border, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+
+            if let dossier = activeDossier {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("DEEP DOSSIER #\(String(format: "%02d", dossier.issueNo)) · \(dossier.topic)")

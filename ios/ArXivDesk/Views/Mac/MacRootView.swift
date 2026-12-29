@@ -118,7 +118,7 @@ struct MacRootView: View {
 
                         sidebarNavRow(tab: .desk, title: "리서치 데스크", icon: "doc.text.magnifyingglass", shortcut: "⌘1", badge: nil)
                         sidebarNavRow(tab: .insights, title: "인사이트 · 대조", icon: "sparkles", shortcut: "⌘2", badge: nil)
-                        sidebarNavRow(tab: .lab, title: "리서치 랩", icon: "flask", shortcut: "⌘3", badge: "4-in-1")
+                        sidebarNavRow(tab: .lab, title: "리서치 랩", icon: "flask", shortcut: "⌘3", badge: "5-in-1")
                         sidebarNavRow(tab: .library, title: "내 보관함", icon: "bookmark", shortcut: "⌘4", badge: store.bookmarkedIds.isEmpty ? nil : "\(store.bookmarkedIds.count)")
                         sidebarNavRow(tab: .controlRoom, title: "아카이브 현황", icon: "gauge.with.dots.needle.33percent", shortcut: "⌘5", badge: nil)
                     }

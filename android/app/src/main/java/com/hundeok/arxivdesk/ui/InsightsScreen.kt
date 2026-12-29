@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,7 +31,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +60,7 @@ fun InsightsScreen(
     val paperMap = remember(state.papers) { state.papers.associateBy { it.id } }
     val latestBriefing = state.briefings.firstOrNull()
     val insights = state.insights
+    var selectedShowdownIdx by remember { mutableStateOf(0) }
 
     LazyColumn(
         state = listState,
@@ -317,10 +323,36 @@ fun InsightsScreen(
         }
 
         // AI Paper VS Showdown Card
-        val latestShowdown = state.showdowns.firstOrNull()
+        val safeShowdownIdx = selectedShowdownIdx.coerceIn(0, (state.showdowns.size - 1).coerceAtLeast(0))
+        val latestShowdown = state.showdowns.getOrNull(safeShowdownIdx)
         if (latestShowdown != null) {
             item(key = "paper_showdown") {
                 EditorialCard(modifier = Modifier.fillMaxWidth(), contentPadding = 18.dp) {
+                    if (state.showdowns.size > 1) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(bottom = 10.dp),
+                        ) {
+                            items(state.showdowns.indices.toList(), key = { "sh_idx_$it" }) { idx ->
+                                val item = state.showdowns[idx]
+                                val active = safeShowdownIdx == idx
+                                Surface(
+                                    onClick = { selectedShowdownIdx = idx },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = if (active) palette.ink else palette.elevated,
+                                ) {
+                                    Text(
+                                        text = "#${state.showdowns.size - idx} ${item.topic}",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (active) palette.paper else palette.ink,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

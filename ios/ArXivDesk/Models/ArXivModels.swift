@@ -46,6 +46,7 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
     let institution: String?
     let relatedIds: [String]?
     let lens: PaperLens?
+    let figureUrl: String?
 
     enum CodingKeys: String, CodingKey {
         case id, filename, published, authors, tags, topic, quality, institution, lens
@@ -55,6 +56,7 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
         case readingMinutes = "reading_minutes"
         case githubUrl = "github_url"
         case relatedIds = "related_ids"
+        case figureUrl = "figure_url"
     }
 
     var webURL: URL {
@@ -64,6 +66,11 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
     var githubURL: URL? {
         guard let githubUrl, !githubUrl.isEmpty else { return nil }
         return URL(string: githubUrl)
+    }
+
+    var figureURL: URL? {
+        guard let figureUrl, !figureUrl.isEmpty else { return nil }
+        return URL(string: figureUrl)
     }
 
     func summary(for roleLens: RoleLens) -> String {
@@ -557,10 +564,35 @@ struct GlossaryEntry: Codable, Identifiable, Hashable {
     }
 }
 
+struct BestPaperEntry: Codable, Identifiable, Hashable {
+    let id: String
+    let rank: Int
+    let score: Double
+    let topic: String
+    let reasons: [String]
+}
+
+struct BestPapersTopicGroup: Codable, Identifiable, Hashable {
+    var id: String { topic }
+    let topic: String
+    let items: [BestPaperEntry]
+}
+
+struct BestPapersSection: Codable, Hashable {
+    let overall: [BestPaperEntry]
+    let byTopic: [BestPapersTopicGroup]
+
+    enum CodingKeys: String, CodingKey {
+        case overall
+        case byTopic = "by_topic"
+    }
+}
+
 struct ResearchLabData: Codable, Hashable {
     let algorithmVersion: String
     let generatedAt: String
     let totalPapers: Int
+    let bestPapers: BestPapersSection?
     let codeLab: CodeLabSection
     let lineage: TechLineageSection
     let glossary: [GlossaryEntry]
@@ -570,6 +602,7 @@ struct ResearchLabData: Codable, Hashable {
         case algorithmVersion = "algorithm_version"
         case generatedAt = "generated_at"
         case totalPapers = "total_papers"
+        case bestPapers = "best_papers"
         case codeLab = "code_lab"
     }
 }

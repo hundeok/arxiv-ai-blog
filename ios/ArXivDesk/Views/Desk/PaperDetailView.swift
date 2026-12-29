@@ -150,6 +150,10 @@ struct PaperDetailView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         metaHeader
 
+                        if let figURL = paper.figureURL {
+                            paperFigureCard(figURL)
+                        }
+
                         if isLoading {
                             VStack(spacing: 12) {
                                 ProgressView()
@@ -437,6 +441,50 @@ struct PaperDetailView: View {
         }
         .padding(18)
         .editorialCard(palette)
+    }
+
+    @ViewBuilder
+    private func paperFigureCard(_ url: URL) -> some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case .success(let image):
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("📐 PAPER ARCHITECTURE · ARXIV FIGURE")
+                            .font(.system(.caption2, design: .monospaced).weight(.bold))
+                            .foregroundStyle(palette.indigo)
+                        Spacer()
+                        Button {
+                            DeskExternalLink.open(url, sheet: $safariItem)
+                        } label: {
+                            Label("원본 확대", systemImage: "arrow.up.right.square")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(palette.muted)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    image
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: 340)
+                        .padding(10)
+                        .background(Color.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .stroke(palette.subtleBorder, lineWidth: 1)
+                        )
+                }
+                .padding(14)
+                .editorialCard(palette)
+            case .empty:
+                EmptyView()
+            case .failure:
+                EmptyView()
+            @unknown default:
+                EmptyView()
+            }
+        }
     }
 
     @ViewBuilder

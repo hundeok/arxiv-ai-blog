@@ -49,6 +49,7 @@ import com.hundeok.arxivdesk.theme.EditorialCard
 import com.hundeok.arxivdesk.theme.LocalDeskPalette
 
 private enum class AndroidLabStudio(val label: String) {
+    BEST("🏆 필독 베스트"),
     CODE("🛠️ 코드 랩"),
     LINEAGE("🧭 기술 계보"),
     GLOSSARY("📖 개념 도감"),
@@ -66,11 +67,13 @@ fun ResearchLabScreen(
 ) {
     val palette = LocalDeskPalette.current
     val paperMap = remember(state.papers) { state.papers.associateBy { it.id } }
-    var studio by remember { mutableStateOf(AndroidLabStudio.CODE) }
+    var studio by remember { mutableStateOf(AndroidLabStudio.BEST) }
+    var bestTopic by remember { mutableStateOf("전체 Top 20") }
     var codeTopic by remember { mutableStateOf("전체") }
     var lineageInstMode by remember { mutableStateOf(false) }
     var selectedLineageTopic by remember { mutableStateOf<String?>(null) }
     var glossaryQuery by remember { mutableStateOf("") }
+    var selectedDossierIdx by remember { mutableStateOf(0) }
 
     val lab = state.researchLab
     val allCodePapers = remember(lab, state.papers, paperMap) {
@@ -98,7 +101,7 @@ fun ResearchLabScreen(
             ) {
                 Column {
                     Text(
-                        text = "RESEARCH LAB · 4-IN-1 STUDIO",
+                        text = "RESEARCH LAB · 5-IN-1 STUDIO",
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp,
@@ -155,6 +158,125 @@ fun ResearchLabScreen(
         }
 
         when (studio) {
+            AndroidLabStudio.BEST -> {
+                val bestOverall = lab?.bestPapers?.overall ?: emptyList()
+                val bestByTopic = lab?.bestPapers?.byTopic ?: emptyList()
+                val activeBest = if (bestTopic == "전체 Top 20") {
+                    bestOverall
+                } else {
+                    bestByTopic.firstOrNull { it.topic == bestTopic }?.items ?: bestOverall
+                }
+
+                item(key = "best_topics") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        item(key = "best_all") {
+                            LabSmallChip("전체 Top 20", bestTopic == "전체 Top 20") { bestTopic = "전체 Top 20" }
+                        }
+                        items(bestByTopic, key = { "bt_${it.topic}" }) { grp ->
+                            LabSmallChip("${grp.topic} Top ${grp.items.size}", bestTopic == grp.topic) { bestTopic = grp.topic }
+                        }
+                    }
+                }
+
+                if (activeBest.isEmpty()) {
+                    item(key = "best_empty") {
+                        EditorialCard(modifier = Modifier.fillMaxWidth()) {
+                            Text("필독 베스트 큐레이션을 불러오는 중입니다…", color = palette.muted, fontSize = 13.5.sp)
+                        }
+                    }
+                } else {
+                    items(activeBest, key = { "best_${bestTopic}_${it.id}" }) { entry ->
+                        val paper = paperMap[entry.id]
+                        if (paper != null) {
+                            EditorialCard(modifier = Modifier.fillMaxWidth(), contentPadding = 15.dp) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .background(if (entry.rank == 1) palette.yellow else if (entry.rank <= 3) palette.mint else palette.elevated)
+                                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                        ) {
+                                            Text(
+                                                text = "#${entry.rank.toString().padStart(2, '0')}",
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = if (entry.rank <= 3) palette.onAccent else palette.ink,
+                                            )
+                                        }
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .background(palette.elevated)
+                                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                        ) {
+                                            Text(paper.topic, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, color = palette.ink)
+                                        }
+                                    }
+                                    Text(paper.published, fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = palette.muted)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Text(paper.koreanTitle, fontWeight = FontWeight.ExtraBold, fontSize = 15.5.sp, color = palette.ink)
+                                Spacer(Modifier.height(5.dp))
+                                Text(
+                                    text = paper.koreanSubtitle,
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp,
+                                    color = palette.muted,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (entry.reasons.isNotEmpty()) {
+                                    Spacer(Modifier.height(8.dp))
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        items(entry.reasons, key = { "${entry.id}_$it" }) { reason ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .background(palette.elevated)
+                                                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                                            ) {
+                                                Text(reason, fontFamily = FontFamily.Monospace, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = palette.ink)
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (!paper.githubUrl.isNullOrBlank()) {
+                                        Surface(
+                                            onClick = { onOpenUrl(paper.githubUrl) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = palette.mint,
+                                        ) {
+                                            Box(modifier = Modifier.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                                                Text("🐙 코드 ↗", fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, color = palette.onAccent)
+                                            }
+                                        }
+                                    }
+                                    Surface(
+                                        onClick = { onOpenPaper(paper) },
+                                        modifier = Modifier.weight(1f),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = palette.yellow,
+                                    ) {
+                                        Box(modifier = Modifier.padding(vertical = 9.dp), contentAlignment = Alignment.Center) {
+                                            Text("해설 읽기 →", fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, color = palette.onAccent)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             AndroidLabStudio.CODE -> {
                 item(key = "code_topics") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -436,7 +558,20 @@ fun ResearchLabScreen(
             }
 
             AndroidLabStudio.DOSSIER -> {
-                val dossier = state.dossiers.firstOrNull()
+                val safeIdx = selectedDossierIdx.coerceIn(0, (state.dossiers.size - 1).coerceAtLeast(0))
+                val dossier = state.dossiers.getOrNull(safeIdx)
+                if (state.dossiers.size > 1) {
+                    item(key = "dossier_switcher") {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            items(state.dossiers.indices.toList(), key = { "dos_idx_$it" }) { idx ->
+                                val d = state.dossiers[idx]
+                                LabSmallChip("#${d.issueNo.toString().padStart(2, '0')} ${d.topic}", safeIdx == idx) {
+                                    selectedDossierIdx = idx
+                                }
+                            }
+                        }
+                    }
+                }
                 if (dossier != null) {
                     item(key = "dossier_card") {
                         EditorialCard(modifier = Modifier.fillMaxWidth(), contentPadding = 18.dp) {

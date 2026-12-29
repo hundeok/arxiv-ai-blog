@@ -1,12 +1,15 @@
 package com.hundeok.arxivdesk.ui
 
+import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,8 +51,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -415,6 +428,16 @@ fun PaperDetailScreen(
                 }
             }
 
+            if (!paper.figureUrl.isNullOrBlank()) {
+                item(key = "figure_card") {
+                    PaperFigureCard(
+                        figureUrl = paper.figureUrl,
+                        contentDescription = paper.koreanTitle,
+                        onOpenUrl = onOpenUrl,
+                    )
+                }
+            }
+
             if (isLoading) {
                 item(key = "loading") {
                     Box(
@@ -610,6 +633,81 @@ fun PaperDetailScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PaperFigureCard(
+    figureUrl: String,
+    contentDescription: String,
+    onOpenUrl: (String) -> Unit,
+) {
+    val palette = LocalDeskPalette.current
+    var bitmap by remember(figureUrl) { mutableStateOf<ImageBitmap?>(null) }
+
+    LaunchedEffect(figureUrl) {
+        bitmap = withContext(Dispatchers.IO) {
+            runCatching {
+                val conn = (URL(figureUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 7000
+                    readTimeout = 8000
+                    setRequestProperty("User-Agent", "ArXivResearchDesk/1.2")
+                }
+                if (conn.responseCode != 200) return@runCatching null
+                val bytes = conn.inputStream.use { it.readBytes() }
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                var sample = 1
+                while (bounds.outWidth / sample > 1400 || bounds.outHeight / sample > 1400) {
+                    sample *= 2
+                }
+                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+
+    val loaded = bitmap ?: return
+    EditorialCard(modifier = Modifier.fillMaxWidth(), contentPadding = 14.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "📐 PAPER ARCHITECTURE · ARXIV FIGURE",
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 10.5.sp,
+                color = palette.indigo,
+            )
+            Text(
+                text = "원본 확대 ↗",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.muted,
+                modifier = Modifier.clickable { onOpenUrl(figureUrl) },
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White)
+                .clickable { onOpenUrl(figureUrl) }
+                .padding(8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                bitmap = loaded,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp),
+            )
         }
     }
 }

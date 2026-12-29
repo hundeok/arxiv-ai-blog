@@ -48,6 +48,7 @@ data class PaperMetadata(
     val institution: String? = null,
     @SerialName("related_ids") val relatedIds: List<String> = emptyList(),
     val lens: PaperLens? = null,
+    @SerialName("figure_url") val figureUrl: String? = null,
 ) {
     val webUrl: String
         get() = "https://arxiv-ai-blog.vercel.app/papers/$id"
@@ -377,10 +378,32 @@ data class GlossaryEntry(
 )
 
 @Serializable
+data class BestPaperEntry(
+    val id: String = "",
+    val rank: Int = 1,
+    val score: Double = 0.0,
+    val topic: String = "",
+    val reasons: List<String> = emptyList(),
+)
+
+@Serializable
+data class BestPapersTopicGroup(
+    val topic: String = "",
+    val items: List<BestPaperEntry> = emptyList(),
+)
+
+@Serializable
+data class BestPapersSection(
+    val overall: List<BestPaperEntry> = emptyList(),
+    @SerialName("by_topic") val byTopic: List<BestPapersTopicGroup> = emptyList(),
+)
+
+@Serializable
 data class ResearchLabData(
     @SerialName("algorithm_version") val algorithmVersion: String = "",
     @SerialName("generated_at") val generatedAt: String = "",
     @SerialName("total_papers") val totalPapers: Int = 0,
+    @SerialName("best_papers") val bestPapers: BestPapersSection? = null,
     @SerialName("code_lab") val codeLab: CodeLabSection = CodeLabSection(),
     val lineage: TechLineageSection = TechLineageSection(),
     val glossary: List<GlossaryEntry> = emptyList(),
