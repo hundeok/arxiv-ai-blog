@@ -1,0 +1,68 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>에이전트가 모델 가중치를 직접 수정할 때 | ArXiv Research Desk</title><meta name="description" content="에이전트가 경사하강법 없이 모델 가중치를 직접 수정하는 ‘가중치 공간 프로그래밍(WSP)’을 통해 모델의 행동을 효과적으로 제어하고 오류를 복구할 수…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2612_44245v2"><meta property="og:type" content="article"><meta property="og:title" content="에이전트가 모델 가중치를 직접 수정할 때"><meta property="og:description" content="에이전트가 경사하강법 없이 모델 가중치를 직접 수정하는 ‘가중치 공간 프로그래밍(WSP)’을 통해 모델의 행동을 효과적으로 제어하고 오류를 복구할 수…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2612_44245v2"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="에이전트가 모델 가중치를 직접 수정할 때"><meta name="twitter:description" content="에이전트가 경사하강법 없이 모델 가중치를 직접 수정하는 ‘가중치 공간 프로그래밍(WSP)’을 통해 모델의 행동을 효과적으로 제어하고 오류를 복구할 수…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "에이전트가 모델 가중치를 직접 수정할 때", "description": "에이전트가 경사하강법 없이 모델 가중치를 직접 수정하는 ‘가중치 공간 프로그래밍(WSP)’을 통해 모델의 행동을 효과적으로 제어하고 오류를 복구할 수…", "datePublished": "2026-12-28", "url": "https://arxiv-ai-blog.vercel.app/papers/2612_44245v2", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Yutao Sun"}, {"@type": "Person", "name": "Yue Xu"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "AI 에이전트", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "에이전트가 모델 가중치를 직접 수정할 때", "item": "https://arxiv-ai-blog.vercel.app/papers/2612_44245v2"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2612_44245v2", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2612_44245v2"});gtag('event', 'paper_view', {"paper_id": "2612_44245v2", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">AI 에이전트</span><span>2026-12-28</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>에이전트가 모델 가중치를 직접 수정할 때</h1><p class="subtitle">에이전트가 경사하강법 없이 모델 가중치를 직접 수정하는 ‘가중치 공간 프로그래밍(WSP)’을 통해 모델의 행동을 효과적으로 제어하고 오류를 복구할 수…</p><a class="desk-cta" href="/?p=2612_44245v2">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> When Agents Can Rewrite Model Weights</p>
+<p>- <strong>저자:</strong> Yutao Sun, Yue Xu, Mingshuai Chen, Tiancheng Zhao</p>
+<p>- <strong>발행일:</strong> 2026-12-28</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2612.44245v2" target="_blank" rel="noopener noreferrer">When Agents Can Rewrite Model Weights</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>에이전트가 가중치를 직접 수정(WSP)하면 추론 능력의 비약적 향상보다는 특정 행동 제어, 규칙 준수, 오류 복구에 탁월한 효과를 보입니다.</li>
+<li>가중치 수정 제어 능력은 에이전트 모델의 성능(GPT-5.6에서 GPT-6.3으로 갈수록 향상)에 크게 의존합니다.</li>
+<li>가중치 수정은 기존 학습 방식과 상호 보완적인 제3의 길로서, 학습 도중 발생하는 결함을 진단하고 수정하며 성과를 검증하는 데 유용합니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>최근 대형 언어 모델의 가중치를 에이전트가 직접 수정하여 수학 문제 풀이 능력을 높였다는 연구가 있었습니다. 하지만 이번 연구는 그 성과가 새로운 지능의 탄생이라기보다는, 사실상 기존 모델이 가진 &#x27;생성 오류&#x27;를 고치는 과정에 가깝다는 점을 밝혀냈습니다. 그럼에도 불구하고, 에이전트가 직접 가중치를 만지는 기술(WSP)은 매우 강력합니다. 모델이 시키는 대로 규칙을 따르게 하거나, 외부 공격에 저항하고, 학습 실패를 현장에서 즉시 복구하는 등 실무적으로 매우 유연한 통제력을 발휘하기 때문입니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>가중치 공간 프로그래밍(WSP)의 논란:</strong> 에이전트가 모델 가중치를 수정하여 수학 벤치마크 점수를 높였다는 결과가 보고되었으나, 이것이 &#x27;새로운 추론 능력의 획득&#x27;인지 단순히 &#x27;생성 버그를 패치&#x27;한 것인지에 대한 논쟁이 있었습니다.</li>
+<li><strong>성능 검증:</strong> 연구진은 기존의 수학 점수 향상이 추론 능력의 비약적 발전보다는, 반복되는 문장 생성을 막고 응답을 정제한 결과임을 확인했습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>가중치 직접 수정:</strong> 경사하강법(Gradient)을 사용하지 않고 에이전트가 모델 가중치에 직접 개입합니다.</li>
+<li><strong>다양한 편집기 활용:</strong> 연구진은 GPT-5.6, 6.0, 6.3 등 서로 다른 에이전트 모델을 사용하여 가중치 수정의 정밀도를 비교했습니다.</li>
+<li><strong>전략적 개입:</strong> 전체 가중치를 건드리는 대신, 특정 매트릭스나 레이어를 타깃팅하여 규칙 준수(compliance)를 강화하고 의사결정 정확도를 높였습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> 에이전트 모델이 고도화될수록(GPT-5.6 → 6.3) 규칙 준수율과 오류 복구 능력이 일관되게 상승했습니다.</li>
+<li><strong>실제 성능 수치:</strong></li>
+<li>단일 출력 행 수정 시, 문장 반복을 억제하면서도 새로 생성된 정답의 96.6%를 유지했습니다.</li>
+<li>규칙 준수 실험에서 GPT-6.3 에이전트는 95.6%의 높은 순응도를 보였습니다.</li>
+<li><strong>학습 복구:</strong> 롤백(Rollback)으로 삭제될 뻔한 학습 성과를 가중치 수정을 통해 78.2%까지 회복했습니다.</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>제3의 학습 전략:</strong> 데이터 설계나 알고리즘 개선 외에도, 에이전트가 모델의 학습 과정 중간에 개입하여 결함을 진단하고 즉각적으로 체크포인트를 수리하는 새로운 패러다임을 제시했습니다.</li>
+<li><strong>실무 적용:</strong> 모델 배포 후 발생하는 예기치 못한 출력 오류나 안전성 이슈를 전면 재학습 없이도 실시간으로 교정(Patch)할 수 있는 기술적 토대를 마련했습니다.</li>
+</ul>
+<blockquote>
+<p><strong>🔗 함께 읽어볼 만한 관련 문서</strong></p>
+<p>- <a href="https://arxiv.org/abs/2612.44245" target="_blank" rel="noopener noreferrer">2612.44245 When Agents Can Rewrite Model Weights - arXiv.org</a></p>
+<p>- <a href="https://theresanaiforthat.com/paper/when-agents-can-rewrite-model-weights/" target="_blank" rel="noopener noreferrer">When Agents Can Rewrite Model Weights | Paper | There&#x27;s An AI ...</a></p>
+<p>- <a href="https://papers.cool/arxiv/2612.44245" target="_blank" rel="noopener noreferrer">When Agents Can Rewrite Model Weights | Cool Papers ...</a></p>
+</blockquote>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;가중치를 직접 수정하는 WSP라니, 학계에서는 이를 &#x27;지능의 확장&#x27;이 아니라 &#x27;가중치 공간에서의 수술&#x27;로 봅니다. 수학적 수렴이 보장되지 않는 상황에서 에이전트가 가중치를 직접 건드리는 것은 매우 위험한 발상입니다. 모델의 해석 가능성(Interpretability)을 완전히 파괴할 위험이 큰데, 단순히 &#x27;버그 패치&#x27;로 치부하기엔 부작용에 대한 논의가 너무 부족하군요.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀도 일리는 있지만, 현장 입장에선 이야기가 다릅니다. 매번 몇 주씩 걸리는 파인튜닝이나 재학습 없이, 서비스 도중 발생한 할루시네이션이나 규칙 위반을 런타임에 즉시 패치할 수 있다면 이건 &#x27;게임 체인저&#x27;입니다. 물론 가중치 오염 리스크는 있겠지만, 롤백 없이 성능을 78% 복구한다는 건 운영 효율성 측면에서 포기할 수 없는 매력이죠.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;두 분 다 너무 진지하신 거 아닌가요? 이게 바로 &#x27;메타-러닝&#x27;의 정점 아닐까요? GPT-6.3이 스스로 가중치를 만지면서 최적화하는 모습이라니, 사실상 모델이 자기 뇌를 직접 수술하는 건데... 이거야말로 범용 인공지능(AGI)으로 가는 지름길이 될 것 같아요! 당장 제 졸업 논문 주제도 이걸로 바꿔서 WSP 활용한 자가 교정 에이전트 실험 돌려보겠습니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(AI 에이전트) 추천 해설</h2><ul><li><a href="/papers/2609_21857v1"><strong>성격 맞춤형 거대언어모델(LLM)은 더 나은 사회적 에이전트가 될 수 있는가?</strong><span>성격 기반의 파인튜닝이 기존 지시어 프롬프팅 방식보다 일관된 사회적 에이전트 역할을 수행하는지 검증했습니다.</span></a></li><li><a href="/papers/2607_22393v1"><strong>3D 장면을 보고 직접 행동할 수 있는가?: SceneActBench 연구 해설</strong><span>SceneActBench는 시각적 정보를 바탕으로 3D 환경 내에서 에이전트의 실질적인 조작 능력을 평가하는 최초의 통합 벤치마크입니다.</span></a></li><li><a href="/papers/2608_05095v1"><strong>거대 언어 모델 에이전트를 위한 경로 단위 지역화 및 재작성 기반 계층적 그래프 메모리</strong><span>계층적 구조: 기억을 &#x27;마이크로 그래프(MicroGraph)&#x27; 단위로 체계화하여 불필요한 정보를 줄이고 검색 효율을 높였습니다.</span></a></li></ul></section><footer><span>© <span class="hdc-year">2026</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
