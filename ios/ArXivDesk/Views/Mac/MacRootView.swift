@@ -31,9 +31,6 @@ struct MacRootView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
-        .sheet(isPresented: $store.macShowMorningBrief) {
-            MorningBriefSheet(palette: palette)
-        }
         .frame(minWidth: 1020, minHeight: 680)
     }
 
@@ -71,36 +68,6 @@ struct MacRootView: View {
                 .background(palette.card)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(palette.border, lineWidth: 1))
-
-                Button {
-                    store.macShowMorningBrief = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text("☀️ 3분 모닝 브리핑")
-                            .font(.system(size: 12, weight: .heavy))
-                        Spacer()
-                        if store.briefStreakCount > 0 {
-                            Text("🔥\(store.briefStreakCount)")
-                                .font(.system(size: 10.5, weight: .bold, design: .monospaced))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(palette.card.opacity(0.9))
-                                .foregroundStyle(palette.ink)
-                                .clipShape(Capsule())
-                        } else {
-                            Text("⌘B")
-                                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                                .opacity(0.7)
-                        }
-                    }
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 8)
-                    .background(palette.yellow)
-                    .foregroundStyle(palette.onAccent)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(palette.strongBorder, lineWidth: 1.1))
-                }
-                .buttonStyle(.plain)
             }
             .padding(.horizontal, 14)
             .padding(.top, 14)

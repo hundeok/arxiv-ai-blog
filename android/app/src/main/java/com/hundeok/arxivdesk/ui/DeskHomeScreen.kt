@@ -80,7 +80,6 @@ fun DeskHomeScreen(
     onSelectTopic: (String) -> Unit,
     onSelectRoleLens: (RoleLens) -> Unit,
     onToggleOnlyWithCode: () -> Unit,
-    onCompleteMorningBrief: () -> Unit,
     onOpenPaper: (PaperMetadata) -> Unit,
     onToggleBookmark: (PaperMetadata) -> Unit,
     onOpenExternalUrl: (String) -> Unit,
@@ -88,21 +87,9 @@ fun DeskHomeScreen(
     val palette = LocalDeskPalette.current
     val nf = remember { NumberFormat.getNumberInstance(Locale.US) }
     var visibleLimit by remember(state.activeTopic, state.searchQuery, state.onlyWithCode) { mutableIntStateOf(30) }
-    var showMorningBrief by remember { mutableStateOf(false) }
     val codePaperCount = remember(state.papers) { state.papers.count { !it.githubUrl.isNullOrBlank() } }
     val shownPapers = remember(state.filteredPapers, visibleLimit) {
         state.filteredPapers.take(visibleLimit)
-    }
-
-    if (showMorningBrief && state.papers.isNotEmpty()) {
-        MorningBriefDialog(
-            papers = state.papers.take(3),
-            roleLens = state.roleLens,
-            streakCount = state.briefStreakCount,
-            onDismiss = { showMorningBrief = false },
-            onOpenPaper = { p -> showMorningBrief = false; onOpenPaper(p) },
-            onComplete = onCompleteMorningBrief,
-        )
     }
 
     PullToRefreshBox(
@@ -278,48 +265,6 @@ fun DeskHomeScreen(
                         HeroMetricCell(topicTotal.toString(), "연구 축")
                         HeroMetricCell(codePaperCount.toString(), "코드 공개")
                         HeroMetricCell("${avgQuality}점", "평균 품질")
-                    }
-
-                    Spacer(Modifier.height(12.dp))
-
-                    Surface(
-                        onClick = { showMorningBrief = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = palette.yellow,
-                        border = BorderStroke(1.3.dp, palette.onAccent),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = "☀️ 오늘의 3분 AI 모닝 브리핑",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 13.5.sp,
-                                color = palette.onAccent,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                if (state.briefStreakCount > 0) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(999.dp))
-                                            .background(palette.card)
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = "🔥 ${state.briefStreakCount}일",
-                                            fontFamily = FontFamily.Monospace,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 11.sp,
-                                            color = palette.ink,
-                                        )
-                                    }
-                                }
-                                Text("→", fontWeight = FontWeight.ExtraBold, color = palette.onAccent)
-                            }
-                        }
                     }
                 }
             }

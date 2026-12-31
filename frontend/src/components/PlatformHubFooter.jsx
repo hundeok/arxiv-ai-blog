@@ -83,7 +83,9 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
 
           <a
             className="store-badge-card store-badge-android"
-            href="/contact/"
+            href="https://play.google.com/store/apps/details?id=com.hundeok.arxivdesk"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             <span className="store-badge-stripe stripe-green" aria-hidden="true" />
             <span className="store-badge-icon"><GooglePlaySvg /></span>
@@ -92,7 +94,7 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
               <strong>Google Play</strong>
               <em>Android · Jetpack Compose Native</em>
             </span>
-            <span className="store-status-pill pill-beta">CLOSED BETA</span>
+            <span className="store-status-pill pill-live">LIVE</span>
           </a>
         </div>
 

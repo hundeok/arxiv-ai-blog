@@ -91,7 +91,6 @@ fun ArXivDeskRoot(
                         onSelectTopic = { viewModel.selectTopic(it) },
                         onSelectRoleLens = { viewModel.selectRoleLens(it) },
                         onToggleOnlyWithCode = { viewModel.toggleOnlyWithCode() },
-                        onCompleteMorningBrief = { viewModel.markMorningBriefCompleted() },
                         onOpenPaper = { viewModel.openPaper(it) },
                         onToggleBookmark = { viewModel.toggleBookmark(it) },
                         onOpenExternalUrl = onOpenUrl,

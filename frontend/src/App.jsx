@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
-import { ArrowDown, ArrowUpRight, BookOpen, Flame, Menu, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, BookOpen, Menu, Moon, Search, Sparkles, Sun, X } from 'lucide-react';
 import PaperCard from './components/PaperCard';
 import SystemStatus from './components/SystemStatus';
 import ArchiveMode from './components/ArchiveMode';
@@ -8,7 +8,6 @@ import TrendingTicker from './components/TrendingTicker';
 import InsightsSection from './components/InsightsSection';
 import ShowdownSection from './components/ShowdownSection';
 import ResearchLabSection from './components/ResearchLabSection';
-import MorningBriefModal, { readBriefStreak } from './components/MorningBriefModal';
 import PlatformHubFooter from './components/PlatformHubFooter';
 import Analytics, { track } from './components/Analytics';
 
@@ -55,9 +54,7 @@ function App() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [theme, setTheme] = useState(() => window.localStorage.getItem('arxiv-research-theme') || 'light');
   const [viewMode, setViewMode] = useState(() => window.localStorage.getItem('arxiv-view-mode') || 'desk');
-  const [showMorningBrief, setShowMorningBrief] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [briefStreak, setBriefStreak] = useState(() => readBriefStreak());
 
   const initialRoute = parseRouteId(window.location.pathname, window.location.search);
   const [selectedId, setSelectedId] = useState(initialRoute.rawId);
@@ -169,9 +166,9 @@ function App() {
           {showdowns.length > 0 && (
             <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('showdowns'), 30); }}>논문 대조 분석</button>
           )}
-          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('lab'), 30); }}>리서치 랩 (4-in-1)</button>
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('lab'), 30); }}>리서치 랩 (5-in-1)</button>
           <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('archive'), 30); }}>논문 아카이브</button>
-          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('download-hub'), 30); }}>앱 다운로드 (iOS · Android)</button>
+          <button onClick={() => { setMobileMenuOpen(false); goHome(); setTimeout(() => scrollTo('download-hub'), 30); }}>앱 다운로드 (iOS · Mac · Android)</button>
           <a href="/about/" onClick={() => setMobileMenuOpen(false)}>운영 원칙</a>
         </nav>
       )}
@@ -207,11 +204,8 @@ function App() {
               <h1 id="hero-title">오늘의 AI 연구를<br /><em>맥락까지</em><span className="h1-tail"> 읽습니다.</span></h1>
               <p className="hero-copy">쏟아지는 arXiv 논문에서 실제로 흐름을 만드는 연구를 찾아, 핵심·한계·실무적 의미까지 한국어로 정리합니다.</p>
               <div className="hero-actions">
-                <button className="primary-button" onClick={() => setShowMorningBrief(true)}>
-                  ☀️ 오늘의 3분 브리핑
-                  {briefStreak.count > 0 && <span className="hero-streak-pill"><Flame size={13} /> {briefStreak.count}일</span>}
-                </button>
-                <button className="secondary-button" onClick={() => scrollTo('archive')}>최신 해설 읽기 <ArrowDown size={16} /></button>
+                <button className="primary-button" onClick={() => scrollTo('archive')}>최신 해설 읽기 <ArrowDown size={16} /></button>
+                <button className="secondary-button" onClick={() => scrollTo('lab')}>🏆 필독 베스트 Top 20</button>
                 <button className="text-button" onClick={() => scrollTo('insights')}>인사이트 · 주간 브리핑</button>
               </div>
               <div className="hero-stats">
@@ -306,16 +300,6 @@ function App() {
             ) : <div className="empty-state">검색 조건에 맞는 논문이 없습니다. 다른 주제나 검색어를 시도해 보세요.</div>}
           </section>
         </main>
-      )}
-
-      {showMorningBrief && (
-        <MorningBriefModal
-          papers={papers}
-          roleLens={roleLens}
-          onOpenPaper={selectPaper}
-          onClose={() => setShowMorningBrief(false)}
-          onCompleted={(updated) => setBriefStreak(updated)}
-        />
       )}
 
       <PlatformHubFooter totalPapers={papers.length} scheduleHours={pipelineStatus?.schedule_hours || 6} />

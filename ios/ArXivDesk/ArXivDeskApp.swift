@@ -59,11 +59,6 @@ struct ArXivDeskApp: App {
                 }
                 .keyboardShortcut("f", modifiers: .command)
 
-                Button("3분 모닝 브리핑") {
-                    store.macShowMorningBrief = true
-                }
-                .keyboardShortcut("b", modifiers: .command)
-
                 Button("최신 데이터 동기화") {
                     Task { await store.refreshAll() }
                 }

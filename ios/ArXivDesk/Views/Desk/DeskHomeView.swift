@@ -6,7 +6,6 @@ struct DeskHomeView: View {
 
     @State private var visibleLimit = 30
     @State private var showSearch = false
-    @State private var showMorningBrief = false
     @State private var safariItem: IdentifiableURL?
     @FocusState private var searchFocused: Bool
     @Namespace private var topicNamespace
@@ -121,9 +120,6 @@ struct DeskHomeView: View {
             }
             .sheet(item: $safariItem) { item in
                 SafariSheet(url: item.url).ignoresSafeArea()
-            }
-            .sheet(isPresented: $showMorningBrief) {
-                MorningBriefSheet(palette: palette)
             }
         }
     }
@@ -259,38 +255,6 @@ struct DeskHomeView: View {
             .padding(.vertical, 10)
             .background(palette.elevated)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-            Button {
-                DeskHaptics.light()
-                showMorningBrief = true
-            } label: {
-                HStack(spacing: 8) {
-                    Text("☀️ 오늘의 3분 AI 모닝 브리핑")
-                        .font(.subheadline.weight(.heavy))
-                    Spacer()
-                    if store.briefStreakCount > 0 {
-                        Text("🔥 \(store.briefStreakCount)일")
-                            .font(.system(.caption2, design: .monospaced).weight(.bold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(palette.card)
-                            .foregroundStyle(palette.ink)
-                            .clipShape(Capsule())
-                    }
-                    Image(systemName: "arrow.right")
-                        .font(.caption.weight(.bold))
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 11)
-                .background(palette.yellow)
-                .foregroundStyle(palette.onAccent)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(palette.strongBorder, lineWidth: 1.2)
-                )
-            }
-            .buttonStyle(BouncyPressStyle(scale: 0.97, haptic: false))
         }
         .padding(16)
         .editorialCard(palette)
