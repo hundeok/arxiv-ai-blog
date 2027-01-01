@@ -513,6 +513,24 @@ def is_fatal_billing_error(error: Any) -> bool:
     return any(pattern in msg for pattern in patterns)
 
 
+def public_error_code(error: Any) -> str:
+    """Allow only fixed diagnostics in public artifacts, logs and notifications."""
+    message = str(error).lower()
+    if "api_key_invalid" in message or "invalid api key" in message or "permission_denied" in message:
+        return "access_denied"
+    if "429" in message:
+        return "rate_limited"
+    if is_fatal_billing_error(error):
+        return "billing_or_quota"
+    if isinstance(error, TimeoutError) or "timed out" in message:
+        return "timeout"
+    if isinstance(error, ValueError):
+        return "invalid_data"
+    if isinstance(error, OSError):
+        return "io_failure"
+    return "operation_failed"
+
+
 def fetch_related_links(paper: dict[str, Any]) -> str:
     try:
         from ddgs import DDGS
@@ -541,7 +559,7 @@ def fetch_related_links(paper: dict[str, Any]) -> str:
                 return links_markdown + "\n"
             return ""
     except Exception as e:
-        print(f"Failed to fetch related links: {e}")
+        print("Failed to fetch related links:", public_error_code(e))
         return ""
 
 
@@ -656,7 +674,7 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, repo
                 if related_links:
                     markdown += related_links
             except Exception as e:
-                print(f"Failed to append related links: {e}")
+                print("Failed to append related links:", public_error_code(e))
                 
             try:
                 if not can_call():
@@ -665,7 +683,7 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, repo
                 account(comments_usage)
                 markdown += f"\n\n<script type=\"application/json\" id=\"ai-comments\">\n{comments_json}\n</script>\n"
             except Exception as e:
-                print(f"Failed to generate comments: {e}") # Non-fatal error
+                print("Failed to generate comments:", public_error_code(e))
 
             return markdown, usage
         except Exception as error:  # preserve both attempts in the persistent queue
@@ -2615,7 +2633,7 @@ def notify_telegram(title: str, url: str) -> None:
         )
         urlopen(req, timeout=10)
     except Exception as e:
-        print("Telegram notify failed:", e)
+        print("Telegram notify failed:", public_error_code(e))
 
 def notify_telegram_error(error_msg: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
@@ -2631,7 +2649,7 @@ def notify_telegram_error(error_msg: str) -> None:
         )
         urlopen(req, timeout=10)
     except Exception as e:
-        print("Telegram error notify failed:", e)
+        print("Telegram error notify failed:", public_error_code(e))
 
 def run() -> dict[str, Any]:
     state = load_state()
@@ -2682,7 +2700,7 @@ def run() -> dict[str, Any]:
             record["attempts"] = int(record.get("attempts", 0)) + 1
             record.update({
                 "status": "retry",
-                "last_error": str(error)[:1000],
+                "last_error": public_error_code(error),
                 "next_retry_at": retry_at(record["attempts"]),
                 "updated_at": now_iso(),
             })
@@ -2699,7 +2717,7 @@ def run() -> dict[str, Any]:
             # Fail-safe catch-up: if Monday's cron was dropped by GitHub Actions, generate this ISO week's briefing once.
             generate_weekly_briefing(force=False, state_override=state)
         except Exception as briefing_err:
-            print("Weekly briefing catch-up skipped/failed:", briefing_err)
+            print("Weekly briefing catch-up skipped/failed:", public_error_code(briefing_err))
 
     report["finished_at"] = now_iso()
     if report.get("fatal_error"):

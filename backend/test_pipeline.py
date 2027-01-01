@@ -7,6 +7,38 @@ import pipeline
 
 
 class PipelineUnitTests(unittest.TestCase):
+    def test_publication_failure_excludes_provider_body(self):
+        from unittest.mock import patch
+        record = {"id": "example", "paper": {}}
+        state = {"papers": {"example": record}}
+        with patch.object(pipeline, "load_state", return_value=state), \
+             patch.object(pipeline, "fetch_trending_papers", return_value=[]), \
+             patch.object(pipeline, "select_work", return_value=[record]), \
+             patch.object(pipeline, "review_reason", return_value=None), \
+             patch.object(pipeline, "download_pdf_text", return_value="text"), \
+             patch.object(pipeline, "generate_markdown", side_effect=RuntimeError("402 secret-canary")), \
+             patch.object(pipeline, "notify_telegram_error") as notify, \
+             patch.object(pipeline, "rebuild_metadata"), \
+             patch.object(pipeline, "atomic_json_write") as writes, patch("builtins.print") as logs:
+            report = pipeline.run()
+        self.assertEqual(report["health"], "degraded")
+        self.assertEqual(record["last_error"], "billing_or_quota")
+        self.assertTrue(notify.called)
+        self.assertNotIn("secret-canary", repr((writes.call_args_list, notify.call_args_list, logs.call_args_list)))
+
+    def test_reporting_preserves_metrics_without_exception_text(self):
+        import fetch_reporting
+        from unittest.mock import patch
+        previous = {"ga4": {"total_page_views": 42}, "gsc": {"site_clicks": 7}}
+        with patch.object(pipeline, "load_json", return_value=previous), \
+             patch.object(fetch_reporting, "_load_credentials", side_effect=ValueError("secret-canary")), \
+             patch.object(pipeline, "atomic_json_write") as writes, patch("builtins.print") as logs:
+            result = fetch_reporting.collect_reporting_metrics()
+        self.assertEqual(result["ga4"]["total_page_views"], 42)
+        self.assertEqual(result["gsc"]["site_clicks"], 7)
+        self.assertEqual(result["ga4"]["error"], "invalid_data")
+        self.assertNotIn("secret-canary", repr((writes.call_args_list, logs.call_args_list)))
+
     def test_published_source_cannot_be_replaced_by_new_revision(self):
         old = {"title": "Example", "pdf_link": "https://arxiv.org/pdf/2601.12345v1"}
         record = {"id": "2601_12345v1", "paper": old, "status": "published"}

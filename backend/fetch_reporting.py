@@ -204,7 +204,7 @@ def collect_reporting_metrics(days: int = 28) -> dict[str, Any]:
         creds = _load_credentials()
         token = creds.token
     except Exception as exc:
-        err = str(exc)[:300]
+        err = pipeline.public_error_code(exc)
         result["ga4"] = {**result["ga4"], "status": "warning", "error": err}
         result["gsc"] = {**result["gsc"], "status": "warning", "error": err}
         pipeline.atomic_json_write(REPORTING_PATH, result)
@@ -215,7 +215,7 @@ def collect_reporting_metrics(days: int = 28) -> dict[str, Any]:
     try:
         result["ga4"] = fetch_ga4_metrics(token, property_id, days=days)
     except Exception as exc:
-        err = str(exc)[:400]
+        err = pipeline.public_error_code(exc)
         result["ga4"] = {**result["ga4"], "status": "warning", "error": err}
         print("GA4 fetch failed (non-fatal, kept previous data):", err)
 
@@ -223,7 +223,7 @@ def collect_reporting_metrics(days: int = 28) -> dict[str, Any]:
     try:
         result["gsc"] = fetch_gsc_metrics(token, site_url, days=days)
     except Exception as exc:
-        err = str(exc)[:400]
+        err = pipeline.public_error_code(exc)
         result["gsc"] = {**result["gsc"], "status": "warning", "error": err}
         print("GSC fetch failed (non-fatal, kept previous data):", err)
 

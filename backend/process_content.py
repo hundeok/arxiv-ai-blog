@@ -1,7 +1,6 @@
 """Backward-compatible entry point for the stateful publishing pipeline."""
 
 import sys
-import traceback
 
 from pipeline import (
     audit_existing_cards,
@@ -10,6 +9,7 @@ from pipeline import (
     generate_paper_showdown,
     generate_weekly_briefing,
     notify_telegram_error,
+    public_error_code,
     rebuild_only,
     run,
     translate_existing_titles,
@@ -50,7 +50,7 @@ if __name__ == "__main__":
         else:
             generate_blog_posts()
     except Exception as e:
-        error_msg = f"Crash in process_content.py:\n\n{traceback.format_exc()}"
+        error_msg = f"Crash in process_content.py: {public_error_code(e)}"
         print(error_msg)
         notify_telegram_error(error_msg)
         sys.exit(1)
