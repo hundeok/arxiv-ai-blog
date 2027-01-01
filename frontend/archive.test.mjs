@@ -1,4 +1,4 @@
-import { latency, selection } from './src/research-tools.js';
+import { latency, selection, revision } from './src/research-tools.js';
 import { compare } from './public/guides/metrics/metrics.js';
 import { searchId } from './src/desk.js';
 import { readShelf, toggleSaved } from './src/shelf.js';
@@ -25,12 +25,38 @@ test('selection counts distinguish omissions, excess and undefined denominators'
   assert.equal(selection([1,0,0]).exact,true);
   for(const args of [[0,0,0],[1,0.1,1],[1,-1,0]]) assert.equal(selection(args),null);
 });
+test('crawler entry points and editorial pages are reachable without JavaScript',()=>{
+  const site='https://arxiv-ai-blog.vercel.app';
+  assert.ok(read('./dist/robots.txt').includes('Sitemap: '+site+'/sitemap-index.xml'));
+  assert.ok(read('./dist/sitemap-index.xml').includes('<loc>'+site+'/sitemap.xml</loc>'));
+  const map=read('./dist/sitemap.xml');
+  for(const path of ['/about/','/contact/','/ai-policy/','/privacy/']){
+    const html=read('./dist'+path+'index.html');
+    assert.ok(html.includes('rel="canonical" href="'+site+path+'"') && html.includes('<h1>'),path);
+    assert.ok(map.includes('<loc>'+site+path+'</loc>'),path);
+    for(const entry of ['/','/archive/','/tools/','/topics/self-correction/'])
+      assert.ok(read('./dist'+entry+'index.html').includes('href="'+path+'"'),entry+path);
+  }
+  assert.match(read('./dist/ads.txt'),/^google\.com, pub-8295877269663675, DIRECT, f08c47fec0942fa0\s*$/m);
+});
+test('paired answers separate net change from lost correct answers',()=>{
+  const a=revision([80,0,5,15]), b=revision([70,10,15,5]);
+  assert.equal(a.delta,b.delta);
+  assert.deepEqual(b,{total:100,before:80,after:85,delta:5,net:5,recovery:75,regression:12.5});
+  assert.equal(revision([0,0,1,0]).regression,null);
+  assert.equal(revision([0,1,0,0]).recovery,null);
+  assert.equal(revision([65,15,5,15]).delta,-10);
+  for(const n of [NaN,0,-1,0.1,1e9+1]) assert.equal(revision([0,0,0,n]),null);
+});
 test('tool and report pages link to one another and indexable papers',()=>{
   const tools=read('./dist/tools/index.html');
   const map=read('./dist/sitemap.xml');
-  for(const [slug,id] of [['long-context','latency'],['agent-evaluation','selection']]){
+  for(const [slug,id] of [['long-context','latency'],['agent-evaluation','selection'],['self-correction','revision']]){
     const path='/topics/'+slug+'/';
     const html=read('./dist'+path+'index.html');
+    assert.ok(read('./dist/index.html').includes('href="'+path+'"'));
+    assert.ok(map.includes('https://arxiv-ai-blog.vercel.app'+path+'</loc>'));
+    assert.ok(html.includes('rel="canonical" href="https://arxiv-ai-blog.vercel.app'+path+'"'));
     assert.ok(tools.includes('href="'+path+'"') && tools.includes('id="'+id+'"'));
     assert.ok(html.includes('href="/tools/#'+id+'"'));
     const links=[...html.matchAll(/href="(\/papers\/[^"]+)"/g)];

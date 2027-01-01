@@ -1,4 +1,6 @@
 export const topicReports = {
+  '2609_11864v1':'/topics/self-correction/',
+  '2610_13672v1':'/topics/self-correction/',
   '2612_41283v1':'/topics/long-context/',
   '2608_01247v1':'/topics/long-context/',
   '2611_14309v1':'/topics/agent-evaluation/',
@@ -7,7 +9,8 @@ export const topicReports = {
 
 export const pages = {
   '/': ['홈', 'AI 논문 한국어 해설과 연구 동향', '최신 arXiv 논문의 핵심과 한계를 한국어로 읽고, 주제별 흐름과 비교 분석을 살펴보세요.'],
-  '/tools/': ['도구함', 'AI 연구 도구함', '추론 시간과 도구 선택 정밀도·재현율을 계산하고, 정확도와 오류 감소율을 비교하세요.'],
+  '/tools/': ['도구함', 'AI 연구 도구함', 'AI 자기수정 전후의 정확도, 추론 시간, 도구 선택 정밀도와 재현율을 계산합니다.'],
+  '/topics/self-correction/': ['자기수정', 'LLM 자기수정은 언제 정확도를 높일까?', 'RetroThinker와 UPTURN을 비교하고, 오답을 고친 수와 정답을 잃은 수로 자기수정의 순효과를 계산합니다.'],
   '/topics/long-context/': ['긴 문맥', '긴 문맥 처리: 속도와 KV 캐시 품질을 따로 재는 법', 'HyLin과 RestoreKV의 실험 조건을 비교하고 첫 응답과 후속 질문의 병목을 구분합니다.'],
   '/topics/agent-evaluation/': ['에이전트 평가', 'AI 에이전트가 요청을 빠뜨릴 때 확인할 두 가지', 'MMDM과 TeamGym을 통해 도구 선택 오류와 정보 전달 실패를 구분합니다.'],
   '/archive/': ['논문 검색', 'AI 논문 검색 · 전체 아카이브', '제목, 연구자, 기관과 연구 주제로 한국어 해설을 검색하고 코드 공개 논문을 모아보세요.'],

@@ -1,3 +1,17 @@
+// Paired outcomes, including attempts where the model left its answer untouched.
+export function revision([kept, lost, fixed, missed]) {
+  const counts = [kept, lost, fixed, missed];
+  if (!counts.every(n=>Number.isSafeInteger(n) && n>=0 && n<=1e9)) return null;
+  const total = kept + lost + fixed + missed;
+  if (!total) return null;
+  return {
+    total, before:100*(kept+lost)/total, after:100*(kept+fixed)/total,
+    delta:100*(fixed-lost)/total, net:fixed-lost,
+    recovery:fixed+missed ? 100*fixed/(fixed+missed) : null,
+    regression:kept+lost ? 100*lost/(kept+lost) : null,
+  };
+}
+
 // Sequential stages only; preserve the precision of intermediate values.
 export function latency([fixed, input, output, prefill, decode]) {
   if (![fixed,input,output].every(n=>Number.isFinite(n) && n>=0 && n<=1e9)

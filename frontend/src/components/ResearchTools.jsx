@@ -1,11 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { latency, selection } from '../research-tools';
+import { latency, selection, revision } from '../research-tools';
 import { track } from './Analytics';
 import { pages } from '../desk';
 
 const timePath = '/topics/long-context/';
 const teamPath = '/topics/agent-evaluation/';
+const revisionPath = '/topics/self-correction/';
 const specs = {
+  revision: {
+    title:'자기수정 전후 정확도', path:revisionPath,
+    intro:'같은 문제를 수정 전후에 같은 기준으로 채점하세요. 답을 바꾸지 않은 문제도 포함합니다. 처음 두 예시는 정확도 변화가 같지만 잃어버린 정답 수가 다릅니다.',
+    labels:['정답 → 정답','정답 → 오답','오답 → 정답','오답 → 오답'],
+    samples:[['정답 유지',80,0,5,15],['정답 10개 손실',70,10,15,5],['수정 후 악화',65,15,5,15]],
+    formula:'정확도 변화(%p) = (고친 오답 수 − 잃은 정답 수) ÷ 전체 문항 수 × 100. 오답 회복률은 처음 틀린 문제 중 맞힌 비율, 정답 손실률은 처음 맞힌 문제 중 틀린 비율입니다. 분모가 0이면 —로 표시합니다.',
+    error:'각 칸에 0~10억 사이 정수를 넣고 최소 한 문항을 포함하세요.',
+    calculate:revision,
+    output:r=>[['전체',r.total,'문항'],['수정 전',r.before,'%'],['수정 후',r.after,'%'],['정확도 변화',r.delta,'%p'],['정답 순증감',r.net,'개'],['오답 회복률',r.recovery,'%'],['정답 손실률',r.regression,'%']]
+  },
   latency: {
     title:'단계별 추론 시간', path:timePath,
     intro:'검색과 통신, 입력 처리, 출력 생성이 순서대로 끝나는 요청 하나를 가정합니다. 단계가 겹치거나 대기열이 달라지는 환경의 실측값은 아닙니다.',
@@ -31,6 +42,7 @@ const specs = {
 const fmt = new Intl.NumberFormat('ko-KR',{maximumSignificantDigits:5});
 function Calculator({kind}) {
   const spec = specs[kind];
+  const counts = kind !== 'latency';
   const [values,setValues] = useState(()=>spec.samples[0].slice(1).map(String));
   const result = spec.calculate(values.map(v=>v==='' ? NaN : Number(v)));
   return <section className="workpad" id={kind} aria-labelledby={kind+'-heading'}>
@@ -39,12 +51,12 @@ function Calculator({kind}) {
     <div className="work-presets">{spec.samples.map(([name,...args])=>
       <button type="button" key={name} onClick={()=>setValues(args.map(String))}>{name}</button>)}</div>
     <div className="work-inputs">{spec.labels.map((label,i)=>
-      <label key={label}>{label}<input type="number" min={i>2?0.001:0} max={i>2?10000:1e9}
-        step={kind==='selection'?1:'any'} inputMode={kind==='selection'?'numeric':'decimal'}
+      <label key={label}>{label}<input type="number" min={!counts && i>2?0.001:0} max={!counts && i>2?10000:1e9}
+        step={counts?1:'any'} inputMode={counts?'numeric':'decimal'}
         value={values[i]} onChange={e=>setValues(values.map((v,j)=>i===j?e.target.value:v))}/></label>)}</div>
     <div role="status" aria-live="polite" aria-atomic="true" className="work-results">
       {result ? spec.output(result).map(([name,n,unit])=><div key={name}>{name}
-        <strong>{n===null?'—':typeof n==='string'?n:fmt.format(n)+unit}</strong></div>) : spec.error}
+        <strong>{n===null?'—':typeof n==='string'?n:(Number.isInteger(n)?n.toLocaleString('ko-KR'):fmt.format(n))+unit}</strong></div>) : spec.error}
     </div>
     <details><summary>계산식과 해석</summary>{spec.formula}</details>
     <a href={spec.path}>{pages[spec.path][1]} →</a>
@@ -53,6 +65,32 @@ function Calculator({kind}) {
 
 function Paper({id,children}) {
   return <a href={'/papers/'+id} onClick={()=>track('topic_paper_open',{paper_id:id})}>{children}</a>;
+}
+
+function SelfCorrection() {
+  return <>
+    <p className="work-lede">AI 튜터가 100문제 중 80개를 맞혔습니다. 답을 다시 검토한 뒤에는 85개를 맞혔습니다. 처음 맞힌 80개는 모두 그대로일까요?</p>
+    <h2>같은 85점, 다른 두 튜터</h2>
+    <p>튜터 A는 틀린 답 5개를 고치고 맞힌 답은 그대로 뒀습니다. 튜터 B는 틀린 답을 15개나 고쳤지만 맞힌 답 10개를 틀리게 바꿨습니다. 두 튜터의 점수는 같아도 처음에 옳은 풀이를 쓴 학생 80명 중 B의 조언으로 오답을 받는 학생은 10명입니다.</p>
+    <p>이 가상 수업에서 B는 처음 틀린 문제의 75%를 회복하고, 처음 맞힌 문제의 12.5%를 잃었습니다. 두 비율을 그대로 빼면 안 됩니다. 20문제와 80문제가 각각 분모이기 때문입니다. 전체 정확도 변화는 (15 − 10) ÷ 100으로 5%p입니다.</p>
+    <a href="/tools/#revision">두 튜터의 결과를 바꿔서 계산하기 →</a>
+    <h2>음성 모델에서 ‘수정’ 한 번은 무엇을 셀까?</h2>
+    <p>RetroThinker는 질문을 다 듣기 전에 시작한 풀이를 나중에 되짚습니다. 조기 추론 설정 65%에 선호 학습을 적용한 사례 분석에서 수정의 42%는 원래 단계와 논리적으로 같다고 분류됐습니다. 세고 있는 것은 최종 답이 아니라 풀이 중 수정입니다.</p>
+    <p>예를 들어 “12에서 4를 빼자”를 “12 − 4를 계산하자”로 고쳤다면 문장이 달라져도 계산은 그대로입니다. 한 문제에서 여러 번 수정할 수도 있으므로 이 42%를 계산기의 ‘정답 → 정답’ 칸에 넣을 수 없습니다.</p>
+    <p><Paper id="2609_11864v1">RetroThinker 한국어 해설</Paper> · <a href="https://arxiv.org/html/2609.11864v1">원문 표 I와 수정 분류</a></p>
+    <h2>수학 모델의 평균 점수로는 무엇을 모를까?</h2>
+    <p>UPTURN은 풀이를 어디서부터 다시 시작할지 고릅니다. 표 1의 Qwen3-4B에서 AIME24 평균 정확도는 Base@32가 32.6%, UPTURN@16이 50.8%입니다. 18.2%p 차이지만 처음 생성하는 풀이 수도 다릅니다. 같은 답안 한 장씩을 고치기 전후로 채점한 기록이 아닙니다.</p>
+    <p><Paper id="2610_13672v1">UPTURN 한국어 해설</Paper> · <a href="https://arxiv.org/html/2610.13672v1">원문 표 1</a></p>
+    <h2>내 모델을 시험한다면</h2>
+    <ol>
+      <li>문제마다 처음 만든 답 하나를 저장합니다. 수정하지 않은 답도 남겨 둡니다.</li>
+      <li>같은 채점표로 최초 답과 최종 답을 독립적으로 판정합니다. 채점이 불가능했던 건수는 따로 공개합니다.</li>
+      <li>각 문제를 네 칸 중 한 곳에만 넣습니다. 정답 손실이 크다면 고친 문제부터 살펴보고, 새로 주어진 단서가 있었는지 확인합니다.</li>
+      <li>같은 시간 한도에서 처음부터 다시 푼 결과와도 비교합니다. 단순히 더 오래 계산한 효과와 수정 방식의 차이를 구별하기 위해서입니다.</li>
+    </ol>
+    <p>학생에게 최초 풀이까지 보여주는 서비스라면 정답을 뒤집은 사례가 중요합니다. 최종 답만 보여준다면 문항별 오류의 심각도와 추가 대기 시간도 함께 비교하세요.</p>
+    <a href="/guides/metrics/">정확도 변화와 오류 감소율 구별하기 →</a>
+  </>;
 }
 
 function LongContext() {
@@ -101,14 +139,16 @@ export default function ResearchTools({path}) {
       <a href="#latency"><small>01 · 속도</small>추론 시간 ↓</a>
       <a href="#selection"><small>02 · 정확성</small>정밀도와 재현율 ↓</a>
       <a href="/guides/metrics/"><small>03 · 변화율</small>정확도와 오류 감소율 ↗</a>
+      <a href="#revision"><small>04 · 자기수정</small>오답 회복과 정답 손실 ↓</a>
     </nav>
     <Calculator kind="latency"/>
     <Calculator kind="selection"/>
+    <Calculator kind="revision"/>
     <p>예시는 논문 실측값이 아닙니다. <a href="/contact/">계산 오류 제보</a></p>
   </div>;
   return <article className="workbench report">
     <a href="/tools/">← 연구 도구함</a>
-    {path===timePath ? <LongContext/> : <AgentEvaluation/>}
+    {path===timePath ? <LongContext/> : path===revisionPath ? <SelfCorrection/> : <AgentEvaluation/>}
     <footer>ArXiv Desk · 원문 v1 기준 · AI를 활용한 비교 해설입니다. 실험 설계와 예시는 편집부 해석입니다. <a href="/ai-policy/">AI 활용 고지</a> · <a href="/contact/">정정 요청</a></footer>
   </article>;
 }

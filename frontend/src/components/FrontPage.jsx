@@ -56,6 +56,7 @@ export default function FrontPage({papers, insights, briefing, comparison, total
     <div className="section-line"><h2>리서치 랩</h2></div>
     <nav className="desk-guides" aria-label="주제별 심층 읽기">
       <a href="/tools/"><small>직접 계산하기</small>AI 연구 도구함 ↗</a>
+      <a href="/topics/self-correction/"><small>LLM 자기수정</small>답을 고치면 더 정확해질까? ↗</a>
       <a href="/topics/long-context/"><small>긴 문맥 처리</small>속도와 캐시 품질을 따로 재는 법 ↗</a>
       <a href="/topics/agent-evaluation/"><small>에이전트 평가</small>선택 오류인가, 전달 실패인가? ↗</a>
     </nav>

@@ -40,7 +40,12 @@ try {
     const body = renderToStaticMarkup(h('main',{className:'site-shell'},
       h('nav',{className:'studio-index'},Object.entries(pages).map(([url,[label]])=>h('a',{key:url,href:url},label))),
       path==='/'?null:h('h1',null,heading),
-      views[path] || h(Lab,{lab,papers,dossiers,activeTab:path.split('/')[2] || 'best'})));
+      views[path] || h(Lab,{lab,papers,dossiers,activeTab:path.split('/')[2] || 'best'}),
+      h('nav',{className:'studio-index','aria-label':'사이트 안내'},
+        h('a',{href:'/about/'},'운영 원칙'),
+        h('a',{href:'/ai-policy/'},'AI·저작권 고지'),
+        h('a',{href:'/privacy/'},'개인정보처리방침'),
+        h('a',{href:'/contact/'},'문의·정정'))));
     const html = template.replace(/<title>.*?<\/title>/,'<title>'+ title +'</title>')
       .replace(/((?:name|property)="(?:twitter:|og:)?description" content=")[^"]*/g,'$1'+description)
       .replace(/((?:name|property)="(?:twitter:|og:)title" content=")[^"]*/g,'$1'+title)
