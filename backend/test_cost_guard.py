@@ -31,6 +31,32 @@ class CostTests(unittest.TestCase):
         self.generate.return_value = self.response
         self.state = {}
 
+    def test_editorial_spend_updates_both_views_not_publication_time(self):
+        root = guard.LEDGER.parent
+        with patch.multiple(pipeline, STATUS_PATH=root/"status.json", INSIGHTS_PATH=root/"insights.json",
+                            STATE_PATH=root/"state.json"):
+            pipeline.atomic_json_write(pipeline.STATUS_PATH, {"last_publication_run": {"finished_at": "prior"}})
+            pipeline.atomic_json_write(pipeline.INSIGHTS_PATH, {"overview": {}, "generated_at": "prior"})
+            self.call("showdown")
+            self.state["daily_usage"]["date"] = guard.today()
+            pipeline.save_editorial_state(self.state)
+            status = pipeline.read_archive(pipeline.STATUS_PATH)
+            insights = pipeline.read_archive(pipeline.INSIGHTS_PATH)
+            self.assertEqual(status["last_publication_run"]["finished_at"], "prior")
+            self.assertEqual(insights["generated_at"], "prior")
+            self.assertEqual(status["usage_total"]["requests"], 1)
+            self.assertEqual(status["cost_snapshot"]["state_minus_ledger_usd"], 0)
+            self.assertEqual(insights["overview"]["estimated_total_usd"],
+                             round(self.state["usage_total"]["estimated_usd"], 4))
+
+    def test_unresolved_cost_not_counted_as_confirmed(self):
+        guard.save({"version": 1, "days": {guard.today(): {"attempts": 1, "unknown": 1, "held": 0.02}}})
+        snap = pipeline.usage_snapshot({})["cost_snapshot"]
+        self.assertEqual(snap["day_estimated_usd"], 0)
+        self.assertEqual(snap["day_held_usd"], 0.02)
+        self.assertEqual(snap["month_including_holds_usd"], 0.02)
+        self.assertIsNone(snap["state_minus_ledger_usd"])
+
     def call(self, purpose="paper"):
         return pipeline.metered_generate(self.client, purpose, self.state, model=guard.MODEL,
             contents="비공개 본문", config=SimpleNamespace(max_output_tokens=100))

@@ -747,6 +747,43 @@ def next_scheduled_at() -> str:
     return (now + timedelta(hours=SCHEDULE_HOURS - (now.hour % SCHEDULE_HOURS))).isoformat()
 
 
+def usage_snapshot(state):
+    """Legacy lifetime totals and ledger coverage are different time windows."""
+    ledger = cost_guard.load()
+    date = cost_guard.today()
+    totals = cost_guard.summary(ledger, date)
+    day = ledger["days"].get(date, {})
+    meter = state.get("daily_usage", {})
+    metered = day.get("usd", 0)
+    return {
+        "usage_total": state.get("usage_total", empty_usage()),
+        "cost_snapshot": {
+            "date_utc": date,
+            "tracking_from_utc": ledger.get("tracking_from_utc"),
+            "day_estimated_usd": metered,
+            "day_held_usd": day.get("held", 0),
+            "day_attempts": totals["attempts"],
+            "day_unknown": totals["today_unknown"],
+            "month_including_holds_usd": totals["monthly"],
+            "month_unknown": totals["unknown"],
+            "state_minus_ledger_usd": round(meter["estimated_usd"] - metered, 8)
+                if meter.get("date") == date and "estimated_usd" in meter else None,
+        },
+    }
+
+
+def save_editorial_state(state):
+    # A comparison, dossier or briefing is not a paper publication. Preserve
+    # the last paper run, retry times, and traffic collection timestamps.
+    status = read_archive(STATUS_PATH)
+    insights = read_archive(INSIGHTS_PATH)
+    status.update(usage_snapshot(state))
+    insights["overview"]["estimated_total_usd"] = round(status["usage_total"]["estimated_usd"], 4)
+    atomic_json_write(STATE_PATH, state)
+    atomic_json_write(STATUS_PATH, status)
+    atomic_json_write(INSIGHTS_PATH, insights)
+
+
 def status_payload(state: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
     retry_times = [
         record.get("next_retry_at") for record in state["papers"].values()
@@ -761,7 +798,7 @@ def status_payload(state: dict[str, Any], report: dict[str, Any]) -> dict[str, A
         "next_retry_at": min(retry_times) if retry_times else None,
         "next_scheduled_at": next_scheduled_at(),
         "schedule_hours": SCHEDULE_HOURS,
-        "usage_total": state.get("usage_total", empty_usage()),
+        **usage_snapshot(state),
         "pricing": {
             "input_usd_per_million": INPUT_USD_PER_MILLION,
             "output_usd_per_million": OUTPUT_USD_PER_MILLION,
@@ -903,7 +940,7 @@ def _generate_single_paper_showdown(force: bool = False) -> dict[str, Any]:
         "updated_at": now_iso(),
         "showdowns": updated_list[:24],
     })
-    atomic_json_write(STATE_PATH, state)
+    save_editorial_state(state)
     notify_telegram(f"⚖️ [논문 대조 분석] {entry['title']}", f"{SITE_URL}/#showdowns")
     print("Paper showdown generated:", showdown_id, json.dumps(usage, ensure_ascii=False))
     return entry
@@ -1251,7 +1288,7 @@ def _generate_single_deep_dossier(force: bool = False) -> dict[str, Any] | None:
         "updated_at": now_iso(),
         "dossiers": updated[:18],
     })
-    atomic_json_write(STATE_PATH, state)
+    save_editorial_state(state)
     notify_telegram(f"🗞️ [특집 리포트 #{issue_no}] {entry['title']}", f"{SITE_URL}/#lab")
     print("Deep dossier generated:", dossier_id, json.dumps(usage, ensure_ascii=False))
     return entry
@@ -1696,7 +1733,7 @@ themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
             build_static_briefing_page(items, insights_existing, new_briefings_doc),
         )
     if state_override is None:
-        atomic_json_write(STATE_PATH, state)
+        save_editorial_state(state)
     notify_telegram(f"[주간 브리핑 {week_id}] {entry['headline']}", f"{SITE_URL}/briefing/")
     print("Weekly briefing generated:", week_id, json.dumps(usage, ensure_ascii=False))
     return entry

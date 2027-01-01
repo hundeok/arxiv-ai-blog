@@ -444,6 +444,14 @@ class PipelineUnitTests(unittest.TestCase):
         )
         self.assertEqual(insights["performance"]["site_28d"]["page_views"], 5000)
         self.assertEqual(insights["performance"]["popular_papers"][0]["id"], "2612_00001v1")
+        reporting["ga4"].update(status="warning", collected_at="previous")
+        partial = pipeline.build_insights(items, {}, {}, [], reporting)["performance"]
+        self.assertEqual(partial["ga4_collected_at"], "previous")
+        self.assertFalse(partial["popular_papers"][0]["has_ga4_row"])
+        self.assertEqual(partial["popular_papers"][0]["views"], 0)
+        self.assertEqual(partial["popular_papers"][0]["clicks"], 200)
+        reporting["gsc"]["status"] = "warning"
+        self.assertEqual(pipeline.build_insights(items, {}, {}, [], reporting)["performance"]["popular_papers"], [])
 
     def test_static_paper_html_renders_semantic_markup_without_cloaking_or_raw_json(self):
         md = (

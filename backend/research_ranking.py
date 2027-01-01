@@ -167,19 +167,21 @@ def build_insights(
     last_run = state.get("last_publication_run") or state.get("last_run") or {}
 
     performance = None
-    if reporting and (reporting.get("ga4", {}).get("status") == "ok" or reporting.get("gsc", {}).get("status") == "ok"):
+    if reporting:
         ga4 = reporting.get("ga4", {})
         gsc = reporting.get("gsc", {})
+        ga_rows = ga4.get("papers", {}) if ga4.get("status") == "ok" else {}
+        search_rows = gsc.get("papers", {}) if gsc.get("status") == "ok" else {}
         by_id = {item["id"]: item for item in items}
         popular = []
-        seen_ids = set(ga4.get("papers", {}).keys()) | set(gsc.get("papers", {}).keys())
+        seen_ids = set(ga_rows) | set(search_rows)
         for pid in sorted(seen_ids):
             item = by_id.get(pid)
             if not item:
                 continue
-            views = int(ga4.get("papers", {}).get(pid, {}).get("views", 0) or 0)
-            clicks = int(gsc.get("papers", {}).get(pid, {}).get("clicks", 0) or 0)
-            impressions = int(gsc.get("papers", {}).get(pid, {}).get("impressions", 0) or 0)
+            views = int(ga_rows.get(pid, {}).get("views", 0) or 0)
+            clicks = int(search_rows.get(pid, {}).get("clicks", 0) or 0)
+            impressions = int(search_rows.get(pid, {}).get("impressions", 0) or 0)
             if views + clicks + impressions <= 0:
                 continue
             popular.append({
@@ -189,11 +191,17 @@ def build_insights(
                 "views": views,
                 "clicks": clicks,
                 "impressions": impressions,
+                "has_ga4_row": pid in ga_rows,
+                "has_gsc_row": pid in search_rows,
             })
         popular.sort(key=lambda row: (row["views"] + row["clicks"] * 3, row["impressions"]), reverse=True)
         performance = {
             "window_days": int(reporting.get("window_days", 28)),
             "collected_at": reporting.get("updated_at"),
+            "ga4_collected_at": ga4.get("collected_at"),
+            "gsc_collected_at": gsc.get("collected_at"),
+            "gsc_start_date": gsc.get("start_date"),
+            "gsc_end_date": gsc.get("end_date"),
             "ga4_status": ga4.get("status", "unconfigured"),
             "ga4_scope": ga4.get("scope", "legacy"),
             "gsc_status": gsc.get("status", "unconfigured"),

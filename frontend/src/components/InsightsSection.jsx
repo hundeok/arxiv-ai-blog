@@ -26,6 +26,10 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
   const keywords = insights?.hot_keywords || [];
   const picks = (insights?.editorial_picks || []).slice(0, 6);
   const performance = insights?.performance;
+  const gaReady = performance?.ga4_status === 'ok';
+  const searchReady = performance?.gsc_status === 'ok';
+  const metric = (ready, value, unit = '') =>
+    ready && Number.isFinite(value) ? value.toLocaleString('ko-KR') + unit : '—';
   const popularPapers = performance?.popular_papers || [];
   const monthly = insights?.monthly_velocity || [];
   const maxMonthCount = Math.max(1, ...monthly.map((m) => m.count));
@@ -223,17 +227,17 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
               </div>
             )}
 
-            {performance && (popularPapers.length > 0 || performance.site_28d?.page_views > 0 || performance.site_28d?.search_impressions > 0) && (
+            {performance && (
               <div className="editorial-picks" style={{ marginTop: '18px' }}>
                 <p className="eyebrow">READER &amp; SEARCH SIGNALS</p>
-                <p>검색 {performance.window_days}일 · {performance.ga4_scope === 'site_complete_days' ? 'GA4 전일까지 ' + performance.window_days + '일' : 'GA4 기존 집계 (상위 250경로)'} · 수집 시도 {performance.collected_at?.slice(0,10)} UTC</p>
-                {performance.ga4_status !== 'ok' && <p>GA4 갱신 실패 · 조회와 참여율은 이전 집계입니다.</p>}
-                {performance.gsc_status !== 'ok' && <p>검색 갱신 실패 · 검색 지표는 이전 집계입니다.</p>}
+                <p>GA4 · {gaReady ? (performance.ga4_scope === 'site_complete_days' ? '전일까지 ' + performance.window_days + '일' : '상위 250경로') : '집계 미확인'} · 마지막 수집 {formatPublishedKST(performance.ga4_collected_at) || '미확인'}</p>
+                <p>검색 · {searchReady && performance.gsc_start_date && performance.gsc_end_date ? performance.gsc_start_date + ' ~ ' + performance.gsc_end_date : searchReady ? performance.window_days + '일' : '집계 미확인'} · 마지막 수집 {formatPublishedKST(performance.gsc_collected_at) || '미확인'}</p>
+                {(!gaReady || !searchReady) && <p>갱신하지 못한 지표는 순위에서 제외했습니다.</p>}
                 <div className="insight-kpis" style={{ marginTop: '10px', marginBottom: '12px' }}>
-                  <div><strong>{(performance.site_28d?.page_views || 0).toLocaleString()}</strong><span>{performance.ga4_scope === 'site_complete_days' ? '사이트 조회' : '수집 경로 조회'}</span></div>
-                  <div><strong>{performance.site_28d?.engagement_rate_pct || 0}%</strong><span>{performance.ga4_scope === 'site_complete_days' ? '참여율' : '조회 가중 참여율'}</span></div>
-                  <div><strong>{(performance.site_28d?.search_clicks || 0).toLocaleString()}</strong><span>검색 클릭</span></div>
-                  <div><strong>{(performance.site_28d?.search_impressions || 0).toLocaleString()}</strong><span>검색 노출</span></div>
+                  <div><strong>{metric(gaReady, performance.site_28d?.page_views)}</strong><span>{performance.ga4_scope === 'site_complete_days' ? '사이트 조회' : '수집 경로 조회'}</span></div>
+                  <div><strong>{metric(gaReady, performance.site_28d?.engagement_rate_pct, '%')}</strong><span>참여율</span></div>
+                  <div><strong>{metric(searchReady, performance.site_28d?.search_clicks)}</strong><span>검색 클릭</span></div>
+                  <div><strong>{metric(searchReady, performance.site_28d?.search_impressions)}</strong><span>검색 노출</span></div>
                 </div>
                 {popularPapers.length > 0 && (
                   <div className="editorial-pick-list">
@@ -243,7 +247,7 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
                       return (
                         <button key={pop.id} onClick={() => onSelectPaper?.(target)}>
                           <div>
-                            <span>{pop.topic} · 조회 {pop.views.toLocaleString()} · 검색 클릭 {pop.clicks.toLocaleString()}</span>
+                            <span>{pop.topic} · 조회 {metric(gaReady && pop.has_ga4_row !== false, pop.views)} · 검색 클릭 {metric(searchReady && pop.has_gsc_row !== false, pop.clicks)}</span>
                             <strong>{pop.title}</strong>
                           </div>
                           <ArrowUpRight size={16} />

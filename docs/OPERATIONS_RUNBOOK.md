@@ -20,6 +20,13 @@ android/gradlew -p android :app:assembleDebug
 
 웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
 
+### 비용과 통계 대조 · Phase 5
+
+- pipeline-status.json의 last_publication_run.usage는 논문 실행분, usage_total은 과거부터의 응답 누계, cost_snapshot은 장부 기준 UTC 날짜의 추정값이다. 누계를 일일액에 더하지 않는다. day_held_usd는 미확인 요청 예약액이고 월 노출액은 이를 포함한다. 차액 null은 대조 불가이며 0이 아니다.
+- 성공한 생성 작업 후 상태 파일과 insights.overview.estimated_total_usd(소수 4자리)를 원장과 비교한다. 실패 시 기존처럼 장부만 저장될 수 있으므로 장부가 우선이다. 월초·일자 변경 시 스냅샷 날짜를 먼저 확인한다. 장부 시작일 이전의 지출은 월 합계에서 알 수 없다.
+- tracking_from_utc 이후 마감된 UTC 날짜만 같은 생성 프로젝트·모델·키 범위로 대조한다. cost_guard.py --help의 --compare 인수 확인. 요청·오류·토큰 일치가 실제 청구 일치를 뜻하지 않는다. Google 결제 세부 자료는 공개 저장소에 넣지 않는다.
+- 통계 updated_at은 시도 시각, 각 서비스 collected_at은 성공 시각이다. 실패 시 원본에는 직전 값이 남으므로 status를 우선 확인한다. GA4 전일까지의 조회와 Search Console 검색 클릭은 서로 다른 지표다.
+
 ### 새 해설 수치 검사 · Phase 4
 
 - 대상은 정규 논문 생성이다. 비교글·주간지·기존 글을 자동 변경하지 않는다. 모델 출력 직후와 제목 재번역 후, 원문 정보·관련 링크·댓글 추가 전에 실행한다. PDF에서 추출한 텍스트와 숫자를 비교하며 별도의 모델 호출은 없다.

@@ -1,4 +1,5 @@
 import React from 'react';
+import RunCost from './RunCost';
 
 const ago = (iso) => {
   if (!iso) return '상태 확인 중';
@@ -15,9 +16,6 @@ export default function SystemStatus({ totalPapers, status }) {
   const stale = Date.now() - Date.parse(lastRun?.finished_at) > (status?.schedule_hours || 6) * 7200000;
   const overdue = Date.now() - Date.parse(status?.next_retry_at) > 86400000;
   const healthy = Boolean(lastRun) && !stale && !overdue && health === 'healthy';
-  const usage = lastRun?.usage || status?.last_run?.usage;
-  const cost = Number(usage?.estimated_usd || 0);
-  const tokens = Number(usage?.total_tokens || 0);
   const headline = !lastRun ? '발행 상태 미확인' : stale ? '예정 주기의 두 배 이상 갱신 지연'
     : lastRun.budget_reached ? '비용 보호 기준에 따라 생성 일시 중지'
     : health === 'degraded'
@@ -26,5 +24,5 @@ export default function SystemStatus({ totalPapers, status }) {
     : health === 'warning'
       ? '발행 후보 또는 보류 내역 확인 필요'
       : '연구 아카이브가 정상적으로 갱신 중입니다.';
-  return <section className="system-note" aria-label="발행 현황"><span className={`system-dot ${healthy ? '' : 'warning'}`} /><p><strong>{headline}</strong> 최근 실행 {ago(lastRun?.finished_at)} · 이번 실행 {generated}편 · 누적 {totalPapers}편</p><span className="system-cost">최근 API 추정 <strong>${cost.toFixed(4)}</strong> · {tokens.toLocaleString()} tokens</span><span className="system-quiet">자동 발행 · 품질 검증 · 영구 아카이브</span></section>;
+  return <section className="system-note" aria-label="발행 현황"><span className={`system-dot ${healthy ? '' : 'warning'}`} /><p><strong>{headline}</strong> 최근 실행 {ago(lastRun?.finished_at)} · 이번 실행 {generated}편 · 누적 {totalPapers}편</p><span className="system-cost"><RunCost status={status} /></span><span className="system-quiet">자동 발행 · 품질 검증 · 영구 아카이브</span></section>;
 }
