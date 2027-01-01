@@ -219,6 +219,19 @@ class PipelineUnitTests(unittest.TestCase):
             self.assertEqual(report["usage"]["requests"], 1)
             self.assertEqual(state["usage_total"]["estimated_usd"], state["daily_usage"]["estimated_usd"])
 
+    def test_results_context_and_optional_panel(self):
+        check = pipeline.assess_claims
+        self.assertIn("empty_results", check("## 📊 실험 결과 분석\n** **\n## 다음\n내용", "")[0])
+        self.assertIn("results_locator_missing", check("## 실험 결과 분석\n정확도 80%", "80")[1])
+        self.assertEqual(check("## 실험 결과 분석\n표 2 정확도 80%", "80"), ([], []))
+        self.assertEqual(pipeline.validated_panel('[{"content":"incomplete"}]'), "")
+        self.assertEqual(pipeline.validated_panel("[]]"), "")
+        panel = pipeline.validated_panel('[{"author":"A","role":"R","avatar":"a","content":"</script>"}]')
+        self.assertTrue(panel)
+        self.assertNotIn("<", panel)
+        self.assertEqual(pipeline.fetch_related_links({"pdf_link":"/go/v1/not-source"}), "")
+        self.assertIn("abs/2608.01247v1", pipeline.fetch_related_links({"pdf_link":"https://arxiv.org/pdf/2608.01247v1"}))
+
     def test_point_arithmetic_and_nonblocking_warnings(self):
         check = pipeline.assess_claims
         self.assertEqual(check("46.67% → 64.00% (+17.33%p)", "46.67 64 17.33"), ([], []))

@@ -56,6 +56,8 @@ export function buildReadingPaths(all, papers, template, site) {
   for (const p of all) {
     const file = 'dist/papers/'+p.id+'/index.html';
     const html = readFileSync(file,'utf8')
+      .replace(/<p>[^<]*\]\(\/go\/v1\/[^<]*<\/p>/g,'')
+      .replace(/<blockquote>\s*<p><strong>🔗 함께 읽어볼 만한 관련 문서<\/strong><\/p>\s*<\/blockquote>/g,'')
       .replace(escapedPanel,()=>{fixed++;return panel(p.filename);})
       .replace('href="/?p='+p.id+'"','href="/#read='+encodeURIComponent(p.id)+'"')
       .replace('</nav>',()=>'<a href="/archive/">논문 검색</a><a href="/compare/">대조 분석</a></nav>');

@@ -176,7 +176,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
         const commentsMatch = text.match(/<script type="application\/json" id="ai-comments">\s*([\s\S]*?)\s*<\/script>/);
         setAiComments(parsePanel(commentsMatch?.[1]));
         if (commentsMatch) text = text.replace(commentsMatch[0], '');
-        setContent(text);
+        setContent(text.replace(/^>.*\]\(\/go\/v1\/.*$/gm, '').replace(/^> \*\*🔗 함께 읽어볼 만한 관련 문서\*\*\s*(?![\s>])/gm, ''));
         setLoading(false);
       })
       .catch(err => {
@@ -382,7 +382,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
       {/* AI Comments Section */}
       {aiComments.length > 0 && (
         <div className="ai-comments-panel">
-          <h3>AI 전문가 패널 토론</h3>
+          <h3>AI 패널 토론</h3><p>실제 저자나 독자의 발언이 아닌 AI가 구성한 가상 토론입니다.</p>
           <div className="ai-comments-list">
             {aiComments.map((comment, i) => (
               <div key={i} className="ai-comment-item">

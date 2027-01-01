@@ -37,6 +37,15 @@ def assess(markdown, evidence):
     holds, notes = set(), set()
     if body.rstrip().endswith((",", "，")):
         holds.add("truncated_ending")
+    experiment = re.search(r"^##(?!#)[^\n]*실험 결과 분석[^\n]*\n(.*?)(?=^##(?!#)|\Z)", body, re.M | re.S)
+    if experiment:
+        section = experiment[1].strip()
+        if not section or not re.search(r"[가-힣a-zA-Z0-9]", section):
+            holds.add("empty_results")
+        elif PERCENT.search(section) and not re.search(r"표\s*\d|그림\s*\d|(?:Table|Figure)\s*\d|초록|원문|미기재", section, re.I):
+            notes.add("results_locator_missing")
+    if re.search(r"\]\(/go/v1/", body):
+        notes.add("relative_search_redirect")
     source = {Decimal(n) for n in re.findall(rf"(?<![\d.]){NUMBER}(?!\d)", evidence or "")}
     for line in body.splitlines():
         for start, end, delta in CHANGE.findall(line):

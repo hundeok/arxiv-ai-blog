@@ -363,7 +363,8 @@ def prompt_for(paper: dict[str, Any], paper_text: str) -> str:
 ## 📊 실험 결과 분석
 ## 🌍 세상에 미치는 영향 & 실무 적용 사례
 
-수치는 비교 대상·분모를 밝히고 %와 %p를 구분해라. 근거 없으면 미기재로 표시해라.
+실험 결과는 과제·모델·비교 기준·지표와 함께 적고 %와 %p를 구분해라. 발췌에 보이는 표·그림 번호만 적고 근거가 없으면 미기재로 표시해라.
+서로 다른 조건에서 나온 수치를 합치지 마라. 마지막 절은 '적용 한계'와 '실무 제안'으로 구분해 검증할 조건을 하나 제시해라. 홍보 문구와 근거 없는 도입 권고는 빼라.
 
 논문 정보
 - 제목: {paper['title']}
@@ -411,35 +412,25 @@ def public_error_code(error: Any) -> str:
 
 
 def fetch_related_links(paper: dict[str, Any]) -> str:
-    try:
-        from ddgs import DDGS
-        query = f'"{paper["title"]}"'
-        
-        links_markdown = "\n\n> **🔗 함께 읽어볼 만한 관련 문서**\n"
-        with DDGS() as ddgs:
-            results = list(ddgs.text(query, max_results=3))
-            
-            if not results:
-                results = list(ddgs.text(paper["title"], max_results=3))
-                
-            if not results:
-                return ""
-                
-            # Filter out the exact arxiv URL if it shows up
-            valid_links = 0
-            for res in results:
-                title = res.get('title', '').replace('[', '').replace(']', '')
-                url = res.get('href', '')
-                if title and url and paper['pdf_link'].replace('.pdf', '') not in url:
-                    links_markdown += f"> - [{title}]({url})\n"
-                    valid_links += 1
-            
-            if valid_links > 0:
-                return links_markdown + "\n"
-            return ""
-    except Exception as e:
-        print("Failed to fetch related links:", public_error_code(e))
+    """Use the versioned primary source, not search-provider redirect paths."""
+    match = re.fullmatch(r"https://arxiv\.org/pdf/(\d{4}\.\d{4,5}v\d+)(?:\.pdf)?", paper.get("pdf_link", ""))
+    if not match:
         return ""
+    return f"\n\n> **원문 확인** [arXiv 초록과 버전 기록](https://arxiv.org/abs/{match[1]})\n"
+
+
+def validated_panel(raw):
+    try:
+        rows = json.loads(raw)
+    except (TypeError, ValueError):
+        return ""
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 3:
+        return ""
+    for row in rows:
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k].strip()
+                                                for k in ("author", "role", "avatar", "content")):
+            return ""
+    return json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c")
 
 
 def make_client(api_key):
@@ -466,7 +457,7 @@ def generate_ai_comments(client: genai.Client, markdown: str, state) -> tuple[st
   {{ "author": "트렌드에 미친 대학원생", "avatar": "🎓", "role": "Ph.D Student", "content": "..." }}
 ]
 
-리플 내용은 서로 이어지거나 논쟁을 벌이는 형태면 더 좋다. 실무적인 관점, 한계점 지적, 호들갑 등 다채롭게 구성해라.
+각자 실험 조건, 적용 한계, 재현할 때 확인할 점을 하나씩 질문하라. 요약 밖 수치, 경험담, 과장, 도입 권고는 쓰지 마라.
 
 논문 요약:
 {markdown}"""
@@ -581,6 +572,7 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=No
                     return markdown, usage
                 comments_json, comments_usage = generate_ai_comments(client, markdown, state)
                 account(comments_usage)
+                comments_json = validated_panel(comments_json)
                 if comments_json:
                     markdown += f"\n\n<script type=\"application/json\" id=\"ai-comments\">\n{comments_json}\n</script>\n"
             except cost_guard.BudgetStop:
@@ -1440,7 +1432,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         atomic_text_write(CONTENT_DIR.parent / "papers" / slug / "index.html", page)
         if source.startswith("> **출처 미확인**"):
             continue
-        urls.append(f"  <url><loc>{canonical}</loc><lastmod>{item['published']}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>")
+        urls.append(f"  <url><loc>{canonical}</loc><lastmod>{state['papers'][slug].get('reviewed_on', item['published'])}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>")
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE_URL + '/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n' + "\n".join(urls) + "\n</urlset>\n"
     atomic_text_write(CONTENT_DIR.parent / "sitemap.xml", sitemap)
     sitemap_index = f'''<?xml version="1.0" encoding="UTF-8"?>

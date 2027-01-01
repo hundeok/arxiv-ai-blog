@@ -31,7 +31,7 @@ test('every built paper has one canonical; unverified articles stay out of sitem
     const path = '/papers/' + id;
     const page = read('./dist' + path + '/index.html');
     const excluded = read('./dist/content/' + filename).startsWith('> **출처 미확인**');
-    assert.doesNotMatch(page,/&lt;script type=&quot;application|href="\/\?p=/);
+    assert.doesNotMatch(page,/\/go\/v1\/|&lt;script type=&quot;application|href="\/\?p=/);
     assert.equal(page.split('rel="canonical"').length, 2, id);
     assert.ok(page.includes('rel="canonical" href="' + site + path + '"'), id);
     assert.equal(page.includes('content="noindex,follow"'), excluded, id);
