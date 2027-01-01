@@ -4,10 +4,13 @@ from __future__ import annotations
 import html
 import json
 import re
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
 
 from desk_settings import ADSENSE_CLIENT, GA_MEASUREMENT_ID, SITE_URL
+
+EFFICIENCY = json.loads((Path(__file__).resolve().parents[1] / "frontend/src/efficiency-guide.json").read_text(encoding="utf-8"))
 
 
 def static_analytics_tag(page_path: str, paper_id: str | None = None) -> str:
@@ -220,6 +223,13 @@ def build_static_paper_page(item: dict[str, Any], source: str, related_items: li
             {"@type": "ListItem", "position": 3, "name": item["korean_title"], "item": canonical},
         ],
     }, ensure_ascii=False)
+    guide_html = ""
+    if slug in EFFICIENCY["papers"]:
+        guide_html = (
+            f'<aside class="related"><a href="{html.escape(EFFICIENCY["path"])}" '
+            f"""onclick="window.gtag?.('event','guide_open',{{guide_id:'efficiency',paper_id:'{slug}'}})">"""
+            f'비교 읽기 · {html.escape(EFFICIENCY["title"])} →</a></aside>'
+        )
     related_html = ""
     if related_items:
         rel_lis = "".join(
@@ -256,7 +266,7 @@ def build_static_paper_page(item: dict[str, Any], source: str, related_items: li
         f'<a class="desk-cta" href="/?p={html.escape(slug)}">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a>'
         f'<div class="article-card">{body_html}</div>'
         f'</article>'
-        f'{related_html}'
+        f'{guide_html}{related_html}'
         f'<footer><span>© <span class="hdc-year">{datetime.now(timezone.utc).year}</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span>'
         f'<span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer>'
         f'<script>document.querySelectorAll(".hdc-year").forEach(function(e){{e.textContent=new Date().getFullYear();}});</script>'

@@ -6,6 +6,22 @@ import { archiveReader, PAGE_SIZE, summarize } from './src/archive.js';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('./public/content/metadata.json');
 const source = JSON.parse(raw);
+test('comparison guide and all three paper routes link both ways in production output', () => {
+  const { path, papers, title } = JSON.parse(read('./src/efficiency-guide.json'));
+  const guide = read('./dist' + path + 'index.html');
+  assert.ok(guide.includes('<h1>' + title + '</h1>'));
+  assert.ok(guide.includes('guide_paper_open'));
+  assert.ok(read('./dist/sitemap.xml').includes(path + '</loc>'));
+  assert.equal(new Set(papers).size, 3);
+  for (const id of papers) {
+    assert.ok(source.some(row => row.id === id));
+    assert.ok(guide.includes('href="/papers/' + id + '"'));
+    const article = read('./dist/papers/' + id + '/index.html');
+    assert.equal(article.split('href="' + path + '"').length, 2);
+    assert.ok(article.includes('guide_open'));
+  }
+});
+
 function client(change = (_, value) => value) {
   const paths = [];
   const load = archiveReader(async path => {

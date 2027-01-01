@@ -2,6 +2,12 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · Phase 6–7 main 반영 / Phase 8 비교 읽기 실험 로컬
+
+- 45326340 GitHub main → Vercel Ready. 실제 로그 렌더 2 + 산출물 6 통과. 운영 연구실·24→48편·RestoreKV 검색 1건·상세·뒤로가기 복귀 확인. npm cache-dir 및 esbuild postinstall 경고는 별도 점검. 앱 코드만 동기화, 스토어 제출·실기기 검증 없음.
+- Phase 8: frontend/src/efficiency-guide.json을 React와 정적 생성기가 공유. LEAN·HyLin·RestoreKV ↔ 긴 문맥 가이드. 로컬 렌더 2 + 빌드 산출물 7 + Python 57 및 2,000편 무결성 통과. 생성 HTML 3편의 링크 외 변경 없음.
+- 다음: 별도 승인 후 웹 배포, 정적/홈 양쪽에서 링크 확인, GA4 이벤트 수신과 아래 MASTER_PLAN 측정 기준 확인. 실기기·UTC 비용 대조·기존 검수 잔여분은 미해결.
+
 ## 2027-01-01 · Phase 6 오프라인 검증 및 Phase 7 빌드 검사 · 로컬
 
 - Android: 첫 정상 동기화 후 앱 캐시의 desk-index-v1.json으로 재시작 시 목록을 복원한다. 저장된 본문만 오프라인 사용 가능. 비어 있거나 중복된 목록은 캐시를 덮어쓰지 않는다. Android 3개 테스트와 Debug 빌드 성공. Swift 7종 디코딩·2,000편 캐시 왕복·손상 거부 통과. Android 연결 없음, Apple 페어링 기기는 있으나 기존 설치본 변경 및 실기기 검증은 미실시.
