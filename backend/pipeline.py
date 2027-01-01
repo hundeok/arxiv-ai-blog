@@ -24,6 +24,7 @@ from google.genai import types
 from pypdf import PdfReader
 
 import cost_guard
+from claim_guard import assess as assess_claims, ClaimReview
 from archive_integrity import published_records, read_archive, validate_related
 from editorial_audit import audit_article, summarize
 from fetch_papers import fetch_trending_papers
@@ -351,7 +352,7 @@ def prompt_for(paper: dict[str, Any], paper_text: str) -> str:
 ## 📊 실험 결과 분석
 ## 🌍 세상에 미치는 영향 & 실무 적용 사례
 
-각 섹션은 짧고 구체적으로 작성하고, 수치가 원문 발췌에 없으면 그 사실을 밝혀라.
+수치는 비교 대상·분모를 밝히고 %와 %p를 구분해라. 근거 없으면 미기재로 표시해라.
 
 논문 정보
 - 제목: {paper['title']}
@@ -481,7 +482,7 @@ def charge_response(state, usage):
     meter["estimated_usd"] = round(meter["estimated_usd"] + usage["estimated_usd"], 8)
 
 
-def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=None) -> tuple[str, dict[str, Any]]:
+def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=None, claim_notes=None) -> tuple[str, dict[str, Any]]:
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
@@ -518,6 +519,9 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=No
             )
             account(read_usage(response))
             markdown = response.text or ""
+            holds, notes = assess_claims(markdown, full_text)
+            if holds:
+                raise ClaimReview(*holds)
             try:
                 validate_markdown(markdown)
             except ValueError as e:
@@ -539,6 +543,13 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=No
                     raise e
             
                 
+            # A title retry changes just the first line. Check that replacement too.
+            if markdown != response.text:
+                holds, notes = assess_claims(markdown, full_text)
+                if holds:
+                    raise ClaimReview(*holds)
+            if claim_notes is not None:
+                claim_notes[:] = notes
             # Programmatically inject the original paper info block
             metadata_block = f"\n> **원본 논문 정보**\n> - **제목:** {paper['title']}\n> - **저자:** {', '.join(paper['authors'])}\n> - **발행일:** {paper['published'][:10]}\n> - **PDF 링크:** [{paper['title']}]({paper['pdf_link']})\n\n"
             lines = markdown.splitlines()
@@ -568,7 +579,7 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=No
                 print("Failed to generate comments:", public_error_code(e))
 
             return markdown, usage
-        except cost_guard.BudgetStop:
+        except (cost_guard.BudgetStop, ClaimReview):
             raise
         except Exception as error:  # preserve both attempts in the persistent queue
             errors.append(str(error))
@@ -1447,7 +1458,8 @@ def run() -> dict[str, Any]:
         paper = record["paper"]
         try:
             source_text = download_pdf_text(paper)
-            markdown, _ = generate_markdown(paper, source_text, state=state, report=report)
+            notes = []
+            markdown, _ = generate_markdown(paper, source_text, state=state, report=report, claim_notes=notes)
             filename = record["filename"]
             korean_title = markdown.lstrip().splitlines()[0].removeprefix("# ").strip()
             korean_subtitle = extract_korean_subtitle(markdown, korean_title)
@@ -1463,11 +1475,21 @@ def run() -> dict[str, Any]:
                 "korean_title": korean_title,
                 "korean_subtitle": korean_subtitle,
                 "figure_checked": True,
+                "claim_notes": notes,
                 **({"figure_url": figure_url} if figure_url else {}),
             })
+            for note in notes:
+                counts = report.setdefault("claim_warnings", {})
+                counts[note] = counts.get(note, 0) + 1
             notify_telegram(record["korean_title"], f"{SITE_URL}/papers/{record['id']}")
             report["generated"] += 1
             daily_meter(state)["publications"] += 1
+        except ClaimReview as error:
+            record.update({"status": "review", "last_error": "claim_review",
+                           "claim_notes": list(error.args), "updated_at": now_iso(),
+                           "next_retry_at": None})
+            report["skipped"] += 1
+            report["claim_reviews"] = report.get("claim_reviews", 0) + 1
         except cost_guard.BudgetStop:
             report["budget_reached"] = True
             report["skipped"] += len(work) - report["generated"] - report["failed"] - report["skipped"]

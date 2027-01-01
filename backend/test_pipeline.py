@@ -161,6 +161,67 @@ class PipelineUnitTests(unittest.TestCase):
             self.assertEqual(report["usage"]["requests"], 1)
             self.assertEqual(state["usage_total"]["estimated_usd"], state["daily_usage"]["estimated_usd"])
 
+    def test_point_arithmetic_and_nonblocking_warnings(self):
+        check = pipeline.assess_claims
+        self.assertEqual(check("46.67% → 64.00% (+17.33%p)", "46.67 64 17.33"), ([], []))
+        self.assertEqual(check("90%에서 80%로 -10%포인트", "90 80 10"), ([], []))
+        self.assertEqual(check("90%에서 80%로 5%p", "")[0], ["point_delta_mismatch"])
+        self.assertEqual(check("10% → 15% (+50%)", "")[0], [])
+        self.assertEqual(check("−5% → 2% (+7%p)", "")[0], [])
+        self.assertEqual(check("80% → 90% (+9.8%p)", "")[0], [])
+        self.assertEqual(check("30% → 20% (10%p 감소)", "")[0], [])
+        self.assertEqual(check("30% → 20% (+10%p)", "")[0], ["point_delta_mismatch"])
+        self.assertEqual(check("40% → 50% (15% probability)", "")[0], [])
+        self.assertEqual(check("증가폭 4.5%p. 완벽하게 해결했다.", "14.5")[1],
+                         ["absolute_language", "percent_needs_source", "point_baseline_unclear"])
+        self.assertEqual(check("완벽하게 해결하지 않는다.<script>30% → 40% (+3%p)</script>", ""), ([], []))
+        self.assertEqual(check("문장이 끊겨서,\n", "")[0], ["truncated_ending"])
+
+    def test_held_claim_charges_once_without_retry_or_comments(self):
+        from unittest.mock import patch
+        state = {"usage_total": pipeline.empty_usage()}
+        report = {"usage": pipeline.empty_usage()}
+        with patch.dict(pipeline.os.environ, GEMINI_API_KEY="fake"), patch.object(
+            pipeline.genai, "Client"
+        ) as client, patch.object(pipeline, "prompt_for", return_value="test"), patch.object(
+            pipeline, "generate_ai_comments"
+        ) as comments:
+            generate = client.return_value.models.generate_content
+            generate.return_value.text = "20% → 40% (+8%p)"
+            generate.return_value.usage_metadata.prompt_token_count = 100
+            generate.return_value.usage_metadata.candidates_token_count = 20
+            with self.assertRaisesRegex(pipeline.ClaimReview, "point_delta_mismatch"):
+                pipeline.generate_markdown({}, "paper", state=state, report=report)
+            self.assertEqual(generate.call_count, 1)
+            self.assertEqual(report["usage"]["requests"], 1)
+            self.assertGreater(state["usage_total"]["estimated_usd"], 0)
+            comments.assert_not_called()
+
+    def test_claim_review_is_not_a_retry_and_next_paper_publishes(self):
+        from unittest.mock import patch
+        rows = [{"id": k, "paper": {"title": k}, "filename": k + ".md", "status": "pending"}
+                for k in ("held", "good")]
+        state = {"papers": {r["id"]: r for r in rows}}
+        def generate(paper, text, **kwargs):
+            if paper["title"] == "held":
+                raise pipeline.ClaimReview("truncated_ending")
+            kwargs["claim_notes"].append("percent_needs_source")
+            return "# 정상 논문 해설\n본문", {}
+        with patch.multiple(pipeline, load_state=lambda: state, fetch_trending_papers=lambda **kw: [],
+                            select_work=lambda s: rows, download_pdf_text=lambda p: "source",
+                            generate_markdown=generate, extract_arxiv_figure_url=lambda k: None,
+                            notify_telegram=lambda *a: None, rebuild_metadata=lambda s: None,
+                            atomic_json_write=lambda *a: None, generate_weekly_briefing=lambda **kw: None), \
+             patch.object(pipeline, "atomic_text_write") as write, patch("builtins.print"):
+            report = pipeline.run()
+        self.assertEqual([r["status"] for r in rows], ["review", "published"])
+        self.assertFalse(pipeline.retry_due(rows[0], None))
+        self.assertEqual(write.call_count, 1)
+        self.assertEqual(write.call_args.args[0].name, "good.md")
+        self.assertEqual(report["claim_reviews"], 1)
+        self.assertEqual(report["claim_warnings"], {"percent_needs_source": 1})
+        self.assertEqual(report["health"], "warning")
+
     def test_empty_window_and_unavailable_reporting(self):
         data = {"ga4": {"status": "warning", "papers": {"x": {"views": 200}}}}
         self.assertEqual(pipeline._bounded_performance_bonus("x", data)[0], 0)
