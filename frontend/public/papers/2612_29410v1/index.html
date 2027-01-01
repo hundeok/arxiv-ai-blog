@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask Twice: 신뢰성 평가를 위한 양방향 크로스 인코더 점수 산정 | ArXiv Research Desk</title><meta name="description" content="답변의 신뢰성을 판단할 때 관련성과 포괄성을 동시에 고려하는 양방향 점수 산정 방식을 통해, 기존 단방향 모델의 한계를 극복하고 SOTA 수준의 성능을…"><link rel="canonical" href="https://arxiv-ai-blog.vercel.app/papers/2612_29410v1"><meta property="og:type" content="article"><meta property="og:title" content="Ask Twice: 신뢰성 평가를 위한 양방향 크로스 인코더 점수 산정"><meta property="og:description" content="답변의 신뢰성을 판단할 때 관련성과 포괄성을 동시에 고려하는 양방향 점수 산정 방식을 통해, 기존 단방향 모델의 한계를 극복하고 SOTA 수준의 성능을…"><meta property="og:url" content="https://arxiv-ai-blog.vercel.app/papers/2612_29410v1"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Ask Twice: 신뢰성 평가를 위한 양방향 크로스 인코더 점수 산정"><meta name="twitter:description" content="답변의 신뢰성을 판단할 때 관련성과 포괄성을 동시에 고려하는 양방향 점수 산정 방식을 통해, 기존 단방향 모델의 한계를 극복하고 SOTA 수준의 성능을…"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Ask Twice: 신뢰성 평가를 위한 양방향 크로스 인코더 점수 산정", "description": "답변의 신뢰성을 판단할 때 관련성과 포괄성을 동시에 고려하는 양방향 점수 산정 방식을 통해, 기존 단방향 모델의 한계를 극복하고 SOTA 수준의 성능을…", "datePublished": "2026-12-17", "url": "https://arxiv-ai-blog.vercel.app/papers/2612_29410v1", "inLanguage": "ko", "publisher": {"@type": "Organization", "name": "ArXiv Research Desk", "url": "https://arxiv-ai-blog.vercel.app"}, "author": [{"@type": "Person", "name": "Arnav Mantro"}, {"@type": "Person", "name": "Leslie Barrett"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ArXiv Research Desk", "item": "https://arxiv-ai-blog.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "대규모 언어 모델", "item": "https://arxiv-ai-blog.vercel.app/briefing/"}, {"@type": "ListItem", "position": 3, "name": "Ask Twice: 신뢰성 평가를 위한 양방향 크로스 인코더 점수 산정", "item": "https://arxiv-ai-blog.vercel.app/papers/2612_29410v1"}]}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',"G-V4G2FBSDMG",{send_page_view:false});gtag('event','page_view',{"page_path": "/papers/2612_29410v1", "page_location": "https://arxiv-ai-blog.vercel.app/papers/2612_29410v1"});gtag('event', 'paper_view', {"paper_id": "2612_29410v1", "content_type": "paper"});</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8295877269663675" crossorigin="anonymous"></script><style>body{margin:0;background:#f7f2e8;color:#151515;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Pretendard,system-ui,sans-serif;line-height:1.8}main{max-width:800px;margin:0 auto;padding:34px 20px 80px}a{color:inherit;text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;font-weight:600;padding-bottom:16px;border-bottom:1.5px solid rgba(21,21,21,.14);margin-bottom:26px}.meta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:.86rem;color:#4a4f5c}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffe665;color:#151515;font-weight:700;font-size:.8rem;border:1px solid rgba(21,21,21,.18)}h1{font-size:clamp(1.75rem,4.6vw,2.6rem);line-height:1.25;margin:10px 0 14px;letter-spacing:-.03em}.subtitle{font-size:1.08rem;color:#3b404e;margin:0 0 20px}.desk-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;background:#151515;color:#ffe665;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:26px}.article-card{background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px;padding:28px 26px;box-shadow:0 4px 18px rgba(21,21,21,.04)}.article-card h2{margin:30px 0 12px;font-size:1.3rem;padding-top:14px;border-top:1px solid rgba(21,21,21,.08);letter-spacing:-.02em}.article-card h2:first-child{margin-top:0;padding-top:0;border-top:none}.article-card h3{margin:18px 0 8px;font-size:1.06rem}.article-card p,.article-card li{font-size:1.01rem;color:#23262f}.article-card ul,.article-card ol{padding-left:20px}.article-card li{margin-bottom:7px}.article-card blockquote{margin:0 0 20px;padding:14px 18px;background:#fbf8f1;border-left:4px solid #151515;border-radius:0 10px 10px 0}.article-card blockquote p{margin:4px 0;font-size:.94rem}.article-card code{background:#f1ece0;padding:2px 6px;border-radius:5px;font-size:.9em}.panel-list{display:grid;gap:12px;margin:14px 0}.panel-card{background:#fbf8f1;border:1px solid rgba(21,21,21,.12);border-radius:12px;padding:14px 16px}.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.92rem}.panel-role{color:#5c6272;font-size:.82rem;font-weight:500}.panel-card p{margin:0;font-size:.96rem}.related{margin-top:34px;padding:22px;background:#fff;border:1.5px solid rgba(21,21,21,.12);border-radius:16px}.related h2{margin:0 0 14px;font-size:1.15rem}.related ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}.related li a{display:block;padding:12px 14px;border-radius:10px;background:#fbf8f1;text-decoration:none;border:1px solid rgba(21,21,21,.08)}.related li a strong{display:block;font-size:.98rem;color:#151515;margin-bottom:4px}.related li a span{display:block;font-size:.88rem;color:#4f5565}footer{margin-top:46px;padding-top:18px;border-top:1.5px solid rgba(21,21,21,.16);font-size:.86rem;color:#4a4f5c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}</style></head><body><main><nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a><a href="/about/">운영 원칙</a><a href="/ai-policy/">AI·저작권</a><a href="/contact/">문의·정정</a><a href="/privacy/">개인정보</a></nav><article><div class="meta-row"><span class="badge">대규모 언어 모델</span><span>2026-12-17</span><span>· 약 3분 읽기</span><span>· 구조 품질 90점</span></div><h1>Ask Twice: 신뢰성 평가를 위한 양방향 크로스 인코더 점수 산정</h1><p class="subtitle">답변의 신뢰성을 판단할 때 관련성과 포괄성을 동시에 고려하는 양방향 점수 산정 방식을 통해, 기존 단방향 모델의 한계를 극복하고 SOTA 수준의 성능을…</p><a class="desk-cta" href="/?p=2612_29410v1">인터랙티브 데스크에서 열기 (검색 · 다크모드 · 독자 댓글) →</a><div class="article-card"><blockquote>
+<p><strong>원본 논문 정보</strong></p>
+<p>- <strong>제목:</strong> Ask Twice: Bidirectional Cross-Encoder Scoring for Faithfulness Evaluation</p>
+<p>- <strong>저자:</strong> Arnav Mantro, Leslie Barrett</p>
+<p>- <strong>발행일:</strong> 2026-12-17</p>
+<p>- <strong>PDF 링크:</strong> <a href="https://arxiv.org/pdf/2612.29410v1" target="_blank" rel="noopener noreferrer">Ask Twice: Bidirectional Cross-Encoder Scoring for Faithfulness Evaluation</a></p>
+</blockquote>
+<h2>✨ 3줄 핵심 요약</h2>
+<ul>
+<li>기존 모델은 &#x27;관련성(Relevance)&#x27;은 높지만 실제 근거를 벗어나는 &#x27;포괄성(Coverage)&#x27; 오류를 구분하지 못하는 &#x27;관련성 함정&#x27;에 빠져 있습니다.</li>
+<li>본 논문은 답변(Claim)과 근거(Reference)를 양방향으로 교차 평가하여, 두 조건이 동시에 충족될 때만 높은 신뢰성을 부여하는 새로운 방식을 제안합니다.</li>
+<li>해당 방식은 기존 NLI 모델의 성능을 향상할 뿐만 아니라, 특히 어려운 OOD(Out-of-Distribution) 환경에서 LLM 기반 모델과 경쟁 가능한 성능을 보여줍니다.</li>
+</ul>
+<h2>📖 쉽게 풀어쓴 1분 핵심</h2>
+<p>AI가 작성한 답변이 제시된 근거에 기반했는지 판단하는 것은 매우 중요합니다. 하지만 기존 모델들은 단순히 주제가 비슷하면 무조건 높은 점수를 주는 오류를 범하곤 합니다. 예를 들어, 근거에는 &#x27;말(horse)&#x27;에 대해서만 적혀 있는데 AI가 &#x27;말과 다른 동물들&#x27;이라고 답변하면, 주제는 비슷하지만 사실과는 다르므로 거짓(환각)일 수 있습니다. 본 연구는 답변이 근거의 범위 안에 있는지(포괄성)와 근거가 답변의 주제를 제대로 다루는지(관련성)를 각각 양방향으로 확인하여, 이 두 가지가 모두 충족될 때만 진짜 신뢰할 수 있는 답변으로 간주하는 기술을 제안합니다.</p>
+<h2>🎯 배경 및 문제점</h2>
+<ul>
+<li><strong>신뢰성 평가의 어려움:</strong> 답변이 근거 텍스트를 충실히 따르는지(Faithfulness) 평가하는 것은 여전히 난제입니다.</li>
+<li><strong>관련성 함정:</strong> 기존 단방향 모델은 특정 주제와 관련만 있으면 높은 점수를 부여하여, 실제 근거를 왜곡하거나 정보를 과잉 일반화하는 오류(과잉 일반화 53%, 사실 불일치 29%, 환각 정보 12%)를 걸러내지 못합니다.</li>
+<li><strong>도메인 확장성 한계:</strong> LLM 기반의 평가 모델은 특정 도메인에서는 성능이 좋지만, 훈련 데이터가 없는 새로운 도메인(OOD)에서는 성능이 급격히 떨어지는 경향이 있습니다.</li>
+</ul>
+<h2>💡 핵심 기술 및 아키텍처</h2>
+<ul>
+<li><strong>양방향 점수 산정(Bidirectional Scoring):</strong> 크로스 인코더를 사용하여 <code>f(답변, 근거)</code>와 <code>f(근거, 답변)</code>를 모두 계산합니다.</li>
+<li><strong>전방 점수:</strong> 근거가 답변의 주제를 다루는가(관련성)</li>
+<li><strong>후방 점수:</strong> 답변이 근거의 범위 내에 머무르는가(포괄성)</li>
+<li><strong>가중 결합:</strong> <code>s_bidir = α * s_rev + (1 - α) * s_fwd</code> 공식을 통해 두 점수를 통합합니다.</li>
+<li><strong>이론적 근거:</strong> 점수 산정 방식을 포인트와이즈 상호 정보량(PMI)의 논리와 결합하여, 답변과 근거가 서로를 충분히 설명할 때만 높은 점수가 나오도록 설계했습니다.</li>
+</ul>
+<h2>📊 실험 결과 분석</h2>
+<ul>
+<li><strong>성능 향상:</strong> 모든 테스트 케이스에서 양방향 모델이 단방향 모델보다 3.5%p에서 7.8%p 더 높은 F1 점수를 기록했습니다.</li>
+<li><strong>OOD 데이터 대응:</strong> 가장 도전적인 데이터셋인 HAGRID에서 기존 3B 파라미터 SOTA 모델(76.6%) 대비 1.3%p 높은 77.9%의 성능을 달성했습니다.</li>
+<li><strong>비교 지표:</strong> AttributionBench 실험 결과, 제안 모델은 최상위권의 성능을 보였으며, 이는 기존의 표준 NLI 방식보다 신뢰성 평가에 더 효과적임을 입증합니다. (수치: Table 6 참조)</li>
+</ul>
+<h2>🌍 세상에 미치는 영향 &amp; 실무 적용 사례</h2>
+<ul>
+<li><strong>실무 적용:</strong> 이 방식은 복잡한 질문에 대해 근거를 제시하는 QA 시스템의 신뢰성을 검증하는 자동 평가 도구로 즉시 활용 가능합니다.</li>
+<li><strong>기술의 확장성:</strong> 모델의 파라미터 규모와 관계없이 적용할 수 있는 경량화된 방식이므로 다양한 환경에 배포하기 용이합니다.</li>
+<li><strong>한계점:</strong> 본 논문은 &#x27;충실성(Faithfulness)&#x27; 평가에 집중하고 있으며, 일반적인 환각 탐지나 편향성 제거와 같은 더 넓은 범위의 오류 탐지에 바로 적용되지 않을 수 있다고 명시했습니다.</li>
+</ul>
+<p>&lt;script type=&quot;application/json&quot; id=&quot;ai-comments&quot;&gt;</p>
+<p>[</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;깐깐한 교수님&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🧑‍🔬&quot;,</p>
+<p>&quot;role&quot;: &quot;AI Researcher&quot;,</p>
+<p>&quot;content&quot;: &quot;이론적으로는 깔끔하군. PMI 기반의 논리를 크로스 인코더에 녹여낸 점은 높게 평가하나, 과연 α값의 최적화가 도메인별로 얼마나 일반화될지가 의문이네. 단순히 앙상블 형태의 결합이 아니라, 실제 임베딩 공간에서 정보의 비대칭성을 어떻게 수학적으로 엄밀히 보장했는지 검증이 더 필요해 보여.&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;판교 10년차 ML엔지니어&quot;,</p>
+<p>&quot;avatar&quot;: &quot;👨‍💻&quot;,</p>
+<p>&quot;role&quot;: &quot;ML Engineer&quot;,</p>
+<p>&quot;content&quot;: &quot;교수님 말씀대로 하이퍼파라미터 튜닝이 관건이겠네요. 그래도 실무 입장에선 LLM 기반 평가 모델(LLM-as-a-judge) 돌리느라 드는 비용과 레이턴시를 생각하면, 이런 경량화된 크로스 인코더 방식은 아주 매력적입니다. 바로 사내 RAG 파이프라인에 붙여서 OOD 데이터셋으로 A/B 테스트 돌려볼 만한 가치가 있겠는데요?&quot;</p>
+<p>},</p>
+<p>{</p>
+<p>&quot;author&quot;: &quot;트렌드에 미친 대학원생&quot;,</p>
+<p>&quot;avatar&quot;: &quot;🎓&quot;,</p>
+<p>&quot;role&quot;: &quot;Ph.D Student&quot;,</p>
+<p>&quot;content&quot;: &quot;와, 다들 반응 너무 진지하신 거 아니에요? ㅋㅋㅋ 지금 당장 Hugging Face에 모델 올라오면 바로 깃허브 스타 박아야죠. 어차피 요즘은 SOTA 찍으면 일단 쓰고 보는 거잖아요. &#x27;관련성 함정&#x27; 해결했다는 건 진짜 실무에서 환각 잡는 게임 체인저가 될 것 같은데, 저 이거 다음 주 세미나 발표 주제로 바로 찜합니다!&quot;</p>
+<p>}</p>
+<p>]</p>
+<p>&lt;/script&gt;</p></div></article><section class="related" aria-label="관련 논문"><h2>같은 연구 축(대규모 언어 모델) 추천 해설</h2><ul><li><a href="/papers/2610_22327v1"><strong>두 번의 시간: 시계열 추론을 위한 상호 보완적 표현</strong><span>시계열 데이터의 &#x27;절대적 측정치&#x27;를 보존하는 선 그래프와 &#x27;상대적 구조&#x27;를 강조하는 지연 임베딩(delay embedding)을 결합한 이중…</span></a></li><li><a href="/papers/post_beyond_score_prediction__llm_b"><strong>점수 예측 그 이상: 루브릭 보상 기반 강화 학습을 통한 LLM의 에세이 채점 및 피드백 생성</strong><span>단순 점수 산출을 넘어 에세이의 논리적 구조를 평가하고 상세한 개선 피드백을 제공하는 LLM 학습법을 소개합니다.</span></a></li><li><a href="/papers/2608_07886v1"><strong>양방향 개념 대응으로서의 시각-언어 접지</strong><span>기존의 단방향 접지(text-to-image) 방식을 넘어, 텍스트와 이미지 간의 모든 대응 관계를 동시에 찾아내는 &#x27;양방향 개념…</span></a></li></ul></section><footer><span>© <span class="hdc-year">2027</span> HDC Company · ArXiv Research Desk · 원 논문 저작권은 원 저자에게 있습니다.</span><span><a href="/about/">운영 원칙</a> · <a href="/ai-policy/">AI·저작권</a> · <a href="/privacy/">개인정보</a> · <a href="/contact/">문의</a></span></footer><script>document.querySelectorAll(".hdc-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></main></body></html>
