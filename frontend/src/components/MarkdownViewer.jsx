@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css';
 import { ArrowLeft, ExternalLink, Headphones, Square } from 'lucide-react';
 import Giscus from '@giscus/react';
 import efficiency from '../efficiency-guide.json';
+import metrics from '../metrics-guide.json';
 import { track } from './Analytics';
 
 const EMOJI_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu;
@@ -368,14 +369,14 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
         </ReactMarkdown>
       </div>
 
-      {efficiency.papers.includes(paper?.id) && (
-        <aside className="related-papers">
-          <a style={{ color: 'inherit' }} href={efficiency.path}
-            onClick={() => track('guide_open', { guide_id: 'efficiency', paper_id: paper.id })}>
-            비교 읽기 · {efficiency.title} →
+      {Object.entries({efficiency,metrics}).filter(([,guide])=>guide.papers.includes(paper?.id)).map(([id,guide])=>(
+        <aside className="related-papers" key={id}>
+          <a style={{ color: 'inherit' }} href={guide.path}
+            onClick={() => track('guide_open', { guide_id: id, paper_id: paper.id })}>
+            비교 읽기 · {guide.title} →
           </a>
         </aside>
-      )}
+      ))}
       {relatedPapers.length > 0 && (
         <section ref={relatedRef} data-source={paper.id} className="related-papers" aria-label="관련 논문">
           <h3>이어서 읽을 연구</h3>

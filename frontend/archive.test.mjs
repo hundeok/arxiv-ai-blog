@@ -1,3 +1,4 @@
+import { compare } from './public/guides/metrics/metrics.js';
 import { searchId } from './src/desk.js';
 import { readShelf, toggleSaved } from './src/shelf.js';
 import { nextReading, observeReading } from './src/next-reading.js';
@@ -9,6 +10,28 @@ import { archiveReader, PAGE_SIZE, summarize } from './src/archive.js';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('./public/content/metadata.json');
 const source = JSON.parse(raw);
+test('accuracy changes distinguish points from relative rates and undefined values',()=>{
+  assert.deepEqual(compare(80,90),[10,12.5,50]);
+  assert.deepEqual(compare(50,60),[10,20,20]);
+  assert.equal(compare(90,80)[2],-100);
+  assert.deepEqual(compare(100,100),[0,0,null]);
+  assert.deepEqual(compare(0,10),[10,null,10]);
+  for (const n of [NaN,Infinity,-1,101,null]) assert.equal(compare(n,80),null);
+});
+
+test('metrics guide is discoverable, linked both ways and cites matching versions',()=>{
+  const {path,title,papers}=JSON.parse(read('./src/metrics-guide.json'));
+  const guide=read('./dist'+path+'index.html');
+  assert.ok(guide.includes('<h1>'+title+'</h1>'));
+  assert.ok(read('./dist/sitemap.xml').includes(path+'</loc>'));
+  for(const page of ['/','/compare/',...papers.map(id=>'/papers/'+id+'/')])
+    assert.ok(read('./dist'+page+'index.html').includes('href="'+path+'"'),page);
+  for(const id of papers){
+    assert.ok(guide.includes('href="/papers/'+id+'"'));
+    assert.ok(guide.includes('https://arxiv.org/html/'+id.replace('_','.')));
+    assert.ok(read('./dist/papers/'+id+'/index.html').includes('data-metrics="'+id+'"'));
+  }
+});
 test('identifier search accepts arXiv links, not lookalike hosts', () => {
   for (const query of ['arXiv:2610.37571v1', 'https://arxiv.org/abs/2610.37571v1',
     'https://arxiv.org/pdf/2610.37571v1.pdf?download=1', '2610_37571v1'])

@@ -1421,6 +1421,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
     urls = [
         f"  <url><loc>{SITE_URL}/guides/retrieval/</loc></url>",
         f"  <url><loc>{SITE_URL}/guides/efficiency/</loc></url>",
+        f"  <url><loc>{SITE_URL}/guides/metrics/</loc></url>",
         f"  <url><loc>{SITE_URL}/briefing/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{SITE_URL}/about/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
         f"  <url><loc>{SITE_URL}/ai-policy/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",

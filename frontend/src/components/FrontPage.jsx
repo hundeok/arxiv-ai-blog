@@ -1,3 +1,4 @@
+import metrics from '../metrics-guide.json';
 import React from 'react';
 import { ArrowUpRight, Search } from 'lucide-react';
 import { movements, pages } from '../desk';
@@ -48,6 +49,7 @@ export default function FrontPage({papers, insights, briefing, comparison, total
       {comparison && <a href="/compare/"><small>대조 분석 · {comparison.topic}</small>{comparison.title} ↗</a>}
     </div>
     <nav className="desk-guides" aria-label="비교 읽기">
+      <a href={metrics.path} onClick={()=>track('guide_open',{guide_id:'metrics',placement:'home'})}><small>03 · 평가 지표 계산기</small>{metrics.title} ↗</a>
       <a href="/guides/retrieval/"><small>01 · 검색 평가</small>검색 점수가 오르면 답변도 좋아질까? ↗</a>
       <a href="/guides/efficiency/"><small>02 · 추론 비용</small>긴 문맥, 어디서 줄여야 더 빨라질까? ↗</a>
     </nav>

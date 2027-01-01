@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 논문 정확도 읽는 법: %와 %p, 오류 감소율 계산기 | ArXiv Desk</title>
+<meta name="description" content="정확도가 80%에서 90%가 되면 왜 오류는 절반이 될까? MMDM·TeamGym·Science or Slop의 실험을 비교하고 내 수치로 계산해 보세요.">
+<link rel="canonical" href="https://arxiv-ai-blog.vercel.app/guides/metrics/">
+<link rel="stylesheet" href="/guides/read.css">
+<link rel="stylesheet" href="/guides/metrics/metrics.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"정확도가 10%p 오르면 오류는 얼마나 줄까?","inLanguage":"ko","url":"https://arxiv-ai-blog.vercel.app/guides/metrics/","author":{"@type":"Organization","name":"ArXiv Desk"}}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-V4G2FBSDMG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-V4G2FBSDMG')</script>
+<script type="module" src="/guides/metrics/metrics.js"></script>
+</head><body><main>
+<nav><a href="/">← 연구 데스크</a> · <a href="/compare/">대조 분석</a></nav>
+<article>
+<p class="issue">비교 읽기 03　/　AI 평가 지표</p>
+<h1>정확도가 10%p 오르면 오류는 얼마나 줄까?</h1>
+<p>같은 문제 100개에서 정답이 80개에서 90개로 늘었다. 정확도 차이는 <strong>10%p</strong>, 정답의 상대 증가율은 <strong>12.5%</strong>다. 오답은 20개에서 10개로 줄었으니 오류 감소율은 <strong>50%</strong>다. 숫자 셋이 모두 맞다. 기준이 다르기 때문이다.</p>
+<section class="lab" aria-labelledby="calc" hidden>
+<h2 id="calc">내 실험으로 계산하기</h2>
+<p>같은 문항과 채점 기준으로 측정한 정확도를 입력하세요. 계산은 이 기기에서만 합니다.</p>
+<div class="pair">
+<label>기준 정확도 (%)<input type="number" min="0" max="100" step="any" inputmode="decimal" value="80" id="base"></label>
+<label>비교 정확도 (%)<input type="number" min="0" max="100" step="any" inputmode="decimal" value="90" id="next"></label>
+</div>
+<div class="examples"><button type="button" data-values="80,90">80 → 90</button><button type="button" data-values="50,60">50 → 60</button><button type="button" data-values="90,80">90 → 80</button></div>
+<div role="status" aria-live="polite" aria-atomic="true" id="results"></div>
+</section>
+<details><summary>계산식과 예외 보기</summary>
+<p>기준 정확도가 A%, 비교 정확도가 B%라면 정확도 차이는 (B − A)%p다. 상대 변화율은 (B − A) ÷ A × 100%, 오류 감소율은 (B − A) ÷ (100 − A) × 100%다. 분모가 0이면 해당 비율은 정의되지 않는다.</p>
+<p>50%에서 60%로 올라도 차이는 10%p지만 오류 감소율은 20%다. 이 계산만으로 표본 크기나 통계적 유의성을 알 수는 없다.</p></details>
+<h2>논문 3편, 숫자를 읽기 전에 물을 질문</h2>
+<p>세 연구를 모델 순위로 묶을 수는 없다. 대신 숫자를 해석할 때 무엇을 고정해야 하는지 한 가지씩 보여 준다. 아래 수치는 각 원문에서, 계산과 적용 제안은 편집부에서 가져왔다.</p>
+<section><h3>01　같은 문제를 풀었나? · MMDM</h3>
+<p>WeMM-JEV 27B의 단일 선택 정확도는 76.00%, 복수 선택 정확도는 36.81%다. 둘을 빼면 39.19%p다. 하지만 두 과제의 문항 구성이 다르고, 복수 선택에서는 정답 집합 전체를 맞혀야 한다.</p>
+<p><strong>쓸 수 있는 문장:</strong> 이 모델의 두 과제 점수는 39.19%p 차이 났다. <strong>보류할 주장:</strong> 같은 문제를 복수 선택으로 바꾸면 정확도가 그만큼 떨어진다. 이를 확인하려면 같은 사례로 두 버전을 만들어야 한다.</p>
+<p><a href="/papers/2611_14309v1">MMDM 해설</a> · <a href="https://arxiv.org/html/2611.14309v1#S4">원문 4절 표 2</a></p></section>
+<section><h3>02　어느 단계와 비교했나? · TeamGym</h3>
+<p>여기서는 같은 문제의 핵심 단서를 주는 방법이 달라진다. 모델 8개와 자료 모음 12개에 걸친 평균을 순서대로 읽어 보자.</p>
+<ol><li>한 모델이 모든 단서를 받는다. 첫 비교의 기준이다.</li>
+<li>팀원들이 단서를 나눠 받으면 첫 조건보다 성공률이 22.9%p 낮다.</li>
+<li>팀원들이 문서에서 단서를 직접 찾으면 <strong>두 번째 조건보다</strong> 19.9%p 더 낮다.</li></ol>
+<p>19.9%p는 첫 조건과의 차이가 아니다. 팀의 검색 기능을 개선하려면 두 번째와 세 번째 조건부터 비교해야 한다. 성공률의 상대 감소율을 구하려면 기준 성공률도 필요하다.</p>
+<p><a href="/papers/2610_37571v1">TeamGym 해설</a> · <a href="https://arxiv.org/html/2610.37571v1">원문 초록 및 서론</a></p></section>
+<section><h3>03　무엇이 줄었나? · Science or Slop</h3>
+<p>세 번 수정한 뒤 사람 논문의 평균과 각 지표가 얼마나 다른지 절댓값으로 합하면 Claude Code는 1.395, SciSlopHarness는 0.519다. 두 방식의 거리를 비교하면 (1.395 − 0.519) ÷ 1.395 ≈ <strong>62.8%</strong>다.</p>
+<p>줄어든 것은 <strong>지표의 거리 합</strong>이다. 사실 오류를 세지 않았으므로 “오류가 62.8% 줄었다”라고 쓸 수 없다. 두 값은 정확도가 아니어서 위 계산기에 넣어도 의미가 없다.</p>
+<p><a href="/papers/2610_00531v1">Science or Slop 해설</a> · <a href="https://arxiv.org/html/2610.00531v1#A3">원문 부록 C.5 표 12</a></p></section>
+<aside><strong>실무에 적용하기 · 고객지원 도구 선택</strong>
+<p>배송지 변경과 영수증 발송을 함께 요청한 사례를 생각해 보자. 도구 하나만 맞아도 성공인지, 두 도구를 빠짐없이 골라야 성공인지 먼저 정한다. 같은 요청 목록으로 이전 버전과 새 버전을 평가하고, 실패한 요청은 누락과 불필요한 호출로 나눠 센다.</p>
+<strong>보고서 한 줄 예시</strong><br>“같은 요청 100건에서 필요한 도구 집합을 정확히 고른 건수가 80건에서 90건으로 늘었다. 실패는 20건에서 10건으로 줄었다.” 위 숫자는 설명용 예시다.</aside>
+</article>
+<footer><p>ArXiv Desk 편집부 · 세 논문의 v1 기준 · <a href="/contact/">정정 요청</a></p>
+<a href="/guides/retrieval/">다음 질문: 검색 점수가 오르면 답변도 좋아질까? →</a></footer>
+</main></body></html>

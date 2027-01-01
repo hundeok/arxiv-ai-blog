@@ -1,3 +1,5 @@
+import metrics from '../metrics-guide.json';
+import { track } from './Analytics';
 import React, { useState } from 'react';
 import { ArrowUpRight, GitCompareArrows, Scale } from 'lucide-react';
 
@@ -33,6 +35,11 @@ export default function ShowdownSection({ showdowns = [], papers = [], onSelectP
         <p>같은 문제를 서로 다른 해법으로 푼 최신 논문 2편을 원문 아키텍처·실험 근거 중심으로 1:1 정밀 대조합니다.</p>
       </div>
 
+      <div className="desk-guides">
+        <a href={metrics.path} onClick={()=>track('guide_open',{guide_id:'metrics',placement:'compare'})}>
+          <small>비교 읽기 03 · 평가 지표 계산기</small>{metrics.title} ↗
+        </a>
+      </div>
       <div className="showdown-card">
         <div className="showdown-top-bar">
           <div className="showdown-badges">

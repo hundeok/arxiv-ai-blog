@@ -55,9 +55,14 @@ export function buildReadingPaths(all, papers, template, site) {
   }
   let fixed = 0;
   const byId = new Map(papers.map(p => [p.id, p]));
+  const metrics = JSON.parse(readFileSync('src/metrics-guide.json','utf8'));
   const module = readFileSync('src/next-reading.js','utf8');
   writeFileSync('dist/shelf.js', readFileSync('src/shelf.js','utf8') + `
 const save = document.querySelector('[data-save]');
+const guide = document.querySelector('[data-metrics]');
+guide?.addEventListener('click',()=>window.gtag?.('event','guide_open',{
+  guide_id:'metrics',paper_id:guide.dataset.metrics
+}));
 if (save) {
   const item = {id:save.dataset.save,title:document.querySelector('article h1').textContent};
   const update = () => {
@@ -87,6 +92,8 @@ if (section) observeReading(section, (name, params) => window.gtag?.('event', na
           h('span',null,label),h('strong',null,row.korean_title),h('span',null,row.korean_subtitle)))))))
       + '<script type="module" src="/next-reading.js"></script>' : '';
     const file = 'dist/papers/'+p.id+'/index.html';
+    const compare = metrics.papers.includes(p.id) ? render(h('aside',{className:'related'},
+      h('a',{href:metrics.path,'data-metrics':p.id},'비교 읽기 · '+metrics.title+' →'))) : '';
     const month = p.published.slice(0,7);
     const hasMonth = byId.has(p.id) && months.has(month);
     const tools = render(h('div',{className:'save-actions'},
@@ -95,6 +102,7 @@ if (section) observeReading(section, (name, params) => window.gtag?.('event', na
       hasMonth && h('a',{href:path(month)},month+' 발표 논문'),
       h('span',{id:'save-status',role:'status'})));
     const html = readFileSync(file,'utf8')
+      .replace('</article>',()=>'</article>'+compare)
       .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag, raw)=>{
         const schema = JSON.parse(raw);
         if (!hasMonth || schema['@type'] !== 'BreadcrumbList') return tag;
