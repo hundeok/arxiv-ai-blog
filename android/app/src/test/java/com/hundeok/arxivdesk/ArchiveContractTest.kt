@@ -1,6 +1,7 @@
 package com.hundeok.arxivdesk
 
 import com.hundeok.arxivdesk.data.ArXivApi
+import com.hundeok.arxivdesk.data.DeskCache
 import com.hundeok.arxivdesk.model.*
 import java.io.File
 import kotlinx.serialization.decodeFromString
@@ -18,6 +19,25 @@ class ArchiveContractTest {
         check(!perf.gaReady && perf.searchReady && perf.site28d.searchImpressions == 0)
         val reverse = perf.copy(ga4Status = "ok", gscStatus = "warning")
         check(reverse.gaReady && !reverse.searchReady)
+    }
+
+    @Test fun offlineRestartAndRecovery() {
+        val rows = read<List<PaperMetadata>>("metadata")
+        val index = File.createTempFile("desk-test", ".json")
+        try {
+            check(DeskCache.restore(index) == null)
+            check(DeskCache.save(index, rows))
+            check(!DeskCache.save(index, emptyList()))
+            check(!DeskCache.save(index, listOf(rows.first(), rows.first())))
+            check(!DeskCache.save(index, listOf(rows.first().copy(id = "../invalid"))))
+            check(DeskCache.restore(index) == rows)
+            index.writeText("[")
+            check(DeskCache.restore(index) == null)
+            check(DeskCache.save(index, rows))
+            check(DeskCache.restore(index) == rows)
+        } finally {
+            index.delete()
+        }
     }
 
     @Test fun publicArchive() {

@@ -402,6 +402,12 @@ fun DeskHomeScreen(
             }
 
             // Loading / Error States
+            if (state.errorMessage != null && state.papers.isNotEmpty()) {
+                item(key = "offline-list") {
+                    Text("목록 갱신 실패 · 이전 목록을 표시합니다. 저장된 본문만 오프라인에서 열 수 있습니다.",
+                        fontSize = 13.sp, color = palette.muted)
+                }
+            }
             if (state.isLoading) {
                 item(key = "loading") {
                     Box(

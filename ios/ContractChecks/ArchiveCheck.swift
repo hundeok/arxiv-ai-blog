@@ -9,6 +9,10 @@ enum ArchiveCheck {
             return try JSONDecoder().decode(T.self, from: data)
         }
         let papers = try read("metadata", [PaperMetadata].self)
+        let cached = try JSONEncoder().encode(papers)
+        let restored = try JSONDecoder().decode([PaperMetadata].self, from: cached)
+        precondition(restored == papers)
+        precondition((try? JSONDecoder().decode([PaperMetadata].self, from: cached.dropLast())) == nil)
         let status = try read("pipeline-status", PipelineStatus.self)
         let insights = try read("insights", InsightsData.self)
         let lab = try read("research-lab", ResearchLabData.self)

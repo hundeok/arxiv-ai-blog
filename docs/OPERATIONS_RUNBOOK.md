@@ -20,6 +20,12 @@ android/gradlew -p android :app:assembleDebug
 
 웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
 
+### 웹 릴리스 검사 · Phase 7
+
+frontend에서 개발 의존성을 포함해 npm ci 후 npm run build를 실행한다. Vercel 루트는 frontend이며 buildCommand도 같은 명령이다. vite build 단독 호출은 검사를 건너뛴다. 첫 검사는 React 트리를 유지하며 빈 상태 → 부분 데이터 → 전체 데이터 → 초기화 → 재표시를 검사한다. 마지막 검사는 생성된 dist의 버전·정렬·검색·기존 앱 원본·복구를 확인한다. 실패 시 main을 강제로 되돌리지 않는다.
+
+복구 훈련: 별도 임시 디렉터리에 현재 frontend의 검사 파일과 의존성·공개 데이터 및 InsightsSection을 준비한다. git archive로 ae589cc5의 ResearchLabSection.jsx만 추출해 node --test render.test.mjs가 훅 순서 오류로 실패하는지 확인한다. 같은 경로에 34775c5e의 해당 파일만 복원하고 통과를 확인한다. 이 테스트는 브라우저가 아니므로 실제 배포 후 홈·연구실·검색·상세·뒤로가기도 검수한다.
+
 ### 앱 데이터 호환성 · Phase 6
 
 저장소 루트에서 검증한다. Swift 검사는 임시 폴더에 실행 파일을 만든다. Android 테스트는 app 모듈 경로를 기준으로 같은 공개 데이터를 읽는다.
@@ -30,6 +36,8 @@ android/gradlew -p android :app:assembleDebug
     android/gradlew -p android :app:testDebugUnitTest --tests com.hundeok.arxivdesk.ArchiveContractTest :app:assembleDebug
 
 운영 확인 시 metadata, pipeline-status, insights, weekly-briefings, paper-showdowns, research-lab, deep-dossiers JSON이 테스트한 파일과 동일한지 확인한다. 모델 검사만으로 실기기 설치·앱 캐시·화면·스토어 심사를 통과 처리하지 않는다.
+
+실기기: 이전 설치본의 북마크·읽음 상태 확인 → 같은 서명으로 업데이트 → 온라인 목록 동기화 및 글 열기 → 오프라인 재시작 → 저장 글과 미저장 글 구분 → 재접속 후 새 목록 확인. Android 인덱스는 최초 동기화 이전에는 없고 OS의 캐시 회수 시 사라질 수 있다. 기존 설치본 삭제나 사용자 데이터 초기화로 테스트하지 않는다.
 
 ### 비용과 통계 대조 · Phase 5
 

@@ -76,12 +76,14 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
     private val ownerVault = OwnerVault(application)
     private val vaultStatus = runCatching { ownerVault.read().isNotBlank() }
     private val cacheDir = File(application.cacheDir, "articles").apply { mkdirs() }
+    private val indexFile = File(application.cacheDir, "desk-index-v1.json")
 
     private val _uiState = MutableStateFlow(
         DeskUiState(
             bookmarkedIds = prefs.getStringSet("bookmarks", emptySet())?.toSet() ?: emptySet(),
             readIds = prefs.getStringSet("read_ids", emptySet())?.toSet() ?: emptySet(),
-            cachedArticleIds = cacheDir.listFiles()?.map { it.nameWithoutExtension }?.toSet() ?: emptySet(),
+            cachedArticleIds = cacheDir.listFiles()?.filter { it.extension == "md" && it.length() > 0 }
+                ?.map { it.nameWithoutExtension }?.toSet() ?: emptySet(),
             themeMode = AppThemeMode.fromKey(prefs.getString("theme_mode", AppThemeMode.LIGHT.prefKey)),
             readerFontScale = prefs.getFloat("reader_font_scale", 1.0f),
             roleLens = RoleLens.fromKey(prefs.getString("role_lens", RoleLens.ALL.key)),
@@ -98,6 +100,16 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshAll(initial: Boolean = false) {
         viewModelScope.launch {
+            if (initial) {
+                val cached = withContext(Dispatchers.IO) { DeskCache.restore(indexFile) }
+                if (cached != null) _uiState.update { state ->
+                    if (state.papers.isNotEmpty()) state else state.copy(
+                        papers = cached,
+                        filteredPapers = computeFiltered(cached, state.activeTopic, state.searchQuery, state.onlyWithCode),
+                        topicCounts = cached.groupingBy { it.topic }.eachCount().toList().sortedByDescending { it.second },
+                    )
+                }
+            }
             _uiState.update {
                 it.copy(
                     isLoading = initial && it.papers.isEmpty(),
@@ -117,6 +129,10 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                     val hfDef = async { ArXivApi.fetchHFTrending() }
 
                     val papers = papersDef.await()
+                    withContext(Dispatchers.IO) {
+                        check(DeskCache.valid(papers)) { "잘못된 논문 목록" }
+                        DeskCache.save(indexFile, papers)
+                    }
                     val status = statusDef.await()
                     val insights = insightsDef.await()
                     val briefings = briefingsDef.await()?.briefings ?: emptyList()
@@ -291,7 +307,7 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val cacheFile = File(cacheDir, "${paper.id}.md")
             val cachedMd = withContext(Dispatchers.IO) {
-                if (cacheFile.exists()) runCatching { cacheFile.readText(Charsets.UTF_8) }.getOrNull() else null
+                if (cacheFile.exists()) runCatching { cacheFile.readText(Charsets.UTF_8) }.getOrNull()?.takeIf { it.isNotBlank() } else null
             }
             if (cachedMd != null) {
                 val parsed = withContext(Dispatchers.Default) {
@@ -304,9 +320,7 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
             }
             runCatching {
                 val md = ArXivApi.fetchPaperMarkdown(paper.filename)
-                withContext(Dispatchers.IO) {
-                    runCatching { cacheFile.writeText(md, Charsets.UTF_8) }
-                }
+                val saved = withContext(Dispatchers.IO) { DeskCache.write(cacheFile, md) }
                 val parsed = withContext(Dispatchers.Default) {
                     MarkdownArticleParser.parse(md, paper.koreanTitle)
                 }
@@ -315,7 +329,7 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
                         activeArticle = parsed,
                         isArticleLoading = false,
                         articleError = null,
-                        cachedArticleIds = it.cachedArticleIds + paper.id,
+                        cachedArticleIds = if (saved) it.cachedArticleIds + paper.id else it.cachedArticleIds,
                     )
                 }
             }.onFailure { err ->
@@ -344,11 +358,12 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
             // Auto-cache Markdown for guaranteed offline reading
             viewModelScope.launch(Dispatchers.IO) {
                 val cacheFile = File(cacheDir, "${paper.id}.md")
-                if (!cacheFile.exists()) {
+                if (cacheFile.length() == 0L) {
                     runCatching {
                         val md = ArXivApi.fetchPaperMarkdown(paper.filename)
-                        cacheFile.writeText(md, Charsets.UTF_8)
-                        _uiState.update { it.copy(cachedArticleIds = it.cachedArticleIds + paper.id) }
+                        if (DeskCache.write(cacheFile, md)) {
+                            _uiState.update { it.copy(cachedArticleIds = it.cachedArticleIds + paper.id) }
+                        }
                     }
                 }
             }
