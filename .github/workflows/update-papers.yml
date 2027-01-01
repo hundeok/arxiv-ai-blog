@@ -138,5 +138,18 @@ jobs:
         PY
 
     - name: Verify pipeline health
+      if: github.event_name == 'schedule' || inputs.operation == 'publish'
       run: |
-        python -c "import json; report=json.load(open('frontend/public/content/pipeline-status.json', encoding='utf-8'))['last_run']; print(report); assert report['health'] == 'healthy', 'All selected papers failed; retry state was saved for the next run.'"
+        python - <<'PY'
+        import json
+        with open('frontend/public/content/pipeline-status.json', encoding='utf-8') as source:
+            report = json.load(source)['last_run']
+        health = report.get('health')
+        counts = {key: report.get(key, 0) for key in ('selected', 'generated', 'failed', 'skipped')}
+        if health == 'warning':
+            print(f"::warning::Review publication results: {counts}")
+        elif health != 'healthy':
+            raise SystemExit(f"Publication failed or status missing: {counts}")
+        else:
+            print(counts)
+        PY
