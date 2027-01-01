@@ -275,11 +275,11 @@ fun ArchiveScreen(
                             color = palette.muted,
                         )
                         Text(
-                            text = "GA4 · GSC",
+                            text = if (perf.gaReady && perf.searchReady) "GA4 · GSC" else "집계 미확인",
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
-                            color = palette.healthy,
+                            color = if (perf.gaReady && perf.searchReady) palette.healthy else palette.muted,
                         )
                     }
                     Spacer(Modifier.height(12.dp))
@@ -287,10 +287,10 @@ fun ArchiveScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        StatTile("${perf.site28d.pageViews}", "페이지뷰", Modifier.weight(1f))
-                        StatTile("${perf.site28d.searchImpressions}", "검색 노출", Modifier.weight(1f))
-                        StatTile(String.format(Locale.US, "%.2f%%", perf.site28d.avgCtrPct), "CTR", Modifier.weight(1f))
-                        StatTile(String.format(Locale.US, "%.1f위", perf.site28d.avgPosition), "평균 순위", Modifier.weight(1f))
+                        StatTile(if (perf.gaReady) "${perf.site28d.pageViews}" else "—", "페이지뷰", Modifier.weight(1f))
+                        StatTile(if (perf.searchReady) "${perf.site28d.searchImpressions}" else "—", "검색 노출", Modifier.weight(1f))
+                        StatTile(if (perf.searchReady) String.format(Locale.US, "%.2f%%", perf.site28d.avgCtrPct) else "—", "CTR", Modifier.weight(1f))
+                        StatTile(if (perf.searchReady) String.format(Locale.US, "%.1f위", perf.site28d.avgPosition) else "—", "평균 순위", Modifier.weight(1f))
                     }
                 }
             }

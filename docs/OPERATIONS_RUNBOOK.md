@@ -20,6 +20,17 @@ android/gradlew -p android :app:assembleDebug
 
 웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
 
+### 앱 데이터 호환성 · Phase 6
+
+저장소 루트에서 검증한다. Swift 검사는 임시 폴더에 실행 파일을 만든다. Android 테스트는 app 모듈 경로를 기준으로 같은 공개 데이터를 읽는다.
+
+    check_dir=$(mktemp -d)
+    swiftc ios/ArXivDesk/Models/ArXivModels.swift ios/ContractChecks/ArchiveCheck.swift -o "$check_dir/check"
+    "$check_dir/check" frontend/public/content
+    android/gradlew -p android :app:testDebugUnitTest --tests com.hundeok.arxivdesk.ArchiveContractTest :app:assembleDebug
+
+운영 확인 시 metadata, pipeline-status, insights, weekly-briefings, paper-showdowns, research-lab, deep-dossiers JSON이 테스트한 파일과 동일한지 확인한다. 모델 검사만으로 실기기 설치·앱 캐시·화면·스토어 심사를 통과 처리하지 않는다.
+
 ### 비용과 통계 대조 · Phase 5
 
 - pipeline-status.json의 last_publication_run.usage는 논문 실행분, usage_total은 과거부터의 응답 누계, cost_snapshot은 장부 기준 UTC 날짜의 추정값이다. 누계를 일일액에 더하지 않는다. day_held_usd는 미확인 요청 예약액이고 월 노출액은 이를 포함한다. 차액 null은 대조 불가이며 0이 아니다.

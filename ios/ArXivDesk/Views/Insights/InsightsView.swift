@@ -386,20 +386,20 @@ struct InsightsView: View {
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
                     .foregroundStyle(palette.muted)
                 Spacer()
-                Text("GA4 · GSC")
+                Text(perf.sourceLabel)
                     .font(.system(.caption2, design: .monospaced).weight(.bold))
-                    .foregroundStyle(palette.healthy)
+                    .foregroundStyle(perf.gaReady && perf.searchReady ? palette.healthy : palette.muted)
             }
 
             HStack(spacing: 10) {
-                kpiBox("\(perf.site28d.pageViews)", "페이지뷰")
-                kpiBox(String(format: "%.0f%%", perf.site28d.engagementRatePct), "참여율")
-                kpiBox("\(perf.site28d.searchClicks)", "검색 클릭")
-                kpiBox("\(perf.site28d.searchImpressions)", "검색 노출")
+                kpiBox(perf.gaReady ? "\(perf.site28d.pageViews)" : "—", "페이지뷰")
+                kpiBox(perf.gaReady ? String(format: "%.0f%%", perf.site28d.engagementRatePct) : "—", "참여율")
+                kpiBox(perf.searchReady ? "\(perf.site28d.searchClicks)" : "—", "검색 클릭")
+                kpiBox(perf.searchReady ? "\(perf.site28d.searchImpressions)" : "—", "검색 노출")
             }
 
             if !perf.popularPapers.isEmpty {
-                Text("최근 28일 독자 관심 Top 5")
+                Text("최근 \(perf.windowDays)일 독자 관심 Top 5")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(palette.muted)
                     .padding(.top, 2)
@@ -409,7 +409,7 @@ struct InsightsView: View {
                         NavigationLink(value: target) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("\(pop.topic) · 조회 \(pop.views) · 클릭 \(pop.clicks) · 노출 \(pop.impressions)")
+                                    Text(perf.summary(for: pop))
                                         .font(.system(.caption2, design: .monospaced))
                                         .foregroundStyle(palette.muted)
                                     Text(pop.title)

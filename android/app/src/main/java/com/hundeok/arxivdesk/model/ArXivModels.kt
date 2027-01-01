@@ -232,7 +232,10 @@ data class PerformanceInsights(
     @SerialName("gsc_status") val gscStatus: String = "unknown",
     @SerialName("site_28d") val site28d: SitePerformance28d = SitePerformance28d(),
     @SerialName("popular_papers") val popularPapers: List<PopularPaperStat> = emptyList(),
-)
+) {
+    val gaReady get() = ga4Status == "ok"
+    val searchReady get() = gscStatus == "ok"
+}
 
 @Serializable
 data class QueueHealth(

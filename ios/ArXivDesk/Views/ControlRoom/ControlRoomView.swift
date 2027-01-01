@@ -275,16 +275,16 @@ struct ControlRoomView: View {
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
                         .foregroundStyle(palette.muted)
                     Spacer()
-                    Text("GA4 · GSC")
+                    Text(perf.sourceLabel)
                         .font(.system(.caption2, design: .monospaced).weight(.bold))
-                        .foregroundStyle(palette.healthy)
+                        .foregroundStyle(perf.gaReady && perf.searchReady ? palette.healthy : palette.muted)
                 }
 
                 HStack(spacing: 10) {
-                    miniStat("페이지뷰", "\(perf.site28d.pageViews)")
-                    miniStat("검색 노출", "\(perf.site28d.searchImpressions)")
-                    miniStat("CTR", String(format: "%.2f%%", perf.site28d.avgCtrPct))
-                    miniStat("평균 순위", String(format: "%.1f위", perf.site28d.avgPosition))
+                    miniStat("페이지뷰", perf.gaReady ? "\(perf.site28d.pageViews)" : "—")
+                    miniStat("검색 노출", perf.searchReady ? "\(perf.site28d.searchImpressions)" : "—")
+                    miniStat("CTR", perf.searchReady ? String(format: "%.2f%%", perf.site28d.avgCtrPct) : "—")
+                    miniStat("평균 순위", perf.searchReady ? String(format: "%.1f위", perf.site28d.avgPosition) : "—")
                 }
             }
             .padding(16)

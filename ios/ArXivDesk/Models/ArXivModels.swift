@@ -312,6 +312,14 @@ struct PopularPaperStat: Codable, Identifiable, Hashable {
     let views: Int
     let clicks: Int
     let impressions: Int
+    let hasGA4Row: Bool?
+    let hasGSCRow: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, topic, views, clicks, impressions
+        case hasGA4Row = "has_ga4_row"
+        case hasGSCRow = "has_gsc_row"
+    }
 }
 
 struct PerformanceInsights: Codable, Hashable {
@@ -321,6 +329,18 @@ struct PerformanceInsights: Codable, Hashable {
     let gscStatus: String
     let site28d: SitePerformance28d
     let popularPapers: [PopularPaperStat]
+
+    var gaReady: Bool { ga4Status == "ok" }
+    var searchReady: Bool { gscStatus == "ok" }
+    var sourceLabel: String { gaReady && searchReady ? "GA4 · GSC" : "집계 미확인" }
+
+    func summary(for paper: PopularPaperStat) -> String {
+        let views = gaReady && paper.hasGA4Row != false ? String(paper.views) : "—"
+        let search = searchReady && paper.hasGSCRow != false
+        let clicks = search ? String(paper.clicks) : "—"
+        let impressions = search ? String(paper.impressions) : "—"
+        return "\(paper.topic) · 조회 \(views) · 클릭 \(clicks) · 노출 \(impressions)"
+    }
 
     enum CodingKeys: String, CodingKey {
         case windowDays = "window_days"

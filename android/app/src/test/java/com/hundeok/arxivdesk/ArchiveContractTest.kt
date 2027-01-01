@@ -1,0 +1,40 @@
+package com.hundeok.arxivdesk
+
+import com.hundeok.arxivdesk.data.ArXivApi
+import com.hundeok.arxivdesk.model.*
+import java.io.File
+import kotlinx.serialization.decodeFromString
+import org.junit.Test
+
+class ArchiveContractTest {
+    private val root = File("../../frontend/public/content")
+    private inline fun <reified T> read(name: String): T =
+        ArXivApi.json.decodeFromString(File(root, "$name.json").readText())
+
+    @Test fun missingAndZeroAreDifferent() {
+        val perf = ArXivApi.json.decodeFromString<PerformanceInsights>(
+            """{"ga4_status":"warning","gsc_status":"ok","site_28d":{"page_views":999,"search_impressions":0}}"""
+        )
+        check(!perf.gaReady && perf.searchReady && perf.site28d.searchImpressions == 0)
+        val reverse = perf.copy(ga4Status = "ok", gscStatus = "warning")
+        check(reverse.gaReady && !reverse.searchReady)
+    }
+
+    @Test fun publicArchive() {
+        val papers = read<List<PaperMetadata>>("metadata")
+        val status = read<PipelineStatus>("pipeline-status")
+        val insights = read<InsightsData>("insights")
+        val lab = read<ResearchLabData>("research-lab")
+        read<WeeklyBriefingsResponse>("weekly-briefings")
+        read<PaperShowdownsResponse>("paper-showdowns")
+        read<DeepDossiersResponse>("deep-dossiers")
+        val ids = papers.map { it.id }.toSet()
+        check(ids.isNotEmpty() && ids.size == papers.size)
+        check(listOf(status.publishedCount, insights.overview.totalPapers, lab.totalPapers).all { it == ids.size })
+        for (paper in papers) {
+            check(File(root, paper.filename).isFile)
+            check(ids.containsAll(paper.relatedIds.orEmpty()))
+        }
+        println("Android: 7 datasets, ${ids.size} papers, first ${papers.first().id}, last ${papers.last().id}")
+    }
+}
