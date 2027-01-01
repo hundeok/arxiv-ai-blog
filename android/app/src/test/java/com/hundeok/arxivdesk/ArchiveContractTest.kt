@@ -42,6 +42,9 @@ class ArchiveContractTest {
 
     @Test fun publicArchive() {
         val papers = read<List<PaperMetadata>>("metadata")
+        val alias = papers.single { it.id == "2608_22876v1" }
+        check(alias.arxivPdfUrl?.endsWith("/2608.22876v2.pdf") == true)
+        check(alias.webUrl.endsWith("/2608_22876v1"))
         val status = read<PipelineStatus>("pipeline-status")
         val insights = read<InsightsData>("insights")
         val lab = read<ResearchLabData>("research-lab")

@@ -2,6 +2,12 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · 출처 교정 및 감시 시험 준비
+
+- Git 당시 원본 8편 복원, 기존 주소 1편에 source_id 명시. version_drift 9→0, 구조 경고 6→5. 39편의 HTML·소수 수치 대조 범위와 한계는 QUALITY_BASELINE.md 참조. Android 및 Apple 모델은 source_id 우선, 공개 URL은 불변.
+- 백엔드 63, 웹 11, Swift 데이터 7종, Android 계약 검사 및 Debug 성공. monitor-probe.yml은 main 수동 실행 전용이며 격리된 시간 초과를 감지한 후 기존 채널에 테스트 1건을 보낸다. 자동 재전송 금지. 실제 예약과 분리해 기록한다.
+- Google 지출과 Git 누적 응답 수 차이 있음. 발행 키 단일 귀속·마감 일자·실패 포함 여부 구분 필요. 운영 비용 세부 수치는 공개 문서에 넣지 않는다.
+
 ## 2027-01-01 · Phase 9 1차 운영 배포 확인
 
 - 0174f8b3 GitHub main 및 Vercel success. 운영 도메인 index-PZafbfa0.js, 공용 JSON 7종, CE-MoE Markdown·정적 HTML, sitemap.xml 총 11개가 로컬 dist와 바이트 일치. 최근 79편 / 직전 83편, AI 에이전트 +1.5%p. Python 63개, monitor 및 아카이브 무결성 재검사 통과.

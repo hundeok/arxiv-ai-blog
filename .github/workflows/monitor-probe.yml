@@ -1,0 +1,57 @@
+name: ArXiv Desk delivery probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desk-manual-delivery-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Detect an isolated stale publication without editing production
+        run: |
+          cd backend
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          from monitor import issues
+          now = datetime.now(timezone.utc)
+          ok = {"status": "ok", "collected_at": now.isoformat()}
+          status = {"last_publication_run": {"finished_at": (now - timedelta(hours=19)).isoformat()}}
+          if issues(status, {"ga4": ok, "gsc": ok}, now) != ["publication_missing_or_stale"]:
+              raise SystemExit("probe did not detect simulated failure")
+          PY
+      - name: Confirm Telegram delivery to the existing channel once
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os
+          from urllib.request import Request, urlopen
+          token, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
+          if not token or not chat:
+              raise SystemExit("missing channel configuration")
+          text = "ArXiv Desk 감시 테스트 · 실제 장애 아님"
+          try:
+              request = Request("https://api.telegram.org/bot" + token + "/sendMessage",
+                                data=json.dumps({"chat_id": chat, "text": text, "disable_notification": True}).encode(),
+                                headers={"Content-Type": "application/json"})
+              with urlopen(request, timeout=12) as response:
+                  payload = json.load(response)
+              message = payload["result"]
+              recipient = message["chat"]
+              matches = str(recipient["id"]) == chat or (
+                  chat.startswith("@") and chat[1:].lower() == recipient.get("username", "").lower())
+              if not (payload["ok"] is True and matches and message["message_id"] > 0 and message["text"] == text):
+                  raise ValueError()
+          except Exception:
+              raise SystemExit("Delivery not confirmed; check channel before any retry") from None
+          print("Telegram confirmed message, destination and test text")
+          PY

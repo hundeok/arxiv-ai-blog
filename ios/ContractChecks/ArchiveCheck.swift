@@ -9,6 +9,9 @@ enum ArchiveCheck {
             return try JSONDecoder().decode(T.self, from: data)
         }
         let papers = try read("metadata", [PaperMetadata].self)
+        let alias = papers.first { $0.id == "2608_22876v1" }
+        precondition(alias?.arxivPDFURL?.lastPathComponent == "2608.22876v2.pdf")
+        precondition(alias?.webURL.lastPathComponent == "2608_22876v1")
         let cached = try JSONEncoder().encode(papers)
         let restored = try JSONDecoder().decode([PaperMetadata].self, from: cached)
         precondition(restored == papers)

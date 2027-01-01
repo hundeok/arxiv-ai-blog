@@ -32,6 +32,7 @@ enum RoleLens: String, CaseIterable, Identifiable {
 
 struct PaperMetadata: Codable, Identifiable, Hashable {
     let id: String
+    let sourceID: String?
     let filename: String
     let originalTitle: String
     let koreanTitle: String
@@ -50,6 +51,7 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, filename, published, authors, tags, topic, quality, institution, lens
+        case sourceID = "source_id"
         case originalTitle = "original_title"
         case koreanTitle = "korean_title"
         case koreanSubtitle = "korean_subtitle"
@@ -86,7 +88,7 @@ struct PaperMetadata: Codable, Identifiable, Hashable {
     }
 
     var arxivPDFURL: URL? {
-        let cleaned = id.replacingOccurrences(of: "_", with: ".")
+        let cleaned = (sourceID ?? id).replacingOccurrences(of: "_", with: ".")
         guard cleaned.range(of: #"^\d{4}\.\d+(?:v\d+)?$"#, options: .regularExpression) != nil else {
             return nil
         }

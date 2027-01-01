@@ -1106,7 +1106,7 @@ def backfill_figures(limit: int = 200, retry_empty: bool = False) -> dict[str, i
     found = 0
     checked = 0
     with ThreadPoolExecutor(max_workers=6) as pool:
-        futs = {pool.submit(extract_arxiv_figure_url, pid): pid for pid in targets}
+        futs = {pool.submit(extract_arxiv_figure_url, state["papers"][pid].get("source_id", pid)): pid for pid in targets}
         for fut in as_completed(futs):
             pid = futs[fut]
             fig = None
@@ -1344,6 +1344,8 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             "quality": {"score": quality["score"], "status": quality["status"]},
             "lens": lens,
         }
+        if record.get("source_id"):
+            item["source_id"] = record["source_id"]
         if github_url:
             item["github_url"] = github_url
         if institution:

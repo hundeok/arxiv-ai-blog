@@ -33,7 +33,7 @@ def audit_article(item, source, sections):
     subtitle = item.get("korean_subtitle", "").strip()
     if not subtitle or subtitle in (item.get("korean_title"), "이 연구의 핵심 문제와 해결 접근을 간결하게 해설합니다."):
         flags.append("generic_subtitle")
-    pid = item["id"].removeprefix("post_").replace("_", ".")
+    pid = item.get("source_id", item["id"]).removeprefix("post_").replace("_", ".")
     links = re.findall(r"https?://arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?(?=[\s)\]#?]|$)", article)
     if not links:
         flags.append("missing_arxiv_source")

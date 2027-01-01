@@ -49,6 +49,7 @@ data class PaperMetadata(
     @SerialName("related_ids") val relatedIds: List<String> = emptyList(),
     val lens: PaperLens? = null,
     @SerialName("figure_url") val figureUrl: String? = null,
+    @SerialName("source_id") val sourceId: String? = null,
 ) {
     val webUrl: String
         get() = "https://arxiv-ai-blog.vercel.app/papers/$id"
@@ -61,7 +62,7 @@ data class PaperMetadata(
 
     val arxivPdfUrl: String?
         get() {
-            val cleaned = id.replace("_", ".")
+            val cleaned = (sourceId ?: id).replace("_", ".")
             return if (Regex("""^\d{4}\.\d+(?:v\d+)?$""").matches(cleaned)) {
                 "https://arxiv.org/pdf/$cleaned.pdf"
             } else {

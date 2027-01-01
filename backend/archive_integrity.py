@@ -39,6 +39,12 @@ def published_records(state, content, metadata):
         if not path.is_file() or not path.stat().st_size:
             raise ValueError(f"missing or empty published article: {key}")
         records[key] = record
+        if "source_id" in record:
+            source_id = record["source_id"]
+            if (not re.fullmatch(r"\d{4}_\d{4,5}v\d+", source_id)
+                    or source_id.split("v")[0] != key.split("v")[0]
+                    or record["paper"]["pdf_link"] != "https://arxiv.org/pdf/" + source_id.replace("_", ".")):
+                raise ValueError("invalid source revision")
 
     previous = read_archive(metadata) if metadata.exists() else []
     if not isinstance(previous, list):
@@ -81,6 +87,13 @@ def verify_snapshot(root, site):
         key = item["id"]
         page = (public / "papers" / key / "index.html").read_text(encoding="utf-8")
         source = (content / item["filename"]).read_text(encoding="utf-8")
+        revision = state["papers"][key].get("source_id")
+        if revision != item.get("source_id"):
+            raise ValueError("source revision not synchronized")
+        if revision:
+            url = state["papers"][key]["paper"]["pdf_link"]
+            if f"({url})" not in source.split("## ")[0] or url not in page:
+                raise ValueError("published source revision mismatch")
         excluded = source.startswith("> **출처 미확인**")
         canonical = f'<link rel="canonical" href="{prefix}{key}">'
         if not source.strip() or canonical not in page or excluded != ('content="noindex,follow"' in page):

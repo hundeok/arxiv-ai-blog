@@ -21,7 +21,8 @@ def version_drift(records, content):
         if record["status"] == "published":
             text = (content / record["filename"]).read_text(encoding="utf8")
             body = version(re.split(r"<script\b|^## ", text, maxsplit=1, flags=re.M | re.I)[0])
-        if ledger != key or (record["status"] == "published" and body != key):
+        expected = record.get("source_id", key)
+        if ledger != expected or (record["status"] == "published" and body != expected):
             drift[key] = {"status": record["status"], "ledger": ledger, "body": body}
     return drift
 
