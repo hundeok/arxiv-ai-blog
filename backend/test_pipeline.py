@@ -6,6 +6,58 @@ sys.path.insert(0, str(Path(__file__).parent))
 import pipeline
 
 
+class ArchiveContractTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from unittest.mock import patch
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        paths = patch.multiple(pipeline, STATE_PATH=self.root / "state.json",
+                               LEGACY_STATE_PATH=self.root / "legacy.json",
+                               METADATA_PATH=self.root / "metadata.json", CONTENT_DIR=self.root)
+        paths.start()
+        self.addCleanup(paths.stop)
+        self.record = {"id": "a", "filename": "post_a.md", "status": "published"}
+        self.state = {"papers": {"a": self.record}}
+        pipeline.atomic_json_write(pipeline.METADATA_PATH, [self.record])
+        pipeline.atomic_json_write(pipeline.STATE_PATH, self.state)
+        self.source = self.root / "post_a.md"
+        self.source.write_text("# 글", encoding="utf-8")
+
+    def test_missing_article_stops_before_discovery_or_overwrite(self):
+        from unittest.mock import patch
+        self.source.rename(self.root / "moved.md")
+        with patch.object(pipeline, "fetch_trending_papers") as fetch, \
+                patch.object(pipeline, "atomic_json_write") as write:
+            with self.assertRaisesRegex(ValueError, "missing or empty"):
+                pipeline.run()
+            with self.assertRaises(ValueError):
+                pipeline.rebuild_metadata(self.state)
+            write.assert_not_called()
+            fetch.assert_not_called()
+
+    def test_corrupt_or_missing_state_never_silently_resets(self):
+        for broken in ("{", '{"papers":{},"papers":{}}', '{"papers":{}}'):
+            pipeline.STATE_PATH.write_text(broken)
+            with self.assertRaises(ValueError):
+                pipeline.load_state()
+        pipeline.STATE_PATH.rename(self.root / "broken.json")
+        with self.assertRaises(FileNotFoundError):
+            pipeline.load_state()
+        self.assertEqual(pipeline.load_state(bootstrap=True)["papers"]["a"]["filename"], "post_a.md")
+
+    def test_archive_identity_and_links(self):
+        self.assertEqual(pipeline.load_state(), self.state)
+        for change in ({"status": "pending"}, {"id": "other"}, {"filename": "../post_a.md"}):
+            with self.assertRaises(ValueError):
+                pipeline.published_records({"papers": {"a": {**self.record, **change}}},
+                                           self.root, pipeline.METADATA_PATH)
+        for links in (["a"], ["missing"], ["b", "b"]):
+            with self.assertRaises(ValueError):
+                pipeline.validate_related([{"id": "a", "related_ids": links}, {"id": "b", "related_ids": []}])
+
+
 class PipelineUnitTests(unittest.TestCase):
     def setUp(self):
         import tempfile

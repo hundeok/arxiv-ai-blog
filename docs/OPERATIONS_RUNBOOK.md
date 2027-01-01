@@ -13,11 +13,16 @@
 git status --short --branch
 python3 -B -m unittest backend/test_pipeline.py backend/test_cost_guard.py
 python3 -B backend/cost_guard.py
+python3 -B backend/archive_integrity.py
 npm --prefix frontend run build
 android/gradlew -p android :app:assembleDebug
 ```
 
 웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
+
+### 아카이브 보존 검사 실패 시
+
+발행 작업은 원장 로드 시 기존 글의 누락·중복·ID 변경을 검사하고 재생성 후 공개 페이지·사이트맵을 대조한다. 검사 실패 시 콘텐츠를 커밋하지 않는다. 해당 실행의 비용 장부는 별도 보존 경로를 사용한다. 원장이나 Markdown이 손상되면 정상 커밋의 동일 ID·파일명을 대조하고 해당 파일만 복구한 뒤 위 검사를 다시 실행한다. 누락된 원장을 새로 만드는 bootstrap은 초기 이관용이다. 장애 복구를 위해 임의로 실행하지 않는다.
 
 ## Gemini 비용 통제 및 대조
 

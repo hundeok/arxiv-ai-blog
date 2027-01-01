@@ -2,6 +2,12 @@
 
 > **최종 갱신:** `2027-01-01`
 
+### 발행 모듈 경계 · E1
+
+- pipeline.py는 큐·API·저장 순서를 담당하고 기존 호출 진입점을 유지한다. desk_settings.py는 사이트 설정과 시계를 공유한다.
+- paper_quality.py: 분류·형식·부제·기관·역할 해설 추출. research_ranking.py: 후보 선택·유사도·트렌드·연구실. static_pages.py: 정적 HTML과 측정 태그. 세 모듈은 발행 엔진·모델 SDK를 가져오지 않는다.
+- archive_integrity.py: 원장·기존 공개 ID 및 파일명 대조, 관련 글 검증, 공개 산출물 검사. 누락된 발행 글을 필터로 제거하지 않는다. 실제 Google 색인이 아닌 사이트맵 포함 여부를 검사한다.
+
 ### 생성 비용 경계
 
 모든 pipeline 생성은 metered_generate → cost_guard.invoke를 통한다. SDK 내부 재시도는 1회 시도로 제한하며, 명시적 재시도는 각각 예약한다. 기존 usage_total은 응답 통계 호환용이고 별도 cost-ledger.json이 월·일 한도와 미확인분을 관리한다. 공개 저장소이므로 장부에는 요청 본문·키·오류 원문을 넣지 않는다. 동시성은 Actions 공통 그룹에 의존하며 여러 로컬 프로세스 동시 유료 실행은 지원하지 않는다. [운영 기준](OPERATIONS_RUNBOOK.md) 참조.
