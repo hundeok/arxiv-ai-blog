@@ -23,3 +23,9 @@ export function keywordGroups(list) {
   }
   return [...groups];
 }
+
+export function readerId(value) {
+  if (typeof value !== 'string') return null;
+  if (/^post_[A-Za-z0-9_-]{1,120}$/.test(value)) return value;
+  return /^\d{4}[._]\d{4,5}(?:v\d+)?$/.test(value) ? value.replace('.', '_') : null;
+}

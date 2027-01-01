@@ -1,3 +1,4 @@
+import EvidenceRadar from './EvidenceRadar';
 import { keywordGroups } from '../desk';
 import React, { useState } from 'react';
 import { ArrowUpRight, BarChart3, Flame, Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
@@ -41,6 +42,7 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
         <p>이번 주에 함께 읽을 논문과 최근 한 달간 아카이브에서 비중이 달라진 주제를 살펴보세요.</p>
       </div>
 
+      <EvidenceRadar insights={insights} papers={paperById}/>
       {/* Weekly AI Editorial Briefing */}
       <div className="briefing-card">
         <div className="briefing-card-top">

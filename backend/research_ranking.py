@@ -153,6 +153,17 @@ def build_insights(
             "period_delta_pct": change,
         })
 
+    def period(rows, start, end):
+        buckets = {}
+        for row in sorted(rows, key=lambda p: p["published"], reverse=True):
+            if row.get("id"):
+                buckets.setdefault(row.get("topic", "AI 연구"), []).append(row["id"])
+        return {"start": start, "end": end, "size": len(rows), "by_topic": buckets}
+
+    windows = {
+        "recent": period(recent_30d, cutoff_30d, today),
+        "previous": period(previous, cutoff_60d, (now - timedelta(days=30)).date().isoformat()),
+    }
     keyword_counts: dict[str, int] = {}
     for item in momentum_window:
         title = str(item.get("original_title", ""))
@@ -244,6 +255,7 @@ def build_insights(
             "estimated_total_usd": round(float(state.get("usage_total", {}).get("estimated_usd", 0.0)), 4),
         },
         "topic_distribution": topic_distribution,
+        "comparison_windows": windows,
         "monthly_velocity": monthly_velocity,
         "hot_keywords": hot_keywords,
         "editorial_picks": editorial_candidates[:8],

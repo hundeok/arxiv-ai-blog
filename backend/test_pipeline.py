@@ -317,6 +317,26 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(topics["A"]["period_delta_pct"], 10)
         self.assertIsNone(topics["C"]["period_delta_pct"])
 
+    def test_review_queue_never_equates_missing_with_zero(self):
+        rows = [{"id": key, "reviewed_on": None, "issues": ["check_limits"], "urgent": False}
+                for key in ["a", "b", "c", "d"]]
+        rows[1]["urgent"] = True
+        rows[2]["reviewed_on"] = "2027-01-01"
+        gsc = {"status": "ok", "papers": {"a": {"impressions": 0}, "d": {"impressions": 10}}}
+        result = pipeline.review_queue(rows, {"gsc": gsc})
+        self.assertEqual([r["id"] for r in result["next"]], ["b", "d", "a"])
+        self.assertEqual([r["impressions"] for r in result["next"]], [None, 10, 0])
+        gsc["status"] = "warning"
+        self.assertTrue(all(r["impressions"] is None for r in pipeline.review_queue(rows, {"gsc":gsc})["next"]))
+
+    def test_drilldown_periods_exclude_future_and_sort_latest_first(self):
+        today = pipeline.datetime.now(pipeline.timezone.utc).date()
+        rows = [{"id": str(age), "topic": "a", "published": (today-pipeline.timedelta(days=age)).isoformat()}
+                for age in [59, 60, 30, 29, 0, -1]]
+        windows = pipeline.build_insights(rows, {}, {}, [])["comparison_windows"]
+        self.assertEqual(windows["recent"]["by_topic"]["a"], ["0", "29"])
+        self.assertEqual(windows["previous"]["by_topic"]["a"], ["30", "59"])
+
     def test_topics_ignore_substrings_links_and_generated_comments(self):
         body = 'World Early Storage Average https://example.org/rl\n<script>agent</script>'
         self.assertEqual(pipeline.classify_paper({}, {}, body), ["AI 연구"])

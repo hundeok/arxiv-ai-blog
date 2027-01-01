@@ -72,3 +72,22 @@ test('insights and briefings can arrive independently; operator metrics stay off
     assert.match(output, /주제 비중/);
   }
 });
+
+test('evidence selector switches both cohorts, including a zero-count recent period', async () => {
+  const {default: View} = await server.ssrLoadModule('/src/components/EvidenceRadar.jsx');
+  const sample = {topic_distribution: [
+    {topic:'A',period_delta_pct:10,previous_count:0,recent_count:5},
+    {topic:'B',period_delta_pct:-9,previous_count:5,recent_count:0}],
+    comparison_windows:{
+      recent:{size:50,by_topic:{A:['1','2','3','4','5']}},
+      previous:{size:56,by_topic:{B:['6','7','8','9','10']}}
+    }};
+  const index = new Map(Array.from({length:10},(_,i)=>[String(i+1),{id:String(i+1),published:'2026-12-01',korean_title:'연구'}]));
+  let tree;
+  act(()=>{tree=create(React.createElement(View,{insights:sample,papers:index}));});
+  assert.equal(tree.root.findAllByType('a')[0].props.href,'/papers/1');
+  act(()=>tree.root.findAllByType('button')[1].props.onClick());
+  assert.equal(tree.root.findAllByType('a')[0].props.href,'/papers/6');
+  assert.match(JSON.stringify(tree.toJSON()),/수록된 논문이 없습니다/);
+  act(()=>tree.unmount());
+});

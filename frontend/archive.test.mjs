@@ -32,6 +32,8 @@ test('every built paper has one canonical; unverified articles stay out of sitem
     const page = read('./dist' + path + '/index.html');
     const excluded = read('./dist/content/' + filename).startsWith('> **출처 미확인**');
     assert.doesNotMatch(page,/\/go\/v1\/|&lt;script type=&quot;application|href="\/\?p=/);
+    assert.equal(readerId(id),id);
+    assert.ok(page.includes('href="/#read='+id+'"'));
     assert.equal(page.split('rel="canonical"').length, 2, id);
     assert.ok(page.includes('rel="canonical" href="' + site + path + '"'), id);
     assert.equal(page.includes('content="noindex,follow"'), excluded, id);
@@ -102,7 +104,7 @@ test('double failure is reported, not rendered as an empty archive', async () =>
   await assert.rejects(client(() => null).load('list', 24));
 });
 
-import { pages, keywordGroups, movements } from './src/desk.js';
+import { pages, keywordGroups, movements, readerId } from './src/desk.js';
 test('desk routes contain real initial content, canonical, tracking and sitemap entry', () => {
   const map = read('./dist/sitemap.xml');
   const site = 'https://arxiv-ai-blog.vercel.app';
@@ -141,4 +143,33 @@ test('recover only complete panels, never synthesize broken comments',()=>{
   assert.equal(parsePanel('[{"content":"ok"}]\n } ]').length,1);
   assert.deepEqual(parsePanel('[{"content":"broken"'),[]);
   assert.deepEqual(parsePanel('[{"content":{}}]'),[]);
+});
+
+test('radar links and counts match the two disjoint windows', () => {
+  const data = JSON.parse(read('./dist/content/insights.json'));
+  const seen = new Set();
+  const byId = new Map(source.map(p=>[p.id,p]));
+  for (const key of ['recent','previous']) {
+    const win = data.comparison_windows[key];
+    const expected = source.filter(p => p.published >= win.start && p.published <= win.end);
+    assert.equal(win.size, expected.length);
+    assert.equal(Object.values(win.by_topic).flat().length, win.size);
+    for (const t of data.topic_distribution) {
+      const ids = win.by_topic[t.topic] || [];
+      assert.equal(ids.length,t[key+'_count']);
+      assert.deepEqual(ids,expected.filter(p=>p.topic===t.topic).map(p=>p.id));
+      for (const id of ids) {
+        assert.ok(byId.has(id) && !seen.has(id));
+        seen.add(id);
+      }
+    }
+  }
+  if (data.topic_distribution.some(t=>Number.isFinite(t.period_delta_pct)))
+    assert.match(read('./dist/insights/index.html'),/주제별 근거 논문/);
+});
+
+test('reader rejects path segments and normalizes arXiv numbers',()=>{
+  assert.equal(readerId('post_../bad'),null);
+  assert.equal(readerId('2607.18230v1'),'2607_18230v1');
+  assert.equal(readerId('https://example.org'),null);
 });

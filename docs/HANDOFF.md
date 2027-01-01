@@ -2,6 +2,12 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · Phase 6-2 · 원문 대조 확대와 Phase 7 근거 레이더
+
+- 원문 v1 대조 6편(UPTURN, 능동 추론, 토큰별 증류, 개인 비서, DINOde, HyLin), 공식 초록 범위 교정 2편(드론, 이미지 변조). 누적 reviewed_on 11편 중 review_scope=abstract 2편. 일괄 제목 작업에서 교정본 보호. 출처 불명 3편은 noindex 유지. 구형 post_ 10개 뷰어 주소 복원.
+- rebuild_metadata 때 backend/state/quality-report.json의 review_queue 갱신. 초록 기반 점검은 오류 판정이 아니다. 구조 경고 5→3, 2천 편 스캔. next 상위 40개는 source→claim→evidence→other 내 노출순, 결측 null. 다음 직접 검토는 출처 보류 3편과 2610_37571v1부터. 변경 시 실험 단위·원문 위치·한계 및 비교군을 남긴다.
+- /insights/의 comparison_windows는 원논문 날짜 UTC 인접 30일씩, 대표 주제 기준. 표본 기준을 통과한 주제만 두 목록·분모와 함께 노출. 분류 변경·수록 지연 영향 주의. GA4 evidence_topic/evidence_open 추가. 모바일 390px·데스크톱 전환·90개 링크와 웹 18, 백엔드 69 테스트 통과. 배포 뒤 운영본 비교 필요.
+
 ## 2027-01-01 · 근거 중심 해설 1차 교정
 
 - GSC 이전 28일 페이지 표본 노출 상위 RestoreKV·MMDM·Science or Slop 3편을 해당 v1 HTML과 대조. 제목·부제·본문·원장·lastmod 갱신, 세 글의 가상 논쟁 대신 조건·한계·실무 검증 제안 수록. 전체 2,000편 사실 검증을 의미하지 않는다.

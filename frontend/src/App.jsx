@@ -3,7 +3,7 @@ import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import PaperCard from './components/PaperCard';
 import FrontPage from './components/FrontPage';
-import { pages } from './desk';
+import { pages, readerId } from './desk';
 import ArchiveMode from './components/ArchiveMode';
 import TrendingTicker from './components/TrendingTicker';
 import InsightsSection from './components/InsightsSection';
@@ -31,7 +31,7 @@ const legacyLinks = { archive:'/archive/', insights:'/insights/', lab:'/lab/', s
 
 function parseRouteId(pathname, search) {
   const params = new URLSearchParams(search);
-  const legacyPaper = params.get('p')?.match(/^(?:post_)?\d{4}[._]\d{4,5}(?:v\d+)?$/)?.[0] || hashValue('read')?.match(/^\d{4}_\d{4,5}v\d+$/)?.[0];
+  const legacyPaper = readerId(params.get('p')) || readerId(hashValue('read'));
   if (legacyPaper) return { rawId: legacyPaper, isShortcut: false, legacy: true };
   const paperMatch = pathname.match(/^\/(?:app\/)?papers\/([^/]+)\/?$/);
   if (paperMatch) return { rawId: paperMatch[1], isShortcut: false, legacy: false };

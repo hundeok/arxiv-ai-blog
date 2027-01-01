@@ -26,6 +26,7 @@ from pypdf import PdfReader
 import cost_guard
 from claim_guard import assess as assess_claims, ClaimReview
 from archive_integrity import published_records, read_archive, validate_related
+from review_queue import inspect_draft, queue as review_queue
 from editorial_audit import audit_article, summarize
 from fetch_papers import fetch_trending_papers
 from desk_settings import ADSENSE_CLIENT, GA_MEASUREMENT_ID, SITE_URL, SCHEDULE_HOURS, now_iso
@@ -600,6 +601,7 @@ def translate_titles(state: dict[str, Any]) -> dict[str, Any]:
     candidates = [
         record for record in state["papers"].values()
         if record.get("status") == "published"
+        and not record.get("reviewed_on")
         and not is_korean_title(record.get("korean_title", ""))
     ]
     candidates = candidates[:20]
@@ -664,7 +666,7 @@ def translate_titles(state: dict[str, Any]) -> dict[str, Any]:
 
 def audit_card_copy(state: dict[str, Any]) -> dict[str, Any]:
     """Audit at most 20 cards per explicit invocation; continue after the last saved ID."""
-    ids = sorted(key for key, item in state["papers"].items() if item.get("status") == "published")
+    ids = sorted(key for key, item in state["papers"].items() if item.get("status") == "published" and not item.get("reviewed_on"))
     cursor = state.get("card_audit_cursor", "")
     batch = [key for key in ids if key > cursor][:20]
     records = [state["papers"][key] for key in batch]
@@ -1305,6 +1307,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
     records.sort(key=lambda record: (record.get("paper", {}).get("published", ""), record.get("id", "")), reverse=True)
     items = []
     quality_items = []
+    reviews = []
     for record in records:
         paper = record["paper"]
         source = (CONTENT_DIR / record["filename"]).read_text(encoding="utf-8")
@@ -1346,8 +1349,10 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         if figure_url:
             item["figure_url"] = figure_url
         items.append(item)
+        audit = audit_article(item, source, REQUIRED_SECTIONS)
+        reviews.append(inspect_draft(record, source, audit))
         quality_items.append({
-            "audit": audit_article(item, source, REQUIRED_SECTIONS),
+            "audit": audit,
             "id": item["id"],
             "filename": item["filename"],
             "published": item["published"],
@@ -1366,6 +1371,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         "average_score": round(sum(item["score"] for item in quality_items) / len(quality_items), 1) if quality_items else 0,
     }
     atomic_json_write(QUALITY_REPORT_PATH, {
+        "review_queue": review_queue(reviews, load_json(REPORTING_METRICS_PATH, None)),
         "shadow": summarize(quality_items),
         "algorithm_version": "quality-v1",
         "generated_at": now_iso(),
