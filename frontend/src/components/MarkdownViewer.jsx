@@ -1,3 +1,4 @@
+import { nextReading, observeReading } from '../next-reading';
 import { parsePanel } from '../panels';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -167,7 +168,9 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
     setLoading(true);
     setFigureFailed(false);
     stopSpeech();
-    fetch(`/content/${filename}`)
+    const request = new AbortController();
+    setAiComments([]);
+    fetch(`/content/${filename}`, { signal: request.signal })
       .then(res => {
         if (!res.ok) throw new Error("Not Found");
         return res.text();
@@ -180,10 +183,12 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
         setLoading(false);
       })
       .catch(err => {
+        if (request.signal.aborted) return;
         console.error(err);
         setContent('# Error loading content\nFailed to load the translated paper.');
         setLoading(false);
       });
+    return () => request.abort();
   }, [filename]);
 
   useEffect(() => {
@@ -254,13 +259,12 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
   const relatedPapers = useMemo(() => {
     if (!paper) return [];
     const byId = new Map(papers.map((p) => [p.id, p]));
-    const semantic = (paper.related_ids || []).map((rid) => byId.get(rid)).filter(Boolean);
-    if (semantic.length > 0) return semantic.slice(0, 3);
-    return papers
-      .filter((candidate) => candidate.id !== paper.id && candidate.tags?.some((tag) => paper.tags?.includes(tag)))
-      .sort((a, b) => b.tags.filter((tag) => paper.tags.includes(tag)).length - a.tags.filter((tag) => paper.tags.includes(tag)).length)
-      .slice(0, 3);
+    return nextReading(paper, byId);
   }, [paper, papers]);
+  const relatedRef = useRef(null);
+  useEffect(() => {
+    if (!loading && relatedRef.current) return observeReading(relatedRef.current, track, 'reader');
+  }, [loading, paper?.id, relatedPapers.length]);
 
   if (loading) {
     return (
@@ -367,14 +371,19 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
         </aside>
       )}
       {relatedPapers.length > 0 && (
-        <section className="related-papers" aria-label="관련 논문 계보">
-          <p className="eyebrow">SEMANTIC LINEAGE · TF-IDF RELATED</p>
-          <h3>함께 읽을 연결 연구</h3>
+        <section ref={relatedRef} data-source={paper.id} className="related-papers" aria-label="관련 논문">
+          <h3>이어서 읽을 연구</h3>
           <div className="related-paper-list">
-            {relatedPapers.map((related) => <button key={related.id} onClick={() => onSelect?.(related)}>
-              <span>{(related.tags || []).slice(0, 2).join(' · ')}{related.institution ? ` · 🏛 ${related.institution}` : ''}</span>
-              <strong>{related.korean_title}</strong>
-            </button>)}
+            {relatedPapers.map(({row,label},i) => <a key={row.id} href={'/papers/'+row.id}
+              data-next={row.id} data-rank={i+1} onClick={event => {
+                if (!onSelect || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                onSelect(row);
+              }}>
+              <span>{label}</span>
+              <strong>{row.korean_title}</strong>
+              <small>{row.korean_subtitle}</small>
+            </a>)}
           </div>
         </section>
       )}

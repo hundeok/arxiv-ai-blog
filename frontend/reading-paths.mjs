@@ -1,3 +1,4 @@
+import { nextReading } from './src/next-reading.js';
 import { parsePanel } from './src/panels.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import React from 'react';
@@ -53,9 +54,23 @@ export function buildReadingPaths(all, papers, template, site) {
     urls.push(path(month));
   }
   let fixed = 0;
+  const byId = new Map(papers.map(p => [p.id, p]));
+  const module = readFileSync('src/next-reading.js','utf8');
+  writeFileSync('dist/next-reading.js', module + `
+const section = document.querySelector('[data-source]');
+if (section) observeReading(section, (name, params) => window.gtag?.('event', name, params), 'static');
+`);
   for (const p of all) {
+    const links = nextReading(p, byId);
+    const related = links.length ? render(h('section', {className:'related','data-source':p.id,'aria-label':'관련 논문'},
+      h('h2',null,'이어서 읽을 연구'),
+      h('ul',null,links.map(({row,label},i)=>h('li',{key:row.id},
+        h('a',{href:'/papers/'+row.id,'data-next':row.id,'data-rank':i+1},
+          h('span',null,label),h('strong',null,row.korean_title),h('span',null,row.korean_subtitle)))))))
+      + '<script type="module" src="/next-reading.js"></script>' : '';
     const file = 'dist/papers/'+p.id+'/index.html';
     const html = readFileSync(file,'utf8')
+      .replace(/<section class="related" aria-label="관련 논문">[\s\S]*?<\/section>/,()=>related)
       .replace(/<p>[^<]*\]\(\/go\/v1\/[^<]*<\/p>/g,'')
       .replace(/<blockquote>\s*<p><strong>🔗 함께 읽어볼 만한 관련 문서<\/strong><\/p>\s*<\/blockquote>/g,'')
       .replace(escapedPanel,()=>{fixed++;return panel(p.filename);})

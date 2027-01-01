@@ -2,6 +2,13 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · Phase 8 · 다음 논문 탐색과 측정
+
+- 기존 운영 /insights/ 로보틱스 → Open-HumanWAM 검증: GA4 실시간 evidence_topic·evidence_open 각 1건 확인(시험 트래픽). 성장 증거로 사용하지 않는다.
+- TeamGym 2610_37571v1 v1 초록·부록 E.1 대조. 비교 기준 분리, CUAD 사례와 실무 진단 추가. 누적 검토 12편. 유료 호출 없음.
+- 정적·뷰어 추천 2,000편 5,990링크 대조, 출처 보류 3편으로의 추천 10건 제외. 웹 20·백엔드 69 통과, 원장 3,625건. pyenv blake2 경고 지속.
+- 배포 후 related_view(첫 추천 노출 또는 클릭)·related_open(링크 클릭) GA4 수신 확인 필요. surface static/reader 구분. 28일간 검색 유입 세션에서 노출 이후 클릭과 후속 paper_view를 분리한다. 클릭 자체는 독서 완료가 아니다.
+
 ## 2027-01-01 · 운영 확인 · 4b004591
 
 - GitHub main 푸시·Vercel 성공. 운영 홈, /insights/, insights.json, metadata.json, sitemap.xml, 교정 8편 모두 HTTP 200이며 로컬 dist와 응답 본문 13/13 일치. GA4 신규 이벤트 실수신과 검색 성과는 별도 관측 필요.

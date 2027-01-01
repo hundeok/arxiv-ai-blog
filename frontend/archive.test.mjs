@@ -1,3 +1,4 @@
+import { nextReading, observeReading } from './src/next-reading.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,6 +7,43 @@ import { archiveReader, PAGE_SIZE, summarize } from './src/archive.js';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('./public/content/metadata.json');
 const source = JSON.parse(raw);
+test('static and reader recommendations agree and exclude unverified pages', () => {
+  const byId = new Map(source.map(row => [row.id,row]));
+  const sitemap = read('./dist/sitemap.xml');
+  let total = 0;
+  for (const row of source) {
+    const html = read('./dist/papers/'+row.id+'/index.html');
+    const ids = [...html.matchAll(/href="\/papers\/([^"]+)" data-next="\1"/g)].map(m=>m[1]);
+    assert.deepEqual(ids,nextReading(row,byId).map(x=>x.row.id),row.id);
+    assert.ok(ids.length > 0 && ids.length <= 3 && !ids.includes(row.id));
+    assert.equal(new Set(ids).size,ids.length);
+    for (const id of ids) assert.ok(sitemap.includes('/papers/'+id+'</loc>'));
+    total += ids.length;
+  }
+  console.log('Verified next links:',total);
+});
+
+test('recommendations record one visibility event, destination, rank and cleanup', t => {
+  let callback, listener;
+  const events = [];
+  globalThis.IntersectionObserver = class {
+    constructor(cb){callback=cb;}
+    observe(){}
+    disconnect(){}
+  };
+  t.after(()=>{delete globalThis.IntersectionObserver;});
+  const stop = observeReading({dataset:{source:'a'},querySelector:()=>({}),
+    addEventListener:(_,fn)=>{listener=fn;},removeEventListener:(_,fn)=>assert.equal(fn,listener)},
+    (name,params)=>events.push([name,params]),'reader');
+  callback([{isIntersecting:false}]);
+  assert.equal(events.length,0);
+  callback([{isIntersecting:true}]);
+  callback([{isIntersecting:true}]);
+  listener({target:{closest:()=>({dataset:{next:'b',rank:'2'}})}});
+  assert.deepEqual(events,[['related_view',{paper_id:'a',surface:'reader'}],
+    ['related_open',{paper_id:'a',surface:'reader',next_id:'b',position:2}]]);
+  stop();
+});
 test('comparison guide and all three paper routes link both ways in production output', () => {
   const { path, papers, title } = JSON.parse(read('./src/efficiency-guide.json'));
   const guide = read('./dist' + path + 'index.html');
