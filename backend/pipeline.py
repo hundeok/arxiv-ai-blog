@@ -26,7 +26,7 @@ from pypdf import PdfReader
 import cost_guard
 from claim_guard import assess as assess_claims, ClaimReview
 from archive_integrity import published_records, read_archive, validate_related
-from review_queue import inspect_draft, queue as review_queue
+from review_queue import inspect_draft, queue as review_queue, pdf_locators, comparison_drafts
 from editorial_audit import audit_article, summarize
 from fetch_papers import fetch_trending_papers
 from desk_settings import ADSENSE_CLIENT, GA_MEASUREMENT_ID, SITE_URL, SCHEDULE_HOURS, now_iso
@@ -1346,15 +1346,17 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         "needs_review": sum(item["status"] == "needs_review" for item in quality_items),
         "average_score": round(sum(item["score"] for item in quality_items) / len(quality_items), 1) if quality_items else 0,
     }
+    metrics = load_json(REPORTING_METRICS_PATH, None)
     atomic_json_write(QUALITY_REPORT_PATH, {
-        "review_queue": review_queue(reviews, load_json(REPORTING_METRICS_PATH, None)),
+        "review_queue": review_queue(reviews, metrics),
+        "comparison_drafts": comparison_drafts(items, reviews, metrics),
         "shadow": summarize(quality_items),
         "algorithm_version": "quality-v1",
         "generated_at": now_iso(),
         "summary": quality_summary,
         "items": quality_items,
     })
-    reporting = load_json(REPORTING_METRICS_PATH, None)
+    reporting = metrics
     editorial_candidates = select_editorial_candidates(items, reporting)
     atomic_json_write(EDITORIAL_CANDIDATES_PATH, {
         "algorithm_version": "editorial-candidates-v1",
@@ -1505,6 +1507,7 @@ def run() -> dict[str, Any]:
                 "korean_subtitle": korean_subtitle,
                 "figure_checked": True,
                 "claim_notes": notes,
+                "pdf_locators": pdf_locators(clean_markdown, source_text),
                 **({"figure_url": figure_url} if figure_url else {}),
             })
             for note in notes:

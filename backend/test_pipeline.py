@@ -341,6 +341,28 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(topics["A"]["period_delta_pct"], 10)
         self.assertIsNone(topics["C"]["period_delta_pct"])
 
+    def test_pdf_reference_scan_is_scoped_and_not_a_review(self):
+        text = "표 7\n## 📊 실험 결과 분석\n표 2와 그림 4, Table 12.\n## 한계\n그림 3"
+        scan = pipeline.pdf_locators(text, "Table 22, Fig. 4, Table 12")
+        self.assertEqual(scan["not_found"], ["table:2"])
+        self.assertEqual(len(scan["requested"]), 3)
+        row = pipeline.inspect_draft({"id":"x","paper":{}, "pdf_locators":scan}, text,
+                                     {"flags":[], "mentions_limit":True})
+        self.assertIn("pdf_locator_not_found", row["issues"])
+        self.assertIsNone(row["reviewed_on"])
+        self.assertFalse(row["urgent"])
+
+    def test_comparison_drafts_ignore_unsafe_and_duplicate_versions(self):
+        keys = ["2601_12345v1","2601_12345v2","2601_12346v1","2601_12347v1"]
+        items = [{"id":key, "topic":"추론", "quality":{"status":"ready"}, "published":"2026-01-01",
+                  "korean_title":key, "related_ids":keys} for key in keys]
+        rows = [{"id":key,"result":"실험 1","issues":[],"urgent":key==keys[2]} for key in keys]
+        report = {"gsc":{"status":"ok","papers":{keys[0]:{"clicks":1}}}}
+        drafts = pipeline.comparison_drafts(items, rows, report)
+        self.assertEqual(len(drafts),1)
+        self.assertEqual([p["id"] for p in drafts[0]["papers"]], [keys[0], keys[3]])
+        self.assertEqual(drafts[0]["papers"][0]["source"],"https://arxiv.org/abs/2601.12345v1")
+
     def test_review_queue_never_equates_missing_with_zero(self):
         rows = [{"id": key, "reviewed_on": None, "issues": ["check_limits"], "urgent": False}
                 for key in ["a", "b", "c", "d"]]
