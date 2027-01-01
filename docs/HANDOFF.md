@@ -2,6 +2,12 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · 운영 확인 · f9564880
+
+- 자동 특집호 7b9aed20 병합 뒤 테스트 15건 재통과, main 배포 성공. 운영 23경로(홈·섹션·월별·RestoreKV·사이트맵 2종·robots) HTTP 200 및 빌드와 일치. 1,938편 AI 패널 복원, 원본 유지.
+- Search Console 두 XML 재제출·당일 읽기 성공. 하위 sitemap.xml 2,023개 발견, 상위 색인 표시 1,958개로 시차 존재. 발견과 실제 색인 구별. 12/28 기준 발견 후 미색인·크롤링 후 미색인을 다음 보고서와 비교. 반복 제출 불필요.
+- GA4 실시간 radar_open, archive_filter, archive_search, paper_view 수신 및 운영 RestoreKV 상세 렌더 확인. 검수 트래픽은 성과에서 제외. 다음 평가: 1/2~29 마감 데이터 확보 후 직전 28일과 비교.
+
 ## 2027-01-01 · 웹 탐색과 검색 유입 개편
 
 - frontend npm run build 필수. Vite 이후 generate-desk.mjs가 9개 화면을 React로 정적 출력하고 reading-paths.mjs가 월별 링크·댓글 복원·사이트맵을 dist에서 처리한다. raw public과 운영 HTML·sitemap.xml의 바이트 일치 대신 월별 전체 경로·정규 URL·출처 제외 테스트로 검증. 원본과 앱 계약 보존.
