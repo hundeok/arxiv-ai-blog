@@ -75,11 +75,9 @@ export default function ResearchLabSection({ lab, dossiers = [], papers = [], on
 
   const bestOverall = lab?.best_papers?.overall || [];
   const bestByTopic = lab?.best_papers?.by_topic || [];
-  const activeBestEntries = useMemo(() => {
-    if (bestTopic === '전체 Top 20') return bestOverall;
-    const found = bestByTopic.find((g) => g.topic === bestTopic);
-    return found?.items || bestOverall;
-  }, [bestOverall, bestByTopic, bestTopic]);
+  const activeBestEntries = bestTopic === '전체 Top 20'
+    ? bestOverall
+    : bestByTopic.find(group => group.topic === bestTopic)?.items || bestOverall;
 
   const tabCount = (id) => {
     if (id === 'best') return `Top ${bestOverall.length || 20}`;
