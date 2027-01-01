@@ -7,6 +7,62 @@ import pipeline
 
 
 class PipelineUnitTests(unittest.TestCase):
+    def test_published_source_cannot_be_replaced_by_new_revision(self):
+        old = {"title": "Example", "pdf_link": "https://arxiv.org/pdf/2601.12345v1"}
+        record = {"id": "2601_12345v1", "paper": old, "status": "published"}
+        pipeline.merge_discovery({"papers": {record["id"]: record}},
+                                 [{**old, "pdf_link": "https://arxiv.org/pdf/2601.12345v2"}])
+        self.assertEqual(record["paper"], old)
+
+    def test_unverified_archive_keeps_page_without_ads(self):
+        item = {"id": "legacy", "korean_title": "시험 문서", "authors": [], "published": "2026-07-21"}
+        page = pipeline.build_static_paper_page(item, "> **출처 미확인**\n\n본문", [])
+        self.assertIn("noindex,follow", page)
+        self.assertNotIn("adsbygoogle.js", page)
+        self.assertIn("본문", page)
+
+    def test_audit_checks_structure_outside_panel(self):
+        item = {"id": "2601_12345v1", "korean_subtitle": "제목과 다른 설명"}
+        line = "동일한 연구 설명이 계속해서 반복되는 현상을 진단하기 위한 검사 문장입니다."
+        source = f"> https://arxiv.org/pdf/2601.12345v1.pdf\n{line}\n{line}\n## 실험 결과 분석\n<script>42</script>"
+        audit = pipeline.audit_article(item, source, ["실험 결과 분석", "배경"])
+        self.assertEqual(audit["flags"], ["empty:실험 결과 분석", "missing:배경", "repeated_line"])
+        self.assertFalse(audit["has_numeric_result"])
+
+    def test_ga4_site_totals_do_not_depend_on_top_paths(self):
+        import fetch_reporting
+        from unittest.mock import patch
+        row = {"dimensionValues": [{"value": "/"}], "metricValues": [{"value": "8"}, {"value": "1"}]}
+        site = {"metricValues": [{"value": "100"}, {"value": "0.53"}]}
+        with patch.object(fetch_reporting, "_post_json", side_effect=[{"rows": [row]}, {"rows": [site]}]) as api:
+            data = fetch_reporting.fetch_ga4_metrics("fake", "123")
+        self.assertEqual(data["total_page_views"], 100)
+        self.assertEqual(data["engagement_rate_pct"], 53)
+        self.assertNotIn("dimensions", api.call_args.args[2])
+        self.assertEqual(api.call_args.args[2]["dateRanges"][0]["endDate"], "yesterday")
+
+    def test_invalid_response_counts_and_blocks_next_attempt(self):
+        from unittest.mock import patch
+        state = {"usage_total": pipeline.empty_usage()}
+        report = {"usage": pipeline.empty_usage()}
+        with patch.dict(pipeline.os.environ, GEMINI_API_KEY="fake"), patch.object(
+            pipeline.genai, "Client"
+        ) as client, patch.object(pipeline, "prompt_for", return_value="test"):
+            generate = client.return_value.models.generate_content
+            generate.return_value.text = ""
+            generate.return_value.usage_metadata.prompt_token_count = 10000000
+            with self.assertRaisesRegex(RuntimeError, "daily_budget_reached"):
+                pipeline.generate_markdown({}, "paper", state=state, report=report)
+            self.assertEqual(generate.call_count, 1)
+            self.assertEqual(report["usage"]["requests"], 1)
+            self.assertEqual(state["usage_total"]["estimated_usd"], state["daily_usage"]["estimated_usd"])
+
+    def test_empty_window_and_unavailable_reporting(self):
+        data = {"ga4": {"status": "warning", "papers": {"x": {"views": 200}}}}
+        self.assertEqual(pipeline._bounded_performance_bonus("x", data)[0], 0)
+        out = pipeline.build_insights([{"published": "2001-01-01", "original_title": "OldTerm"}], {}, {}, [])
+        self.assertEqual(out["hot_keywords"], [])
+
     def test_topics_ignore_substrings_links_and_generated_comments(self):
         body = 'World Early Storage Average https://example.org/rl\n<script>agent</script>'
         self.assertEqual(pipeline.classify_paper({}, {}, body), ["AI 연구"])
@@ -148,7 +204,7 @@ class PipelineUnitTests(unittest.TestCase):
                 "korean_title": "에이전트 벤치마크 연구",
                 "korean_subtitle": "에이전트 성능을 평가하는 새 기준입니다.",
                 "original_title": "Agentic Benchmark for Embodied Planning",
-                "published": "2026-12-06",
+                "published": pipeline.now_iso()[:10],
                 "reading_minutes": 4,
                 "quality": {"status": "ready", "score": 90},
             },

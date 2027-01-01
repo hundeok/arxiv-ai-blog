@@ -220,6 +220,11 @@ function App() {
           <SystemStatus totalPapers={papers.length} status={pipelineStatus} />
           <TrendingTicker />
 
+          <nav className="desk-guides" aria-label="비교 읽기">
+            <a href="/guides/retrieval/"><small>01 · 검색 평가</small>검색 점수가 오르면 답변도 좋아질까? ↗</a>
+            <a href="/guides/efficiency/"><small>02 · 추론 비용</small>긴 문맥, 어디서 줄여야 더 빨라질까? ↗</a>
+          </nav>
+
           <InsightsSection
             insights={insights}
             briefings={briefings}
@@ -251,7 +256,7 @@ function App() {
 
           <section className="brief-section section-block" aria-labelledby="brief-heading">
             <div className="brief-label"><BookOpen size={18} /><span>NEWLY DECODED</span></div>
-            <div className="section-heading"><div><p className="eyebrow">START HERE</p><h2 id="brief-heading">최근 도착한 연구</h2></div><p>가장 최근 발행된 해설부터 훑어보고, 관심 주제로 더 깊게 들어가세요.</p></div>
+            <div className="section-heading"><div><p className="eyebrow">START HERE</p><h2 id="brief-heading">최근 발표된 연구</h2></div><p>원논문 발표일순으로 해설을 훑어보고, 관심 주제로 더 깊게 들어가세요.</p></div>
             <div className="feature-strip">
               {featured.map((paper, index) => <button className="feature-paper" key={paper.id} onClick={() => selectPaper(paper)}><span>0{index + 1}</span><div><p>{(paper.tags || []).slice(0, 2).join(' · ')}{paper.institution ? ` · 🏛 ${paper.institution}` : ''}</p><strong>{paper.korean_title}</strong></div><ArrowUpRight size={20} /></button>)}
             </div>

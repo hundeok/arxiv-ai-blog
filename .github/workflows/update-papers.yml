@@ -52,6 +52,9 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r backend/requirements.txt
 
+    - name: Verify pipeline before paid generation
+      run: python -m unittest backend/test_pipeline.py
+
     - name: Verify Gemini secret
       env:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

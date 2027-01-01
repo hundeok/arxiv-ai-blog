@@ -249,7 +249,7 @@ struct DeskHomeView: View {
                 rollingStat(value: store.codePaperCount, suffix: "", label: "코드 공개")
                 if let avg = store.insights?.overview.averageQuality {
                     Divider().frame(height: 24).opacity(0.4)
-                    rollingStat(value: Int(avg.rounded()), suffix: "점", label: "평균 품질")
+                    rollingStat(value: Int(avg.rounded()), suffix: "점", label: "형식 점수 / 90")
                 }
             }
             .padding(.vertical, 10)

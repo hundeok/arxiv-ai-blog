@@ -1,3 +1,5 @@
+> **출처 미확인** · 초기 시험용 해설입니다. 원 논문과 서지정보가 검증되지 않아 인용 근거로 사용할 수 없습니다.
+
 블로그 독자 여러분, 그리고 개발자 인턴 및 멘티 여러분 반갑습니다! 최고 수준의 AI 기술 블로거이자 여러분의 성장을 돕는 멘토 **Tech-Leader**입니다.
 
 오늘 소개할 논문은 최근 수학(Mathematics) 분야에서 서양의 거대 AI 모델들을 충격에 빠뜨린 알리바바(Alibaba)의 수학 특화 모델, **Qwen2-Math**에 대한 연구입니다. 언어 모델(LLM)이 논리적이고 정교한 수학적 증명을 해내는 것은 가장 어려운 과제 중 하나인데, Qwen2-Math는 어떤 마법을 썼길래 GPT-4o나 Claude 3.5 Sonnet마저 수학으로 꺾어버린 걸까요?
@@ -10,7 +12,7 @@ AI가 어떻게 "수학적 사고(Mathematical Reasoning)"를 학습하게 되�
 * **제목:** Qwen2-Math: Pushing the Limits of Mathematical Reasoning in LLMs
 * **저자:** Alibaba Qwen Team
 * **발행일:** 2026-07-21
-* **PDF 링크:** [https://arxiv.org/pdf/dummy-qwen-2-math](https://arxiv.org/pdf/dummy-qwen-2-math)
+* **PDF 링크:** 출처 확인 전까지 제공하지 않습니다.
 
 ---
 

@@ -73,15 +73,19 @@ def fetch_ga4_metrics(token: str, property_id: str, days: int = 28) -> dict[str,
         raise RuntimeError("GA4_PROPERTY_ID is not configured")
     url = f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport"
     body = {
-        "dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "today"}],
+        "dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "yesterday"}],
         "dimensions": [{"name": "pagePath"}],
         "metrics": [{"name": "screenPageViews"}, {"name": "engagementRate"}],
         "orderBys": [{"metric": {"metricName": "screenPageViews"}, "desc": True}],
         "limit": 250,
     }
     data = _post_json(url, token, body)
-    total_views = 0
-    weighted_engagement = 0.0
+    aggregate = _post_json(url, token, {"dateRanges": body["dateRanges"], "metrics": body["metrics"]})
+    totals = (aggregate.get("rows") or [{}])[0].get("metricValues", [])
+    if len(totals) != 2:
+        raise ValueError("Missing GA4 site totals")
+    total_views = int(totals[0]["value"])
+    avg_eng = round(float(totals[1]["value"]) * 100, 1)
     by_paper: dict[str, dict[str, Any]] = {}
 
     for row in data.get("rows", []):
@@ -92,8 +96,8 @@ def fetch_ga4_metrics(token: str, property_id: str, days: int = 28) -> dict[str,
         path = str(dims[0].get("value", ""))
         views = int(float(mets[0].get("value", 0) or 0))
         eng = float(mets[1].get("value", 0) or 0.0)
-        total_views += views
-        weighted_engagement += eng * views
+
+
 
         paper_id = extract_paper_id_from_path(path)
         if paper_id:
@@ -109,12 +113,13 @@ def fetch_ga4_metrics(token: str, property_id: str, days: int = 28) -> dict[str,
         }
         for pid, stats in by_paper.items()
     }
-    avg_eng = round((weighted_engagement / total_views) * 100, 1) if total_views else 0.0
+
     return {
         "status": "ok",
         "error": None,
         "collected_at": pipeline.now_iso(),
         "total_page_views": total_views,
+        "scope": "site_complete_days",
         "engagement_rate_pct": avg_eng,
         "papers": papers_clean,
     }
@@ -169,6 +174,8 @@ def fetch_gsc_metrics(token: str, site_url: str, days: int = 28) -> dict[str, An
         "status": "ok",
         "error": None,
         "collected_at": pipeline.now_iso(),
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
         "site_clicks": int(round(float(site_row.get("clicks", 0) or 0))),
         "site_impressions": int(round(float(site_row.get("impressions", 0) or 0))),
         "avg_ctr_pct": round(float(site_row.get("ctr", 0) or 0) * 100, 2),

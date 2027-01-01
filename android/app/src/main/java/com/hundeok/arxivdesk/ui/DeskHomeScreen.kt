@@ -264,7 +264,7 @@ fun DeskHomeScreen(
                         HeroMetricCell(nf.format(totalCount), "누적 해설")
                         HeroMetricCell(topicTotal.toString(), "연구 축")
                         HeroMetricCell(codePaperCount.toString(), "코드 공개")
-                        HeroMetricCell("${avgQuality}점", "평균 품질")
+                        HeroMetricCell("${avgQuality}점", "형식 점수 / 90")
                     }
                 }
             }

@@ -1,3 +1,5 @@
+> **출처 미확인** · 초기 시험용 해설입니다. 원 논문과 서지정보가 검증되지 않아 인용 근거로 사용할 수 없습니다.
+
 블로그 독자 여러분, 그리고 개발자 인턴 및 멘티 여러분 반갑습니다! 최고 수준의 AI 기술 블로거이자 여러분의 성장을 돕는 멘토 **Tech-Leader**입니다.
 
 오늘 우리가 뜯어볼 논문은 오픈소스 AI 생태계의 패왕, 메타(Meta)가 공개한 **Llama 3 Architecture and Pre-training**에 대한 심층 분석입니다. Llama 3는 단순한 모델 업데이트를 넘어, 오픈소스 진영이 어떻게 클로즈드(Closed) 모델인 GPT-4와 대등한 위치까지 올라왔는지를 보여주는 기념비적인 이정표입니다.
@@ -10,7 +12,7 @@
 * **제목:** Meta Llama 3: Architecture, Pre-training, and Post-training Recipes
 * **저자:** Meta AI Research
 * **발행일:** 2026-07-21
-* **PDF 링크:** [https://arxiv.org/pdf/dummy-llama-3](https://arxiv.org/pdf/dummy-llama-3)
+* **PDF 링크:** 출처 확인 전까지 제공하지 않습니다.
 
 ---
 

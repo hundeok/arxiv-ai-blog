@@ -145,9 +145,9 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
             </div>
             <div className="insight-kpis">
               <div><strong>{overview.total_papers.toLocaleString()}</strong><span>누적 논문</span></div>
-              <div><strong>{overview.ready_ratio}%</strong><span>품질 기준 통과</span></div>
-              <div><strong>{overview.average_quality}</strong><span>평균 품질 점수</span></div>
-              <div><strong>{overview.recent_30d_count}</strong><span>최근 30일 발행</span></div>
+              <div><strong>{overview.ready_ratio}%</strong><span>형식 검사 통과</span></div>
+              <div><strong>{overview.average_quality}</strong><span>평균 형식 점수 / 90</span></div>
+              <div><strong>{overview.recent_30d_count}</strong><span>30일 내 원논문</span></div>
             </div>
             <div className="topic-bars">
               {topics.map((item) => (
@@ -225,10 +225,13 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
 
             {performance && (popularPapers.length > 0 || performance.site_28d?.page_views > 0 || performance.site_28d?.search_impressions > 0) && (
               <div className="editorial-picks" style={{ marginTop: '18px' }}>
-                <p className="eyebrow">READER &amp; SEARCH SIGNALS ({performance.window_days}D)</p>
+                <p className="eyebrow">READER &amp; SEARCH SIGNALS</p>
+                <p>검색 {performance.window_days}일 · {performance.ga4_scope === 'site_complete_days' ? 'GA4 전일까지 ' + performance.window_days + '일' : 'GA4 기존 집계 (상위 250경로)'} · 수집 시도 {performance.collected_at?.slice(0,10)} UTC</p>
+                {performance.ga4_status !== 'ok' && <p>GA4 갱신 실패 · 조회와 참여율은 이전 집계입니다.</p>}
+                {performance.gsc_status !== 'ok' && <p>검색 갱신 실패 · 검색 지표는 이전 집계입니다.</p>}
                 <div className="insight-kpis" style={{ marginTop: '10px', marginBottom: '12px' }}>
-                  <div><strong>{(performance.site_28d?.page_views || 0).toLocaleString()}</strong><span>28일 페이지뷰</span></div>
-                  <div><strong>{performance.site_28d?.engagement_rate_pct || 0}%</strong><span>참여율</span></div>
+                  <div><strong>{(performance.site_28d?.page_views || 0).toLocaleString()}</strong><span>{performance.ga4_scope === 'site_complete_days' ? '사이트 조회' : '수집 경로 조회'}</span></div>
+                  <div><strong>{performance.site_28d?.engagement_rate_pct || 0}%</strong><span>{performance.ga4_scope === 'site_complete_days' ? '참여율' : '조회 가중 참여율'}</span></div>
                   <div><strong>{(performance.site_28d?.search_clicks || 0).toLocaleString()}</strong><span>검색 클릭</span></div>
                   <div><strong>{(performance.site_28d?.search_impressions || 0).toLocaleString()}</strong><span>검색 노출</span></div>
                 </div>

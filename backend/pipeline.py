@@ -17,6 +17,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from editorial_audit import audit_article, summarize
 from typing import Any
 from urllib.request import Request, urlopen
 
@@ -273,7 +274,7 @@ def retry_due(record: dict[str, Any], now: datetime) -> bool:
     retry_at = record.get("next_retry_at")
     if not retry_at:
         return True
-    return datetime.fromisoformat(retry_at) <= now
+    return datetime.fromisoformat(retry_at.replace("Z", "+00:00")) <= now
 
 
 def merge_discovery(state: dict[str, Any], papers: list[dict[str, Any]]) -> None:
@@ -290,6 +291,8 @@ def merge_discovery(state: dict[str, Any], papers: list[dict[str, Any]]) -> None
         if record is None:
             state["papers"][key] = default_record(paper)
             continue
+        if record.get("status") == "published":
+            continue  # New revisions must not overwrite the source of an existing explanation.
         record["paper"] = paper
         record["updated_at"] = now_iso()
         state["papers"][record["id"]] = record
@@ -567,15 +570,43 @@ def generate_ai_comments(client: genai.Client, markdown: str) -> tuple[str, dict
     return response.text.strip(), read_usage(response)
 
 
-def generate_markdown(paper: dict[str, Any], full_text: str) -> tuple[str, dict[str, Any]]:
+def daily_meter(state):
+    today = datetime.now(timezone.utc).date().isoformat()
+    if state.get("daily_usage", {}).get("date") != today:
+        state["daily_usage"] = {"date": today, "estimated_usd": 0.0, "publications": 0}
+    return state["daily_usage"]
+
+
+def charge_response(state, usage):
+    add_usage(state["usage_total"], usage)
+    meter = daily_meter(state)
+    meter["estimated_usd"] = round(meter["estimated_usd"] + usage["estimated_usd"], 8)
+
+
+def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, report=None) -> tuple[str, dict[str, Any]]:
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
     client = genai.Client(api_key=api_key)
     attempts = ((PRIMARY_INPUT_CHARS, 2048), (FALLBACK_INPUT_CHARS, 1024))
+    usage = empty_usage()
+
+    def account(delta):
+        add_usage(usage, delta)
+        if state is not None:
+            charge_response(state, delta)
+        if report is not None:
+            add_usage(report["usage"], delta)
+
+    def can_call():
+        return state is None or daily_meter(state)["estimated_usd"] < DAILY_BUDGET_USD
+
     errors: list[str] = []
 
     for chars, output_tokens in attempts:
+        if not can_call():
+            errors.append("daily_budget_reached")
+            break
         def timeout_handler(signum: int, frame: Any) -> None:
             raise TimeoutError("Gemini request exceeded 90 seconds")
 
@@ -589,16 +620,20 @@ def generate_markdown(paper: dict[str, Any], full_text: str) -> tuple[str, dict[
                     max_output_tokens=output_tokens,
                 ),
             )
-            markdown = response.text
+            account(read_usage(response))
+            markdown = response.text or ""
             try:
                 validate_markdown(markdown)
             except ValueError as e:
-                if "sufficiently Korean" in str(e):
+                if "sufficiently Korean" in str(e) and can_call():
                     retry_prompt = f"다음 논문 제목을 한국어로 자연스럽게 번역하라. 제목만 텍스트로 출력하라.\n\n{paper['title']}"
                     retry_response = client.models.generate_content(
                         model=MODEL, contents=retry_prompt, config=types.GenerateContentConfig(max_output_tokens=64)
                     )
+                    account(read_usage(retry_response))
                     new_title = (retry_response.text or "").strip().lstrip("#").strip()
+                    if not new_title:
+                        raise ValueError("empty translated title")
                     if new_title:
                         lines = markdown.splitlines()
                         lines[0] = f"# {new_title}"
@@ -607,9 +642,6 @@ def generate_markdown(paper: dict[str, Any], full_text: str) -> tuple[str, dict[
                 else:
                     raise e
             
-            usage = read_usage(response)
-            if "retry_response" in locals():
-                add_usage(usage, read_usage(retry_response))
                 
             # Programmatically inject the original paper info block
             metadata_block = f"\n> **원본 논문 정보**\n> - **제목:** {paper['title']}\n> - **저자:** {', '.join(paper['authors'])}\n> - **발행일:** {paper['published'][:10]}\n> - **PDF 링크:** [{paper['title']}]({paper['pdf_link']})\n\n"
@@ -627,8 +659,10 @@ def generate_markdown(paper: dict[str, Any], full_text: str) -> tuple[str, dict[
                 print(f"Failed to append related links: {e}")
                 
             try:
+                if not can_call():
+                    return markdown, usage
                 comments_json, comments_usage = generate_ai_comments(client, markdown)
-                add_usage(usage, comments_usage)
+                account(comments_usage)
                 markdown += f"\n\n<script type=\"application/json\" id=\"ai-comments\">\n{comments_json}\n</script>\n"
             except Exception as e:
                 print(f"Failed to generate comments: {e}") # Non-fatal error
@@ -853,8 +887,10 @@ def _bounded_performance_bonus(paper_id: str, reporting: dict[str, Any] | None) 
     """Return a bounded (0..12) engagement/search boost so viral hits never crowd out new topics."""
     if not reporting:
         return 0, {"views": 0, "clicks": 0, "impressions": 0}
-    ga4_p = (reporting.get("ga4") or {}).get("papers", {}).get(paper_id, {})
-    gsc_p = (reporting.get("gsc") or {}).get("papers", {}).get(paper_id, {})
+    def metrics(key):
+        data = reporting.get(key) or {}
+        return data.get("papers", {}).get(paper_id, {}) if data.get("status", "ok") == "ok" else {}
+    ga4_p, gsc_p = metrics("ga4"), metrics("gsc")
     views = int(ga4_p.get("views", 0) or 0)
     clicks = int(gsc_p.get("clicks", 0) or 0)
     impressions = int(gsc_p.get("impressions", 0) or 0)
@@ -942,15 +978,13 @@ def build_insights(
 ) -> dict[str, Any]:
     """Compute deterministic archive insights with zero API calls."""
     now = datetime.now(timezone.utc)
-    cutoff_7d = (now - timedelta(days=7)).date().isoformat()
-    cutoff_30d = (now - timedelta(days=30)).date().isoformat()
+    cutoff_7d = (now - timedelta(days=6)).date().isoformat()
+    cutoff_30d = (now - timedelta(days=29)).date().isoformat()
 
     total = len(items)
     recent_7d = [item for item in items if item.get("published", "") >= cutoff_7d]
     recent_30d = [item for item in items if item.get("published", "") >= cutoff_30d]
-    # If the archive had a quiet 30d window (e.g. billing pause), fall back to
-    # the latest 60 papers for keyword/topic momentum so the dashboard stays informative.
-    momentum_window = recent_30d if len(recent_30d) >= 12 else items[:60]
+    momentum_window = recent_30d
 
     topic_total: dict[str, int] = {}
     topic_recent: dict[str, int] = {}
@@ -1013,7 +1047,7 @@ def build_insights(
         by_id = {item["id"]: item for item in items}
         popular = []
         seen_ids = set(ga4.get("papers", {}).keys()) | set(gsc.get("papers", {}).keys())
-        for pid in seen_ids:
+        for pid in sorted(seen_ids):
             item = by_id.get(pid)
             if not item:
                 continue
@@ -1035,6 +1069,7 @@ def build_insights(
             "window_days": int(reporting.get("window_days", 28)),
             "collected_at": reporting.get("updated_at"),
             "ga4_status": ga4.get("status", "unconfigured"),
+            "ga4_scope": ga4.get("scope", "legacy"),
             "gsc_status": gsc.get("status", "unconfigured"),
             "site_28d": {
                 "page_views": int(ga4.get("total_page_views", 0) or 0),
@@ -1251,6 +1286,8 @@ def build_static_paper_page(item: dict[str, Any], source: str, related_items: li
     reading_minutes = int(item.get("reading_minutes", 4))
     quality_score = int(item.get("quality", {}).get("score", 90))
     body_html = render_markdown_to_semantic_html(source)
+    unverified = source.startswith("> **출처 미확인**")
+    robots = '<meta name="robots" content="noindex,follow">' if unverified else ""
     analytics = static_analytics_tag(f"/papers/{slug}", slug)
     adsense = f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
     ld_article = json.dumps({
@@ -1297,7 +1334,7 @@ def build_static_paper_page(item: dict[str, Any], source: str, related_items: li
         f'<meta name="twitter:description" content="{description}">'
         f'<script type="application/ld+json">{ld_article}</script>'
         f'<script type="application/ld+json">{ld_breadcrumb}</script>'
-        f'{analytics}{adsense}'
+        f'{robots}{analytics}{"" if unverified else adsense}'
         f'<style>{STATIC_EDITORIAL_CSS}</style></head>'
         f'<body><main>'
         f'<nav aria-label="사이트 탐색"><a href="/">← 연구 데스크</a><a href="/briefing/">주간 브리핑</a>'
@@ -1389,7 +1426,7 @@ def build_static_briefing_page(items: list[dict[str, Any]], insights: dict[str, 
     picks_lis = "".join(picks_parts)
     overview = insights.get("overview", {})
     total_papers = int(overview.get("total_papers", len(items)))
-    avg_score = overview.get("average_quality_score", 89.8)
+    avg_score = overview.get("average_quality", "—")
 
     ld_collection = json.dumps({
         "@context": "https://schema.org",
@@ -1748,6 +1785,9 @@ def _generate_single_paper_showdown(force: bool = False) -> dict[str, Any]:
 {md_b}
 """
 
+    if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
+        print("Editorial generation skipped: daily estimate reached")
+        return {"skipped": True, "reason": "daily_budget_reached"}
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=MODEL,
@@ -1759,7 +1799,7 @@ def _generate_single_paper_showdown(force: bool = False) -> dict[str, Any]:
         ),
     )
     usage = read_usage(response)
-    add_usage(state["usage_total"], usage)
+    charge_response(state, usage)
 
     raw = json.loads(response.text or "{}")
     matrix = [
@@ -2345,6 +2385,9 @@ def _generate_single_deep_dossier(force: bool = False) -> dict[str, Any] | None:
 {joined_snippets}
 """
 
+    if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
+        print("Editorial generation skipped: daily estimate reached")
+        return None
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=MODEL,
@@ -2356,7 +2399,7 @@ def _generate_single_deep_dossier(force: bool = False) -> dict[str, Any] | None:
         ),
     )
     usage = read_usage(response)
-    add_usage(state["usage_total"], usage)
+    charge_response(state, usage)
 
     raw = json.loads(response.text or "{}")
     valid_ids = {p["id"] for p in selected}
@@ -2462,6 +2505,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             item["figure_url"] = figure_url
         items.append(item)
         quality_items.append({
+            "audit": audit_article(item, source, REQUIRED_SECTIONS),
             "id": item["id"],
             "filename": item["filename"],
             "published": item["published"],
@@ -2479,6 +2523,7 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         "average_score": round(sum(item["score"] for item in quality_items) / len(quality_items), 1) if quality_items else 0,
     }
     atomic_json_write(QUALITY_REPORT_PATH, {
+        "shadow": summarize(quality_items),
         "algorithm_version": "quality-v1",
         "generated_at": now_iso(),
         "summary": quality_summary,
@@ -2525,6 +2570,8 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
         by_topic.setdefault(item.get("topic", "AI 연구"), []).append(item)
 
     urls = [
+        f"  <url><loc>{SITE_URL}/guides/retrieval/</loc></url>",
+        f"  <url><loc>{SITE_URL}/guides/efficiency/</loc></url>",
         f"  <url><loc>{SITE_URL}/briefing/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{SITE_URL}/about/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
         f"  <url><loc>{SITE_URL}/ai-policy/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
@@ -2540,6 +2587,8 @@ def rebuild_metadata(state: dict[str, Any]) -> None:
             related_items = [cand for cand in by_topic.get(item.get("topic", "AI 연구"), []) if cand["id"] != slug][:3]
         page = build_static_paper_page(item, source, related_items)
         atomic_text_write(CONTENT_DIR.parent / "papers" / slug / "index.html", page)
+        if source.startswith("> **출처 미확인**"):
+            continue
         urls.append(f"  <url><loc>{canonical}</loc><lastmod>{item['published']}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>")
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE_URL + '/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n' + "\n".join(urls) + "\n</urlset>\n"
     atomic_text_write(CONTENT_DIR.parent / "sitemap.xml", sitemap)
@@ -2596,7 +2645,8 @@ def run() -> dict[str, Any]:
     report = {"started_at": now_iso(), "discovered": len(discovered), "selected": len(work), "generated": 0, "failed": 0, "skipped": 0, "health": "healthy", "failures": [], "usage": empty_usage()}
 
     for record in work:
-        if state["daily_usage"]["estimated_usd"] >= DAILY_BUDGET_USD:
+        if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
+            report["budget_reached"] = True
             report["skipped"] += 1
             continue
         reason = review_reason(record, state)
@@ -2607,11 +2657,7 @@ def run() -> dict[str, Any]:
         paper = record["paper"]
         try:
             source_text = download_pdf_text(paper)
-            markdown, usage = generate_markdown(paper, source_text)
-            add_usage(report["usage"], usage)
-            add_usage(state["usage_total"], usage)
-            state["daily_usage"]["estimated_usd"] = round(state["daily_usage"]["estimated_usd"] + usage["estimated_usd"], 8)
-            state["daily_usage"]["publications"] += 1
+            markdown, _ = generate_markdown(paper, source_text, state=state, report=report)
             filename = record["filename"]
             korean_title = markdown.lstrip().splitlines()[0].removeprefix("# ").strip()
             korean_subtitle = extract_korean_subtitle(markdown, korean_title)
@@ -2631,6 +2677,7 @@ def run() -> dict[str, Any]:
             })
             notify_telegram(record["korean_title"], f"{SITE_URL}/papers/{record['id']}")
             report["generated"] += 1
+            daily_meter(state)["publications"] += 1
         except Exception as error:
             record["attempts"] = int(record.get("attempts", 0)) + 1
             record.update({
@@ -2654,7 +2701,6 @@ def run() -> dict[str, Any]:
         except Exception as briefing_err:
             print("Weekly briefing catch-up skipped/failed:", briefing_err)
 
-    rebuild_metadata(state)
     report["finished_at"] = now_iso()
     if report.get("fatal_error"):
         report["health"] = "degraded"
@@ -2663,11 +2709,15 @@ def run() -> dict[str, Any]:
             report["health"] = "degraded"
             report.setdefault("alert_reason", "all_selected_failed")
             notify_telegram_error(f"선택된 {report['selected']}편이 모두 실패했습니다:\n{report['failures'][0]['error'][:800]}")
-        elif report["failed"] >= report["selected"] / 2:
+        elif report["failed"] or report["skipped"]:
             report["health"] = "warning"
+    elif not report["generated"]:
+        report["health"] = "warning"
+        report["alert_reason"] = "no_candidates"
             
     state["last_run"] = report
     state["last_publication_run"] = report
+    rebuild_metadata(state)
     atomic_json_write(STATE_PATH, state)
     atomic_json_write(STATUS_PATH, status_payload(state, report))
     print("Pipeline summary:", json.dumps(report, ensure_ascii=False))
@@ -2771,6 +2821,9 @@ themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
 {json.dumps(digest_entries, ensure_ascii=False)}
 """
 
+    if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
+        print("Editorial generation skipped: daily estimate reached")
+        return {"skipped": True, "reason": "daily_budget_reached"}
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=MODEL,
@@ -2782,7 +2835,7 @@ themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
         ),
     )
     usage = read_usage(response)
-    add_usage(state["usage_total"], usage)
+    charge_response(state, usage)
 
     raw = json.loads(response.text or "{}")
     themes = []

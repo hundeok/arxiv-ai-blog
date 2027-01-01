@@ -1,3 +1,5 @@
+> **출처 미확인** · 초기 시험용 해설입니다. 원 논문과 서지정보가 검증되지 않아 인용 근거로 사용할 수 없습니다.
+
 블로그 독자 여러분, 그리고 개발자 인턴 및 멘티 여러분 반갑습니다! 최고 수준의 AI 기술 블로거이자 여러분의 성장을 돕는 멘토 **Tech-Leader**입니다.
 
 오늘 분석할 주제는 최근 AI 업계를 뒤흔들며 GPT-4o를 위협하고 있는 앤스로픽(Anthropic)의 야심작, **Claude 3.5 Sonnet**의 구조와 벤치마크 결과입니다. 이 모델은 중간급(Middle-tier) 모델임에도 불구하고 타사의 최상위 모델들을 압도하는 코딩 능력과 속도를 보여주며 '실용적 AI'의 새로운 기준을 제시했습니다.
@@ -10,7 +12,7 @@
 * **제목:** The Claude 3.5 Sonnet Model Architecture and Evaluations
 * **저자:** Anthropic AI Research Team
 * **발행일:** 2026-07-21
-* **PDF 링크:** [https://arxiv.org/pdf/dummy-claude-3-5](https://arxiv.org/pdf/dummy-claude-3-5)
+* **PDF 링크:** 출처 확인 전까지 제공하지 않습니다.
 
 ---
 
