@@ -2,6 +2,10 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · 운영 확인 · 4b004591
+
+- GitHub main 푸시·Vercel 성공. 운영 홈, /insights/, insights.json, metadata.json, sitemap.xml, 교정 8편 모두 HTTP 200이며 로컬 dist와 응답 본문 13/13 일치. GA4 신규 이벤트 실수신과 검색 성과는 별도 관측 필요.
+
 ## 2027-01-01 · Phase 6-2 · 원문 대조 확대와 Phase 7 근거 레이더
 
 - 원문 v1 대조 6편(UPTURN, 능동 추론, 토큰별 증류, 개인 비서, DINOde, HyLin), 공식 초록 범위 교정 2편(드론, 이미지 변조). 누적 reviewed_on 11편 중 review_scope=abstract 2편. 일괄 제목 작업에서 교정본 보호. 출처 불명 3편은 noindex 유지. 구형 post_ 10개 뷰어 주소 복원.
