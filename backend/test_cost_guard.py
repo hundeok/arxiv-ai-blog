@@ -110,6 +110,32 @@ class CostTests(unittest.TestCase):
             self.call()
         self.generate.assert_not_called()
 
+    def test_normal_run_silent_and_provider_stop_deduped_across_workflows(self):
+        from io import BytesIO
+        from unittest.mock import MagicMock
+        ok = MagicMock()
+        ok.__enter__.return_value = BytesIO(b'{"ok":true}')
+        def check():
+            data = guard.load()
+            guard.notify(data, guard.summary(data, guard.today()))
+        with patch.dict(os.environ, TELEGRAM_BOT_TOKEN="fake", TELEGRAM_CHAT_ID="existing"), \
+                patch.object(guard, "urlopen", return_value=ok) as send:
+            self.call()
+            check()
+            send.assert_not_called()
+            self.generate.side_effect = RuntimeError("402 PaymentRequired private-canary")
+            with self.assertRaises(RuntimeError):
+                self.call()
+            check()
+            with self.assertRaises(guard.BudgetStop):
+                self.call("weekly")
+            check()
+            send.assert_called_once()
+            message = json.loads(send.call_args.args[0].data)
+            self.assertEqual(message["chat_id"], "existing")
+            self.assertIn("생성 제한", message["text"])
+            self.assertNotIn("private-canary", message["text"])
+
     def test_alert_retries_failed_delivery_and_deduplicates_success(self):
         from io import BytesIO
         from unittest.mock import MagicMock
