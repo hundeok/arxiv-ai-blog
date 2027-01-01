@@ -13,6 +13,7 @@ import ResearchLabSection from './components/ResearchLabSection';
 import PlatformHubFooter from './components/PlatformHubFooter';
 import Analytics, { track } from './components/Analytics';
 
+const ResearchTools = lazy(() => import('./components/ResearchTools'));
 const MarkdownViewer = lazy(() => import('./components/MarkdownViewer'));
 import { archiveReader, PAGE_SIZE } from './archive';
 
@@ -27,7 +28,7 @@ const path = window.location.pathname.replace(/\/?$/, '/');
 const page = pages[path] ? path : '/';
 const params = new URLSearchParams(window.location.search);
 const hashValue = key => new URLSearchParams(window.location.hash.slice(1)).get(key);
-const navigation = ['/', '/insights/', '/compare/', '/lab/', '/archive/'];
+const navigation = ['/', '/insights/', '/compare/', '/lab/', '/tools/', '/archive/'];
 const legacyLinks = { archive:'/archive/', insights:'/insights/', lab:'/lab/', showdowns:'/compare/' };
 
 function parseRouteId(pathname, search) {
@@ -247,6 +248,10 @@ function App() {
           </>}
           {sectionError && <p role="alert">일부 자료를 불러오지 못했습니다. <a href={page}>다시 불러오기</a></p>}
           {page !== '/' && <h1 className="section-mast">{pages[page][1]}</h1>}
+          {(page === '/tools/' || page.startsWith('/topics/')) &&
+            <Suspense fallback={<p role="status">연구 자료를 여는 중입니다…</p>}>
+              <ResearchTools path={page}/>
+            </Suspense>}
           {!sectionError && ((page === '/compare/' && !showdowns.length) || (page === '/insights/' && !insights) || (page.startsWith('/lab/') && !researchLab)) && <p role="status">연구 자료를 불러오는 중입니다…</p>}
           {page === '/insights/' && <InsightsSection
             insights={insights}

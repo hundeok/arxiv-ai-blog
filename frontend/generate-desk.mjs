@@ -24,7 +24,10 @@ try {
   const {showdowns} = data('paper-showdowns');
   const lab = data('research-lab');
   const {dossiers} = data('deep-dossiers');
+  const Tools = await load('ResearchTools');
   const views = {
+    ...Object.fromEntries(Object.keys(pages).filter(path=>path==='/tools/' || path.startsWith('/topics/'))
+      .map(path=>[path,h(Tools,{path})])),
     '/': h(Front,{papers,insights,total:lab.total_papers,briefing:briefings[0],comparison:showdowns[0]}),
     '/insights/':h(Insights,{papers,insights,briefings}),
     '/compare/':h(Compare,{papers,showdowns}),
@@ -32,7 +35,7 @@ try {
   };
   for (const [path,[,heading,description]] of Object.entries(pages)) {
     const title = heading + ' | ArXiv Research Desk';
-    const schema = { '@context':'https://schema.org','@type':path==='/'?'WebSite':'CollectionPage',
+    const schema = { '@context':'https://schema.org','@type':path==='/'?'WebSite':path.startsWith('/topics/')?'Article':'CollectionPage',
       name:path==='/'?'ArXiv Research Desk':heading,description,url:site+path,inLanguage:'ko' };
     const body = renderToStaticMarkup(h('main',{className:'site-shell'},
       h('nav',{className:'studio-index'},Object.entries(pages).map(([url,[label]])=>h('a',{key:url,href:url},label))),

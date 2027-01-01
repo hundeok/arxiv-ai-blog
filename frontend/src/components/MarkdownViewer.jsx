@@ -1,3 +1,4 @@
+import { pages, topicReports } from '../desk';
 import { SavePaper } from './Shelf';
 import { nextReading, observeReading } from '../next-reading';
 import { parsePanel } from '../panels';
@@ -377,6 +378,9 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
           </a>
         </aside>
       ))}
+      {topicReports[paper?.id] && <aside className="related-papers">
+        <a style={{color:'inherit'}} href={topicReports[paper.id]}>심층 읽기 · {pages[topicReports[paper.id]][1]} →</a>
+      </aside>}
       {relatedPapers.length > 0 && (
         <section ref={relatedRef} data-source={paper.id} className="related-papers" aria-label="관련 논문">
           <h3>이어서 읽을 연구</h3>

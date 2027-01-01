@@ -1,3 +1,4 @@
+import { pages, topicReports } from './src/desk.js';
 import { nextReading } from './src/next-reading.js';
 import { parsePanel } from './src/panels.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -92,6 +93,9 @@ if (section) observeReading(section, (name, params) => window.gtag?.('event', na
           h('span',null,label),h('strong',null,row.korean_title),h('span',null,row.korean_subtitle)))))))
       + '<script type="module" src="/next-reading.js"></script>' : '';
     const file = 'dist/papers/'+p.id+'/index.html';
+    const reportPath = topicReports[p.id];
+    const report = reportPath ? render(h('aside',{className:'related'},
+      h('a',{href:reportPath},'심층 읽기 · '+pages[reportPath][1]+' →'))) : '';
     const compare = metrics.papers.includes(p.id) ? render(h('aside',{className:'related'},
       h('a',{href:metrics.path,'data-metrics':p.id},'비교 읽기 · '+metrics.title+' →'))) : '';
     const month = p.published.slice(0,7);
@@ -102,7 +106,7 @@ if (section) observeReading(section, (name, params) => window.gtag?.('event', na
       hasMonth && h('a',{href:path(month)},month+' 발표 논문'),
       h('span',{id:'save-status',role:'status'})));
     const html = readFileSync(file,'utf8')
-      .replace('</article>',()=>'</article>'+compare)
+      .replace('</article>',()=>'</article>'+compare+report)
       .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag, raw)=>{
         const schema = JSON.parse(raw);
         if (!hasMonth || schema['@type'] !== 'BreadcrumbList') return tag;

@@ -1,3 +1,4 @@
+import { latency, selection } from './src/research-tools.js';
 import { compare } from './public/guides/metrics/metrics.js';
 import { searchId } from './src/desk.js';
 import { readShelf, toggleSaved } from './src/shelf.js';
@@ -10,6 +11,36 @@ import { archiveReader, PAGE_SIZE, summarize } from './src/archive.js';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('./public/content/metadata.json');
 const source = JSON.parse(raw);
+test('serial stages preserve overhead and separate acceleration from elapsed time',()=>{
+  assert.deepEqual(latency([400,1200,400,2,1]),{before:2000,after:1400,speed:2000/1400,saved:30});
+  assert.equal(latency([400,400,1200,2,1]).saved,10);
+  assert.equal(latency([100,0,0,1,2]).speed,1);
+  for (const args of [[0,0,0,1,1],[1,1,1,0,1],[-1,1,1,1,1],[1,NaN,0,1,1]]) assert.equal(latency(args),null);
+});
+test('selection counts distinguish omissions, excess and undefined denominators',()=>{
+  assert.deepEqual(selection([2,1,0]),{precision:100,recall:200/3,f1:80,exact:false});
+  assert.equal(selection([2,0,1]).precision,200/3);
+  assert.equal(selection([0,1,0]).precision,null);
+  assert.equal(selection([0,0,1]).recall,null);
+  assert.equal(selection([1,0,0]).exact,true);
+  for(const args of [[0,0,0],[1,0.1,1],[1,-1,0]]) assert.equal(selection(args),null);
+});
+test('tool and report pages link to one another and indexable papers',()=>{
+  const tools=read('./dist/tools/index.html');
+  const map=read('./dist/sitemap.xml');
+  for(const [slug,id] of [['long-context','latency'],['agent-evaluation','selection']]){
+    const path='/topics/'+slug+'/';
+    const html=read('./dist'+path+'index.html');
+    assert.ok(tools.includes('href="'+path+'"') && tools.includes('id="'+id+'"'));
+    assert.ok(html.includes('href="/tools/#'+id+'"'));
+    const links=[...html.matchAll(/href="(\/papers\/[^"]+)"/g)];
+    assert.equal(links.length,2);
+    for(const [,href] of links) {
+      assert.ok(map.includes(href+'</loc>'));
+      assert.ok(read('./dist'+href+'/index.html').includes('href="'+path+'"'));
+    }
+  }
+});
 test('accuracy changes distinguish points from relative rates and undefined values',()=>{
   assert.deepEqual(compare(80,90),[10,12.5,50]);
   assert.deepEqual(compare(50,60),[10,20,20]);
