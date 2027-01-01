@@ -41,25 +41,50 @@ jobs:
       - name: Install dependencies
         run: pip install -r backend/requirements.txt
 
+      - name: Verify generation before using secrets
+        run: python -m unittest backend/test_pipeline.py backend/test_cost_guard.py
+
+      - name: Require current main ledger before generation
+        run: |
+          git fetch origin main
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          python backend/cost_guard.py
+
       - name: Generate Editorial Deep Dossier
+        id: generation
         env:
+          FORCE: ${{ github.event.inputs.force }}
+          COUNT: ${{ github.event.inputs.count || '1' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           cd backend
-          COUNT="${{ github.event.inputs.count || '1' }}"
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+          [[ "$COUNT" =~ ^[1-6]$ ]] || exit 2
+          if [ "$FORCE" = "true" ]; then
             python process_content.py --deep-dossier --force --count "$COUNT"
           else
             python process_content.py --deep-dossier --count "$COUNT"
           fi
 
+
+      - name: Record estimated cost and unresolved requests
+        if: always() && steps.generation.outcome != 'skipped' && steps.generation.outcome != ''
+        run: python backend/cost_guard.py --summary
+
+      - name: Preserve cost only if generation failed
+        if: failure() && steps.generation.outcome == 'failure'
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Record Gemini cost after failed generation"
+          file_pattern: backend/state/cost-ledger.json
+
       - name: Commit and push deep dossier
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add frontend/public/content/deep-dossiers.json backend/state/pipeline-state.json
+          git add frontend/public/content/deep-dossiers.json backend/state/pipeline-state.json backend/state/cost-ledger.json
           if git diff --staged --quiet; then
             echo "No dossier changes to commit."
             exit 0

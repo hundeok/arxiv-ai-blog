@@ -19,7 +19,7 @@ export default function SystemStatus({ totalPapers, status }) {
   const cost = Number(usage?.estimated_usd || 0);
   const tokens = Number(usage?.total_tokens || 0);
   const headline = !lastRun ? '발행 상태 미확인' : stale ? '예정 주기의 두 배 이상 갱신 지연'
-    : lastRun.budget_reached ? '일일 추정 예산 도달'
+    : lastRun.budget_reached ? '비용 보호 기준에 따라 생성 일시 중지'
     : health === 'degraded'
     ? '자동 발행 점검이 필요합니다.'
     : overdue ? '재시도 기한이 하루 이상 지난 논문이 있습니다.'

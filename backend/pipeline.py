@@ -17,6 +17,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import cost_guard
 from editorial_audit import audit_article, summarize
 from typing import Any
 from urllib.request import Request, urlopen
@@ -51,7 +52,7 @@ MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite")
 DISCOVERY_LIMIT = int(os.environ.get("DISCOVERY_LIMIT", "30"))
 BATCH_SIZE = max(1, min(int(os.environ.get("BATCH_SIZE", "3")), 20))
 SCHEDULE_HOURS = max(1, int(os.environ.get("SCHEDULE_HOURS", "6")))
-DAILY_BUDGET_USD = float(os.environ.get("DAILY_BUDGET_USD", "0.50"))
+DAILY_BUDGET_USD = float(os.environ.get("DAILY_BUDGET_USD", "0.12"))
 REQUEST_TIMEOUT_SECONDS = 90
 PRIMARY_INPUT_CHARS = 12_000
 FALLBACK_INPUT_CHARS = 6_000
@@ -501,8 +502,6 @@ def is_fatal_billing_error(error: Any) -> bool:
     """Detect non-transient billing/quota/auth errors that should stop the batch immediately."""
     msg = str(error).lower()
     patterns = (
-        "402",
-        "resource_exhausted",
         "prepayment",
         "credits are depleted",
         "paymentrequired",
@@ -510,12 +509,14 @@ def is_fatal_billing_error(error: Any) -> bool:
         "invalid api key",
         "permission_denied",
     )
-    return any(pattern in msg for pattern in patterns)
+    return bool(re.search(r"^(?:401|402|403)\b", msg)) or any(pattern in msg for pattern in patterns)
 
 
 def public_error_code(error: Any) -> str:
     """Allow only fixed diagnostics in public artifacts, logs and notifications."""
     message = str(error).lower()
+    if isinstance(error, cost_guard.BudgetStop):
+        return "budget_guard_stop"
     if "api_key_invalid" in message or "invalid api key" in message or "permission_denied" in message:
         return "access_denied"
     if "429" in message:
@@ -563,7 +564,20 @@ def fetch_related_links(paper: dict[str, Any]) -> str:
         return ""
 
 
-def generate_ai_comments(client: genai.Client, markdown: str) -> tuple[str, dict[str, Any]]:
+def make_client(api_key):
+    return genai.Client(api_key=api_key, http_options=types.HttpOptions(
+        retry_options=types.HttpRetryOptions(attempts=1)))
+
+
+def metered_generate(client, purpose, state, **kwargs):
+    response, usage = cost_guard.invoke(
+        client, purpose, read_usage=read_usage, input_rate=INPUT_USD_PER_MILLION,
+        output_rate=OUTPUT_USD_PER_MILLION, **kwargs)
+    charge_response(state, usage)
+    return response
+
+
+def generate_ai_comments(client: genai.Client, markdown: str, state) -> tuple[str, dict[str, Any]]:
     prompt = f"""너는 세계 최고 수준의 AI 연구자, 엔지니어, 대학원생들이 모인 익명 커뮤니티의 봇이다.
 아래 논문 요약을 읽고, 3개의 각기 다른 페르소나가 논문을 두고 티키타카(토론)하는 리플 3개를 작성해라.
 반드시 아래 JSON 배열 형식으로만 출력해라 (Markdown 코드블록 없이 순수 JSON만).
@@ -578,14 +592,14 @@ def generate_ai_comments(client: genai.Client, markdown: str) -> tuple[str, dict
 
 논문 요약:
 {markdown}"""
-    response = client.models.generate_content(
+    response = metered_generate(client, "comments", state,
         model=MODEL, contents=prompt, config=types.GenerateContentConfig(
             max_output_tokens=800,
             temperature=0.8,
             response_mime_type="application/json"
         )
     )
-    return response.text.strip(), read_usage(response)
+    return (response.text or "").strip(), read_usage(response)
 
 
 def daily_meter(state):
@@ -596,28 +610,26 @@ def daily_meter(state):
 
 
 def charge_response(state, usage):
-    add_usage(state["usage_total"], usage)
+    add_usage(state.setdefault("usage_total", empty_usage()), usage)
     meter = daily_meter(state)
     meter["estimated_usd"] = round(meter["estimated_usd"] + usage["estimated_usd"], 8)
 
 
-def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, report=None) -> tuple[str, dict[str, Any]]:
+def generate_markdown(paper: dict[str, Any], full_text: str, *, state, report=None) -> tuple[str, dict[str, Any]]:
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
-    client = genai.Client(api_key=api_key)
+    client = make_client(api_key)
     attempts = ((PRIMARY_INPUT_CHARS, 2048), (FALLBACK_INPUT_CHARS, 1024))
     usage = empty_usage()
 
     def account(delta):
         add_usage(usage, delta)
-        if state is not None:
-            charge_response(state, delta)
         if report is not None:
             add_usage(report["usage"], delta)
 
     def can_call():
-        return state is None or daily_meter(state)["estimated_usd"] < DAILY_BUDGET_USD
+        return daily_meter(state)["estimated_usd"] < DAILY_BUDGET_USD
 
     errors: list[str] = []
 
@@ -631,7 +643,7 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, repo
         signal.signal(signal.SIGALRM, timeout_handler)
         signal.alarm(REQUEST_TIMEOUT_SECONDS)
         try:
-            response = client.models.generate_content(
+            response = metered_generate(client, "paper", state,
                 model=MODEL,
                 contents=prompt_for(paper, compact_text(full_text, chars)),
                 config=types.GenerateContentConfig(
@@ -645,7 +657,7 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, repo
             except ValueError as e:
                 if "sufficiently Korean" in str(e) and can_call():
                     retry_prompt = f"다음 논문 제목을 한국어로 자연스럽게 번역하라. 제목만 텍스트로 출력하라.\n\n{paper['title']}"
-                    retry_response = client.models.generate_content(
+                    retry_response = metered_generate(client, "title_retry", state,
                         model=MODEL, contents=retry_prompt, config=types.GenerateContentConfig(max_output_tokens=64)
                     )
                     account(read_usage(retry_response))
@@ -679,16 +691,24 @@ def generate_markdown(paper: dict[str, Any], full_text: str, *, state=None, repo
             try:
                 if not can_call():
                     return markdown, usage
-                comments_json, comments_usage = generate_ai_comments(client, markdown)
+                comments_json, comments_usage = generate_ai_comments(client, markdown, state)
                 account(comments_usage)
-                markdown += f"\n\n<script type=\"application/json\" id=\"ai-comments\">\n{comments_json}\n</script>\n"
+                if comments_json:
+                    markdown += f"\n\n<script type=\"application/json\" id=\"ai-comments\">\n{comments_json}\n</script>\n"
+            except cost_guard.BudgetStop:
+                if report is not None:
+                    report["budget_reached"] = True
             except Exception as e:
                 print("Failed to generate comments:", public_error_code(e))
 
             return markdown, usage
+        except cost_guard.BudgetStop:
+            raise
         except Exception as error:  # preserve both attempts in the persistent queue
             errors.append(str(error))
             if is_fatal_billing_error(error):
+                raise
+            if "429" in str(error):
                 break
         finally:
             signal.alarm(0)
@@ -702,6 +722,7 @@ def translate_titles(state: dict[str, Any]) -> dict[str, Any]:
         if record.get("status") == "published"
         and not is_korean_title(record.get("korean_title", ""))
     ]
+    candidates = candidates[:20]
     usage = empty_usage()
     if not candidates:
         return usage
@@ -715,8 +736,8 @@ def translate_titles(state: dict[str, Any]) -> dict[str, Any]:
 
 {json.dumps(source, ensure_ascii=False)}
 """
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
+    client = make_client(api_key)
+    response = metered_generate(client, "legacy_titles", state,
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(max_output_tokens=2048, response_mime_type="application/json"),
@@ -742,7 +763,7 @@ def translate_titles(state: dict[str, Any]) -> dict[str, Any]:
 
 {record['paper']['title']}
 """
-        retry_response = client.models.generate_content(
+        retry_response = metered_generate(client, "legacy_title_retry", state,
             model=MODEL,
             contents=retry_prompt,
             config=types.GenerateContentConfig(max_output_tokens=128),
@@ -762,8 +783,14 @@ def translate_titles(state: dict[str, Any]) -> dict[str, Any]:
 
 
 def audit_card_copy(state: dict[str, Any]) -> dict[str, Any]:
-    """Quality-pass every visible card title and subtitle in one bounded request."""
-    records = [record for record in state["papers"].values() if record.get("status") == "published"]
+    """Audit at most 20 cards per explicit invocation; continue after the last saved ID."""
+    ids = sorted(key for key, item in state["papers"].items() if item.get("status") == "published")
+    cursor = state.get("card_audit_cursor", "")
+    batch = [key for key in ids if key > cursor][:20]
+    records = [state["papers"][key] for key in batch]
+    if not records:
+        state["card_audit_cursor"] = ""
+        return empty_usage()
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not configured")
@@ -774,8 +801,8 @@ def audit_card_copy(state: dict[str, Any]) -> dict[str, Any]:
 
 {json.dumps(source, ensure_ascii=False)}
 """
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
+    client = make_client(api_key)
+    response = metered_generate(client, "card_audit", state,
         model=MODEL, contents=prompt,
         config=types.GenerateContentConfig(max_output_tokens=3072, response_mime_type="application/json"),
     )
@@ -798,7 +825,7 @@ def audit_card_copy(state: dict[str, Any]) -> dict[str, Any]:
     # the quality bar strict without rejecting an otherwise useful batch.
     for record_id in invalid[:]:
         record = next(record for record in records if record["id"] == record_id)
-        retry = client.models.generate_content(
+        retry = metered_generate(client, "card_retry", state,
             model=MODEL,
             contents=f"""다음 논문 제목의 한국어 카드 문구를 JSON으로만 작성하라: {{"title":"...","subtitle":"..."}}. 영어 알파벳 금지(AI·LLM·GPT·GEAR 제외). Qwen2는 큐원2, Claude 3.5는 클로드 3.5처럼 숫자는 반드시 아라비아 숫자로 유지한다. 부제목은 25~70자 한국어 한 문장이다.\n\n{record['paper']['title']}""",
             config=types.GenerateContentConfig(max_output_tokens=256, response_mime_type="application/json"),
@@ -828,6 +855,7 @@ def audit_card_copy(state: dict[str, Any]) -> dict[str, Any]:
             invalid.remove(record_id)
     if invalid:
         raise RuntimeError(f"card quality validation failed for: {', '.join(invalid)}")
+    state["card_audit_cursor"] = batch[-1] if batch[-1] != ids[-1] else ""
     return usage
 
 
@@ -1806,8 +1834,8 @@ def _generate_single_paper_showdown(force: bool = False) -> dict[str, Any]:
     if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
         print("Editorial generation skipped: daily estimate reached")
         return {"skipped": True, "reason": "daily_budget_reached"}
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
+    client = make_client(api_key)
+    response = metered_generate(client, "showdown", state,
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
@@ -1817,7 +1845,6 @@ def _generate_single_paper_showdown(force: bool = False) -> dict[str, Any]:
         ),
     )
     usage = read_usage(response)
-    charge_response(state, usage)
 
     raw = json.loads(response.text or "{}")
     matrix = [
@@ -2406,8 +2433,8 @@ def _generate_single_deep_dossier(force: bool = False) -> dict[str, Any] | None:
     if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
         print("Editorial generation skipped: daily estimate reached")
         return None
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
+    client = make_client(api_key)
+    response = metered_generate(client, "dossier", state,
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
@@ -2417,7 +2444,6 @@ def _generate_single_deep_dossier(force: bool = False) -> dict[str, Any] | None:
         ),
     )
     usage = read_usage(response)
-    charge_response(state, usage)
 
     raw = json.loads(response.text or "{}")
     valid_ids = {p["id"] for p in selected}
@@ -2696,6 +2722,10 @@ def run() -> dict[str, Any]:
             notify_telegram(record["korean_title"], f"{SITE_URL}/papers/{record['id']}")
             report["generated"] += 1
             daily_meter(state)["publications"] += 1
+        except cost_guard.BudgetStop:
+            report["budget_reached"] = True
+            report["skipped"] += len(work) - report["generated"] - report["failed"] - report["skipped"]
+            break
         except Exception as error:
             record["attempts"] = int(record.get("attempts", 0)) + 1
             record.update({
@@ -2712,7 +2742,7 @@ def run() -> dict[str, Any]:
                 notify_telegram_error(f"결제/크레딧 오류로 배치를 즉시 중단합니다:\n{record['last_error'][:800]}")
                 break
 
-    if not report.get("fatal_error") and os.environ.get("GEMINI_API_KEY"):
+    if not report.get("fatal_error") and not report.get("budget_reached") and os.environ.get("GEMINI_API_KEY"):
         try:
             # Fail-safe catch-up: if Monday's cron was dropped by GitHub Actions, generate this ISO week's briefing once.
             generate_weekly_briefing(force=False, state_override=state)
@@ -2727,7 +2757,7 @@ def run() -> dict[str, Any]:
             report["health"] = "degraded"
             report.setdefault("alert_reason", "all_selected_failed")
             notify_telegram_error(f"선택된 {report['selected']}편이 모두 실패했습니다:\n{report['failures'][0]['error'][:800]}")
-        elif report["failed"] or report["skipped"]:
+        elif report["failed"] or report["skipped"] or report.get("budget_reached"):
             report["health"] = "warning"
     elif not report["generated"]:
         report["health"] = "warning"
@@ -2842,8 +2872,8 @@ themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
     if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
         print("Editorial generation skipped: daily estimate reached")
         return {"skipped": True, "reason": "daily_budget_reached"}
-    client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
+    client = make_client(api_key)
+    response = metered_generate(client, "weekly", state,
         model=MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
@@ -2853,7 +2883,6 @@ themes는 정확히 3개, must_reads는 정확히 3개로 작성해라.
         ),
     )
     usage = read_usage(response)
-    charge_response(state, usage)
 
     raw = json.loads(response.text or "{}")
     themes = []
@@ -2944,7 +2973,6 @@ def translate_existing_titles() -> None:
     # Maintenance must not replace the last real publication result in the UI.
     state.setdefault("last_publication_run", state.get("last_run"))
     usage = translate_titles(state)
-    add_usage(state["usage_total"], usage)
     rebuild_metadata(state)
     report = {
         "started_at": now_iso(), "finished_at": now_iso(), "discovered": 0,
@@ -2962,7 +2990,6 @@ def audit_existing_cards() -> None:
     state.setdefault("usage_total", empty_usage())
     state.setdefault("last_publication_run", state.get("last_run"))
     usage = audit_card_copy(state)
-    add_usage(state["usage_total"], usage)
     rebuild_metadata(state)
     report = {"started_at": now_iso(), "finished_at": now_iso(), "discovered": 0, "selected": 0, "generated": 0, "failed": 0, "skipped": 0, "health": "healthy", "failures": [], "usage": usage, "message": "Quality-audited Korean card titles and subtitles."}
     state["last_run"] = report

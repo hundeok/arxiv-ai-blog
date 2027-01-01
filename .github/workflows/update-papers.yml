@@ -53,7 +53,7 @@ jobs:
         pip install -r backend/requirements.txt
 
     - name: Verify pipeline before paid generation
-      run: python -m unittest backend/test_pipeline.py
+      run: python -m unittest backend/test_pipeline.py backend/test_cost_guard.py
 
     - name: Verify Gemini secret
       env:
@@ -64,7 +64,15 @@ jobs:
           exit 1
         fi
         
+    - name: Require current main ledger before generation
+      run: |
+        git fetch origin main
+        test "$GITHUB_REF" = refs/heads/main
+        test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+        python backend/cost_guard.py
+
     - name: Run Auto Blogger Script
+      id: generation
       env:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -75,7 +83,7 @@ jobs:
         GEMINI_MODEL: gemini-3.1-flash-lite
         GEMINI_INPUT_USD_PER_MILLION: '0.25'
         GEMINI_OUTPUT_USD_PER_MILLION: '1.50'
-        DAILY_BUDGET_USD: '0.50'
+        DAILY_BUDGET_USD: '0.12'
       run: |
         cd backend
         if [ "${{ inputs.operation || 'publish' }}" = "translate_titles" ]; then
@@ -90,6 +98,18 @@ jobs:
           python process_content.py
         fi
         
+
+    - name: Record estimated cost and unresolved requests
+      if: always() && steps.generation.outcome != 'skipped' && steps.generation.outcome != ''
+      run: python backend/cost_guard.py --summary
+
+    - name: Preserve cost only if generation failed
+      if: failure() && steps.generation.outcome == 'failure'
+      uses: stefanzweifel/git-auto-commit-action@v5
+      with:
+        commit_message: "Record Gemini cost after failed generation"
+        file_pattern: backend/state/cost-ledger.json
+
     - name: Commit and Push changes
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
@@ -97,6 +117,7 @@ jobs:
         file_pattern: "backend/state/* frontend/public/content/* frontend/public/papers/* frontend/public/briefing/* frontend/public/sitemap.xml frontend/public/sitemap-index.xml frontend/public/robots.txt"
 
     - name: Sync GitHub Issue alert on degraded or recovered health
+      if: github.event_name == 'schedule' || inputs.operation == 'publish'
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |

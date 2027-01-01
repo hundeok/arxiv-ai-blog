@@ -1,7 +1,7 @@
 # ArXiv Research Desk — 운영 런북 (Operations Runbook)
 
 > **최종 갱신** 2027-01-01
-> 평소에는 GitHub Actions + Telegram(`@arxivdeskbot`) + GitHub Issue 자동 알림이 24시간 감시합니다. 이 문서는 정기 점검, 장애 복구, 수동 워크플로우 실행, 안전한 코드 변경 및 AdSense·App Store 체크리스트를 정리합니다.
+> 상태 확인은 예약 실행에 의존한다. 실행 자체가 멈추면 외부 감시가 필요하다. 아래 비용 정책은 해당 커밋이 main에 반영된 후 적용된다.
 
 ---
 
@@ -11,12 +11,30 @@
 
 ```bash
 git status --short --branch
-python3 -B -m unittest backend/test_pipeline.py
+python3 -B -m unittest backend/test_pipeline.py backend/test_cost_guard.py
+python3 -B backend/cost_guard.py
 npm --prefix frontend run build
 android/gradlew -p android :app:assembleDebug
 ```
 
 웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
+
+## Gemini 비용 통제 및 대조
+
+- UTC 날짜 기준. 일 USD 0.12, 월 1.80 경고, 월 3.00 제한. 일 48회 또는 미확인 3회 이후 추가 요청을 보류한다. 설정은 DAILY_BUDGET_USD, MONTHLY_WARNING_USD, MONTHLY_BUDGET_USD. 모델·가격 변경은 별도 검토한다. 환율·세금·프로젝트 공유 사용량·실제 청구는 포함하지 않는다.
+- cost-ledger.json은 요청 직전 예상액을 예약하고 사용량이 확인된 응답을 정산한다. held는 청구 확정액이 아니다. 401/402/403 등은 해당 UTC 날짜 추가 호출을 보류한다. 429는 결제 거절로 간주하지 않는다. 예약 시각과 실제 청구일이 다를 수 있다.
+- 발행·특집·비교·주간 실행의 Summary에서 작업별 시도와 확인 수, 미확인·차단을 본다. 일반 발행은 후보 보존 및 경고, 별도 편집 작업은 차단 시 비정상 종료 후 비용 파일만 커밋 시도. 강제 종료, 러너 손실, push 충돌은 장부 누락 위험이 있다. 재실행 전에 공급자 기록을 확인하고 이전 커밋으로 재실행하지 않는다.
+- 수동 카드 교정은 ID 정렬 순서로 20편까지 처리하고 card_audit_cursor를 저장한다. 끝나면 다음 수동 실행에서 새 순회를 시작한다. 제목 번역은 미통과 글 20편까지다. --force도 예산을 우회하지 않는다.
+- 비용 경고는 Actions에 표시한다. 새 Telegram 비용 알림 옵션은 기본 비활성이고 워크플로에 연결하지 않았다. 기존 발행 알림과 별개다.
+- 월 중 도입 시 첫날의 이전 사용량은 당시 원장 스냅샷으로 이월했다. 배포 대기 중 원장이 바뀌면 최초 적용 전 누락 기간을 재대조한다. 장부를 초기화하거나 누락분을 0원으로 확정하지 않는다.
+
+### 수동 대조 (모델 호출 없음)
+
+AI Studio에서 동일 프로젝트·키·모델과 종료된 UTC 일자를 확인한다. 태평양 시간 차트와 UTC를 그대로 비교하지 않는다. 전체 요청, 오류, 입력, 출력(추론 포함) 순으로 다음 명령에 숫자를 넣는다.
+
+    python3 -B backend/cost_guard.py --compare START END REQUESTS ERRORS INPUT OUTPUT
+
+START와 END는 YYYY-MM-DD, 양 끝 포함. 차이·미확인·기록 없는 날은 종료 코드 1, 범위 오류는 2. 0은 입력한 집계와 수치 일치이며 청구 또는 키 소유 확인이 아니다. 도입 첫날은 이전 시도 수 미확정으로 제외 권장. 공급자 측 수집은 자동화하지 않았다.
 
 ## 1. 일상 운영: 주 1회 5분 점검
 
@@ -36,10 +54,10 @@ android/gradlew -p android :app:assembleDebug
 | 증상 / 알림 | 원인 진단 위치 | 복구 조치 |
 | --- | --- | --- |
 | **`HTTP 402` / 크레딧 소진 알림** (GitHub Issue + Telegram) | `pipeline-status.json` `alert_reason`, Google AI Studio Billing | [Google AI Studio](https://ai.studio/projects)에서 선불 크레딧 충전(예: `₩16,000` ≈ 6개월). 다음 6시간 주기에 자동 복구되며 GitHub Issue가 **자동 종료**됨. 급하면 `update-papers.yml` 수동 실행(또는 iOS 오너 컨트롤룸 원탭). |
-| **새 글 0건 (`degraded`)** | GitHub Actions `Daily ArXiv Paper Update` 로그 | 원인(`429`, 일일 예산 초과 `DAILY_BUDGET_USD=0.50`, 네트워크 오류 등)만 수정. **`backend/state/pipeline-state.json` 큐는 절대 초기화하지 않음.** |
+| **새 글 0건** | GitHub Actions `Daily ArXiv Paper Update` 로그 | 장애와 예산 보류를 구분한다. 큐는 초기화하지 않는다. |
 | **arXiv `429` 또는 Gemini 일시 타임아웃** | `next_retry_at`, 시도 횟수 | 지수 백오프가 다음 주기에 자동 재시도함. 수동 연속 재실행 금지. |
 | **GA4 / GSC 수집 실패** | `Daily Analytics & Search Reporting` Actions 로그, `backend/state/reporting-metrics.json` | GCP 서비스 계정(`arxiv-reporting-bot@...`) 권한 유지 여부 및 `GOOGLE_REPORTING_SERVICE_ACCOUNT_JSON` / `GA4_PROPERTY_ID` Secret 확인. (수집 실패가 논문 발행을 막지는 않음) |
-| **비용 급증 징후** | `usage_total`, `update-papers.yml` 환경변수 | `BATCH_SIZE`(기본 `4`) 또는 `DAILY_BUDGET_USD`(기본 `0.50`)를 낮추고 `GEMINI_MODEL`(`gemini-3.1-flash-lite`) 유지 여부 확인. |
+| **비용 급증 징후** | cost-ledger.json, Actions Summary | 작업별 증가와 미확인 건수를 확인하고 실제 공급자 사용량과 대조한다. |
 | **특정 논문 404** | `metadata.json` `filename`과 `frontend/public/content/post_*.md` 대조 | `update-papers.yml`을 `operation: rebuild_only`로 수동 실행해 메타·SEO HTML 재빌드. |
 | **Sitemap 오류** | `https://arxiv-ai-blog.vercel.app/sitemap-index.xml` 응답 확인 | XML 및 `Content-Type` 확인 후 Search Console에 `/sitemap-index.xml`만 재제출. |
 | **iOS 앱에서 최신 논문이 안 보임** | 웹에 반영됐는지 먼저 확인 → 앱 상단 당겨서 새로고침(Pull-to-Refresh) | 본체는 Vercel CDN이므로 웹에 보이면 앱도 즉시 동기화됨. |

@@ -2,6 +2,10 @@
 
 > **최종 갱신:** `2027-01-01`
 
+### 생성 비용 경계
+
+모든 pipeline 생성은 metered_generate → cost_guard.invoke를 통한다. SDK 내부 재시도는 1회 시도로 제한하며, 명시적 재시도는 각각 예약한다. 기존 usage_total은 응답 통계 호환용이고 별도 cost-ledger.json이 월·일 한도와 미확인분을 관리한다. 공개 저장소이므로 장부에는 요청 본문·키·오류 원문을 넣지 않는다. 동시성은 Actions 공통 그룹에 의존하며 여러 로컬 프로세스 동시 유료 실행은 지원하지 않는다. [운영 기준](OPERATIONS_RUNBOOK.md) 참조.
+
 ### 2027-01-01 추가 계약
 
 - editorial_audit.py는 내부 quality-report의 shadow 진단용이다. 공개 quality-v1은 90점 만점 형식 지표다. 기준 표본은 QUALITY_BASELINE.md에 고정한다.

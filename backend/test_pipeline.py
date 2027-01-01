@@ -7,6 +7,16 @@ import pipeline
 
 
 class PipelineUnitTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from unittest.mock import patch
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        guard = patch.object(pipeline.cost_guard, "LEDGER", Path(folder.name) / "cost.json")
+        guard.start()
+        self.addCleanup(guard.stop)
+        pipeline.cost_guard.save({"version": 1, "days": {}})
+
     def test_publication_failure_excludes_provider_body(self):
         from unittest.mock import patch
         record = {"id": "example", "paper": {}}
@@ -83,6 +93,8 @@ class PipelineUnitTests(unittest.TestCase):
             generate = client.return_value.models.generate_content
             generate.return_value.text = ""
             generate.return_value.usage_metadata.prompt_token_count = 10000000
+            generate.return_value.usage_metadata.candidates_token_count = 1
+            generate.return_value.usage_metadata.total_token_count = 10000001
             with self.assertRaisesRegex(RuntimeError, "daily_budget_reached"):
                 pipeline.generate_markdown({}, "paper", state=state, report=report)
             self.assertEqual(generate.call_count, 1)

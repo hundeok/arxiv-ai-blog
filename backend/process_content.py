@@ -1,6 +1,7 @@
 """Backward-compatible entry point for the stateful publishing pipeline."""
 
 import sys
+from cost_guard import BudgetStop
 
 from pipeline import (
     audit_existing_cards,
@@ -49,6 +50,9 @@ if __name__ == "__main__":
             rebuild_only()
         else:
             generate_blog_posts()
+    except BudgetStop:
+        print("::warning::Generation paused by cost guard")
+        sys.exit(2)
     except Exception as e:
         error_msg = f"Crash in process_content.py: {public_error_code(e)}"
         print(error_msg)
