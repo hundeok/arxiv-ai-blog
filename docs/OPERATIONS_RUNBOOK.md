@@ -170,3 +170,9 @@ GitHub Actions UI 또는 iOS `ArXiv Desk` **오너 컨트롤룸(아카이브 탭
 - [x] 가격(무료 `₩0` / `\$0.00`) 및 175개국 배포 설정 완료
 - [x] 오너 컨트롤룸 5탭 은닉 + Face ID 잠금 + 4대 정책 링크 노출 + 로그인 불필요 확인
 - [ ] App Store Connect 버전 1.0 → 앱 심사 정보 → **전화번호(`+82...`)** 입력 후 저장 및 `심사에 추가` 클릭
+
+### Mac 독립 감시
+
+- 사용자 LaunchAgent com.hundeok.arxivdesk.watchdog: 로그인 시 및 1800초마다 실행. Mac 종료·잠자기·로그아웃 중 실시간 보장 없음. GitHub 공개 main 조회 및 보호 여부, 운영 JSON의 발행 18시간·보고 36시간, 백업 성공 30시간·manifest·ZIP 크기 및 SHA-256 확인. GitHub 실패 시에도 나머지 검사 계속.
+- ~/Backups/ArXivDesk/runner 설치본(watchdog.py, monitor.py, archive_integrity.py)은 검토 후 수동 동기화한다. Python 3.11 -B -E -S runner/watchdog.py --check 로 해당 백업 루트에서 무알림 진단. watchdog.json의 checked_at과 issues, notified 및 watchdog-error.log 확인. 알림 명령 성공은 실제 열람 증거가 아니다.
+- launchctl print gui/$(id -u)/com.hundeok.arxivdesk.watchdog 로 등록과 종료 코드 확인. 중지 시 launchctl bootout gui/$(id -u)/com.hundeok.arxivdesk.watchdog 사용. 재등록은 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.hundeok.arxivdesk.watchdog.plist 사용. 백업 작업은 별개다.
