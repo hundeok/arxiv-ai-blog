@@ -123,6 +123,14 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(audit["flags"], ["empty:실험 결과 분석", "missing:배경", "repeated_line"])
         self.assertFalse(audit["has_numeric_result"])
 
+    def test_audit_subheadings_and_editorial_warnings(self):
+        item = {"id": "legacy", "authors": ["Jane Doe"], "korean_subtitle": "해설"}
+        source = ("> https://arxiv.org/abs/2607.16175v1\n## 배경\n### 소제목\n본문입니다.\n"
+                  "## 방법\n### 빈 항목\n## 실험 결과 분석\n### 수치\nF1 0.63,\n<script>panel</script>")
+        audit = pipeline.audit_article(item, source, ["배경", "방법", "실험 결과 분석"])
+        self.assertEqual(audit["flags"], ["check_placeholder_author", "check_truncated_ending", "empty:방법"])
+        self.assertTrue(audit["has_numeric_result"])
+
     def test_ga4_site_totals_do_not_depend_on_top_paths(self):
         import fetch_reporting
         from unittest.mock import patch
