@@ -256,9 +256,7 @@ class PipelineUnitTests(unittest.TestCase):
         report = {"usage": pipeline.empty_usage()}
         with patch.dict(pipeline.os.environ, GEMINI_API_KEY="fake"), patch.object(
             pipeline.genai, "Client"
-        ) as client, patch.object(pipeline, "prompt_for", return_value="test"), patch.object(
-            pipeline, "generate_ai_comments"
-        ) as comments:
+        ) as client, patch.object(pipeline, "prompt_for", return_value="test"):
             generate = client.return_value.models.generate_content
             generate.return_value.text = "20% → 40% (+8%p)"
             generate.return_value.usage_metadata.prompt_token_count = 100
@@ -268,7 +266,33 @@ class PipelineUnitTests(unittest.TestCase):
             self.assertEqual(generate.call_count, 1)
             self.assertEqual(report["usage"]["requests"], 1)
             self.assertGreater(state["usage_total"]["estimated_usd"], 0)
-            comments.assert_not_called()
+
+    def test_panel_does_not_buy_a_passing_score(self):
+        row = {"korean_title":"논문 실험 해설"}
+        self.assertEqual(pipeline.assess_content_quality(row,"본문"),
+                         pipeline.assess_content_quality(row,"본문<script>"+"내용"*1000+"</script>"))
+
+    def test_one_call_for_valid_paper_and_no_retry_for_template(self):
+        from unittest.mock import patch
+        paper = {"title":"Benchmark", "authors":["A"], "published":"2026-12-01",
+                 "pdf_link":"https://arxiv.org/pdf/2612.12345v1"}
+        with patch.dict(pipeline.os.environ, GEMINI_API_KEY="fake"), patch.object(pipeline.genai, "Client") as client:
+            generate = client.return_value.models.generate_content
+            response = generate.return_value
+            response.usage_metadata.prompt_token_count = 120
+            response.usage_metadata.candidates_token_count = 30
+            response.text = "# 실험 조건 비교하기\n" + "\n".join(
+                "## "+s+"\n"+s+" 근거"*62 for s in pipeline.REQUIRED_SECTIONS)
+            text, usage = pipeline.generate_markdown(paper, "abstract", state={})
+            self.assertNotIn("ai-comments", text)
+            self.assertEqual(usage["requests"], 1)
+            for code, draft in [("template_copy","블로그 독자 여러분"),
+                                ("unexpected_panel","<script>"),
+                                ("repeated_paragraph",("실험의 근거를 확인합니다."*6+"\n")*2)]:
+                response.text = draft
+                with self.assertRaisesRegex(pipeline.ClaimReview, code):
+                    pipeline.generate_markdown(paper, "abstract", state={})
+            self.assertEqual(generate.call_count, 4)
 
     def test_claim_review_is_not_a_retry_and_next_paper_publishes(self):
         from unittest.mock import patch

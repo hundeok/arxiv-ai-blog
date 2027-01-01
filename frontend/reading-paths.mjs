@@ -1,6 +1,6 @@
 import { pages, topicReports } from './src/desk.js';
 import { nextReading } from './src/next-reading.js';
-import { parsePanel } from './src/panels.js';
+import { parsePanel, scopeLabel } from './src/panels.js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
@@ -12,8 +12,9 @@ function panel(filename) {
   const json = raw.match(/<script type="application\/json" id="ai-comments">([\s\S]*?)<\/script>/)?.[1];
   const cards = parsePanel(json).map((entry,i) =>
     h('div',{key:i,className:'panel-card'}, h('strong',null,String(entry.author || 'AI 패널')), h('p',null,entry.content)));
-  return cards.length ? render(h('section',{className:'panel-list'},
-    h('h2',null,'AI 패널 토론'),h('p',null,'실제 독자나 저자의 발언이 아닌 AI가 구성한 가상 토론입니다.'),cards)) : '';
+  return cards.length ? render(h('details',{'data-nosnippet':''},
+    h('summary',null,'이전 AI 가상 토론 보기 · 실제 발언 아님'),
+    h('div',{className:'panel-list'},cards))) : '';
 }
 
 export function buildReadingPaths(all, papers, template, site) {
@@ -106,6 +107,10 @@ if (section) observeReading(section, (name, params) => window.gtag?.('event', na
       hasMonth && h('a',{href:path(month)},month+' 발표 논문'),
       h('span',{id:'save-status',role:'status'})));
     const html = readFileSync(file,'utf8')
+      .replace(/<span>· 구조 품질 \d+점<\/span>/,()=>render(h('span',null,scopeLabel(p))))
+      .replace('</article>',()=>render(h('p',null,
+        h('a',{href:'/about/'},'검토 기준'), ' · ',
+        h('a',{href:'/contact/?paper='+encodeURIComponent(p.id)},'이 해설 정정 요청')))+ '</article>')
       .replace('</article>',()=>'</article>'+compare+report)
       .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag, raw)=>{
         const schema = JSON.parse(raw);

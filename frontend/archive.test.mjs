@@ -267,7 +267,27 @@ test('related keywords are not added together, unknown deltas are not zero',()=>
   assert.deepEqual(movements({topic_distribution:[{period_delta_pct:null},{period_delta_pct:0}]}),[{period_delta_pct:0}]);
 });
 
-import { parsePanel } from './src/panels.js';
+import { parsePanel, scopeLabel } from './src/panels.js';
+import { correction } from './public/contact/correction.js';
+test('corrections stay on fixed destinations and reject malformed IDs',()=>{
+  for(const id of [null,'','../','post_&bcc=x','post_a\r\nbcc:x','https://x','post_<script>'])
+    assert.equal(correction(id),null);
+  const {mail,issue,article}=correction('2609_11864v1');
+  assert.equal(mail.split('?')[0],'mailto:hundeok@naver.com');
+  assert.equal(issue.split('?')[0],'https://github.com/hundeok/arxiv-ai-blog/issues/new');
+  for(const href of [mail,issue]) assert.ok(new URL(href).searchParams.get('body').includes(article));
+});
+test('every paper identifies review scope, correction target and optional historical discussion',()=>{
+  assert.equal(scopeLabel({reviewed_on:'2027-01-01'}),scopeLabel({}));
+  assert.equal(scopeLabel({review_scope:'unknown',reviewed_on:'2027-01-01'}),scopeLabel({}));
+  for(const paper of source){
+    const {id}=paper;
+    const html=read('./dist/papers/'+id+'/index.html');
+    assert.ok(correction(id) && html.includes('href="/contact/?paper='+id+'"'),id);
+    assert.ok(html.includes(scopeLabel(paper)) && !html.includes('구조 품질 '),id);
+    if(html.includes('class="panel-card"')) assert.match(html,/<details data-nosnippet=""><summary>이전 AI 가상 토론 보기 · 실제 발언 아님<\/summary>/,id);
+  }
+});
 test('recover only complete panels, never synthesize broken comments',()=>{
   assert.equal(parsePanel('[{"content":"ok"}]\n } ]').length,1);
   assert.deepEqual(parsePanel('[{"content":"broken"'),[]);

@@ -263,5 +263,5 @@ class CostTests(unittest.TestCase):
         calls = [n for n in ast.walk(ast.parse(Path(pipeline.__file__).read_text())) if isinstance(n, ast.Call)]
         self.assertFalse(any(getattr(n.func, "attr", "") == "generate_content" for n in calls))
         self.assertEqual({n.args[1].value for n in calls if getattr(n.func, "id", "") == "metered_generate"},
-                         {"paper", "comments", "title_retry", "legacy_titles", "legacy_title_retry",
+                         {"paper", "title_retry", "legacy_titles", "legacy_title_retry",
                           "card_audit", "card_retry", "weekly", "showdown", "dossier"})

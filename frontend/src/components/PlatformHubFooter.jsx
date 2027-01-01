@@ -127,7 +127,7 @@ export default function PlatformHubFooter({ totalPapers = 0, scheduleHours = 6 }
           <span>·</span>
           <a href="/contact/">문의·정정</a>
           <span>·</span>
-          <a href="mailto:support@hdchq.com">support@hdchq.com</a>
+          <a href="mailto:hundeok@naver.com">hundeok@naver.com</a>
           <span>·</span>
           <a href="https://hdchq.com" target="_blank" rel="noopener noreferrer">hdchq.com ↗</a>
         </div>

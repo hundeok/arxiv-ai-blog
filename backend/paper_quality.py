@@ -144,6 +144,8 @@ def assess_content_quality(record: dict[str, Any], source: str) -> dict[str, Any
     Existing posts stay public; a low result simply makes a post easier to find
     in the editorial review queue.
     """
+    # Optional archived discussion cannot supply missing sections or length.
+    source = re.split(r"<script\b", source, maxsplit=1, flags=re.I)[0]
     title = str(record.get("korean_title", "")).strip()
     subtitle = str(record.get("korean_subtitle", "")).strip()
     section_checks = {section: section in source for section in REQUIRED_SECTIONS}

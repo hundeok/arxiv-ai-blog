@@ -1,7 +1,7 @@
 import { pages, topicReports } from '../desk';
 import { SavePaper } from './Shelf';
 import { nextReading, observeReading } from '../next-reading';
-import { parsePanel } from '../panels';
+import { parsePanel, scopeLabel } from '../panels';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
@@ -284,6 +284,8 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
   return (
     <div className="reader-shell">
       <SavePaper key={paper.id} paper={paper} />
+      <p className="review-scope">{scopeLabel(paper)} · <a href="/about/">검토 기준</a>
+        {' · '}<a href={'/contact/?paper='+encodeURIComponent(paper.id)}>이 해설 정정 요청</a></p>
       <div className="reader-top-actions">
         <button className="reader-back-btn" onClick={() => { stopSpeech(); onBack(); }}>
           <ArrowLeft size={19} />
@@ -401,8 +403,8 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
 
       {/* AI Comments Section */}
       {aiComments.length > 0 && (
-        <div className="ai-comments-panel">
-          <h3>AI 패널 토론</h3><p>실제 저자나 독자의 발언이 아닌 AI가 구성한 가상 토론입니다.</p>
+        <details className="ai-comments-panel" data-nosnippet="">
+          <summary>이전 AI 가상 토론 보기 · 실제 발언 아님</summary>
           <div className="ai-comments-list">
             {aiComments.map((comment, i) => (
               <div key={i} className="ai-comment-item">
@@ -417,7 +419,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
               </div>
             ))}
           </div>
-        </div>
+        </details>
       )}
 
       {/* Human Comments (Giscus) */}
