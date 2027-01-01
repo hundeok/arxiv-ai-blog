@@ -2,6 +2,12 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · Phase 8 운영 검증 · cf0efdf1
+
+- GitHub main 푸시·Vercel success. 홈·추천 모듈·메타데이터·TeamGym 원고·사이트맵·인사이트·상세 13편(보류 추천 제외 영향 9편 포함) 운영 응답 19/19 HTTP 200 및 dist 본문 일치.
+- 운영 TeamGym → 정적 추천 1번 EnterpriseSim → 인터랙티브 뷰어 → 추천 3번 HarnessRisk 본문 확인. GA4 실시간 related_view 2·related_open 2 수신. 시험 트래픽이며 surface별 매개변수·자연 유입 성과는 미검증.
+- 동일 시간대 GA4 전체 page_view +5, paper_view +4. 동일 세션만의 집계가 아니므로 중복 단정 금지. 다음은 SPA 전환 중복 여부 확인 후 배포일을 뺀 28일 검색 유입 세션별 후속 조회 분석.
+
 ## 2027-01-01 · Phase 8 · 다음 논문 탐색과 측정
 
 - 기존 운영 /insights/ 로보틱스 → Open-HumanWAM 검증: GA4 실시간 evidence_topic·evidence_open 각 1건 확인(시험 트래픽). 성장 증거로 사용하지 않는다.
