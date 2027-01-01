@@ -1,9 +1,22 @@
 # ArXiv Research Desk — 운영 런북 (Operations Runbook)
 
-> **최종 갱신:** `2026-12-08`  
+> **최종 갱신** 2027-01-01
 > 평소에는 GitHub Actions + Telegram(`@arxivdeskbot`) + GitHub Issue 자동 알림이 24시간 감시합니다. 이 문서는 정기 점검, 장애 복구, 수동 워크플로우 실행, 안전한 코드 변경 및 AdSense·App Store 체크리스트를 정리합니다.
 
 ---
+
+## 교대와 검증 (2027-01-01)
+
+시작·종료 시 [공동 기록](HANDOFF.md)을 확인하고 갱신한다. 생성된 JSON은 직접 수정하지 않는다. 아래 명령은 저장소 루트에서 실행한다.
+
+```bash
+git status --short --branch
+python3 -B -m unittest backend/test_pipeline.py
+npm --prefix frontend run build
+android/gradlew -p android :app:assembleDebug
+```
+
+웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
 
 ## 1. 일상 운영: 주 1회 5분 점검
 

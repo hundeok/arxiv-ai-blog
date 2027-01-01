@@ -24,7 +24,9 @@
               ▼
 [GitHub Actions — 3개 스케줄 워크플로우 (concurrency: arxiv-paper-update)]
   ├─ update-papers.yml      (매 6시간: 0 */6 * * *)     → 발행 + SEO + 메타 + 이슈/텔레그램 알림
-  ├─ weekly-briefing.yml    (매주 월 00:00 UTC)         → 주간 에디토리얼 브리핑 1회 호출
+  ├─ weekly-briefing.yml    (월 00:23 UTC) → 주간 브리핑
+  ├─ paper-showdown.yml     (화·금 01:17 UTC) → 논문 대조 분석
+  ├─ deep-dossier.yml       (매월 1·15일 02:13 UTC) → 심층 특집
   └─ reporting-metrics.yml  (매일 01:00 UTC / 10:00 KST)→ GA4/GSC 집계 → insights.json 재빌드
               │ (git-auto-commit-action → origin/main)
               ▼
@@ -56,7 +58,7 @@
 
 ---
 
-## 3. 핵심 데이터 계약 (9대 파일)
+## 3. 핵심 데이터 계약
 
 ### 3.1 비공개 운영 상태 (`backend/state/` — Vercel 미배포)
 
@@ -64,40 +66,37 @@
 | --- | --- |
 | `backend/state/pipeline-state.json` | 전체 논문 큐 원장(`papers.{id}`: `pending \| retry \| review \| published`, 시도 횟수, `next_retry_at`, 원문 메타, 카드 문구) + 누적 토큰/비용 원장(`usage_total`). **절대 삭제/초기화 금지.** |
 | `backend/state/quality-report.json` | `algorithm_version: "quality-v1"`. 전수 논문 품질 감사 결과(`0~100점`, `ready \| needs_review`, 항목별 `checks`). |
-| `backend/state/reporting-metrics.json` | GA4 + GSC 일일 수집 원천 스냅샷(`generated_at`, `ga4: {status, overview, top_pages}`, `search_console: {status, overview, top_pages, top_queries}`). |
+| `backend/state/reporting-metrics.json` | `updated_at`, `window_days`, `ga4` 및 `gsc`에 각각 `status`, `collected_at`, `papers`(논문 ID별 집계). `top_papers` 필드는 없다. |
 
 ### 3.2 공개 정적 산출물 (`frontend/public/content/` — 웹 & iOS 공용 API)
 
 | 파일 | 갱신 주체 | API 호출 | 스키마 핵심 |
 | --- | --- | --- | --- |
-| `post_{id}.md` | `pipeline.py` | 생성 시 1회 | H1 한국어 제목 + 원문 정보 블록 + 6대 필수 H2(`3줄 핵심 요약`, `쉽게 풀어쓴 1분 핵심`, `배경 및 문제점`, `핵심 기술 및 아키텍처`, `실험 결과 분석`, `AI 패널 토론` 등) |
+| `post_{id}.md` | `pipeline.py` | 본문·제목 재시도·패널 등 가변 | 제목, 원문 정보, 필수 섹션, 선택적 패널 데이터. 파일 경로는 metadata의 filename을 사용한다. |
 | `metadata.json` | `rebuild_metadata()` | 0회 | 전수 목록 배열: `id`, `filename`, `original_title`, `korean_title`, `korean_subtitle`, `published`, `authors`, `tags`, `topic`, `reading_minutes`, `quality: {score, status}` |
 | `pipeline-status.json` | `pipeline.py` | 0회 | `last_run`, `last_publication_run`, `published_count`, `retry_count`, `review_count`, `next_scheduled_at`, `schedule_hours` (`6`), `usage_total`, `pricing` |
 | `insights.json` | `pipeline.py` / `fetch_reporting.py` | 0회 | `algorithm_version`, `generated_at`, `overview`, `topic_distribution`, `monthly_velocity`, `hot_keywords`, `editorial_picks`, `performance`(28일 GA4/GSC 요약 — 개인정보·쿼리 원문 제외), `queue_health` |
 | `weekly-briefings.json` | `weekly-briefing.yml` | 주 1회 | `briefings[]`: `week_id` (`2026-W50`), 기간, 제목, 요약, 3대 트렌드(`trends[]` + 검증된 `paper_id`), 에디터 필독 3선(`must_reads[]`), 실무 시사점 |
-| `editorial-candidates.json` | `pipeline.py` / `fetch_reporting.py` | 0회 | 최대 24편. 내부 점수(최신성+다양성+실용성+품질) + 상한 있는 성과 신호(`+0~12점`) 기반 수동 심화 해설 후보 |
-| `trending.json` | `pipeline.py` | 0회 | Hugging Face Daily Papers 실시간 인기 논문 목록 (티커 표시용) |
+| `editorial-candidates.json` | 발행 파이프라인 | 0회 | 수동 심화 후보 최대 24개 |
+| `research-lab.json` | 발행 파이프라인 | 0회 | best_papers.overall 및 by_topic |
+| `paper-showdowns.json` | paper-showdown.yml | 생성 시 | showdowns 배열 |
+| `deep-dossiers.json` | deep-dossier.yml | 생성 시 | dossiers 배열 |
 
----
+트렌드 티커는 외부 Hugging Face 데이터를 사용한다.
 
-## 4. 품질 감사 v1 & 성과 가중치 공식
+## 4. 품질과 추천 계약
 
-- **품질 검사 (`quality-v1`)**: H1 한국어 제목, 6개 필수 H2 섹션, 최소 본문 길이, 한국어 카드 부제목(`korean_subtitle`), 원문 정보 블록을 결정론적으로 채점(0~100점). `ready`는 독자용 최소 구조 충족을 뜻하며 학술적 진위 보증이 아니다.
-- **성과 반영 공식**:
-  ```text
-  internal_score    = freshness + diversity + practical_signals + quality
-  performance_bonus = bounded(GA4 engagement + GSC clicks/impressions, cap = +12.0)
-  editorial_score   = internal_score + performance_bonus
-  ```
-  - 성과 신호는 상한(`+12점`)으로 제한해 우연히 바이럴된 글 하나가 신규 연구 주제를 독점하지 못하게 한다.
-  - GA4/GSC API 장애가 나도 `performance_bonus = 0`으로 안전 폴백하며 발행을 막지 않는다.
+- quality-v1은 한국어 제목 15, 부제 10, 출처 표기 10, 필수 문구 30, 분량 25로 최대 90점이다. 필수 문구는 문자열 존재를 검사한다. ready는 형식 기준이며 사실 확인 여부를 뜻하지 않는다.
+- 편집 후보는 ready 항목에 최신순 가점(최대 18)과 조회·클릭·노출의 로그 가점(최대 12)을 더해 100으로 제한한다. 주제별 최대 3개다. 입력 집계가 없으면 가점은 0이다.
+- 연구실 Top 20은 별도 산식이다. 코드·기관·그림·최근성에 조회×0.6 + 클릭×3을 최대 8점까지 더하고 주제별 최대 4편을 뽑는다. 오류 상태인 제공자의 가점은 제외한다.
+- 검증 진입점은 backend/pipeline.py의 assess_content_quality, select_editorial_candidates, build_best_papers_curation이다.
 
 ---
 
 ## 5. 정적 SEO 산출물
 
 `rebuild_metadata()`는 매 발행 성공 시 아래 SEO 자산을 자동 동기화합니다.
-- `/papers/{id}/index.html`: 검색 엔진 크롤러용 정적 HTML + OpenGraph + GA4 태그 + 일반 방문자 SPA 리다이렉트.
+- `/papers/{id}/index.html`에는 독자와 크롤러가 함께 읽는 정적 본문, OpenGraph, GA4 태그가 있다.
 - `/sitemap.xml` 및 `/sitemap-index.xml`: Search Console에는 **`/sitemap-index.xml`만 제출**.
 - `/robots.txt` 및 `/ads.txt`.
 
