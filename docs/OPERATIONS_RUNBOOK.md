@@ -20,6 +20,18 @@ android/gradlew -p android :app:assembleDebug
 
 웹은 배포 커밋과 운영 JSON·대표 글을 대조한다. 앱은 플랫폼별로 빌드 성공과 스토어 배포를 구분한다. 발행 문제는 Actions 성공 여부와 함께 generated, skipped, failed, 가장 오래된 next_retry_at을 확인한다. 롤백할 때 자동 발행 커밋을 덮어쓰지 않는다. 현재 원장을 보존하고 변경 로직만 복구한 뒤 파생 데이터를 재생성해 ID 누락을 확인한다.
 
+### 백업과 복원 · Phase 3
+
+- Mac 사용자 LaunchAgent `com.hundeok.arxivdesk.snapshot`은 로컬 시각 09:00에 고정된 실행기로 공개 main을 얕게 읽는다. 네트워크와 로그인 세션이 필요하며 전원이 꺼져 있으면 그날 백업을 보장할 수 없다. 저장 경로는 사용자 홈 아래 Backups/ArXivDesk. 작업 폴더와 별개지만 같은 물리 디스크다.
+- check.log의 checked_at은 마지막 성공 검사, created_at은 실제 사본 생성 시각이다. error.log와 launchctl print에서 실패를 확인한다. 자동 삭제하지 않으며 ZIP 합계 2,000,000,000바이트를 넘길 새 사본은 거부한다. 임시 공간과 로그는 별도다. 첫 크기 기준 82개 분량이므로 월 1회 이상 사용량을 확인한다.
+- 커밋별 source.zip과 manifest.json을 함께 보존한다. 추적 파일만 포함하며 Git 이력, 콘솔 설정, 인증정보 저장소, 서명 키, 런타임 및 외부 의존성은 대체하지 않는다. 체크섬은 손상 확인용이며 발행자 인증이 아니다. 다른 장치의 사본은 별도로 마련한다.
+- 실행기는 runner/에 설치한 snapshot.py와 archive_integrity.py 두 파일이다. 원격에서 받은 코드를 자동 실행하지 않는다. 새 검사 규칙을 도입하면 실행기도 리뷰 후 함께 교체한다.
+
+    python3 -B backend/snapshot.py backup --remote
+    python3 -B /path/to/runner/snapshot.py restore /path/to/COMMIT /path/to/new-folder
+
+복원은 빈 폴더가 아닌 **아직 없는 경로**로 한다. 네트워크 없이 압축 해제·체크섬·원장·정적 경로 검사가 가능하다. 복원한 코드를 검토한 뒤 의존성이 있는 격리 환경에서 backend/pipeline.py --rebuild-only, backend/archive_integrity.py 순으로 검증한다. 원격을 이전 커밋으로 덮어쓰지 말고 누락분을 대조한다.
+
 ### 아카이브 보존 검사 실패 시
 
 발행 작업은 원장 로드 시 기존 글의 누락·중복·ID 변경을 검사하고 재생성 후 공개 페이지·사이트맵을 대조한다. 검사 실패 시 콘텐츠를 커밋하지 않는다. 해당 실행의 비용 장부는 별도 보존 경로를 사용한다. 원장이나 Markdown이 손상되면 정상 커밋의 동일 ID·파일명을 대조하고 해당 파일만 복구한 뒤 위 검사를 다시 실행한다. 누락된 원장을 새로 만드는 bootstrap은 초기 이관용이다. 장애 복구를 위해 임의로 실행하지 않는다.
