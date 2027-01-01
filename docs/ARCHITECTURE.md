@@ -60,7 +60,7 @@
 | **공개 정적 데이터** | `frontend/public/content/`, `frontend/public/papers/` | 웹과 iOS 앱이 공동 소비하는 JSON, Markdown, 정적 SEO HTML, Sitemap | API 키·서비스 계정·개인정보·내부 원장 포함 |
 | **웹 프런트엔드** | `frontend/src/` | Research Desk, Archive Mode, InsightsSection, MarkdownViewer, Giscus, GA4/Vercel Analytics | 가짜/추정 방문자 수치 표시, Gemini 키 보유 |
 | **네이티브 iOS 앱** | `ios/ArXivDesk/` | 초고속 SwiftUI 리더, Swift Charts 인사이트, 기기 오프라인 캐시, 5탭 Face ID 오너 컨트롤룸 | 외부 추적 SDK 추가, Keychain 외 위치에 PAT 저장, 120Hz 수칙 위반 |
-| **GitHub Actions** | `.github/workflows/` | 3개 크론 및 `workflow_dispatch` 오케스트레이션, 자동 커밋, Issue/Telegram 알림 | 로그에 Secret 출력, 동시 실행으로 `main` push 충돌 유발 |
+| **GitHub Actions** | `.github/workflows/` | 5개 예약 작업(논문·통계·특집·비교·주간) 및 `workflow_dispatch`, 자동 커밋, Issue/Telegram 알림 | 로그에 Secret 출력, 동시 실행으로 `main` push 충돌 유발 |
 | **Vercel** | `vercel.json` (Root: `frontend`) | `npm run build` 정적 배포 및 CDN 서빙 | 백엔드 비밀값·Gemini 키 보관 |
 
 ---
