@@ -1,3 +1,5 @@
+import { searchId } from './src/desk.js';
+import { readShelf, toggleSaved } from './src/shelf.js';
 import { nextReading, observeReading } from './src/next-reading.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,6 +9,41 @@ import { archiveReader, PAGE_SIZE, summarize } from './src/archive.js';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const raw = read('./public/content/metadata.json');
 const source = JSON.parse(raw);
+test('identifier search accepts arXiv links, not lookalike hosts', () => {
+  for (const query of ['arXiv:2610.37571v1', 'https://arxiv.org/abs/2610.37571v1',
+    'https://arxiv.org/pdf/2610.37571v1.pdf?download=1', '2610_37571v1'])
+    assert.equal(searchId(query),'2610_37571v1');
+  assert.equal(searchId('https://arxiv.org.example/pdf/2610.37571'),null);
+  assert.equal(searchId('2610.37571'),'2610_37571');
+});
+
+test('saved list only writes id and title; malformed storage is preserved', t => {
+  let raw = null;
+  globalThis.localStorage = {getItem:()=>raw,setItem:(_,s)=>{raw=s;}};
+  globalThis.window = new EventTarget();
+  t.after(()=>{delete globalThis.localStorage;delete globalThis.window;});
+  const item = {id:'2610_37571v1',title:'TeamGym'};
+  assert.ok(toggleSaved({...item, query:'not for storage'}));
+  assert.deepEqual(readShelf(),[item]);
+  assert.ok(toggleSaved(item));
+  assert.deepEqual(readShelf(),[]);
+  raw = 'invalid';
+  assert.equal(toggleSaved(item),false);
+  assert.equal(raw,'invalid');
+});
+
+test('all paper routes offer saving and indexable breadcrumbs match the visible month',()=>{
+  for (const row of source) {
+    const html = read('./dist/papers/'+row.id+'/index.html');
+    assert.ok(html.includes('data-save="'+row.id+'"'));
+    if (html.includes('noindex,follow')) continue;
+    const path = '/archive/'+row.published.slice(0,7)+'/';
+    const crumb = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(m=>JSON.parse(m[1])).find(s=>s['@type']==='BreadcrumbList');
+    assert.equal(crumb.itemListElement[1].item,'https://arxiv-ai-blog.vercel.app'+path);
+    assert.ok(html.includes('href="'+path+'"'));
+  }
+});
 test('static and reader recommendations agree and exclude unverified pages', () => {
   const byId = new Map(source.map(row => [row.id,row]));
   const sitemap = read('./dist/sitemap.xml');

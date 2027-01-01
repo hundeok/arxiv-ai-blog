@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // A GA measurement ID is public by design. Environment configuration can
 // override this value for forks or future properties.
@@ -27,16 +27,17 @@ const ensureAnalytics = () => {
 
 export const track = (name, params = {}) => ensureAnalytics()?.('event', name, params);
 
-export default function Analytics({ page, paperId }) {
+// Manual views: turn off history-based views in this stream's enhanced measurement.
+export default function Analytics({ page, title, paperId }) {
+  const previous = useRef(null);
   useEffect(() => {
-    track('page_view', { page_path: page, page_location: window.location.href });
-  }, [page]);
-
-  // `paper_open` measures the card interaction. `paper_view` measures the
-  // article itself and is mirrored by the static HTML pages for search visits.
-  useEffect(() => {
-    if (paperId) track('paper_view', { paper_id: paperId, content_type: 'paper' });
-  }, [paperId]);
+    if (!page || previous.current === page) return;
+    previous.current = page;
+    const context = { page_path: page, page_location: paperId ? new URL(page, window.location.origin).href : window.location.href,
+      page_title: title + ' | ArXiv Research Desk' };
+    track('page_view', context);
+    if (paperId) track('paper_view', { ...context, paper_id: paperId, content_type: 'paper' });
+  }, [page, title, paperId]);
 
   return null;
 }

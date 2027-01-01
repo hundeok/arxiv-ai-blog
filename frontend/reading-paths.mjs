@@ -56,6 +56,24 @@ export function buildReadingPaths(all, papers, template, site) {
   let fixed = 0;
   const byId = new Map(papers.map(p => [p.id, p]));
   const module = readFileSync('src/next-reading.js','utf8');
+  writeFileSync('dist/shelf.js', readFileSync('src/shelf.js','utf8') + `
+const save = document.querySelector('[data-save]');
+if (save) {
+  const item = {id:save.dataset.save,title:document.querySelector('article h1').textContent};
+  const update = () => {
+    const saved = !!readShelf()?.some(row => row.id === item.id);
+    save.setAttribute('aria-pressed',String(saved));
+    save.textContent = saved ? '✓ 저장됨 · 해제' : '＋ 나중에 읽기';
+    save.hidden = false;
+  };
+  onShelfChange(update);
+  update();
+  save.onclick = () => {
+    document.getElementById('save-status').textContent = toggleSaved(item)
+      ? '' : '브라우저 저장 공간을 확인하세요.';
+  };
+}
+`);
   writeFileSync('dist/next-reading.js', module + `
 const section = document.querySelector('[data-source]');
 if (section) observeReading(section, (name, params) => window.gtag?.('event', name, params), 'static');
@@ -69,7 +87,22 @@ if (section) observeReading(section, (name, params) => window.gtag?.('event', na
           h('span',null,label),h('strong',null,row.korean_title),h('span',null,row.korean_subtitle)))))))
       + '<script type="module" src="/next-reading.js"></script>' : '';
     const file = 'dist/papers/'+p.id+'/index.html';
+    const month = p.published.slice(0,7);
+    const hasMonth = byId.has(p.id) && months.has(month);
+    const tools = render(h('div',{className:'save-actions'},
+      h('button',{hidden:true,type:'button','data-save':p.id},'＋ 나중에 읽기'),
+      h('a',{href:'/archive/#saved'},'내 서재'),
+      hasMonth && h('a',{href:path(month)},month+' 발표 논문'),
+      h('span',{id:'save-status',role:'status'})));
     const html = readFileSync(file,'utf8')
+      .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(tag, raw)=>{
+        const schema = JSON.parse(raw);
+        if (!hasMonth || schema['@type'] !== 'BreadcrumbList') return tag;
+        Object.assign(schema.itemListElement[1], {name:month+' 발표 논문',item:site+path(month)});
+        return tag.replace(raw,()=>JSON.stringify(schema).replaceAll('<','\\u003c'));
+      })
+      .replace('</h1>',()=>'</h1>'+tools+'<script type="module" src="/shelf.js"></script>')
+      .replace('</head>','<link rel="stylesheet" href="/shelf.css"></head>')
       .replace(/<section class="related" aria-label="관련 논문">[\s\S]*?<\/section>/,()=>related)
       .replace(/<p>[^<]*\]\(\/go\/v1\/[^<]*<\/p>/g,'')
       .replace(/<blockquote>\s*<p><strong>🔗 함께 읽어볼 만한 관련 문서<\/strong><\/p>\s*<\/blockquote>/g,'')

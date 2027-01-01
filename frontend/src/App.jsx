@@ -3,7 +3,8 @@ import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
 import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import PaperCard from './components/PaperCard';
 import FrontPage from './components/FrontPage';
-import { pages, readerId } from './desk';
+import { pages, readerId, searchId } from './desk';
+import { Shelf } from './components/Shelf';
 import ArchiveMode from './components/ArchiveMode';
 import TrendingTicker from './components/TrendingTicker';
 import InsightsSection from './components/InsightsSection';
@@ -43,6 +44,10 @@ function parseRouteId(pathname, search) {
   return { rawId: null, isShortcut: false, legacy: false };
 }
 
+function preference(key) {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+
 function App() {
   const [sectionError, setSectionError] = useState(false);
   const [months, setMonths] = useState([]);
@@ -56,13 +61,13 @@ function App() {
   const [researchLab, setResearchLab] = useState(null);
   const [dossiers, setDossiers] = useState([]);
   const [activeTopic, setActiveTopic] = useState(params.get('topic') || '전체');
-  const [roleLens, setRoleLens] = useState(() => window.localStorage.getItem('arxiv-role-lens') || 'all');
+  const [roleLens, setRoleLens] = useState(() => preference('arxiv-role-lens') || 'all');
   const [onlyWithCode, setOnlyWithCode] = useState(false);
   const [query, setQuery] = useState(hashValue('keyword') || '');
   const [subject, setSubject] = useState(params.get('subject'));
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const [theme, setTheme] = useState(() => window.localStorage.getItem('arxiv-research-theme') || 'light');
-  const [viewMode, setViewMode] = useState(() => page === '/' && !window.location.hash ? window.localStorage.getItem('arxiv-view-mode') || 'desk' : 'desk');
+  const [theme, setTheme] = useState(() => preference('arxiv-research-theme') || 'light');
+  const [viewMode, setViewMode] = useState(() => page === '/' && !window.location.hash ? preference('arxiv-view-mode') || 'desk' : 'desk');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const initialRoute = parseRouteId(window.location.pathname, window.location.search);
@@ -112,9 +117,11 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = viewMode === 'archive' ? 'dark' : theme;
-    window.localStorage.setItem('arxiv-research-theme', theme);
-    if (page === '/') window.localStorage.setItem('arxiv-view-mode', viewMode);
-    window.localStorage.setItem('arxiv-role-lens', roleLens);
+    try {
+      window.localStorage.setItem('arxiv-research-theme', theme);
+      if (page === '/') window.localStorage.setItem('arxiv-view-mode', viewMode);
+      window.localStorage.setItem('arxiv-role-lens', roleLens);
+    } catch { /* Browsing still works with storage disabled. */ }
   }, [theme, viewMode, roleLens]);
 
   useEffect(() => {
@@ -148,14 +155,16 @@ function App() {
 
   const codePaperCount = snapshot?.code ?? 0;
 
+  const lookup = searchId(query);
   const visiblePapers = useMemo(() => papers.filter((paper) => {
     const text = `${paper.korean_title} ${paper.korean_subtitle} ${paper.original_title} ${paper.institution || ''} ${(paper.authors || []).join(' ')} ${(paper.tags || []).join(' ')}`.toLowerCase();
     if (subject && paper.topic !== subject) return false;
     const matchTopic = activeTopic === '전체' || paper.tags?.includes(activeTopic);
-    const matchQuery = !query.trim() || text.includes(query.trim().toLowerCase());
+    const matchQuery = lookup ? (paper.id === lookup || paper.id.replace(/v\d+$/, '') === lookup)
+      : !query.trim() || text.includes(query.trim().toLowerCase());
     const matchCode = !onlyWithCode || Boolean(paper.github_url);
     return matchTopic && matchQuery && matchCode;
-  }), [papers, activeTopic, query, onlyWithCode, subject]);
+  }), [papers, activeTopic, query, lookup, onlyWithCode, subject]);
 
   const pagedPapers = visiblePapers.slice(0, visibleCount);
   const resultCount = filtering ? visiblePapers.length : snapshot?.total ?? 0;
@@ -183,7 +192,8 @@ function App() {
 
   return (
     <div className={`site-shell ${viewMode === 'archive' ? 'archive-shell' : ''}`}>
-      <Analytics page={selectedId ? `/papers/${selectedId}` : page} paperId={selectedId} />
+      <Analytics page={!selectedId ? page : ready && selectedPaper ? '/papers/'+selectedPaper.id : null}
+        title={selectedId ? selectedPaper?.korean_title : pages[page][1]} paperId={selectedPaper?.id} />
       <VercelAnalytics />
       <header className="site-header">
         <button className="wordmark" onClick={goHome} aria-label="ArXiv Research Desk 홈">
@@ -230,6 +240,7 @@ function App() {
         <ArchiveMode papers={papers} status={pipelineStatus} onSelect={selectPaper} onExit={() => setViewMode('desk')} />
       ) : (
         <main>
+          {page === '/' && <Shelf compact />}
           {page === '/' && <>
             <TrendingTicker />
             <FrontPage papers={papers} insights={insights} briefing={briefings[0]} comparison={showdowns[0]} total={total} pending={pending}/>
@@ -260,6 +271,7 @@ function App() {
           />}
 
           {page === '/archive/' && <section id="archive" className="archive-section section-block" aria-labelledby="archive-heading">
+            <Shelf />
             <div className="section-heading archive-title"><div><p className="eyebrow">THE ARCHIVE</p><h2 id="archive-heading">모든 연구 해설</h2></div><p>발행한 글은 유지하고, 새 글이 위로 쌓이는 살아 있는 연구 데이터베이스입니다.</p></div>
 
             <div className="role-lens-bar" role="group" aria-label="직군별 관점 렌즈">
@@ -284,7 +296,7 @@ function App() {
             </div>
 
             <div className="archive-controls">
-              <label className="search-box"><Search size={19} /><input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }} onBlur={() => { if (query.trim() && ready) track("archive_search", { result_count: resultCount }); }} placeholder="제목, 저자, 기관, 주제로 검색" aria-label="논문 검색" /></label>
+              <label className="search-box"><Search size={19} /><input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }} onBlur={() => { if (query.trim() && ready) track("archive_search", { result_count: resultCount }); }} placeholder="제목·저자·주제·arXiv 번호 또는 링크" aria-label="논문 검색" /></label>
               <div className="filter-list" aria-label="주제 필터"><button className={!subject && activeTopic === '전체' ? 'active' : ''} onClick={() => chooseTopic('전체')}>전체 <span>{total}</span></button>{topTopics.map(([topic, count]) => <button key={topic} className={activeTopic === topic ? 'active' : ''} onClick={() => chooseTopic(topic)}>{topic} <span>{count}</span></button>)}</div>
             </div>
             <div className="archive-meta"><span>{subject ? '대표 주제 · ' + subject : activeTopic === '전체' ? '전체 아카이브' : activeTopic}{onlyWithCode ? ' · 🐙 코드 공개' : ''}{query.trim() ? ` · "${query.trim()}"` : ''}</span><strong>{pagedPapers.length} / {ready ? resultCount : '…'}편</strong></div>

@@ -1,3 +1,4 @@
+import { SavePaper } from './Shelf';
 import { nextReading, observeReading } from '../next-reading';
 import { parsePanel } from '../panels';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,6 +12,10 @@ import efficiency from '../efficiency-guide.json';
 import { track } from './Analytics';
 
 const EMOJI_REGEX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}]/gu;
+
+function canLoadComments() {
+  try { return Boolean(window.localStorage); } catch { return false; }
+}
 
 function cleanSpokenLine(raw) {
   return String(raw || '')
@@ -276,6 +281,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
 
   return (
     <div className="reader-shell">
+      <SavePaper key={paper.id} paper={paper} />
       <div className="reader-top-actions">
         <button className="reader-back-btn" onClick={() => { stopSpeech(); onBack(); }}>
           <ArrowLeft size={19} />
@@ -414,7 +420,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
         <h3 style={{ fontSize: '1.25rem', marginBottom: '1.5rem', paddingBottom: '0.5rem', borderBottom: '2px solid var(--ink)' }}>
           독자 의견 남기기
         </h3>
-        <Giscus
+        {canLoadComments() ? <Giscus
           id="comments"
           repo="hundeok/arxiv-ai-blog"
           repoId="R_kgDOTdtoLQ"
@@ -428,7 +434,7 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
           inputPosition="bottom"
           theme={theme === 'dark' ? 'dark' : 'light'}
           lang="ko"
-        />
+        /> : <p>브라우저 저장소가 차단되어 댓글을 불러올 수 없습니다.</p>}
       </div>
     </div>
   );

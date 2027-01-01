@@ -20,6 +20,22 @@ const { dossiers } = read('deep-dossiers');
 const insights = read('insights');
 const { briefings } = read('weekly-briefings');
 
+test('manual analytics waits for a resolved paper and tracks A → B → A exactly once per visit',async t=>{
+  const {default: Analytics} = await server.ssrLoadModule('/src/components/Analytics.jsx');
+  const calls = [];
+  globalThis.window = {location:new URL('https://example.org/#read=1'),gtag:(_,name,p)=>calls.push([name,p])};
+  globalThis.document = {querySelector:()=>true};
+  t.after(()=>{delete globalThis.window;delete globalThis.document;});
+  let tree;
+  for (const id of [null,'a','a','b','a']) {
+    const view = React.createElement(Analytics,{page:id && '/papers/'+id,title:id,paperId:id});
+    act(()=>{if(tree) tree.update(view); else tree=create(view);});
+  }
+  act(()=>tree.unmount());
+  assert.deepEqual(calls.map(([name,p])=>[name,p.page_location,p.page_title]),
+    ['a','b','a'].flatMap(id=>['page_view','paper_view'].map(name=>[name,'https://example.org/papers/'+id,id+' | ArXiv Research Desk'])));
+});
+
 // Keep the same React instance mounted: remounting hides hook-order regressions.
 async function sequence(component, steps) {
   const { default: View } = await server.ssrLoadModule('/src/components/' + component + '.jsx');

@@ -24,6 +24,11 @@ export function keywordGroups(list) {
   return [...groups];
 }
 
+export function searchId(query) {
+  const match = query.trim().match(/^(?:arxiv:\s*|https?:\/\/(?:www\.)?arxiv\.org\/(?:abs|pdf|html)\/)?(\d{4}[._]\d{4,5}(?:v\d+)?)(?:\.pdf)?\/?(?:[?#].*)?$/i);
+  return match ? readerId(match[1].toLowerCase()) : null;
+}
+
 export function readerId(value) {
   if (typeof value !== 'string') return null;
   if (/^post_[A-Za-z0-9_-]{1,120}$/.test(value)) return value;

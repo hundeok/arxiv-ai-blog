@@ -2,6 +2,13 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · Phase 8-2 · 조회 중복 진단, 검색과 내 서재
+
+- 최근 저장된 GSC 12/04~31 노출 461, 클릭 6. 표본 상위 RestoreKV 39. 정적 논문의 구조화 경로 중 주제명→브리핑 불일치를 실제 발표월 링크로 수정(색인 대상 1,997편). 검색은 arXiv 번호와 abs/pdf/html 링크 지원.
+- 서재는 ID·제목을 브라우저 desk.saved.v1에만 저장, /archive/#saved에서 해제. 390px Chrome 정적 저장→뷰어→홈→해제·PDF 검색·저장 차단 시 댓글/서재 안내 확인. 웹 24개 통과.
+- 격리 Chrome에서 dist + 실제 gtag.js, collect 차단. #read=2610_37571v1 → EnterpriseSim → 뒤로: 수동 page_view 3, paper_view 3. 정규 경로와 제목 수정 뒤에도 전송 page_view 4(자동 1 추가). 중복 위치는 로딩 순서에 따라 다름. 원격 변경 전.
+- 운영 승인 후 GA4 해당 웹 스트림 향상된 측정 > 페이지 조회수 고급 > 브라우저 기록 변경 기반 조회만 해제 여부 확인. 수동 page_view 유지. https://developers.google.com/analytics/devguides/collection/ga4/views 참조. 설정 전파 후 동일 시나리오 3/3과 정적 진입 별도 검증. 광고·기타 측정 유지.
+
 ## 2027-01-01 · Phase 8 운영 검증 · cf0efdf1
 
 - GitHub main 푸시·Vercel success. 홈·추천 모듈·메타데이터·TeamGym 원고·사이트맵·인사이트·상세 13편(보류 추천 제외 영향 9편 포함) 운영 응답 19/19 HTTP 200 및 dist 본문 일치.
