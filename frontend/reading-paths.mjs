@@ -1,0 +1,67 @@
+import { parsePanel } from './src/panels.js';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup as render } from 'react-dom/server';
+
+const h = React.createElement;
+const escapedPanel = /<p>&lt;script type=&quot;application\/json&quot; id=&quot;ai-comments&quot;&gt;<\/p>[\s\S]*?<p>&lt;\/script&gt;<\/p>/g;
+function panel(filename) {
+  const raw = readFileSync('dist/content/' + filename, 'utf8');
+  const json = raw.match(/<script type="application\/json" id="ai-comments">([\s\S]*?)<\/script>/)?.[1];
+  const cards = parsePanel(json).map((entry,i) =>
+    h('div',{key:i,className:'panel-card'}, h('strong',null,String(entry.author || 'AI 패널')), h('p',null,entry.content)));
+  return cards.length ? render(h('section',{className:'panel-list'},
+    h('h2',null,'AI 패널 토론'),h('p',null,'실제 독자나 저자의 발언이 아닌 AI가 구성한 가상 토론입니다.'),cards)) : '';
+}
+
+export function buildReadingPaths(all, papers, template, site) {
+  const months = new Map();
+  for (const p of papers) {
+    const month = p.published.slice(0,7);
+    if (!/^\d{4}-\d{2}$/.test(month)) throw Error('Invalid month: '+p.id);
+    if (!months.has(month)) months.set(month, []);
+    months.get(month).push(p);
+  }
+  const urls = [];
+  const path = month => '/archive/' + month + '/';
+  const monthNav = render(h('nav',{'aria-label':'원논문 발표월',className:'month-nav'},
+    [...months.keys()].map(m=>h('a',{key:m,href:path(m)},m))));
+  for (const [month, rows] of months) {
+    const title = month.replace('-','년 ') + '월 AI 논문 해설';
+    const topics = new Map();
+    for (const p of rows) {
+      const key = p.topic || 'AI 연구';
+      if (!topics.has(key)) topics.set(key,[]);
+      topics.get(key).push(p);
+    }
+    const content = render(h('main',{className:'site-shell'},
+      h('p',null,h('a',{href:'/'},'ArXiv Research Desk'), ' / ',h('a',{href:'/archive/'},'전체 검색')),
+      h('h1',null,title), h('p',null,'원논문 발표일 기준 · '+rows.length+'편 · 대표 주제별로 모았습니다.'),
+      h('nav',{className:'month-nav'},[...topics.keys()].map((t,i)=>h('a',{key:t,href:'#group-'+i},t))),
+      [...topics].map(([topic,items],i)=>h('section',{key:topic,id:'group-'+i},
+        h('h2',null,topic+' · '+items.length+'편'),
+        items.map(p=>h('p',{key:p.id},h('time',null,p.published.slice(5)),' · ',
+          h('a',{href:'/papers/'+p.id},p.korean_title)))))));
+    const head = template.split('</head>')[0].replace(/<script type="module"[^>]*><\/script>/g,'')
+      .replace(/<title>[\s\S]*?<script async data-ga=/,()=>render(h(React.Fragment,null,
+        h('title',null,title+' | ArXiv Research Desk'),
+        h('meta',{name:'description',content:title+' '+rows.length+'편. '+[...topics.keys()].slice(0,5).join(', ')+' 등 주제별 해설과 원문 링크.'}),
+        h('link',{rel:'canonical',href:site+path(month)})))+'<script async data-ga=')
+      .replace('send_page_view: false','send_page_view: true');
+    mkdirSync('dist'+path(month),{recursive:true});
+    writeFileSync('dist'+path(month)+'index.html',head+'</head><body>'+content+'<footer class="site-shell">'+monthNav+'</footer></body></html>');
+    urls.push(path(month));
+  }
+  let fixed = 0;
+  for (const p of all) {
+    const file = 'dist/papers/'+p.id+'/index.html';
+    const html = readFileSync(file,'utf8')
+      .replace(escapedPanel,()=>{fixed++;return panel(p.filename);})
+      .replace('href="/?p='+p.id+'"','href="/#read='+encodeURIComponent(p.id)+'"')
+      .replace('</nav>',()=>'<a href="/archive/">논문 검색</a><a href="/compare/">대조 분석</a></nav>');
+    if (html.includes('&lt;script type=&quot;application/json')) throw Error('Unconverted panel '+p.id);
+    writeFileSync(file,html);
+  }
+  console.log('Static panels processed:',fixed);
+  return {urls,monthNav};
+}

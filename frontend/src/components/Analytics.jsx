@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 const id = import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-V4G2FBSDMG';
 
 const ensureAnalytics = () => {
-  if (!id || typeof window === 'undefined') return null;
+  if (!id || typeof window === 'undefined' || ['localhost','127.0.0.1'].includes(window.location.hostname)) return null;
 
   if (!document.querySelector(`script[data-ga="${id}"]`)) {
     const script = document.createElement('script');

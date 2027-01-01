@@ -59,7 +59,7 @@ test('topic trends use adjacent periods only, including after legacy data', asyn
   assert.match(after, /직전 30일/);
 });
 
-test('insights and briefings can arrive independently; failed metrics stay unavailable', async () => {
+test('insights and briefings can arrive independently; operator metrics stay off reader pages', async () => {
   const full = { insights, briefings, papers };
   const failed = { ...insights, performance: {
     ...insights.performance, ga4_status: 'warning', gsc_status: 'ok',
@@ -67,8 +67,8 @@ test('insights and briefings can arrive independently; failed metrics stay unava
   } };
   for (const early of [{ insights }, { briefings }]) {
     const output = await sequence('InsightsSection', [{}, early, full, { ...full, insights: failed }]);
-    assert.match(output, /집계 미확인/);
+    assert.doesNotMatch(output, /집계 미확인|사이트 조회|형식 검사 통과|GA4/);
     assert.doesNotMatch(output, /987,?654,?321/);
-    assert.match(output, /—/);
+    assert.match(output, /주제 비중/);
   }
 });

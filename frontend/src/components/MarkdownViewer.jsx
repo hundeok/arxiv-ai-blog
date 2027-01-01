@@ -1,3 +1,4 @@
+import { parsePanel } from '../panels';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
@@ -173,16 +174,8 @@ export default function MarkdownViewer({ filename, paper, papers = [], theme = '
       })
       .then(text => {
         const commentsMatch = text.match(/<script type="application\/json" id="ai-comments">\s*([\s\S]*?)\s*<\/script>/);
-        if (commentsMatch) {
-          try {
-            setAiComments(JSON.parse(commentsMatch[1]));
-            text = text.replace(commentsMatch[0], '');
-          } catch (e) {
-            console.error("Failed to parse AI comments", e);
-          }
-        } else {
-          setAiComments([]);
-        }
+        setAiComments(parsePanel(commentsMatch?.[1]));
+        if (commentsMatch) text = text.replace(commentsMatch[0], '');
         setContent(text);
         setLoading(false);
       })

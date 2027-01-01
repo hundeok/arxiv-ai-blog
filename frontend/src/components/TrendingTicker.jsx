@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Flame } from 'lucide-react';
 
 export default function TrendingTicker() {
+  const [paused, setPaused] = useState(false);
   const [trending, setTrending] = useState([]);
 
   useEffect(() => {
@@ -36,9 +37,9 @@ export default function TrendingTicker() {
         borderRight: 'var(--line)',
         zIndex: 10
       }}>
-        <div className="flame-icon" title="글로벌 오늘의 논문">
+        <button type="button" aria-label={paused ? "흐르는 제목 재생" : "흐르는 제목 일시 정지"} style={{background:"transparent",border:0,cursor:"pointer",display:"flex"}} onClick={()=>setPaused(!paused)}>{paused ? "▶" : <>
           <Flame size={20} fill="#ff6b00" color="#ff6b00" />
-        </div>
+        </>}</button>
       </div>
       
       {/* Scrolling Text Area - Takes remaining width and hides overflow */}
@@ -49,7 +50,7 @@ export default function TrendingTicker() {
         alignItems: 'center',
         padding: '0.75rem 0'
       }}>
-        <div className="ticker-wrapper" style={{ display: 'flex', whiteSpace: 'nowrap', width: 'max-content' }}>
+        <div className="ticker-wrapper" style={{ animationPlayState: paused ? "paused" : undefined, display: 'flex', whiteSpace: 'nowrap', width: 'max-content' }}>
           <div className="ticker-content" style={{ paddingLeft: '2rem' }}>
             {trending.map((paper, i) => (
               <span key={i} style={{ display: 'inline-flex', alignItems: 'center' }}>
@@ -68,7 +69,7 @@ export default function TrendingTicker() {
           <div className="ticker-content" aria-hidden="true">
             {trending.map((paper, i) => (
               <span key={`dup-${i}`} style={{ display: 'inline-flex', alignItems: 'center' }}>
-                <a 
+                <a tabIndex={-1}
                   href={`https://huggingface.co/papers/${paper.id}`} 
                   target="_blank" 
                   rel="noreferrer"

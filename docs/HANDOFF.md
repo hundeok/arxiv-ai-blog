@@ -2,6 +2,13 @@
 
 Codex와 Antigravity가 교대할 때 가장 먼저 읽는 파일이다. 최신 항목이 위로 온다. 같은 작업을 두 도구가 동시에 수정 중이면 상대 변경을 먼저 확인한다.
 
+## 2027-01-01 · 웹 탐색과 검색 유입 개편
+
+- frontend npm run build 필수. Vite 이후 generate-desk.mjs가 9개 화면을 React로 정적 출력하고 reading-paths.mjs가 월별 링크·댓글 복원·사이트맵을 dist에서 처리한다. raw public과 운영 HTML·sitemap.xml의 바이트 일치 대신 월별 전체 경로·정규 URL·출처 제외 테스트로 검증. 원본과 앱 계약 보존.
+- 기존 2,000편 중 출처 제외 3편 유지. 기존 AI 토론 1,938편의 JSON 노출 교정. 구버전 끝 괄호만 복구하고 유효한 댓글만 렌더링. 구형 ?p= 지원, 신규 뷰어 링크는 #read=. 주요 필터는 대표 주제(subject)와 다중 태그(topic)를 구분.
+- 비용·운영 통계는 공개 화면에서 분리(기존 공개 JSON은 접근 가능). GA4 radar_open, archive_filter, archive_search(result_count만), paper_open 추가 경로. 배포일 제외 전후 28일 GSC 비브랜드 클릭·색인·발견됨/크롤링됨 추이와 GA4 논문 이동을 비교. 새 지표의 이전 값은 미측정. 광고 재심사·스토어 변경 없음.
+- 모바일 다크 홈·RestoreKV 검색과 데스크톱 실렌더 확인. 빌드 테스트 15건 통과. 배포 후 운영 canonical, sitemap-index와 하위 XML, GA 이벤트 및 제출 결과 확인 필요.
+
 ## 2027-01-01 · main 보호 및 Mac 독립 감시
 
 - GitHub main 규칙 31027381 active, bypass 없음. 삭제·강제 갱신만 차단. 자동 발행은 다음 자연 실행에서 다시 확인.

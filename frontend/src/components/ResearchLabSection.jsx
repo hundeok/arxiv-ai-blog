@@ -1,3 +1,4 @@
+import { labPath } from '../desk';
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Award, BookMarked, CheckSquare, Code2, Compass, ExternalLink, Flame, FlaskConical, Newspaper, Search } from 'lucide-react';
 
@@ -21,8 +22,7 @@ function formatKstDate(iso) {
   }).format(d);
 }
 
-export default function ResearchLabSection({ lab, dossiers = [], papers = [], onSelectPaper }) {
-  const [activeTab, setActiveTab] = useState('best');
+export default function ResearchLabSection({ lab, activeTab = "best", dossiers = [], papers = [], onSelectPaper }) {
   const [bestTopic, setBestTopic] = useState('전체 Top 20');
   const [codeTopic, setCodeTopic] = useState('전체');
   const [codeLimit, setCodeLimit] = useState(9);
@@ -99,22 +99,20 @@ export default function ResearchLabSection({ lab, dossiers = [], papers = [], on
       </div>
 
       {/* 5-Studio Segmented Switcher */}
-      <div className="lab-studio-tabs" role="tablist" aria-label="리서치 랩 스튜디오">
+      <div className="lab-studio-tabs" role="navigation" aria-label="리서치 랩 스튜디오">
         {LAB_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
-            <button
+            <a href={labPath(tab.id)}
               key={tab.id}
-              role="tab"
-              aria-selected={active}
+              aria-current={active ? 'page' : undefined}
               className={`lab-tab-btn ${active ? 'active' : ''}`}
-              onClick={() => setActiveTab(tab.id)}
             >
               <Icon size={16} />
               <span>{tab.label}</span>
               <em>{tabCount(tab.id)}</em>
-            </button>
+            </a>
           );
         })}
       </div>

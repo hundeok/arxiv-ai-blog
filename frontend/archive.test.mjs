@@ -31,6 +31,7 @@ test('every built paper has one canonical; unverified articles stay out of sitem
     const path = '/papers/' + id;
     const page = read('./dist' + path + '/index.html');
     const excluded = read('./dist/content/' + filename).startsWith('> **출처 미확인**');
+    assert.doesNotMatch(page,/&lt;script type=&quot;application|href="\/\?p=/);
     assert.equal(page.split('rel="canonical"').length, 2, id);
     assert.ok(page.includes('rel="canonical" href="' + site + path + '"'), id);
     assert.equal(page.includes('content="noindex,follow"'), excluded, id);
@@ -99,4 +100,45 @@ test('stale shard, invalid search and broken home fall back without mixing', asy
 
 test('double failure is reported, not rendered as an empty archive', async () => {
   await assert.rejects(client(() => null).load('list', 24));
+});
+
+import { pages, keywordGroups, movements } from './src/desk.js';
+test('desk routes contain real initial content, canonical, tracking and sitemap entry', () => {
+  const map = read('./dist/sitemap.xml');
+  const site = 'https://arxiv-ai-blog.vercel.app';
+  for (const path of Object.keys(pages)) {
+    const html = read('./dist'+path+'index.html');
+    assert.ok(map.includes('<loc>'+site+path+'</loc>'),path);
+    assert.equal(html.split('rel="canonical"').length,2);
+    assert.ok(html.includes('rel="canonical" href="'+site+path+'"'),path);
+    assert.ok(html.includes('type="module"') && html.includes('data-ga='));
+    assert.match(html,/<h1[ >]/);
+    assert.doesNotMatch(html,/사이트 조회|GA4 ·|형식 검사 통과|추정 비용|READER &amp; SEARCH/);
+  }
+});
+test('month directories cover exactly the indexable papers without duplicates',()=>{
+  const map=read('./dist/sitemap.xml');
+  const expected=[...map.matchAll(/<loc>https:\/\/arxiv-ai-blog\.vercel\.app\/papers\/([^<]+)<\/loc>/g)].map(m=>m[1]);
+  const linked=[];
+  for(const month of JSON.parse(read('./dist/content/months.json'))){
+    const path='/archive/'+month+'/';
+    const html=read('./dist'+path+'index.html');
+    assert.ok(read('./dist/archive/index.html').includes('href="'+path+'"'));
+    assert.ok(map.includes(path+'</loc>'));
+    assert.ok(html.includes('rel="canonical" href="https://arxiv-ai-blog.vercel.app'+path+'"'));
+    assert.doesNotMatch(html,/type="module"/);
+    linked.push(...[...html.matchAll(/href="\/papers\/([^"]+)"/g)].map(m=>m[1]));
+  }
+  assert.deepEqual(linked.sort(),expected.sort());
+});
+test('related keywords are not added together, unknown deltas are not zero',()=>{
+  assert.equal(keywordGroups(['agent','agents','agentic'].map(keyword=>({keyword}))).length,1);
+  assert.deepEqual(movements({topic_distribution:[{period_delta_pct:null},{period_delta_pct:0}]}),[{period_delta_pct:0}]);
+});
+
+import { parsePanel } from './src/panels.js';
+test('recover only complete panels, never synthesize broken comments',()=>{
+  assert.equal(parsePanel('[{"content":"ok"}]\n } ]').length,1);
+  assert.deepEqual(parsePanel('[{"content":"broken"'),[]);
+  assert.deepEqual(parsePanel('[{"content":{}}]'),[]);
 });
