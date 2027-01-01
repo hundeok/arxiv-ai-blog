@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { archiveReader, PAGE_SIZE, summarize } from './src/archive.js';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const raw = read('./public/content/metadata.json');
+const source = JSON.parse(raw);
+function client(change = (_, value) => value) {
+  const paths = [];
+  const load = archiveReader(async path => {
+    paths.push(path);
+    return { ok: true, json: () => change(path, JSON.parse(read('./dist' + path))) };
+  });
+  return { paths, load };
+}
+
+test('home requests one file; all section references and totals survive', async () => {
+  const { paths, load } = client();
+  const home = await load('list', PAGE_SIZE);
+  assert.deepEqual(paths, ['/content/archive-v1/home.json']);
+  assert.deepEqual(home.rows, source.slice(0, PAGE_SIZE));
+  const summary = summarize(source);
+  for (const key of Object.keys(summary)) assert.deepEqual(home[key], summary[key]);
+  const ids = new Set([...home.first, ...home.extras].map(p => p.id));
+  const refs = ['research-lab','deep-dossiers','weekly-briefings','paper-showdowns','insights']
+    .map(name => read('./public/content/' + name + '.json')).join('');
+  for (const p of source) if (refs.includes(JSON.stringify(p.id))) assert.ok(ids.has(p.id), p.id);
+});
+
+test('all pages reconstruct the ordered original, no overlap or repeated downloads', async () => {
+  const { paths, load } = client();
+  await load('list', PAGE_SIZE * 2);
+  assert.deepEqual((await load('list', source.length)).rows, source);
+  assert.equal(paths.length, Math.ceil(source.length / PAGE_SIZE));
+});
+
+test('global search retains every search, filter and display field in order', async () => {
+  const { paths, load } = client();
+  const { rows } = await load('search');
+  assert.equal(paths.length, 2);
+  assert.ok(paths[1].endsWith('/search.json'));
+  assert.equal(rows.length, source.length);
+  rows.forEach((p,i) => {
+    for (const k of 'id original_title korean_title korean_subtitle institution authors tags github_url lens published topic figure_url reading_minutes'.split(' ')) {
+      assert.deepEqual(p[k], source[i][k]);
+    }
+  });
+});
+
+test('legacy app file unchanged; deep links and archive mode get complete records', async () => {
+  assert.equal(read('./dist/content/metadata.json'), raw);
+  assert.deepEqual((await client().load('full')).rows, source);
+});
+
+test('stale shard, invalid search and broken home fall back without mixing', async () => {
+  for (const [suffix, mode] of [['/24.json','list'], ['/search.json','search'], ['/home.json','list']]) {
+    const { load } = client((path, data) => path.endsWith(suffix) ? { ...data, version: 'stale' } : data);
+    const result = await load(mode, 48);
+    assert.equal(result.full, true);
+    assert.deepEqual(result.rows, source);
+  }
+});
+
+test('double failure is reported, not rendered as an empty archive', async () => {
+  await assert.rejects(client(() => null).load('list', 24));
+});

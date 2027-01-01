@@ -12,7 +12,7 @@ import PlatformHubFooter from './components/PlatformHubFooter';
 import Analytics, { track } from './components/Analytics';
 
 const MarkdownViewer = lazy(() => import('./components/MarkdownViewer'));
-const PAGE_SIZE = 24;
+import { archiveReader, PAGE_SIZE } from './archive';
 
 const ROLE_LENSES = [
   { id: 'all', label: '전체 관점' },
@@ -40,7 +40,9 @@ function parseRouteId(pathname, search) {
 }
 
 function App() {
-  const [papers, setPapers] = useState([]);
+  const [reader, setReader] = useState(() => archiveReader());
+  const [snapshot, setSnapshot] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [pipelineStatus, setPipelineStatus] = useState(null);
   const [insights, setInsights] = useState(null);
   const [briefings, setBriefings] = useState([]);
@@ -58,12 +60,30 @@ function App() {
 
   const initialRoute = parseRouteId(window.location.pathname, window.location.search);
   const [selectedId, setSelectedId] = useState(initialRoute.rawId);
+  const filtering = Boolean(query.trim() || onlyWithCode || activeTopic !== '전체');
+  const mode = selectedId || viewMode === 'archive' || import.meta.env.DEV
+    ? 'full' : filtering ? 'search' : 'list';
+  const limit = mode === 'list' ? visibleCount : PAGE_SIZE;
+  const ready = snapshot?.full || (snapshot?.mode === mode && snapshot.limit >= limit);
+  const papers = snapshot?.rows || [];
+  const total = snapshot?.total ?? '…';
+  const sectionPapers = useMemo(() => snapshot?.mode === 'list' && snapshot.extras
+    ? snapshot.first.concat(snapshot.extras) : papers, [snapshot]);
+
+  useEffect(() => {
+    if (ready) return;
+    let active = true;
+    setFailed(false);
+    reader(mode, limit).then(data => {
+      if (active) setSnapshot({ ...data, mode, limit });
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [reader, mode, limit, ready]);
 
   useEffect(() => {
     if (initialRoute.legacy && initialRoute.rawId) {
       window.history.replaceState({}, '', `/papers/${initialRoute.rawId}`);
     }
-    fetch('/content/metadata.json').then((res) => res.json()).then(setPapers).catch(() => setPapers([]));
     fetch('/content/pipeline-status.json').then((res) => res.ok ? res.json() : null).then(setPipelineStatus).catch(() => setPipelineStatus(null));
     fetch('/content/insights.json').then((res) => res.ok ? res.json() : null).then(setInsights).catch(() => setInsights(null));
     fetch('/content/weekly-briefings.json').then((res) => res.ok ? res.json() : null).then((data) => setBriefings(data?.briefings || [])).catch(() => setBriefings([]));
@@ -88,11 +108,7 @@ function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const topicCounts = useMemo(() => {
-    const counts = new Map();
-    papers.forEach((paper) => (paper.tags || []).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)));
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
-  }, [papers]);
+  const topicCounts = snapshot?.topics || [];
   const topTopics = topicCounts.slice(0, 8);
 
   const selectedPaper = useMemo(() => {
@@ -103,7 +119,7 @@ function App() {
     return papers.find((paper) => paper.id.replace(/v\d+$/i, '') === normalized);
   }, [papers, selectedId]);
 
-  const codePaperCount = useMemo(() => papers.filter((p) => Boolean(p.github_url)).length, [papers]);
+  const codePaperCount = snapshot?.code ?? 0;
 
   const visiblePapers = useMemo(() => papers.filter((paper) => {
     const text = `${paper.korean_title} ${paper.korean_subtitle} ${paper.original_title} ${paper.institution || ''} ${(paper.authors || []).join(' ')} ${(paper.tags || []).join(' ')}`.toLowerCase();
@@ -114,7 +130,13 @@ function App() {
   }), [papers, activeTopic, query, onlyWithCode]);
 
   const pagedPapers = visiblePapers.slice(0, visibleCount);
-  const remainingPapers = Math.max(0, visiblePapers.length - pagedPapers.length);
+  const resultCount = filtering ? visiblePapers.length : snapshot?.total ?? 0;
+  const remainingPapers = Math.max(0, resultCount - pagedPapers.length);
+  const pending = failed ? (
+    <div className="empty-state" role="alert">논문 목록을 불러오지 못했습니다.
+      <button onClick={() => setReader(() => archiveReader())}>다시 시도</button>
+    </div>
+  ) : <div className="loading-state" role="status">논문 목록을 불러오는 중입니다…</div>;
   const featured = papers.slice(0, 3);
   const effectiveTheme = viewMode === 'archive' ? 'dark' : theme;
   const selectPaper = (paper) => { track('paper_open', { paper_id: paper.id, topic: paper.topic || 'unknown' }); window.history.pushState({}, '', `/papers/${paper.id}`); setSelectedId(paper.id); window.scrollTo({ top: 0, behavior: 'instant' }); };
@@ -173,7 +195,7 @@ function App() {
         </nav>
       )}
 
-      {selectedId ? (
+      {!ready && (selectedId || viewMode === 'archive') ? pending : selectedId ? (
         <Suspense fallback={<div className="loading-state">논문 해설을 펼치는 중입니다…</div>}>
           {selectedPaper ? (
             <MarkdownViewer filename={selectedPaper.filename} paper={selectedPaper} papers={papers} theme={effectiveTheme} onSelect={selectPaper} onBack={goHome} />
@@ -209,7 +231,7 @@ function App() {
                 <button className="text-button" onClick={() => scrollTo('insights')}>인사이트 · 주간 브리핑</button>
               </div>
               <div className="hero-stats">
-                <div><strong>{papers.length}</strong><span>누적 해설</span></div>
+                <div><strong>{total}</strong><span>누적 해설</span></div>
                 <div><strong>{topicCounts.length}</strong><span>연구 축</span></div>
                 <div><strong>{codePaperCount}</strong><span>코드 공개</span></div>
                 <div><strong>{pipelineStatus?.schedule_hours || 6}h</strong><span>갱신 주기</span></div>
@@ -217,7 +239,7 @@ function App() {
             </div>
           </section>
 
-          <SystemStatus totalPapers={papers.length} status={pipelineStatus} />
+          <SystemStatus totalPapers={total} status={pipelineStatus} />
           <TrendingTicker />
 
           <nav className="desk-guides" aria-label="비교 읽기">
@@ -228,7 +250,7 @@ function App() {
           <InsightsSection
             insights={insights}
             briefings={briefings}
-            papers={papers}
+            papers={sectionPapers}
             onSelectPaper={selectPaper}
             onSelectTopic={chooseTopic}
             onSelectKeyword={chooseKeyword}
@@ -236,14 +258,14 @@ function App() {
 
           <ShowdownSection
             showdowns={showdowns}
-            papers={papers}
+            papers={sectionPapers}
             onSelectPaper={selectPaper}
           />
 
           <ResearchLabSection
             lab={researchLab}
             dossiers={dossiers}
-            papers={papers}
+            papers={sectionPapers}
             onSelectPaper={selectPaper}
           />
 
@@ -288,13 +310,13 @@ function App() {
 
             <div className="archive-controls">
               <label className="search-box"><Search size={19} /><input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleCount(PAGE_SIZE); }} placeholder="제목, 저자, 기관, 주제로 검색" aria-label="논문 검색" /></label>
-              <div className="filter-list" aria-label="주제 필터"><button className={activeTopic === '전체' ? 'active' : ''} onClick={() => chooseTopic('전체')}>전체 <span>{papers.length}</span></button>{topTopics.map(([topic, count]) => <button key={topic} className={activeTopic === topic ? 'active' : ''} onClick={() => chooseTopic(topic)}>{topic} <span>{count}</span></button>)}</div>
+              <div className="filter-list" aria-label="주제 필터"><button className={activeTopic === '전체' ? 'active' : ''} onClick={() => chooseTopic('전체')}>전체 <span>{total}</span></button>{topTopics.map(([topic, count]) => <button key={topic} className={activeTopic === topic ? 'active' : ''} onClick={() => chooseTopic(topic)}>{topic} <span>{count}</span></button>)}</div>
             </div>
-            <div className="archive-meta"><span>{activeTopic === '전체' ? '전체 아카이브' : activeTopic}{onlyWithCode ? ' · 🐙 코드 공개' : ''}{query.trim() ? ` · "${query.trim()}"` : ''}</span><strong>{pagedPapers.length} / {visiblePapers.length}편</strong></div>
-            {pagedPapers.length ? (
+            <div className="archive-meta"><span>{activeTopic === '전체' ? '전체 아카이브' : activeTopic}{onlyWithCode ? ' · 🐙 코드 공개' : ''}{query.trim() ? ` · "${query.trim()}"` : ''}</span><strong>{pagedPapers.length} / {ready ? resultCount : '…'}편</strong></div>
+            {!ready && (filtering || !snapshot || snapshot.mode !== mode) ? pending : pagedPapers.length ? (
               <>
                 <div className="paper-grid">{pagedPapers.map((paper) => <PaperCard key={paper.id} paper={paper} roleLens={roleLens} onClick={() => selectPaper(paper)} />)}</div>
-                {remainingPapers > 0 && (
+                {!ready ? pending : remainingPapers > 0 && (
                   <div className="load-more-wrap">
                     <button className="primary-button" onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}>
                       해설 더 보기 (+{Math.min(PAGE_SIZE, remainingPapers)}편 · 남은 {remainingPapers.toLocaleString()}편)
@@ -307,7 +329,7 @@ function App() {
         </main>
       )}
 
-      <PlatformHubFooter totalPapers={papers.length} scheduleHours={pipelineStatus?.schedule_hours || 6} />
+      <PlatformHubFooter totalPapers={total} scheduleHours={pipelineStatus?.schedule_hours || 6} />
     </div>
   );
 }
