@@ -16,7 +16,7 @@ CHANGE = re.compile(
     rf"(?:로|까지)?[\s,:，(]*([+-]?{NUMBER})\s*%\s*(?:p(?![a-z])|포인트)", re.I)
 ABSOLUTE = re.compile(r"한 치의 오차도 없이|(?:무조건|반드시)\s*(?:성공|향상|개선|보장)|"
                       r"(?:완벽하게|100\s*%)\s*(?:보장|해결|차단)")
-NEGATED = re.compile(r"하지 않|할 수 없|보장되지 않|아니|않는다|못한다|라는 주장")
+NEGATED = re.compile(r"하지 않|할 수 없|보장되지 않|되지(?:는)? 않|아니|않는다|못한다|라는 주장")
 COMPARISON = re.compile(r"대비|비교|기준|보다|에서|→|->|기존|베이스라인")
 
 
@@ -42,7 +42,8 @@ def assess(markdown, evidence):
         for start, end, delta in CHANGE.findall(line):
             if inconsistent(start, end, delta):
                 holds.add("point_delta_mismatch")
-        if ABSOLUTE.search(line) and not NEGATED.search(line):
+        if any(ABSOLUTE.search(clause) and not NEGATED.search(clause)
+               for clause in re.split(r"[.!?。]\s+", line)):
             notes.add("absolute_language")
         for number, points in PERCENT.findall(line):
             if Decimal(number) not in source:

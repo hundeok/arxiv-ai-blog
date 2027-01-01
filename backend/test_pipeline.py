@@ -88,6 +88,20 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertTrue(notify.called)
         self.assertNotIn("secret-canary", repr((writes.call_args_list, notify.call_args_list, logs.call_args_list)))
 
+    def test_monitor_detects_stopped_publisher_even_when_reporting_is_current(self):
+        from monitor import issues
+        now = pipeline.datetime.now(pipeline.timezone.utc)
+        ok = {"collected_at": now.isoformat(), "status": "ok"}
+        reports = {"ga4": ok, "gsc": ok}
+        run = {"finished_at": (now - pipeline.timedelta(hours=19)).isoformat()}
+        status = {"last_run": {"finished_at": now.isoformat()}, "last_publication_run": run}
+        self.assertEqual(issues(status, reports, now), ["publication_missing_or_stale"])
+        run["finished_at"] = now.isoformat()
+        self.assertFalse(issues(status, reports, now))
+        reports["ga4"] = {**ok, "status": "warning"}
+        reports["gsc"] = {"status": "ok", "collected_at": "invalid"}
+        self.assertEqual(issues(status, reports, now), ["ga4_missing_or_stale", "gsc_missing_or_stale"])
+
     def test_reporting_preserves_metrics_without_exception_text(self):
         import fetch_reporting
         from unittest.mock import patch
@@ -107,6 +121,50 @@ class PipelineUnitTests(unittest.TestCase):
         pipeline.merge_discovery({"papers": {record["id"]: record}},
                                  [{**old, "pdf_link": "https://arxiv.org/pdf/2601.12345v2"}])
         self.assertEqual(record["paper"], old)
+
+    def test_version_check_handles_abstract_links_but_not_related_papers(self):
+        import tempfile
+        from review_sample import version_drift
+        with tempfile.TemporaryDirectory() as folder:
+            key = "2601_12345v1"
+            record = {key: {"status": "published", "filename": "article.md",
+                            "paper": {"pdf_link": "https://arxiv.org/pdf/2601.12345v2"}}}
+            (Path(folder) / "article.md").write_text(
+                "> https://arxiv.org/abs/2601.12345v1\n## More\nhttps://arxiv.org/pdf/2601.12345v2")
+            self.assertEqual(version_drift(record, Path(folder))[key]["body"], key)
+            record[key]["paper"]["pdf_link"] = "https://arxiv.org/pdf/2601.12345v1"
+            self.assertEqual(version_drift(record, Path(folder)), {})
+
+    def test_pending_revision_keeps_original_and_mismatch_is_held(self):
+        old = {"title": "Example", "pdf_link": "https://arxiv.org/pdf/2601.12345v1"}
+        new = {**old, "pdf_link": "https://arxiv.org/pdf/2601.12345v2"}
+        state = {"papers": {}}
+        pipeline.merge_discovery(state, [old, new])
+        pipeline.merge_discovery(state, [new])
+        self.assertEqual(len(state["papers"]), 1)
+        record = state["papers"]["2601_12345v1"]
+        self.assertEqual(record["paper"], old)
+        self.assertIsNone(pipeline.review_reason(record, state))
+        record["paper"] = new
+        self.assertEqual(pipeline.review_reason(record, state), "source_version_mismatch")
+
+    def test_three_silent_publications_raise_alert_and_one_success_resets(self):
+        from unittest.mock import patch
+        state = {"papers": {}}
+        with patch.multiple(pipeline, load_state=lambda: state, fetch_trending_papers=lambda **kw: [],
+                            download_pdf_text=lambda p: "text", generate_markdown=lambda *a, **kw: ("# 제목", {}),
+                            extract_arxiv_figure_url=lambda k: None, notify_telegram=lambda *a: None,
+                            rebuild_metadata=lambda s: None, atomic_json_write=lambda *a: None,
+                            atomic_text_write=lambda *a: None, generate_weekly_briefing=lambda **kw: None), patch("builtins.print"):
+            reports = [pipeline.run() for _ in range(3)]
+            self.assertEqual([r["health"] for r in reports], ["warning", "warning", "degraded"])
+            self.assertEqual(reports[-1]["alert_reason"], "three_empty_publications")
+            state["papers"]["example"] = pipeline.default_record({"title": "example", "summary": "test",
+                                                                  "published": "2020-01-01"})
+            recovered = pipeline.run()
+        self.assertEqual(recovered["zero_streak"], 0)
+        self.assertEqual(recovered["health"], "healthy")
+        self.assertEqual(recovered["published_by_origin"]["backfill"], 1)
 
     def test_unverified_archive_keeps_page_without_ads(self):
         item = {"id": "legacy", "korean_title": "시험 문서", "authors": [], "published": "2026-07-21"}
@@ -175,6 +233,8 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(check("증가폭 4.5%p. 완벽하게 해결했다.", "14.5")[1],
                          ["absolute_language", "percent_needs_source", "point_baseline_unclear"])
         self.assertEqual(check("완벽하게 해결하지 않는다.<script>30% → 40% (+3%p)</script>", ""), ([], []))
+        self.assertEqual(check("반드시 개선되지는 않음을 확인했다.", ""), ([], []))
+        self.assertEqual(check("반드시 개선되지는 않는다. 완벽하게 해결했다.", "")[1], ["absolute_language"])
         self.assertEqual(check("문장이 끊겨서,\n", "")[0], ["truncated_ending"])
 
     def test_held_claim_charges_once_without_retry_or_comments(self):
@@ -227,6 +287,22 @@ class PipelineUnitTests(unittest.TestCase):
         self.assertEqual(pipeline._bounded_performance_bonus("x", data)[0], 0)
         out = pipeline.build_insights([{"published": "2001-01-01", "original_title": "OldTerm"}], {}, {}, [])
         self.assertEqual(out["hot_keywords"], [])
+        self.assertIsNone(out["topic_distribution"][0]["period_delta_pct"])
+        self.assertEqual(out["topic_distribution"][0]["trend_delta_pct"], 0)
+
+    def test_period_change_uses_adjacent_windows_and_suppresses_sparse_topics(self):
+        today = pipeline.datetime.now(pipeline.timezone.utc).date()
+        rows = []
+        for age, topic, count in [(0, "A", 15), (29, "B", 14), (2, "C", 1),
+                                  (30, "A", 12), (59, "B", 18), (60, "A", 50), (-1, "A", 7)]:
+            stamp = (today - pipeline.timedelta(days=age)).isoformat()
+            rows.extend({"published": stamp, "topic": topic} for _ in range(count))
+        data = pipeline.build_insights(rows, {}, {}, [])
+        topics = {r["topic"]: r for r in data["topic_distribution"]}
+        self.assertEqual(data["overview"]["previous_30d_count"], 30)
+        self.assertEqual(data["overview"]["recent_30d_count"], 30)
+        self.assertEqual(topics["A"]["period_delta_pct"], 10)
+        self.assertIsNone(topics["C"]["period_delta_pct"])
 
     def test_topics_ignore_substrings_links_and_generated_comments(self):
         body = 'World Early Storage Average https://example.org/rl\n<script>agent</script>'

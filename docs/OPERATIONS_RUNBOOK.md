@@ -41,6 +41,10 @@ frontend에서 개발 의존성을 포함해 npm ci 후 npm run build를 실행�
 
 ### 비용과 통계 대조 · Phase 5
 
+- python3 backend/monitor.py: 마지막 논문 실행 종료가 18시간 초과·누락·미래이거나 degraded, GA4/GSC 수집이 36시간 초과·누락·미래이거나 비정상이면 실패한다. 매일 통계 저장 뒤 검사. 예약 자체가 모두 멈추면 감지하지 못한다. 수집 시각은 원천 데이터 확정일이 아니다.
+- last_publication_run.published_by_origin은 성공한 건만 retry 우선 → 원문 날짜 UTC 오늘 포함 7일 fresh / 이전 backfill / 날짜 없음·미래 undated로 구분한다. zero_streak 3 이상은 기존 장애 이슈 경로로 보낸다. 정상 발행 시 초기화한다. 백필을 늘리거나 유료 재실행해 경보를 없애지 않는다.
+- Git 충돌로 push 실패 시 자동 재실행 금지. 비용 원장과 기존 실행 요약을 대조하고 누락분을 확인한다. 별도 원장 아티팩트 저장은 사용하지 않는다. 중복 JSON 키나 비정상 금액으로 차단된 장부는 초기화하지 말고 검증된 백업과 대조한다.
+
 - pipeline-status.json의 last_publication_run.usage는 논문 실행분, usage_total은 과거부터의 응답 누계, cost_snapshot은 장부 기준 UTC 날짜의 추정값이다. 누계를 일일액에 더하지 않는다. day_held_usd는 미확인 요청 예약액이고 월 노출액은 이를 포함한다. 차액 null은 대조 불가이며 0이 아니다.
 - 성공한 생성 작업 후 상태 파일과 insights.overview.estimated_total_usd(소수 4자리)를 원장과 비교한다. 실패 시 기존처럼 장부만 저장될 수 있으므로 장부가 우선이다. 월초·일자 변경 시 스냅샷 날짜를 먼저 확인한다. 장부 시작일 이전의 지출은 월 합계에서 알 수 없다.
 - tracking_from_utc 이후 마감된 UTC 날짜만 같은 생성 프로젝트·모델·키 범위로 대조한다. cost_guard.py --help의 --compare 인수 확인. 요청·오류·토큰 일치가 실제 청구 일치를 뜻하지 않는다. Google 결제 세부 자료는 공개 저장소에 넣지 않는다.

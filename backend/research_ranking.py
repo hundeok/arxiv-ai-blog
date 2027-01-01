@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -108,8 +109,12 @@ def build_insights(
     cutoff_30d = (now - timedelta(days=29)).date().isoformat()
 
     total = len(items)
-    recent_7d = [item for item in items if item.get("published", "") >= cutoff_7d]
-    recent_30d = [item for item in items if item.get("published", "") >= cutoff_30d]
+    today = now.date().isoformat()
+    cutoff_60d = (now - timedelta(days=59)).date().isoformat()
+    recent_7d = [item for item in items if cutoff_7d <= item.get("published", "")[:10] <= today]
+    recent_30d = [item for item in items if cutoff_30d <= item.get("published", "")[:10] <= today]
+    previous = [item for item in items if cutoff_60d <= item.get("published", "")[:10] < cutoff_30d]
+    previous_topics = Counter(str(item.get("topic", "AI 연구")) for item in previous)
     momentum_window = recent_30d
 
     topic_total: dict[str, int] = {}
@@ -133,13 +138,19 @@ def build_insights(
         share = round(count / total * 100, 1) if total else 0.0
         rec_count = topic_recent.get(topic, 0)
         rec_share = round(rec_count / momentum_total * 100, 1)
+        prior = previous_topics[topic]
+        # Descriptive archive shares only. Suppress unstable small samples.
+        comparable = min(len(previous), len(recent_30d)) >= 30 and prior + rec_count >= 5
+        change = round(100 * (rec_count / len(recent_30d) - prior / len(previous)), 1) if comparable else None
         topic_distribution.append({
             "topic": topic,
             "count": count,
             "share_pct": share,
             "recent_count": rec_count,
             "recent_share_pct": rec_share,
-            "trend_delta_pct": round(rec_share - share, 1),
+            "trend_delta_pct": round(rec_share - share, 1) if momentum_window else 0.0,
+            "previous_count": prior,
+            "period_delta_pct": change,
         })
 
     keyword_counts: dict[str, int] = {}
@@ -225,6 +236,7 @@ def build_insights(
             "recent_7d_count": len(recent_7d),
             "recent_30d_count": len(recent_30d),
             "momentum_sample_size": len(momentum_window),
+            "previous_30d_count": len(previous),
             "average_quality": quality_summary.get("average_score", 0),
             "ready_count": quality_summary.get("ready", 0),
             "ready_ratio": round(quality_summary.get("ready", 0) / total * 100, 1) if total else 0.0,

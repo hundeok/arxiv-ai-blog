@@ -246,6 +246,7 @@ struct TopicMomentum: Codable, Identifiable, Hashable {
     let recentCount: Int
     let recentSharePct: Double
     let trendDeltaPct: Double
+    let periodDeltaPct: Double?
 
     enum CodingKeys: String, CodingKey {
         case topic, count
@@ -253,6 +254,7 @@ struct TopicMomentum: Codable, Identifiable, Hashable {
         case recentCount = "recent_count"
         case recentSharePct = "recent_share_pct"
         case trendDeltaPct = "trend_delta_pct"
+        case periodDeltaPct = "period_delta_pct"
     }
 }
 

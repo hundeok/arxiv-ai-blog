@@ -153,6 +153,9 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
               <div><strong>{overview.average_quality}</strong><span>평균 형식 점수 / 90</span></div>
               <div><strong>{overview.recent_30d_count}</strong><span>30일 내 원논문</span></div>
             </div>
+            <p>누적 분포 · 증감은 수록 논문의 원문 발표일 기준 최근 30일과 직전 30일의 비중 차이입니다.
+              {Number.isInteger(overview.previous_30d_count) && <> (최근 {overview.recent_30d_count}편 / 직전 {overview.previous_30d_count}편)</>}
+              {' '}표본이 작거나 비교 자료가 없으면 증감을 생략합니다.</p>
             <div className="topic-bars">
               {topics.map((item) => (
                 <button key={item.topic} className="topic-bar-row" onClick={() => onSelectTopic?.(item.topic)}>
@@ -160,10 +163,10 @@ export default function InsightsSection({ insights, briefings = [], papers = [],
                     <strong>{item.topic}</strong>
                     <span>
                       {item.count}편 ({item.share_pct}%)
-                      {item.trend_delta_pct !== 0 && (
-                        <em className={item.trend_delta_pct > 0 ? 'up' : 'down'}>
-                          {item.trend_delta_pct > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                          {item.trend_delta_pct > 0 ? `+${item.trend_delta_pct}%p` : `${item.trend_delta_pct}%p`}
+                      {Number.isFinite(item.period_delta_pct) && item.period_delta_pct !== 0 && (
+                        <em className={item.period_delta_pct > 0 ? 'up' : 'down'}>
+                          {item.period_delta_pct > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                          {`${item.period_delta_pct > 0 ? '+' : ''}${item.period_delta_pct}%p`}
                         </em>
                       )}
                     </span>

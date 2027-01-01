@@ -48,6 +48,17 @@ test('lab arrives after empty state; cards survive refresh and alternate respons
   }
 });
 
+test('topic trends use adjacent periods only, including after legacy data', async () => {
+  const render = delta => ({ insights: { ...insights, topic_distribution: [
+    { ...insights.topic_distribution[0], trend_delta_pct: 98.7, period_delta_pct: delta }
+  ] } });
+  const before = await sequence('InsightsSection', [render(undefined), render(null)]);
+  assert.doesNotMatch(before, /98\.7%p|null%p|undefined%p/);
+  const after = await sequence('InsightsSection', [render(null), render(1.5)]);
+  assert.match(after, /\+1\.5%p/);
+  assert.match(after, /직전 30일/);
+});
+
 test('insights and briefings can arrive independently; failed metrics stay unavailable', async () => {
   const full = { insights, briefings, papers };
   const failed = { ...insights, performance: {

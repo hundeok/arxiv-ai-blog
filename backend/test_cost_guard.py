@@ -238,6 +238,16 @@ class CostTests(unittest.TestCase):
         self.assertTrue(result["budget_reached"])
         self.assertEqual((result["health"], result["skipped"], result["failed"]), ("warning", 1, 0))
 
+    def test_duplicate_ledger_or_malformed_stop_never_calls_model(self):
+        guard.LEDGER.write_text('{"version":1,"days":{},"days":{}}')
+        with self.assertRaises(ValueError):
+            self.call()
+        for row in ({"provider_stop": 0}, {"usd": True}, {"held": -1}):
+            guard.save({"version": 1, "days": {guard.today(): row}})
+            with self.assertRaises(ValueError):
+                self.call()
+        self.generate.assert_not_called()
+
     def test_cost_summary_never_sends_by_default(self):
         import subprocess
         before = Path(__file__).parent / "state" / "cost-ledger.json"

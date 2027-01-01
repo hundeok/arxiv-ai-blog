@@ -525,11 +525,13 @@ fun InsightsScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "13개 연구 축 분포",
+                        text = "${insights.topicDistribution.size}개 연구 축 분포",
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 17.sp,
                         color = palette.ink,
                     )
+                    Text("누적 분포 · 증감은 원문 발표일 기준 최근 30일과 직전 30일의 비중 차이입니다. 표본 부족 시 생략합니다.",
+                        fontSize = 12.sp, color = palette.muted)
                     Spacer(Modifier.height(14.dp))
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -542,7 +544,10 @@ fun InsightsScreen(
                                 ) {
                                     Text(tm.topic, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.ink)
                                     Text(
-                                        text = "${tm.count}편 (${tm.sharePct}%)",
+                                        text = "${tm.count}편 (${tm.sharePct}%)" +
+                                            (tm.periodDeltaPct?.takeIf { it != 0.0 }?.let {
+                                                " " + String.format(java.util.Locale.ROOT, "%+.1f%%p", it)
+                                            } ?: ""),
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 12.sp,
                                         color = palette.muted,

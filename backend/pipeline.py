@@ -230,13 +230,24 @@ def merge_discovery(state: dict[str, Any], papers: list[dict[str, Any]]) -> None
         key = paper_key(paper)
         record = state["papers"].get(key) or existing_titles.get(paper["title"])
         if record is None:
-            state["papers"][key] = default_record(paper)
+            record = default_record(paper)
+            state["papers"][key] = record
+            existing_titles[paper["title"]] = record
             continue
-        if record.get("status") == "published":
-            continue  # New revisions must not overwrite the source of an existing explanation.
+        if record.get("status") == "published" or record["id"] != key:
+            continue  # A matching title is not permission to change the source version.
         record["paper"] = paper
         record["updated_at"] = now_iso()
         state["papers"][record["id"]] = record
+
+
+def publication_origin(record, now):
+    if record.get("status") == "retry":
+        return "retry"
+    stamp = (record.get("paper", {}).get("published") or "")[:10]
+    if not stamp or stamp > now.date().isoformat():
+        return "undated"
+    return "fresh" if stamp >= (now - timedelta(days=6)).date().isoformat() else "backfill"
 
 
 def select_work(state: dict[str, Any]) -> list[dict[str, Any]]:
@@ -253,9 +264,7 @@ def select_work(state: dict[str, Any]) -> list[dict[str, Any]]:
     candidates.sort(key=lambda record: (priority(record), record.get("paper", {}).get("published", "")), reverse=True)
     # Prefer fresh submissions for half the batch. Keep score-ranked backfill
     # available when arXiv is quiet or similar titles have to be skipped.
-    cutoff = (now - timedelta(days=7)).date().isoformat()
-    fresh = [r for r in candidates if r.get("status") == "pending"
-             and (r.get("paper", {}).get("published") or "")[:10] >= cutoff]
+    fresh = [r for r in candidates if publication_origin(r, now) == "fresh"]
     retries = [r for r in candidates if r.get("status") == "retry"]
     selected: list[dict[str, Any]] = []
     if retries and BATCH_SIZE > 1:
@@ -286,6 +295,8 @@ def title_similarity(left: str, right: str) -> float:
 
 
 def review_reason(record: dict[str, Any], state: dict[str, Any]) -> str | None:
+    if re.fullmatch(r"\d{4}_\d+(?:v\d+)?", record["id"]) and paper_key(record["paper"]) != record["id"]:
+        return "source_version_mismatch"
     title = record.get("paper", {}).get("title", "")
     for other in state["papers"].values():
         if other.get("id") == record.get("id") or other.get("status") != "published":
@@ -1482,6 +1493,8 @@ def run() -> dict[str, Any]:
     work = select_work(state)
     report = {"started_at": now_iso(), "discovered": len(discovered), "selected": len(work), "generated": 0, "failed": 0, "skipped": 0, "health": "healthy", "failures": [], "usage": empty_usage()}
 
+    report["published_by_origin"] = {"fresh": 0, "backfill": 0, "retry": 0, "undated": 0}
+    previous = state.get("last_publication_run") or {}
     for record in work:
         if daily_meter(state)["estimated_usd"] >= DAILY_BUDGET_USD:
             report["budget_reached"] = True
@@ -1489,10 +1502,12 @@ def run() -> dict[str, Any]:
             continue
         reason = review_reason(record, state)
         if reason:
-            record.update({"status": "review", "last_error": reason, "updated_at": now_iso()})
+            record.update({"status": "review", "last_error": reason, "updated_at": now_iso(),
+                           "next_retry_at": None})
             report["skipped"] += 1
             continue
         paper = record["paper"]
+        origin = publication_origin(record, datetime.fromisoformat(report["started_at"]))
         try:
             source_text = download_pdf_text(paper)
             notes = []
@@ -1520,6 +1535,7 @@ def run() -> dict[str, Any]:
                 counts[note] = counts.get(note, 0) + 1
             notify_telegram(record["korean_title"], f"{SITE_URL}/papers/{record['id']}")
             report["generated"] += 1
+            report["published_by_origin"][origin] += 1
             daily_meter(state)["publications"] += 1
         except ClaimReview as error:
             record.update({"status": "review", "last_error": "claim_review",
@@ -1542,6 +1558,7 @@ def run() -> dict[str, Any]:
             report["failed"] += 1
             report["failures"].append({"id": record["id"], "error": record["last_error"]})
             if is_fatal_billing_error(error):
+                report["skipped"] = report["selected"] - report["failed"] - report["generated"]
                 report["fatal_error"] = record["last_error"][:500]
                 report["alert_reason"] = "billing_or_quota_exhausted"
                 notify_telegram_error(f"결제/크레딧 오류로 배치를 즉시 중단합니다:\n{record['last_error'][:800]}")
@@ -1568,6 +1585,11 @@ def run() -> dict[str, Any]:
         report["health"] = "warning"
         report["alert_reason"] = "no_candidates"
             
+    report["zero_streak"] = 0 if report["generated"] else previous.get("zero_streak", 0) + 1
+    if report["zero_streak"] >= 3:
+        report["health"] = "degraded"
+        if not report.get("fatal_error"):
+            report["alert_reason"] = "three_empty_publications"
     state["last_run"] = report
     state["last_publication_run"] = report
     rebuild_metadata(state)

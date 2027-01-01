@@ -491,6 +491,9 @@ struct InsightsView: View {
             Text("주제 비중 & 최근 흐름")
                 .font(.headline.weight(.heavy))
                 .foregroundStyle(palette.ink)
+            Text("누적 분포 · 증감은 원문 발표일 기준 최근 30일과 직전 30일의 비중 차이입니다. 표본 부족 시 생략합니다.")
+                .font(.caption)
+                .foregroundStyle(palette.muted)
 
             ForEach(topics.prefix(8)) { item in
                 Button {
@@ -505,10 +508,10 @@ struct InsightsView: View {
                             Text("\(item.count)편 (\(String(format: "%.1f", item.sharePct))%)")
                                 .font(.system(.caption2, design: .monospaced))
                                 .foregroundStyle(palette.muted)
-                            if item.trendDeltaPct != 0 {
-                                Text(item.trendDeltaPct > 0 ? "+\(String(format: "%.1f", item.trendDeltaPct))%p" : "\(String(format: "%.1f", item.trendDeltaPct))%p")
+                            if let delta = item.periodDeltaPct, delta != 0 {
+                                Text(String(format: "%+.1f%%p", delta))
                                     .font(.system(.caption2, design: .monospaced).weight(.bold))
-                                    .foregroundStyle(item.trendDeltaPct > 0 ? palette.healthy : palette.coral)
+                                    .foregroundStyle(delta > 0 ? palette.healthy : palette.coral)
                             }
                         }
                         ZStack(alignment: .leading) {

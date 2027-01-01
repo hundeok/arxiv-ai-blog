@@ -22,6 +22,25 @@ test('comparison guide and all three paper routes link both ways in production o
   }
 });
 
+test('every built paper has one canonical; unverified articles stay out of sitemap and ads', () => {
+  const site = 'https://arxiv-ai-blog.vercel.app';
+  const urls = [...read('./dist/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  const listed = new Set(urls);
+  assert.equal(listed.size, urls.length);
+  for (const { id, filename } of source) {
+    const path = '/papers/' + id;
+    const page = read('./dist' + path + '/index.html');
+    const excluded = read('./dist/content/' + filename).startsWith('> **출처 미확인**');
+    assert.equal(page.split('rel="canonical"').length, 2, id);
+    assert.ok(page.includes('rel="canonical" href="' + site + path + '"'), id);
+    assert.equal(page.includes('content="noindex,follow"'), excluded, id);
+    assert.equal(listed.has(site + path), !excluded, id);
+    if (excluded) assert.doesNotMatch(page, /adsbygoogle\.js/, id);
+    listed.delete(site + path);
+  }
+  assert.deepEqual([...listed].filter(url => url.startsWith(site + '/papers/')), []);
+});
+
 function client(change = (_, value) => value) {
   const paths = [];
   const load = archiveReader(async path => {

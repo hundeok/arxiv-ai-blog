@@ -8,6 +8,7 @@ import tempfile
 from urllib.request import Request, urlopen
 from datetime import datetime, timezone
 from pathlib import Path
+from archive_integrity import read_archive
 
 LEDGER = Path(__file__).parent / "state" / "cost-ledger.json"
 MODEL = "gemini-3.1-flash-lite"
@@ -23,12 +24,18 @@ def today():
 
 def load():
     # Missing/corrupt ledger must not silently reset the budget.
-    data = json.loads(LEDGER.read_text(encoding="utf-8"))
+    data = read_archive(LEDGER)
     if data["version"] != 1 or not isinstance(data["days"], dict):
         raise ValueError("invalid_cost_ledger")
     for key, row in data["days"].items():
         if datetime.strptime(key, "%Y-%m-%d").date().isoformat() != key:
             raise ValueError("invalid_cost_date")
+        if type(row.get("provider_stop", False)) is not bool:
+            raise ValueError("invalid_provider_stop")
+        for field in ("usd", "held"):
+            amount = row.get(field, 0)
+            if type(amount) not in (int, float) or not math.isfinite(amount) or amount < 0:
+                raise ValueError("invalid_cost_record")
         for counter in ("attempts", "requests", "unknown", "blocked"):
             if type(row.get(counter, 0)) is not int or row.get(counter, 0) < 0:
                 raise ValueError("invalid_cost_counter")
@@ -205,5 +212,9 @@ if __name__ == "__main__":
             for task, row in ledger["days"].get(s["date"], {}).get("by_task", {}).items():
                 print(f"| {task} | {row['attempts']} | {row.get('requests', 0)} | "
                       f"{row.get('usd', 0):.6f} |", file=output)
+            tasks = ledger["days"].get(s["date"], {}).get("by_task", {})
+            missing = s["attempts"] - sum(row["attempts"] for row in tasks.values())
+            if missing:
+                print(f"\n작업별 분류와 일일 시도 차이: {missing}회 (일일 합계 기준)", file=output)
     if s["warning"] or s["today_unknown"] or s["blocked"] or s["remaining"] <= 0:
         print("::warning::Check Gemini estimates, unresolved calls and spending limits")

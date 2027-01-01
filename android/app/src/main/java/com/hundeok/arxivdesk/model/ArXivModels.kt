@@ -177,6 +177,7 @@ data class TopicMomentum(
     @SerialName("recent_count") val recentCount: Int = 0,
     @SerialName("recent_share_pct") val recentSharePct: Double = 0.0,
     @SerialName("trend_delta_pct") val trendDeltaPct: Double = 0.0,
+    @SerialName("period_delta_pct") val periodDeltaPct: Double? = null,
 )
 
 @Serializable
