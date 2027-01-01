@@ -7,6 +7,45 @@ import pipeline
 
 
 class PipelineUnitTests(unittest.TestCase):
+    def test_topics_ignore_substrings_links_and_generated_comments(self):
+        body = 'World Early Storage Average https://example.org/rl\n<script>agent</script>'
+        self.assertEqual(pipeline.classify_paper({}, {}, body), ["AI 연구"])
+        tags = pipeline.classify_paper({"title": "RLHF with RAG"}, {}, "agent " * 20)
+        self.assertEqual(tags, ["검색 증강", "강화학습", "AI 에이전트"])
+
+    def test_curation_reads_real_reporting_shape_and_caps_bonus(self):
+        items = [{"id": i, "topic": "추론", "published": "2020-01-01"} for i in ("a", "b")]
+        data = {"ga4": {"papers": {"a": {"views": 5}}},
+                "gsc": {"papers": {"a": {"clicks": 1}}}}
+        def first():
+            return pipeline.build_best_papers_curation(items, data)["overall"][0]
+        self.assertEqual((first()["id"], first()["score"]), ("a", 91))
+        data["ga4"]["papers"]["a"]["views"] = 1000
+        self.assertEqual(first()["score"], 93)
+        data["ga4"]["status"] = "error"
+        self.assertEqual(first()["score"], 88)
+
+    def test_overdue_retry_gets_one_slot(self):
+        from unittest.mock import patch
+        records = {str(i): {"status": "pending", "paper": {"title": t}} for i, t in
+                   enumerate(["agent benchmark", "code retrieval", "reasoning safety"])}
+        records["old"] = {"status": "retry", "next_retry_at": "2020-01-01T00:00:00Z",
+                          "paper": {"title": "deferred"}}
+        with patch.object(pipeline, "BATCH_SIZE", 2):
+            work = pipeline.select_work({"papers": records})
+        self.assertEqual(len(work), 2)
+        self.assertIs(work[0], records["old"])
+
+    def test_new_papers_get_space_without_losing_backfill(self):
+        from unittest.mock import patch
+        records = {t: {"status": "pending", "paper": {"title": t, "published": date}}
+                   for t, date in [("agent benchmark code", "2020-01-01"),
+                                   ("reasoning safety", "2020-01-02"),
+                                   ("geometry", pipeline.now_iso())]}
+        with patch.object(pipeline, "BATCH_SIZE", 2):
+            work = pipeline.select_work({"papers": records})
+        self.assertEqual(work, [records["geometry"], records["agent benchmark code"]])
+
     def test_compact_text_keeps_beginning_and_end(self):
         text = "A" * 100 + "MIDDLE" * 100 + "Z" * 100
         compact = pipeline.compact_text(text, 200)

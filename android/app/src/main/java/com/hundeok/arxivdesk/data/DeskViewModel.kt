@@ -73,7 +73,8 @@ data class DeskUiState(
 
 class DeskViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("arxiv_desk_prefs", Context.MODE_PRIVATE)
-    private val securePrefs = application.getSharedPreferences("arxiv_desk_owner_vault", Context.MODE_PRIVATE)
+    private val ownerVault = OwnerVault(application)
+    private val vaultStatus = runCatching { ownerVault.read().isNotBlank() }
     private val cacheDir = File(application.cacheDir, "articles").apply { mkdirs() }
 
     private val _uiState = MutableStateFlow(
@@ -85,7 +86,8 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
             readerFontScale = prefs.getFloat("reader_font_scale", 1.0f),
             roleLens = RoleLens.fromKey(prefs.getString("role_lens", RoleLens.ALL.key)),
             briefStreakCount = prefs.getInt("brief_streak_count", 0),
-            hasOwnerToken = !securePrefs.getString("github_pat", "").isNullOrBlank(),
+            hasOwnerToken = vaultStatus.getOrDefault(false),
+            ownerFeedback = if (vaultStatus.isFailure) "보안 저장소를 열 수 없습니다. PAT를 다시 저장하세요." else null,
         )
     )
     val uiState: StateFlow<DeskUiState> = _uiState.asStateFlow()
@@ -364,7 +366,10 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveOwnerToken(token: String) {
         val cleaned = token.trim()
-        securePrefs.edit().putString("github_pat", cleaned).apply()
+        runCatching { ownerVault.save(cleaned) }.onFailure {
+            _uiState.update { it.copy(ownerFeedback = "토큰 저장에 실패했습니다. 다시 시도하세요.") }
+            return
+        }
         _uiState.update {
             it.copy(
                 hasOwnerToken = cleaned.isNotEmpty(),
@@ -374,7 +379,12 @@ class DeskViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun triggerOwnerWorkflow(file: String, inputs: Map<String, String>, label: String) {
-        val token = securePrefs.getString("github_pat", "") ?: ""
+        if (!_uiState.value.isOwnerUnlocked) return
+        val token = runCatching { ownerVault.read() }.getOrNull()
+        if (token.isNullOrBlank()) {
+            _uiState.update { it.copy(hasOwnerToken = false, ownerFeedback = "PAT를 다시 저장하세요.") }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(isTriggeringWorkflow = true, ownerFeedback = null) }
             runCatching {

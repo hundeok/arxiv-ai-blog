@@ -74,14 +74,14 @@ REQUIRED_SECTIONS = (
 # a paper.  Keep patterns conservative and stable so the archive remains
 # browsable as it grows.
 TAG_TAXONOMY: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("AI 에이전트", ("agent", "에이전트", "tool use", "tool-use", "computer use", "multi-agent", "멀티 에이전트")),
+    ("AI 에이전트", ("agent", "agentic", "에이전트", "tool use", "tool-use", "computer use", "multi-agent", "멀티 에이전트")),
     ("대규모 언어 모델", ("large language model", "language model", "llm", "언어 모델", "언어모델")),
     ("검색 증강", ("retrieval", "rag", "검색 증강", "검색증강", "knowledge graph", "지식 그래프")),
     ("추론", ("reasoning", "reasoner", "chain of thought", "추론", "사고 과정")),
     ("멀티모달", ("multimodal", "vision-language", "vision language", "멀티모달", "시각 언어")),
     ("컴퓨터 비전", ("computer vision", "image generation", "diffusion", "segmentation", "object detection", "이미지 생성", "확산 모델", "객체 탐지")),
     ("로보틱스", ("robotics", "robot", "embodied", "manipulation", "로봇", "체화형", "조작")),
-    ("강화학습", ("reinforcement learning", "reinforcement", "rl", "강화학습")),
+    ("강화학습", ("reinforcement learning", "rl", "rlhf", "rlvr", "강화학습", "강화 학습")),
     ("코드 AI", ("code generation", "coding agent", "software engineering", "program synthesis", "코드 생성", "코딩 에이전트", "소프트웨어 공학")),
     ("안전성", ("safety", "alignment", "jailbreak", "hallucination", "robustness", "안전성", "정렬", "환각", "견고성")),
     ("효율화", ("efficient", "efficiency", "compression", "quantization", "distillation", "cache", "효율", "압축", "양자화", "증류", "캐시")),
@@ -89,16 +89,33 @@ TAG_TAXONOMY: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+def _topic_pattern(keywords: tuple[str, ...]) -> re.Pattern:
+    parts = []
+    for term in keywords:
+        word = re.escape(term)
+        if term.isascii():
+            suffix = "s?" if term in {"agent", "robot", "llm", "language model"} else ""
+            word = rf"(?<![a-z0-9]){word}{suffix}(?![a-z0-9])"
+        parts.append(word)
+    return re.compile("|".join(parts), re.I)
+
+
+TOPIC_PATTERNS = [(label, _topic_pattern(words)) for label, words in TAG_TAXONOMY]
+
+
 def classify_paper(paper: dict[str, Any], record: dict[str, Any], source: str = "") -> list[str]:
-    """Return up to three useful, deterministic discovery tags for a paper."""
-    text = " ".join((
-        str(paper.get("title", "")),
-        str(record.get("korean_title", "")),
-        str(record.get("korean_subtitle", "")),
-        source[:12_000],
-    )).casefold()
-    matches = [label for label, keywords in TAG_TAXONOMY if any(keyword.casefold() in text for keyword in keywords)]
-    return matches[:3] or ["AI 연구"]
+    """Prefer title evidence over incidental mentions in the generated article."""
+    title = f"{paper.get('title', '')} {record.get('korean_title', '')}"
+    abstract = f"{paper.get('summary', '')} {record.get('korean_subtitle', '')}"
+    body = re.split(r"<script\b", source[:12000], maxsplit=1, flags=re.I)[0]
+    body = re.sub(r"^(?:>|# ).*|https?://\S+", "", body, flags=re.M)
+    scores = {}
+    for label, pattern in TOPIC_PATTERNS:
+        score = (8 * bool(pattern.search(title)) + 4 * bool(pattern.search(abstract))
+                 + min(3, len(pattern.findall(body))))
+        if score:
+            scores[label] = score
+    return sorted(scores, key=scores.get, reverse=True)[:3] or ["AI 연구"]
 
 
 def now_iso() -> str:
@@ -284,14 +301,28 @@ def select_work(state: dict[str, Any]) -> list[dict[str, Any]]:
     def priority(record: dict[str, Any]) -> int:
         paper = record.get("paper", {})
         text = f"{paper.get('title', '')} {paper.get('summary', '')}".lower()
-        practical = sum(word in text for word in ("agent", "reasoning", "benchmark", "evaluation", "safety", "retrieval", "code"))
+        practical = len(set(re.findall(r"(?<![a-z0-9])(agent|reasoning|benchmark|evaluation|safety|retrieval|code)s?(?![a-z0-9])", text)))
         explanatory = min(20, len(paper.get("summary", "")) // 80)
         score = practical * 10 + explanatory
         record["priority_score"] = score
         return score
     candidates.sort(key=lambda record: (priority(record), record.get("paper", {}).get("published", "")), reverse=True)
+    # Prefer fresh submissions for half the batch. Keep score-ranked backfill
+    # available when arXiv is quiet or similar titles have to be skipped.
+    cutoff = (now - timedelta(days=7)).date().isoformat()
+    fresh = [r for r in candidates if r.get("status") == "pending"
+             and (r.get("paper", {}).get("published") or "")[:10] >= cutoff]
+    retries = [r for r in candidates if r.get("status") == "retry"]
     selected: list[dict[str, Any]] = []
-    for record in candidates:
+    if retries and BATCH_SIZE > 1:
+        oldest = min(retries, key=lambda r: r.get("next_retry_at") or "")
+        selected.append(oldest)
+    fresh_target = len(selected) + BATCH_SIZE // 2
+    for index, record in enumerate(fresh + candidates):
+        if index < len(fresh) and len(selected) >= fresh_target:
+            continue
+        if any(record is other for other in selected):
+            continue
         title = record.get("paper", {}).get("title", "")
         # Avoid filling a single run with near-identical topics; defer rather
         # than discard, so the archive remains complete over time.
@@ -1996,17 +2027,14 @@ def build_best_papers_curation(
     now_dt = datetime.now(timezone.utc)
     cutoff_45d = (now_dt - timedelta(days=45)).strftime("%Y-%m-%d")
 
-    ga_views: dict[str, int] = {}
-    gsc_clicks: dict[str, int] = {}
-    if isinstance(reporting, dict):
-        for row in (reporting.get("ga4") or {}).get("top_papers", []) or []:
-            pid = str(row.get("id", ""))
-            if pid:
-                ga_views[pid] = int(row.get("views", 0))
-        for row in (reporting.get("gsc") or {}).get("top_papers", []) or []:
-            pid = str(row.get("id", ""))
-            if pid:
-                gsc_clicks[pid] = int(row.get("clicks", 0))
+    def metrics(provider: str, field: str) -> dict[str, int]:
+        data = (reporting or {}).get(provider) or {}
+        if data.get("status", "ok") != "ok":
+            return {}
+        return {pid: int(row.get(field) or 0) for pid, row in (data.get("papers") or {}).items()}
+
+    ga_views = metrics("ga4", "views")
+    gsc_clicks = metrics("gsc", "clicks")
 
     scored: list[tuple[float, dict[str, Any], list[str]]] = []
     for it in items:
